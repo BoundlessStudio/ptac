@@ -1,0 +1,93 @@
+{
+  "battles": 449280,
+  "wins": 278569,
+  "losses": 170711,
+  "turns": 8990264,
+  "throws": 88238,
+  "switches": 172065,
+  "prompts": 213406,
+  "charges": 627038,
+  "reloaded": 927642,
+  "late": 0,
+  "settings": 449280,
+  "outcomes": {
+    "defeat": {
+      "win": 19405,
+      "loss": 15155,
+      "maxRound": 41
+    },
+    "duel": {
+      "win": 19227,
+      "loss": 15333,
+      "maxRound": 40
+    },
+    "capture": {
+      "win": 30611,
+      "loss": 3949,
+      "maxRound": 16
+    },
+    "guard": {
+      "win": 16601,
+      "loss": 17959,
+      "maxRound": 6
+    },
+    "escort": {
+      "win": 21439,
+      "loss": 13121,
+      "maxRound": 32
+    },
+    "survive": {
+      "win": 20006,
+      "loss": 14554,
+      "maxRound": 6
+    },
+    "rescue": {
+      "win": 32527,
+      "loss": 2033,
+      "maxRound": 20
+    },
+    "control": {
+      "win": 16556,
+      "loss": 18004,
+      "maxRound": 44
+    },
+    "block": {
+      "win": 14934,
+      "loss": 19626,
+      "maxRound": 6
+    },
+    "escape": {
+      "win": 31032,
+      "loss": 3528,
+      "maxRound": 6
+    },
+    "boss": {
+      "win": 5727,
+      "loss": 28833,
+      "maxRound": 31
+    },
+    "siege": {
+      "win": 25870,
+      "loss": 8690,
+      "maxRound": 43
+    },
+    "sneak": {
+      "win": 24634,
+      "loss": 9926,
+      "maxRound": 41
+    }
+  },
+  "unused": [],
+  "failures": [],
+  "species": [
+    151,
+    151
+  ],
+  "equipped": 253,
+  "movesUsed": 253,
+  "others": [
+    "Great Ball",
+    "Poké Ball",
+    "Ultra Ball"
+  ]
+}

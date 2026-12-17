@@ -1,0 +1,254 @@
+[
+  {
+    "i": 0,
+    "title": "A boost doubles attack",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 1,
+    "title": "A drop halves defense",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 2,
+    "title": "Lower Speed by half",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 3,
+    "title": "Double Speed",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 4,
+    "title": "Opposites no longer cancel",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Every pair of stat operations commutes on unrelated stats, caps repeats and cancels opposites"
+  },
+  {
+    "i": 5,
+    "title": "Repeated buffs accumulate time",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Every pair of stat operations commutes on unrelated stats, caps repeats and cancels opposites"
+  },
+  {
+    "i": 6,
+    "title": "Calm Mind raises physical defense",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 7,
+    "title": "User buffs expire a turn too early",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns"
+  },
+  {
+    "i": 8,
+    "title": "Switches leave buffs active",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Changing a partner resets temporary stats while keeping other conditions and the incoming partner intact"
+  },
+  {
+    "i": 9,
+    "title": "Boosts granted after a miss",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Stat attacks preview their initial damage before the drop. Drops and new boosts require a real hit"
+  },
+  {
+    "i": 10,
+    "title": "Speed increases walking range",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Stats and Steps remain separate across a speed boost, lowered Speed, snare, weather, a pending attack and Undo"
+  },
+  {
+    "i": 11,
+    "title": "Special hits use physical attack",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Physical and special hits use the correct pair of stats from preview through actual HP loss"
+  },
+  {
+    "i": 12,
+    "title": "Special hits use physical defense",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Physical and special hits use the correct pair of stats from preview through actual HP loss"
+  },
+  {
+    "i": 13,
+    "title": "Physical hits ignore defense drops",
+    "name": "tests/combat-stats.test.js",
+    "state": "caught",
+    "fail": "Physical and special hits use the correct pair of stats from preview through actual HP loss"
+  },
+  {
+    "i": 14,
+    "title": "Status prevents Alert",
+    "name": "tests/turn-recovery.test.js",
+    "state": "caught",
+    "fail": "After a lost turn, every sleep and stun pairing respects Alert, including charges, damage and Lum Berry"
+  },
+  {
+    "i": 15,
+    "title": "Alert fails on sleep",
+    "name": "tests/turn-recovery.test.js",
+    "state": "caught",
+    "fail": "After a lost turn, every sleep and stun pairing respects Alert, including charges, damage and Lum Berry"
+  },
+  {
+    "i": 16,
+    "title": "Delayed hits use expired boosts",
+    "name": "tests/charged-stats.test.js",
+    "state": "caught",
+    "fail": "Every charged attack agrees at aim, launch and impact as the caster’s stats expire"
+  },
+  {
+    "i": 17,
+    "title": "A charged move fires one tick early",
+    "name": "tests/charged-stats.test.js",
+    "state": "caught",
+    "fail": "Every charged attack agrees at aim, launch and impact as the caster’s stats expire"
+  },
+  {
+    "i": 18,
+    "title": "Type items always activate",
+    "name": "tests/battle-coverage.test.js",
+    "state": "caught",
+    "fail": "Weather and same-type bonuses round exact half-HP ties up and keep the preview equal to the hit"
+  },
+  {
+    "i": 19,
+    "title": "Unpayable move in stat example",
+    "name": "tests/stat-followups.test.js",
+    "state": "caught",
+    "fail": "An alternate example must be affordable, immediate, effective and clear of friendly fire"
+  },
+  {
+    "i": 20,
+    "title": "Defense drop boosts wrong category",
+    "name": "tests/stat-followups.test.js",
+    "state": "caught",
+    "fail": "Defense openings recommend only a legal and stronger follow-up of the right category, including across a reload"
+  },
+  {
+    "i": 21,
+    "title": "Ignore incoming Sitrus remedy",
+    "name": "tests/stat-followups.test.js",
+    "state": "caught",
+    "fail": "Partner damage includes falls and hot landings and a Berry may erase the opening"
+  },
+  {
+    "i": 22,
+    "title": "Wrong KO after battle item",
+    "name": "tests/aim-order.test.js",
+    "state": "caught",
+    "fail": "Charge KO labels use HP after the aimed heal or hit. Cancelling restores both forecasts"
+  },
+  {
+    "i": 23,
+    "title": "Show the pre-attack barrier",
+    "name": "tests/aim-order.test.js",
+    "state": "caught",
+    "fail": "Breaking the barrier changes the next attack to the exposed beacon in the new weather"
+  },
+  {
+    "i": 24,
+    "title": "Keep contested banner after KO",
+    "name": "tests/aim-order.test.js",
+    "state": "caught",
+    "fail": "An aimed KO can clear a banner and free the next reinforcement tile in the same move"
+  },
+  {
+    "i": 25,
+    "title": "A projected hit removes its charge target immediately",
+    "name": "tests/aim-order.test.js",
+    "state": "caught",
+    "fail": "A charged move must not remove a future target or reveal a KO before its impact"
+  },
+  {
+    "i": 26,
+    "title": "Lost queued attacks on old save",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Version 28 moves migrate in all saved teams, suspended fights, copied moves, casts and linked actions"
+  },
+  {
+    "i": 27,
+    "title": "Missed legacy moves in old save",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Version 28 moves migrate in all saved teams, suspended fights, copied moves, casts and linked actions"
+  },
+  {
+    "i": 28,
+    "title": "Move rename overwrites held items",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Version 28 moves migrate in all saved teams, suspended fights, copied moves, casts and linked actions"
+  },
+  {
+    "i": 29,
+    "title": "Old assists keep stale names",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Version 28 moves migrate in all saved teams, suspended fights, copied moves, casts and linked actions"
+  },
+  {
+    "i": 30,
+    "title": "Normal attacks count as coverage",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Every new pairing has direct modern learn data and every species opens with a recognizable move"
+  },
+  {
+    "i": 31,
+    "title": "Attacks that change the user’s stats never appear in the filter",
+    "name": "tests/modern-combat.test.js",
+    "state": "caught",
+    "fail": "Every new pairing has direct modern learn data and every species opens with a recognizable move"
+  },
+  {
+    "i": 32,
+    "title": "Incoming lightning follows water that has already drained",
+    "name": "tests/storm-orders.test.js",
+    "state": "caught",
+    "fail": "Storm forecasts resolve the terrain first and preserve the current reach of instant attacks"
+  },
+  {
+    "i": 33,
+    "title": "Burning wood never conducts at the next strike",
+    "name": "tests/storm-orders.test.js",
+    "state": "caught",
+    "fail": "Storm forecasts resolve the terrain first and preserve the current reach of instant attacks"
+  },
+  {
+    "i": 34,
+    "title": "A rental cannot break a Normal immunity",
+    "name": "tests/strategy.test.js",
+    "state": "caught",
+    "fail": "Every rental can damage every species and every opponent it encounters, even as the last survivor"
+  },
+  {
+    "i": 35,
+    "title": "Trainers can repeatedly cure poison until the time limit",
+    "name": "tests/combat-deadlocks.test.js",
+    "state": "caught",
+    "fail": "A lone banner defender can heal early without endlessly curing the same ailment in the endgame"
+  }
+]

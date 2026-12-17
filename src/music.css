@@ -1,0 +1,92 @@
+/* Music room. Its transport and the scrollable list share the title palette. */
+.listening .dialog-head{padding:16px 22px}
+.listening .dialog-body{padding:0;overflow:hidden}
+.music-desk{height:min(504px,calc(91dvh - 116px));display:grid;grid-template-columns:1.06fr 1fr;overflow:hidden}
+.record-view{min-height:0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:0 0 6px;background:#091d30}
+.album-art{position:absolute;inset:0;overflow:hidden}
+.score-art{width:100%;height:63%;background-position:center;background-size:cover;background-repeat:no-repeat;display:flex;justify-content:center;align-items:center;isolation:isolate;mask-image:linear-gradient(#000 54%,transparent 100%);gap:5%;padding-bottom:8%}
+.score-art:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#1325481c,#1129452e 23%,#09213990 56%,#091d30 99%)}
+.record-view>*:not(.album-art){position:relative}
+.record{--dia:min(128px,20dvh,21vw);position:relative;width:var(--dia);height:var(--dia);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 3px #102438,0 0 0 5px #ffd67f,0 0 0 9px #071929d1,0 0 0 10px #f9dc9f82,0 5px 20px 11px #09162c71}
+.record:before,.record:after{content:"";position:absolute;inset:-13%;border-radius:50%}
+.record:before{background:repeating-conic-gradient(#ffeaafcd 0deg 1.4deg,transparent 1.7deg 7.5deg);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
+.record:after{inset:-17%;border:1px solid #fff1b688}
+.record .face{width:100%;height:100%}
+.peak-left,.peak-right{position:relative;display:flex;align-items:center;width:22%;gap:3px;height:20%;margin-top:7%}
+.peak-left{rotate:180deg}
+.score-art i{display:block;border-radius:5px;background:#fff1b8;height:80%;box-shadow:0 0 7px #ffe57580;flex:1;transform:scaleY(var(--peak,.08));transition:transform .09s linear}
+.album-art:not(.is-playing) i{transform:scaleY(.08)}
+.record-label{margin-top:min(228px,calc(45dvh - 52px));width:100%;padding:0 8px}
+.record-label .overline{display:block;text-align:center;text-shadow:0 2px 3px #05182c,0 0 12px #061421}
+.record-label h3{margin-top:6px;font:600 clamp(19px,2.2vw,24px)/1.23 var(--serif);text-shadow:0 2px 6px #00152b}
+.record-buttons,.record-seek,.listen-volume{display:flex;align-items:center;justify-content:center}
+.record-buttons{gap:26px}
+.record-seek{width:86%;font-size:12px;color:#ebf2f8;gap:11px;font-variant-numeric:tabular-nums}
+.record-view input[type=range]{appearance:none;width:100%;min-width:0;flex:1;cursor:pointer;accent-color:var(--gold);background:transparent;height:25px}
+.record-view input::-webkit-slider-runnable-track{border-radius:2px;height:4px;background:linear-gradient(to right,#ffdf97 var(--played,0%),#7596ac73 var(--played,0%))}
+.record-view input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#ffe3a8;box-shadow:0 1px 3px #0004;margin-top:-4px}
+.record-view input::-moz-range-track{height:4px;border-radius:2px;background:#7596ac73}
+.record-view input::-moz-range-progress{background:#ffdf97}
+.listen-volume{width:45%;min-width:122px;gap:9px;color:#bfd1df}
+.listen-volume input::-webkit-slider-thumb{width:10px;height:10px;margin-top:-3px;background:var(--dim)}
+.record-view .play-track{width:51px;height:51px;background:linear-gradient(155deg,#fff3be,#f4bf50);box-shadow:0 0 0 2px #755330,0 0 0 3px #ffd993,0 5px 17px #0006;color:#142439}
+.record-view .play-track svg,.skip-track svg{fill:currentColor}
+.record-view .skip-track{box-shadow:none;border:none;background:transparent;color:var(--ivory)}
+.record-view .skip-track:hover{color:var(--gold)}
+.record-view .room-night{position:absolute;top:10px;right:10px;padding:7px 12px;font-weight:800;font-size:13px;border:1px solid #ffde96;border-radius:22px;background:#0b2135e8;color:var(--gold)}
+.record-view .room-night[hidden]{display:none}
+.repertoire{display:flex;flex-direction:column;min-height:0;overflow:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;border-left:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#f4ca8066 transparent}
+.track-row{width:100%;flex:none;justify-content:flex-start;padding:12px 17px;border-bottom:1px solid #967f4d50;gap:17px;min-height:63px;scroll-snap-align:start;text-align:left;color:#e8eff6}
+.track-row:focus-visible{outline-offset:-3px}
+.track-row:hover{background:#fff2cc0b}
+.track-row[aria-current=true]{background:linear-gradient(90deg,#be843542,#ffda7912);box-shadow:inset 3px 0 #ffda90;color:var(--gold)}
+.track-words{display:flex;flex-direction:column;font-size:15px;gap:1px;line-height:1.32}
+.track-row .seq,.track-row small,.track-duration{color:var(--dim);font-size:13px}
+.track-row .seq{width:20px;flex:none;text-align:center;font-weight:800}
+.track-duration{margin-left:auto;font-variant-numeric:tabular-nums}
+.track-row[aria-current=true] .seq{color:var(--gold)}
+@media (max-width:745px){
+ .track-row{gap:10px;padding:10px}.track-words{font-size:14px}
+ .track-row small,.track-row .seq,.track-duration{font-size:12px}
+ .record-label h3{font-size:18px}
+ .record-view .room-night{top:6px;right:6px;padding:6px 9px}
+}
+@media (max-width:650px) and (orientation:portrait){
+ .listening .dialog-head{padding:10px 12px}
+ .music-desk{height:min(760px,calc(92dvh - 88px));display:flex;flex-direction:column}
+ .record-view{height:clamp(262px,43dvh,346px);flex:none;padding:0 0 4px}
+ .record-label{margin-top:clamp(104px,20dvh,168px)}
+ .record-label h3{font-size:19px;margin-top:3px}
+ .record{--dia:min(95px,12.5dvh,20vw)}
+ .score-art{padding-bottom:9%}
+ .record-view .play-track{width:40px;height:40px}
+ .record-view .play-track svg{width:18px}
+ .repertoire{border-left:0;border-top:1px solid var(--line)}
+ .track-row{padding:9px 11px;min-height:51px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .music-desk{height:min(81dvh,calc(94dvh - 75px))}
+ .listening .dialog-head{padding:6px 12px}
+ .record{--dia:18dvh}
+ .record-view{padding:0}
+ .record-label{margin-top:calc(49dvh - 58px)}
+ .record-label h3{font-size:clamp(15px,3.8dvh,19px);margin-top:0}
+ .record-label .overline{font-size:10px}
+ .record-view .play-track{width:36px;height:36px}
+ .record-view .play-track svg{width:18px}
+ .record-buttons{gap:11px}
+ .record-buttons .skip-track{height:36px}
+ .record-view .room-night{top:5px;right:5px;padding:5px 7px;font-size:12px}
+ .track-row{padding-block:6px;min-height:46px}
+ .score-art{padding-bottom:10%}
+}
+@media (orientation:landscape) and (max-height:395px){
+ .listening .dialog-head .overline{display:none}
+ .record{--dia:15dvh}
+ .record-label{margin-top:calc(47dvh - 67px)}
+ .score-art{height:57%;padding-bottom:11%}
+ .track-duration{display:none}
+ .record-view input[type=range]{height:20px}
+ .record-label h3{font-size:15px}
+}
+

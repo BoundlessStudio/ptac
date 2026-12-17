@@ -1,0 +1,73 @@
+import {build} from 'esbuild'
+import {createHash} from 'node:crypto'
+import {resolve} from 'node:path'
+import {existsSync,mkdirSync,copyFileSync,readFileSync,writeFileSync,statSync,readdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {staticFiles,preview,runtimeManifest} from './server.mjs'
+import {rmSync} from 'node:fs'
+import {variants} from '../src/variants.js'
+import {recordings} from '../src/music/recordings.js'
+import {hostedModel} from './hosted-glb.mjs'
+const site=resolve('sites/legends-of-the-wild')
+// A fresh clone can produce the same static build without a linked Site.
+// Validate the publishing target whenever a managed checkout is present.
+const hosting=resolve(site,'.openai/hosting.json')
+if(existsSync(hosting)||existsSync(resolve(site,'.git'))){
+ const config=JSON.parse(readFileSync(hosting,'utf8'))
+ assert.ok(config.project_id&&config.static.directory==='dist')
+}
+const dir=resolve(process.env.TACTICS_SITE_DIR||site,'dist')
+if(process.argv.includes('--preview')){
+ const listener=await preview(dir,Number(process.argv[3])||0)
+ console.log('Local: http://127.0.0.1:'+listener.address().port+'/')
+}else{
+ const files=staticFiles()
+ const models=runtimeManifest()
+ mkdirSync(resolve(dir,'assets/models'),{recursive:true})
+ mkdirSync(resolve(dir,'assets/music'),{recursive:true})
+ // Serve only compressed audio on the site. The script envelope is
+ // for the local file build and costs a third more bytes on the wire.
+ for(const [key,t] of Object.entries(recordings)){
+  const script=readFileSync('assets/music/'+key+'.js','utf8')
+  const match=/^document\.currentScript\.audio="([A-Za-z0-9+/=]+)";\s*$/.exec(script)
+  assert.ok(match,'Invalid recording '+key)
+  const data=Buffer.from(match[1],'base64')
+  assert.equal(createHash('sha256').update(data).digest('hex').slice(0,16),t.hash,key)
+  writeFileSync(resolve(dir,'assets/music',key+'.mp3'),data)
+ }
+ // Retire only generated variant files from earlier deployments.
+ for(const key of Object.keys(variants)){
+  assert.ok(/^\d+$/.test(key)&&Number(key)>151)
+  rmSync(resolve(dir,'assets/models',key+'.bin'),{force:true})
+ }
+ rmSync(resolve(dir,'assets/forms.webp'),{force:true})
+ for(const name of files){
+  if(name.startsWith('assets/models/')||name.startsWith('assets/music/')||name==='assets/game.js'||name==='assets/manifest.json')continue
+  copyFileSync(name,resolve(dir,name))
+ }
+ await build({entryPoints:{game:'src/app.js'},outdir:resolve(dir,'assets'),bundle:true,define:{__HOSTED__:'true'},format:'iife',target:'es2022',minify:true,legalComments:'none'})
+ // Each release asks for the precise browser bundle it was built with.
+ // Keep the disk filenames stable for offline play and recovery.
+ const html=resolve(dir,'index.html')
+ const entry=readFileSync(html,'utf8').replace(/assets\/game\.(?:js|css)(?=")/g,asset=>{
+  const digest=createHash('sha256').update(readFileSync(resolve(dir,asset))).digest('hex').slice(0,16)
+  return asset+'?v='+digest
+ })
+ assert.equal(entry.match(/assets\/game\.(?:js|css)\?v=[0-9a-f]{16}/g)?.length,2)
+ writeFileSync(html,entry)
+ let samples=0,maxAngle=0
+ for(const [k,record] of Object.entries(models)){
+  const {binary,poses,worst}=hostedModel(k,record.path)
+  samples+=poses;maxAngle=Math.max(maxAngle,worst)
+  record.path=record.path.replace(/\.js$/,'.bin');record.bytes=binary.length
+  writeFileSync(resolve(dir,record.path),binary)
+ }
+ writeFileSync(resolve(dir,'assets/manifest.json'),JSON.stringify(models))
+ const ok=staticFiles(dir)
+ const list=readdirSync(dir,{recursive:true,withFileTypes:true}).filter(v=>v.isFile())
+ assert.equal(list.length,ok.size)
+ const bytes=[...ok].reduce((n,file)=>n+statSync(resolve(dir,file)).size,0)
+ const initial=[25,4,7,1,19,16,133].reduce((n,id)=>n+models[id].bytes,0)
+ console.log({files:ok.size,models:Object.keys(models).length,bytes,initial,samples,maxAngle})
+}
+

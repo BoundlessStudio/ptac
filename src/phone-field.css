@@ -1,0 +1,434 @@
+/* The phone layout is switched on by the battle camera. Desktop and
+   formation screens keep their existing anchors and keyboard shortcuts. */
+#field-controls{display:contents}
+.field-switches,.phone-tray-caption,.phone-tray-settings{display:none}
+.phone-field .beacon-pin.off-field:before{
+ width:9px;height:12px;top:-6px;transform:rotate(var(--angle)) translateX(var(--reach));
+ clip-path:polygon(0 0,100% 50%,0 100%);background:var(--pin)
+}
+body.phone-field{
+ --fl:max(6px,env(safe-area-inset-left,0px));
+ --fr:max(6px,env(safe-area-inset-right,0px));
+ --ft:max(6px,env(safe-area-inset-top,0px));
+ --fb:max(6px,env(safe-area-inset-bottom,0px));
+ --cw:calc(100vw - var(--fl) - var(--fr));
+ --ch:calc(100dvh - var(--ft) - var(--fb));
+ --sidew:clamp(240px,32vw,302px);
+ --rowh:54px;
+ --pbg:linear-gradient(145deg,rgba(15,41,62,.96),rgba(8,26,43,.93));
+ --rim:1px solid rgba(241,211,145,.62);
+ --drops:0 3px 9px #031c3355;
+ --face:clamp(30px,8vw,36px);
+ --quick:clamp(36px,9.5vw,42px);
+ --titlew:clamp(145px,24vw,222px)
+}
+.phone-field #hud :is(.hud-top,.mission-block,.tools,.order,.order-strip,.hud-foot,.vitals,.party-strip,.commands,.dock,.end-panel,.camera-tools,.side-tools,.lesson-tools,.lesson-tiles,.lesson-name,.intro-ribbon){
+ inset:auto!important;transform:none!important;translate:none!important;margin:0!important;min-width:0!important;
+ min-height:0!important;max-width:none!important;max-height:none!important;animation:none!important;
+ width:auto;height:auto;position:relative!important
+}
+.phone-field #hud :is(.hud-top,.hud-foot,.intro-ribbon){
+ width:auto!important;display:flex!important;position:fixed!important;gap:5px!important;
+ padding:0!important;left:var(--fl)!important;right:var(--fr)!important;align-items:center!important;pointer-events:none
+}
+.phone-field #hud :is(.hud-top,.intro-ribbon){top:var(--ft)!important;height:46px!important;z-index:21}
+.phone-field #hud :is(.tools,.lesson-tools){
+ display:flex!important;flex:none;align-items:center;gap:3px!important;justify-content:end;
+ background:none!important;box-shadow:none!important;border:0!important;padding:0!important
+}
+.phone-field #hud .field-switches{display:contents}
+.phone-field #hud :is(.tools,.lesson-tools) :is(.ib,.weather,.menu-toggle){
+ display:inline-flex!important;align-items:center;justify-content:center;flex:none;
+ width:var(--quick)!important;height:var(--quick)!important;min-width:0!important;
+ padding:0!important;border:var(--rim)!important;border-radius:50%!important;box-shadow:var(--drops)!important;
+ background:var(--pbg)!important;color:#ffeac1
+}
+.phone-field #hud :is(.tools,.lesson-tools) :is(.weather span,.menu-toggle span,[data-act=audio],[data-act=settings]),
+.phone-field #hud .field-switches :is([aria-pressed=false],[aria-expanded=false]) svg:nth-child(2),
+.phone-field #hud .field-switches :is([aria-pressed=true],[aria-expanded=true]) svg:first-child{display:none!important}
+.phone-field #hud .field-switches :is([aria-pressed=true],[aria-expanded=true]){background:#12495a!important;border-color:#76f9e5!important;color:#aafff1}
+.phone-field #hud :is(.tools,.lesson-tools) svg{width:19px!important;height:19px!important}
+.phone-field #hud .mission-block{
+ display:flex!important;flex-flow:column;flex:1;justify-content:center;align-items:stretch;gap:0!important;
+ height:46px!important;border-radius:13px;border:var(--rim);background:var(--pbg);
+ box-shadow:var(--drops);padding:2px 8px 3px;position:relative!important
+}
+.phone-field #hud .mission-block :is(.mission-title,.obj){
+ display:flex!important;flex:none!important;background:none!important;border:none!important;box-shadow:none!important;
+ width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;padding:0!important;
+ margin:0!important;gap:4px!important;align-items:center;justify-content:start!important;
+ overflow:hidden;white-space:nowrap;line-height:1.15!important
+}
+.phone-field #hud .mission-block .mission-title{height:21px!important}
+.phone-field #hud .mission-block .obj{height:17px!important;font-size:11.5px!important;color:#d7e8f3}
+.phone-field #hud .mission-block .obj em{font-size:11px;flex:none}
+/* The traveler and beacon already show HP. Keep its protection legible
+   even when the adjacent camera and menu controls limit this label. */
+.phone-field #hud .mission-block .obj:is(.escort-goal,:has(.guard-rounds)){container-type:inline-size}
+@container (width < 210px){
+ .phone-field #hud .mission-block .obj:is(.escort-goal,:has(.guard-rounds)) em{display:none!important}
+}
+@container (width < 158px){
+ .phone-field #hud .mission-block .obj .guard-rounds{display:none}
+}
+.phone-field #hud .mission-block :is(.mission-info,.obj span:nth-child(2),.mission-info b){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone-field #hud .mission-block .mission-info b{font-size:15px!important;line-height:19px;letter-spacing:0;max-width:100%}
+.phone-field #hud .mission-block .long-goal{display:none}
+.phone-field #hud .mission-block .eyebrow,.phone-field #hud .mission-block .banner-icon{display:none!important}
+.phone-field #hud .mission-block .obj-dot{width:6px;height:6px;flex:none}
+.phone-field #hud .mission-block .field-order{
+ position:absolute;top:50px;left:0;max-width:var(--cw);margin:0
+}
+.phone-field #hud .order{container:initiative / inline-size}
+.phone-field #hud .order,.phone-field #hud .order .order-strip{
+ display:flex!important;align-items:center;flex-direction:row!important;justify-content:center;
+ gap:4px!important;height:auto!important;padding:0!important
+}
+.phone-field #hud .order{
+ position:absolute!important;top:51px!important;left:0!important;right:0!important;pointer-events:none
+}
+.phone-field #hud .order .order-strip{
+ flex:none;gap:2px!important;background:linear-gradient(135deg,#102a3fe6,#091d31d9)!important;
+ border:1px solid #ffdf9c69!important;border-radius:30px;padding:2px 3px!important;box-shadow:var(--drops)
+}
+.phone-field #hud .order .order-face{
+ --diam:var(--face);width:var(--face)!important;height:var(--face)!important;
+ min-width:0!important;flex:none;transform:none!important;margin:0!important;pointer-events:auto
+}
+.phone-field #hud .order .order-face .side-mark{width:8px;height:8px;bottom:0;right:0}
+.phone-field #hud .order .order-face.companion .side-mark{width:15px;height:15px;right:-2px;bottom:-2px}
+.phone-field #hud .order .order-face .now{display:none}
+.phone-field #hud .order .order-face.impact-token b{font-size:10px}
+.phone-field #hud .order .turn-label{
+ display:flex!important;position:relative!important;inset:auto!important;transform:none!important;
+ flex:none;gap:1px!important;align-items:center;justify-content:center;pointer-events:auto;margin:0!important;
+ background:var(--pbg);border:var(--rim);box-shadow:var(--drops);border-radius:20px;
+ height:calc(var(--face) + 5px)!important;padding:0 7px!important;font-size:0!important;line-height:1
+}
+.phone-field #hud .order .turn-label span{display:none}
+.phone-field #hud .order .turn-label:before{content:"Order";font-weight:700;font-size:11.5px}
+.phone-field #hud .order .turn-label.incoming:before{content:""}
+.phone-field #hud .order .turn-label.incoming{color:#fff4b4}
+.phone-field #hud .order .turn-label.relay-ready:before{display:none}
+.phone-field #hud #field-controls{display:none}
+.phone-field #hud:has(.field-tools-toggle[aria-expanded=true]) #field-controls{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+ position:fixed;top:calc(var(--ft) + 48px);right:var(--fr);width:min(302px,var(--cw));
+ max-height:calc(var(--ch) - 50px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;
+ padding:12px;background:var(--pbg);border:var(--rim);border-radius:16px;box-shadow:0 6px 24px #03132288;
+ z-index:40
+}
+.phone-field #hud #field-controls .phone-tray-caption{display:flex;flex-direction:column;gap:2px}
+.phone-field #hud #field-controls .phone-tray-caption b{font:700 17px Georgia,serif;color:#ffde98}
+.phone-field #hud #field-controls .phone-tray-caption small{font-size:12px;color:#d0e2f2}
+.phone-field #hud #field-controls :is(.phone-tray-settings,.camera-tools,.cam-group,.side-tools){
+ display:flex!important;align-items:center;flex-flow:row nowrap!important;gap:3px!important;
+ padding:0!important;background:none!important;border:0!important;box-shadow:none!important
+}
+.phone-field #hud #field-controls .camera-tools{width:100%!important;justify-content:space-between}
+.phone-field #hud #field-controls .phone-tray-settings{margin-left:auto}
+.phone-field #hud #field-controls .ib{
+ display:flex!important;align-items:center;justify-content:center;width:41px!important;height:41px!important;min-width:0;
+ border-radius:12px!important;background:#2c4860;border:1px solid #91c3cc61;padding:0!important;color:#fff4d2
+}
+.phone-field #hud #field-controls .ib.lit{background:#237374}
+.phone-field #hud #field-controls .reach-toggle span{display:none}
+.phone-field #hud .hud-foot{
+ bottom:var(--fb)!important;height:auto!important;flex-flow:row wrap!important;
+ justify-content:space-between!important;align-items:stretch!important;z-index:16
+}
+.phone-field #hud .vitals{display:flex!important;align-items:center;flex:1;gap:4px!important}
+.phone-field #hud .vitals .unit-card{
+ display:flex!important;align-items:center;justify-content:flex-start;
+ flex:1;gap:6px!important;height:60px!important;min-height:0!important;padding:4px 7px!important;border:var(--rim);border-radius:14px;
+ min-width:0!important;width:auto!important;max-width:none!important;background:var(--pbg);box-shadow:var(--drops)
+}
+.phone-field #hud .vitals .unit-card:after,.phone-field #hud .order-strip:before{display:none}
+.phone-field #hud .vitals .unit-card .portrait-btn{flex:none;border:none;padding:0;display:block!important}
+.phone-field #hud .vitals :is(.portrait-btn,.portrait,.portrait>img,.portrait>.face){width:42px!important;height:42px!important}
+.phone-field #hud .vitals .type-dot{width:18px!important;height:18px!important;right:-3px;bottom:-3px}
+.phone-field #hud .vitals .type-dot svg{width:13px;height:13px}
+.phone-field #hud .vitals .card-text{flex:1;min-width:0!important;width:auto!important;max-width:none;gap:0;margin:0}
+.phone-field #hud .vitals .classrow{display:none!important}
+.phone-field #hud .vitals .namebar{display:flex;gap:3px;align-items:center;justify-content:space-between;margin:0;height:18px;line-height:18px}
+.phone-field #hud .vitals .namebar b{font-size:14px!important;max-width:none;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.phone-field #hud .vitals .namebar span{flex:none;font-size:10.5px!important;white-space:nowrap}
+.phone-field #hud .vitals .meter{
+ display:grid!important;grid-template-columns:16px 1fr auto!important;align-items:center;gap:3px!important;
+ height:15px!important;font-size:10px!important;margin:0!important;line-height:1!important
+}
+.phone-field #hud .vitals .meter .bar{height:6px!important;min-width:0}
+.phone-field #hud .vitals .meter strong{font-size:11.5px!important;min-width:0;white-space:nowrap}
+.phone-field #hud .vitals .meter small{font-size:10px!important}
+.phone-field #hud .vitals .party-strip{
+ display:grid!important;flex:none;order:2;grid-template-columns:repeat(2,17px);
+ align-content:center;justify-content:center;gap:1px!important;
+ height:56px!important;padding:2px 4px!important;background:var(--pbg);border:var(--rim);border-radius:13px;
+ box-shadow:var(--drops)
+}
+.phone-field #hud .vitals .party-strip:has(>span:nth-child(5)){grid-template-columns:repeat(3,16px)}
+.phone-field #hud .vitals .party-strip>svg{display:none!important}
+.phone-field #hud .vitals .party-strip>span,.phone-field #hud .vitals .party-strip .ball-art{width:16px!important;height:16px!important;margin:0}
+.phone-field #hud .commands{display:flex!important;flex:0 0 100%;order:3;justify-content:center;align-items:center}
+.phone-field #hud .commands .dock{
+ display:flex!important;gap:3px!important;align-items:stretch;justify-content:stretch;
+ width:100%!important;height:var(--rowh)!important;background:none!important;
+ border:none!important;box-shadow:none!important;padding:0!important
+}
+.phone-field #hud .dock .command{
+ display:flex!important;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;
+ width:auto!important;min-width:0!important;height:100%!important;padding:2px 0!important;
+ gap:3px!important;border-radius:12px!important;box-shadow:var(--drops);font-size:clamp(11px,3vw,13px)!important;
+ line-height:1.1;margin:0!important;white-space:nowrap;translate:none
+}
+.phone-field #hud .dock .command>svg{width:22px!important;height:22px!important}
+.phone-field #hud .dock .command>.keyhint,.phone-field #hud .dock .command>.ball-count{display:none!important}
+.phone-field #hud .end-panel{display:flex!important;flex-direction:column!important;gap:2px!important;justify-content:center}
+.phone-field #hud .end-panel .tile-info{
+ display:flex!important;flex-flow:row nowrap;justify-content:center;align-items:center;white-space:nowrap;
+ font-size:10.5px!important;gap:5px!important;min-height:0;height:18px!important;line-height:1;padding:1px 4px!important;
+ border-radius:10px;background:#0d263dd9;margin:0;max-width:130px;overflow:hidden
+}
+.phone-field #hud .tile-info svg{width:11px;height:11px}
+.phone-field #hud .end-buttons{display:flex!important;justify-content:space-between;gap:3px!important;width:100%}
+.phone-field #hud .end-buttons :is(.end-turn,.auto-button){
+ display:flex!important;align-items:center;justify-content:center;gap:3px;
+ width:auto!important;padding:0 8px!important;min-width:0!important;height:40px!important;min-height:0;
+ font-size:12px!important;line-height:1;white-space:nowrap;border-radius:12px
+}
+.phone-field #hud .end-buttons .end-turn{flex:1}
+.phone-field #hud .end-buttons .end-turn svg{width:15px;height:15px}
+.phone-field #hud .end-buttons .auto-button{width:38px!important}
+.phone-field #hud .commands .acting{
+ display:flex;align-items:center;justify-content:center;padding:7px 12px!important;gap:5px;
+ height:auto!important;min-height:0;font-size:13px!important;width:auto!important;
+ max-width:100%;border-radius:13px;text-align:center
+}
+/* Context panels replace the bottom bar. A real tap target remains for
+   undo once the player has moved. Aim keeps the confirmation out of scroll. */
+.phone-field:has(#hud .palette,#float .aim-panel) #hud .hud-foot :is(.dock,.vitals,.end-panel,.field-welcome),
+.phone-field:has(#float .aim-panel) #hud .mission-block .lesson{display:none!important}
+.phone-field #hud .commands:has(.palette){position:static!important}
+.phone-field #hud .palette,.phone-field #float .aim-panel,.phone-field #hud .lesson{
+ display:flex!important;flex-direction:column;position:fixed!important;inset:auto var(--fr) var(--fb) var(--fl)!important;
+ transform:none!important;translate:none!important;animation:none!important;pointer-events:auto;
+ margin:0!important;width:auto!important;min-width:0!important;min-height:0!important;
+ height:auto!important;max-width:none!important;max-height:min(46dvh,360px)!important;
+ padding:7px!important;border-radius:16px;gap:4px!important;overscroll-behavior:contain;
+ border:var(--rim);background:var(--pbg);box-shadow:var(--drops);z-index:15
+}
+.phone-field #hud .palette{overflow:auto;touch-action:pan-y}
+.phone-field #hud .palette .panel-head,.phone-field #float .aim-panel .panel-head{
+ display:flex;flex:none;align-items:center;gap:5px!important;margin:0!important;padding:0 1px 4px 4px!important;
+ height:auto!important;min-height:38px!important
+}
+.phone-field #hud .palette .panel-head{position:sticky;top:-7px;background:#10293e;z-index:4}
+.phone-field :is(#hud .palette,#float .aim-panel) .panel-head strong{font-size:15px!important}
+.phone-field :is(#hud .palette,#float .aim-panel) .panel-head .ib{
+ display:inline-flex;align-items:center;justify-content:center;
+ width:35px!important;height:35px!important;flex:none;padding:0!important
+}
+.phone-field #hud .palette .panel-head .command{
+ flex:none;min-width:0;width:36px!important;height:36px!important;background:#2b4b60;
+ border:1px solid #e5ca905e;color:#ffd890;border-radius:50%;padding:0;display:grid;place-items:center
+}
+.phone-field #hud .palette .panel-head .command svg{width:18px;height:18px}
+.phone-field #hud .palette .panel-head .command span{display:none}
+.phone-field #hud .palette .skill-choice{display:flex;gap:0;align-items:stretch;flex:none;border-radius:10px}
+.phone-field #hud .palette .read-match{min-width:0;flex:1;gap:3px}
+.phone-field #hud .palette .read-match>div:first-child{min-width:0;flex:1}
+.phone-field #hud .palette .read-match strong{font-size:14px!important;line-height:1.15;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.phone-field #hud .palette .read-match small{font-size:11px;line-height:1.1}
+.phone-field #hud .palette .read-picks{max-width:45%;display:flex;gap:3px;flex:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.phone-field #hud .palette .read-foe{flex:none;display:grid;place-items:center;width:35px;height:35px;box-shadow:none}
+.phone-field #hud .palette .read-foe .face{width:29px;height:29px}
+.phone-field #hud .palette .skill-info{display:flex;flex:none;align-items:center;justify-content:center;align-self:stretch;width:36px!important;height:auto!important;padding:0!important}
+.phone-field #hud .palette .move-row{
+ flex:none;display:flex!important;gap:5px!important;align-items:center;
+ margin:0!important;padding:5px!important;height:auto!important;min-height:47px!important;
+ width:auto!important;min-width:0!important;font-size:12px
+}
+.phone-field #hud .palette .skill-choice .move-row{flex:1}
+.phone-field #hud .palette .move-row .move-ico{flex:none;width:28px!important;height:28px!important}
+.phone-field #hud .palette .move-text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;line-height:1.1}
+.phone-field #hud .palette .move-text>span:first-child{gap:4px}
+.phone-field #hud .palette .move-text b{font-size:14px!important;line-height:1.1}
+.phone-field #hud .palette .move-text small{display:block;font-size:11px!important;margin:0;line-height:1.15}
+.phone-field #hud .palette .move-text>small:not(.follow-row){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone-field #hud .palette .read-line{display:flex;align-items:center;gap:3px 5px;font-size:11.5px!important;line-height:1.1;margin:0!important}
+.phone-field #hud .palette .read-line :is(b,em){font-size:11.5px!important}
+.phone-field #hud .palette .uses{flex:none;min-width:0;font-size:11px!important}
+.phone-field #float .aim-panel{overflow:hidden;max-height:min(40dvh,320px)!important}
+.phone-field #float .aim-panel .tactics-scroll{max-height:none!important;min-height:0;flex:1 1 auto;overflow:auto;padding:0 3px;touch-action:pan-y}
+.phone-field #float .aim-panel .aim-sub{font-size:12px;line-height:1.25;margin:3px 0}
+.phone-field #float .aim-panel .confirm{flex:none;margin:0!important;height:42px!important;min-height:0!important;padding:0 10px!important;font-size:14px!important}
+.phone-field #float .aim-panel.aiming-ball{max-height:min(49dvh,365px)!important}
+.phone-field #float .aim-panel .throw-options{flex:none}
+.phone-field #hud :is(.field-welcome,#stepout .step-report){
+ position:absolute!important;inset:auto 0 calc(100% + 5px) 0!important;
+ transform:none!important;translate:var(--free-spot,none)!important;animation:none!important;margin:0 auto!important;
+ width:auto!important;min-width:0!important;max-width:410px!important;height:auto!important;z-index:10
+}
+.phone-field #hud .field-welcome,.phone-field #hud #stepout .step-report{
+ width:100%;padding:6px 9px!important;border-radius:13px!important;background:var(--pbg);box-shadow:var(--drops);
+ gap:4px;max-width:100%;line-height:1.15
+}
+.phone-field #hud .field-welcome b{font-size:13px}
+.phone-field #hud .field-welcome p{font-size:12px!important;line-height:1.2;margin:2px 0 0}
+.phone-field #hud .field-welcome button{flex:none;width:36px!important;height:36px!important}
+.phone-field #hud .field-welcome .hold-step{display:inline}
+.phone-field #hud .field-welcome .point-step{display:none}
+.phone-field #hud .hud-foot:has(#stepout .step-report) .field-welcome{display:flex;visibility:hidden!important}
+.phone-field #hud .intro-ribbon{justify-content:space-between}
+.phone-field #hud .lesson-name{display:flex;align-items:center;gap:5px;padding:4px 8px!important;background:var(--pbg)}
+.phone-field #hud .lesson-name small{font-size:10px;letter-spacing:.04em}
+.phone-field #hud .lesson-name h2{font-size:16px;line-height:1.1}
+.phone-field #hud .lesson-tiles{display:flex;align-items:center;gap:3px}
+.phone-field #hud .lesson-tile{width:30px!important;height:30px!important}
+.phone-field #hud .lesson{padding:10px!important}
+.phone-field #hud .lesson h3{font-size:17px!important;line-height:1.1;margin:0 0 4px}
+.phone-field #hud .lesson p{font-size:13px!important;line-height:1.3;margin:0}
+.phone-field #hud .lesson .lesson-actions{display:flex!important;align-items:center;justify-content:space-between;gap:4px;margin-top:3px}
+.phone-field #hud .lesson .lesson-actions button{min-height:40px!important;height:auto;padding:5px 10px!important;margin:0!important;font-size:13px!important}
+.phone-field #hud .lesson .lesson-actions button.gold{flex:1}
+.phone-field #hud .lesson-guide>img,.phone-field #hud .lesson-guide>.person{display:none!important}
+.phone-field #hud .mission-block .lesson{bottom:calc(var(--fb) + var(--rowh) + 70px)!important}
+@media(orientation:portrait){
+ .phone-field #hud .lesson-tiles{position:absolute!important;top:51px!important;left:50%!important;transform:translateX(-50%)!important}
+ .phone-field #hud .mission-block:has(.field-order)~.order{top:84px!important}
+ /* Keep the first wild call in the free half of the Run row. */
+ body.phone-field:has(.hud-top .escape-wild) #toast.battle-cue{
+  top:calc(var(--ft) + 50px);right:var(--fr);max-width:calc(var(--cw) - 82px);
+  font-size:12px;line-height:17px;padding:5px 8px;white-space:nowrap
+ }
+ .phone-field #hud .mission-block .field-order{max-width:var(--cw);top:49px;height:30px!important}
+}
+@media(max-width:369px) and (orientation:portrait){
+ body.phone-field{--face:29px;--rowh:50px}
+ .phone-field #hud .order .turn-label:before{display:none}
+ .phone-field #hud .order .turn-label{min-width:34px}
+ .phone-field #hud .end-buttons .end-turn svg{display:none}
+ .phone-field #hud .end-panel .tile-info{max-width:103px}
+ .phone-field #hud .palette .read-match .read-prefix{display:none}
+ .phone-field #hud .end-buttons :is(.auto-button,.end-turn){padding:0 5px!important}
+ .phone-field #hud .vitals .unit-card{padding:4px!important}
+ .phone-field #hud .vitals :is(.portrait-btn,.portrait,.portrait>img,.portrait>.face){width:36px!important;height:36px!important}
+}
+@media(orientation:landscape){
+ body.phone-field{--face:clamp(30px,4vw,36px);--quick:38px;--rowh:56px}
+ .phone-field #hud .mission-block{flex:0 0 var(--titlew)}
+ .phone-field #hud .mission-block .field-order{top:49px;max-width:40vw;height:31px!important}
+ .phone-field #hud .order{position:relative!important;inset:auto!important;min-width:0;flex:1}
+ .phone-field #hud .hud-foot{flex-flow:row nowrap!important;height:var(--rowh)!important;gap:5px}
+ .phone-field #hud .vitals{flex:0 0 clamp(188px,29vw,276px)}
+ .phone-field #hud .vitals .unit-card{height:var(--rowh)!important;padding:3px 5px!important;gap:5px!important}
+ .phone-field #hud .vitals :is(.portrait-btn,.portrait,.portrait>img,.portrait>.face){width:38px!important;height:38px!important}
+ .phone-field #hud .commands{order:0;flex:1}
+ .phone-field #hud .end-panel{flex:none}
+ .phone-field #hud .end-panel .tile-info{height:15px!important}
+ .phone-field #hud .end-buttons :is(.auto-button,.end-turn){height:39px!important;padding:0 6px!important}
+ .phone-field #hud .dock .command{font-size:12px!important}
+ .phone-field #hud #stepout .step-report{max-width:clamp(270px,47vw,390px)!important}
+ .phone-field #hud .field-welcome{max-width:clamp(280px,49vw,410px)!important;min-height:0}
+ .phone-field #hud .palette,.phone-field #float .aim-panel,.phone-field #float .aim-panel.aiming-ball,.phone-field #hud .lesson,.phone-field #hud .mission-block .lesson{
+  inset:var(--ft) auto auto var(--fl)!important;
+  max-height:var(--ch)!important;width:var(--sidew)!important;max-width:var(--sidew)!important
+ }
+ .phone-field:has(#float .aim-panel,#hud .palette,#hud .lesson) #hud :is(.hud-top,.intro-ribbon){left:calc(var(--fl) + var(--sidew) + 4px)!important}
+ .phone-field:has(#float .aim-panel,#hud .palette) #hud .mission-block,
+ .phone-field #hud .mission-block:has(.lesson) :is(.mission-title,.field-order),
+ .phone-field #hud:has(.lesson) .hud-foot :is(.vitals,.dock,.end-panel){display:none!important}
+ .phone-field #hud .mission-block:has(.lesson){display:contents!important}
+ .phone-field #hud .lesson-actions{flex-direction:column}
+ .phone-field #hud .lesson-actions button{width:100%}
+ .phone-field #hud .palette .move-text>span:first-child>small{display:none}
+ .phone-field #hud .palette .move-ico{width:24px!important;height:24px!important}
+ .phone-field #hud .palette .move-text>span:first-child b{font-size:13.5px!important}
+ .phone-field #hud .palette .read-match>div:first-child strong{display:block!important}
+ .phone-field #hud .palette .read-foe{width:31px;height:31px}
+ .phone-field #hud .palette .read-foe .face{width:25px;height:25px}
+ .phone-field #hud .palette .read-match strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .phone-field #hud .palette .read-match>div:first-child{overflow:hidden}
+ .phone-field #hud .palette .read-match strong{font-size:13px!important}
+ .phone-field #hud .palette .read-match .read-prefix{display:none}
+ .phone-field #hud .palette .read-match>div:first-child small{white-space:normal}
+ .phone-field #hud .palette .read-picks{max-width:100px}
+ .phone-field #hud .palette .panel-head:has(.command) .read-match{flex-flow:column;align-items:flex-start;gap:3px}
+ .phone-field #hud .palette .panel-head:has(.command) .read-match>div:first-child{display:flex;align-items:center;gap:4px;flex:0 0 auto;max-width:100%}
+ .phone-field #hud .palette .panel-head:has(.command) .read-match small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .phone-field #hud .palette .move-row{gap:4px!important;padding:4px!important}
+}
+@media(max-width:800px) and (orientation:landscape){
+ .phone-field #hud .order .turn-label:before,.phone-field #hud .end-buttons .end-turn svg{display:none}
+ .phone-field #hud .order .turn-label{min-width:34px}
+ .phone-field #hud .dock .command{font-size:11.5px!important}
+ .phone-field:has(#float .aim-panel,#hud .palette,#hud .lesson) #hud .order .order-face:nth-child(n+7):not(.impact-token){display:none}
+ .phone-field #hud .lesson-tiles{display:none}
+}
+@media(max-width:705px) and (orientation:landscape){
+ body.phone-field{--quick:35px;--face:29px}
+ .phone-field #hud .order .order-face:nth-child(n+6):not(.impact-token){display:none}
+ .phone-field:has(#float .aim-panel,#hud .palette,#hud .lesson) #hud .order .order-face:nth-child(n+4):not(.impact-token){display:none}
+ .phone-field #hud .vitals{flex:0 0 173px}
+ .phone-field #hud .vitals .party-strip{grid-template-columns:repeat(2,13px)!important;padding:2px 3px!important}
+ .phone-field #hud .vitals .party-strip>span,.phone-field #hud .vitals .party-strip .ball-art{width:13px!important;height:13px!important}
+ .phone-field #hud .vitals :is(.portrait-btn,.portrait,.portrait>img,.portrait>.face){width:33px!important;height:33px!important}
+ .phone-field #hud .vitals .meter small{display:none}
+ .phone-field #hud .vitals .unit-card{padding-inline:4px!important}
+ .phone-field #hud .end-panel .tile-info span+span{padding-left:3px!important}
+ .phone-field #hud .vitals .namebar b{font-size:12px!important}
+ .phone-field #hud .end-buttons :is(.auto-button,.end-turn){padding:0 4px!important}
+ .phone-field #hud .end-panel .tile-info{max-width:96px}
+ .phone-field #hud .dock .command{font-size:11px!important}
+}
+@media (max-height:710px) and (orientation:portrait),(max-height:365px) and (orientation:landscape){
+ .phone-field #hud .palette.skills .move-text>small:not(.follow-row){display:none}
+ .phone-field #hud .palette .move-row{padding-block:2px!important;min-height:43px!important}
+ .phone-field #hud .palette .read-line .best-hit{font-size:0!important;padding:1px 2px}
+ .phone-field #hud .palette .read-line .best-hit svg{display:inline}
+ .phone-field #hud .palette .skill-choice{min-height:45px}
+ .phone-field #hud .palette .read-line .best-hit{margin-left:0}
+ .phone-field #hud .palette.skills{gap:2px!important}
+}
+@media (max-height:550px) and (orientation:portrait){
+ .phone-field #hud .palette.skills{max-height:51dvh!important;padding:5px!important}
+ .phone-field #hud .palette .skill-choice{min-height:43px}
+ .phone-field #hud .palette .move-row{min-height:41px!important}
+ .phone-field #hud .palette .panel-head{min-height:34px!important;padding:0!important}
+}
+/* The available space can change without a media query, e.g. for a sensor
+   notch, the browser toolbar or the contextual panel. Keep the Order button
+   usable even when only the next few turns fit. */
+@container initiative (max-width:365px){
+ .phone-field #hud .order .turn-label:before{display:none}
+ .phone-field #hud .order .turn-label{min-width:34px}
+ .phone-field #hud .order .order-strip{max-width:calc(100% - 45px)!important;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+ .phone-field #hud .order .order-face{--face:clamp(29px,calc((100cqw - 72px)/8),36px)}
+}
+@container initiative (max-width:290px){
+ .phone-field #hud .order .order-face:nth-child(n+7):not(.impact-token){display:none}
+}
+@container initiative (max-width:244px){
+ .phone-field #hud .order .order-face:nth-child(n+5):not(.impact-token){display:none}
+}
+@container initiative (max-width:188px){
+ .phone-field #hud .order .order-face:nth-child(n+4):not(.impact-token){display:none}
+}
+@container initiative (max-width:145px){
+ .phone-field #hud .order .order-strip{display:none!important}
+ .phone-field #hud .order .turn-label:before{display:block}
+}
+@media(max-width:560px) and (orientation:landscape){
+ body.phone-field{--titlew:128px;--sidew:223px;--quick:33px}
+ .phone-field #hud .vitals{flex:0 0 147px}
+ .phone-field #hud .vitals .namebar span,.phone-field #hud .end-buttons .end-turn span,.phone-field #hud .end-panel .tile-info{display:none!important}
+ .phone-field #hud .end-buttons .end-turn svg{display:block!important}
+ .phone-field #hud .end-buttons :is(.end-turn,.auto-button){width:34px!important;height:46px!important}
+ .phone-field #hud .dock .command{font-size:10px!important}
+ .phone-field #hud .palette .read-match strong{font-size:12px!important}
+ .phone-field #hud .palette .read-picks{max-width:99px!important}
+ .phone-field #hud .mission-block .mission-info b{font-size:13px!important}
+ .phone-field #hud .palette .move-row .move-ico{width:22px!important;height:22px!important}
+ .phone-field #hud .palette .move-text>span:first-child b{font-size:12.5px!important}
+ .phone-field #hud .lesson-name>svg{display:none}
+}

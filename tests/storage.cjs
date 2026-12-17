@@ -1,0 +1,42 @@
+require('./launch.cjs')(async({cmd,page,ready,wait,cell,assert})=>{
+ const fs=require('node:fs')
+ const backup=async button=>{
+  const d=page.waitForEvent('download');await cmd(button)
+  const dest='.work/'+button.replace(':','-')+'.json'
+  await (await d).saveAs(dest)
+  return fs.readFileSync(dest,'utf8')
+ }
+ await page.evaluate(()=>{
+  localStorage.setItem('pwt-story-v2-1','{"truncated":')
+  localStorage.setItem('pwt-options',JSON.stringify({music:"1000",speed:-90,keys:{move:"1",capture:"1"},sound:true,grid:{},quality:"Ultra"}))
+ })
+ await page.reload();await ready()
+ assert.deepEqual(await page.evaluate(()=>[game.slot,game.settings.speed,game.settings.quality,game.key('capture'),game.settings.music]),[2,1,'High','3',.36])
+ await cmd('menu');await cmd('saveMenu')
+ assert.equal(await backup('export:1'),'{"truncated":')
+ await cmd('copy:1');await wait(()=>game.page==='confirm')
+ await cmd('back')
+ await page.evaluate(()=>{
+  for(const key of [1,2,3])localStorage.setItem('pwt-story-v2-'+key,'null')
+ })
+ await page.reload();await ready()
+ assert.equal(await page.evaluate(()=>game.autosave),false)
+ await cmd('menu');await cmd('saveMenu')
+ assert.equal(JSON.parse(await backup('exportCurrent')).c.box.length,4)
+ assert.equal(await page.evaluate(()=>localStorage.getItem('pwt-story-v2-2')),'null')
+ await cmd('saveNow');await cmd('enableSave')
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pwt-story-v2-2')).b.units[0].i),47)
+ await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('No access','SecurityError')}}))
+ await page.reload();await ready()
+ assert.equal(await page.evaluate(()=>game.storageWarning),true)
+ await cell(49);await wait(()=>game.mode==='skills')
+ await cmd('menu');await cmd('saveMenu')
+ assert.match(await page.locator('#modal').innerText(),/Temporary saves/)
+ const current=JSON.parse(await backup('export:1'))
+ assert.equal(current.b.units[0].i,49)
+ await cmd('copy:2');await cmd('newGame:3');await ready()
+ await cmd('menu');await cmd('saveMenu');await cmd('load:2');await ready()
+ assert.deepEqual(await page.evaluate(()=>[game.slot,game.b.units[0].i]),[2,49])
+ console.log('Damaged saves preserved, settings repaired and export works without any storage access.')
+})
+

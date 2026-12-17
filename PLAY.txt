@@ -1,0 +1,420 @@
+POKÉMON TACTICS
+Legends of the Wild
+
+Open index.html in Chrome or Edge. If you received a ZIP, extract the whole
+folder first. Keep the assets folder beside index.html. You can play offline.
+The game requires WebGL 2. Turn on hardware acceleration in your browser if
+the field does not appear. Settings has a Low graphics option.
+
+MUSIC
+
+The speaker on the main menu switches game audio on and off.
+Route 209 - Daylight plays through the introduction and River lesson.
+
+In Settings you can adjust four independent volumes.
+  Music       The background score, battle themes and victory music
+  Effects     Skills, footsteps, ambience, Poké Balls and the short
+              catch, healing and evolution tunes
+  Pokémon     Automatic cries and the cries you play yourself
+  Interface   Menus, buttons and target selection
+
+Pokémon and Interface start at your previous Effects volume. Adjusting
+one leaves the other sliders unchanged.
+
+To listen without starting a game, choose the music note beside the
+speaker. Press Play or select a title. Try the Day button for Route 209 -
+After Dark or the night version of any of the eight regional themes.
+The Music room has a separate preview volume. Closing it restores your
+game sound settings.
+
+Tap a portrait in Inspect or the speaker in Party or the Pokédex to
+preview a Pokémon's cry. This plays one sound at your Pokémon volume
+and leaves the rest of the game muted if you had sound off. In Settings,
+switch Auto cries off to hear Pokémon only when you request a cry.
+The wild Pokémon you see at the start of an expedition calls once.
+A Shiny takes priority, followed by a Pokémon you are tracking.
+
+BEGIN A JOURNEY
+
+Choose New game. Pick Pikachu, Bulbasaur, Charmander or Squirtle to lead
+your party with extra Friendship. All four will join you. Enter your name
+if you like, then choose Start journey. The four scenes explain how the
+river changed. Use Next, the arrow keys or the diamonds to change scenes.
+Pause stops the story clock. Reduce motion starts the story paused.
+Skip story takes you directly to the River lesson.
+
+Tamsin lends you her team for five turns. Choose Preview to see the affected
+tiles, then Confirm to use the move. Enter also previews and confirms.
+After the last move, choose Begin Chapter 1 to lead your own team. Skip
+lesson also takes you to Chapter 1. Practice costs no items or experience.
+
+Continue restores your last save, even partway through the River lesson.
+Choose Save files for another slot, a backup or an import. New game takes
+an empty slot first. Menu → Main menu saves your progress and returns to
+the title screen.
+
+CHAPTER 1 AT SUNBROOK BRIDGE
+
+Each Pokémon occupies one tile, even if its wings or tail reach farther.
+Tap the center of its ring or its HP bar. If a larger Pokémon blocks your
+selection, the overlap fades. Change the camera angle to check the view.
+
+Point at a blue tile or hold it on a touchscreen. Path cost shows how
+many of your movement points the entire walk uses. Tile cost is the cost
+of entering the last tile, already included in the path. Check the terrain
+and enemies that could hit you from where they stand. Lift your finger
+to keep the preview. Tap a tile to move there.
+
+In Moves, use the portraits to compare all four moves against a foe.
+Super effective means extra damage. Resisted means less damage. Immune
+means that hit has no effect. The suggested attack skips risky choices.
+Tap a foe on the board to compare moves and possible positions.
+
+Look for the outline around the affected tiles. Numbers by each Pokémon
+predict the HP change. A clock marks a later impact. Red shows friendly
+fire. Check your allies before choosing Confirm risk. The Stronger button
+opens another preview. Only Confirm commits the attack.
+On wild Pokémon, compare the best throw now with the chance after a hit.
+No EP or Poké Balls are spent until you confirm.
+Undo lets you change position until you act. The game asks before moving
+onto a tile that would knock you out. Guard halves attack damage. Its arrows
+follow your camera and show how facing affects the next incoming charge.
+Use Catch on wild opponents. The preview tells you whether a catch fills
+a party slot or goes to storage. Win to keep your new partners. On the
+victory screen, review the Pokédex, give a nickname or select a new move
+to compare it with any of your four. You can always equip it later.
+
+Choose Formation in the briefing or from Menu before the first move. Pick a
+partner, then tap a starting tile or a teammate to swap. Check which enemies
+can reach it. Battle commits your positions and facing. Type matchups in a
+briefing lets you compare attacks against each opponent and reorder your
+party. Check for immunity before choosing your leads.
+
+Choose Threats to inspect one enemy at a time. Crosses mark attacks from its
+current tile. Dashed borders show attacks that require movement. Check the
+forecast before attacking connected water. Electricity can hit allies too.
+
+SWITCH PARTNERS
+
+Bring up to six Pokémon. Two lead until mission level 12, then three can
+start. Put your leads first in Party. Choose Switch before walking, or Undo
+your walk. Tap the row of Poké Balls to check the whole party. Review a
+reserve's HP, energy, moves and type matchups before switching. Check how
+many opponents can act first and what any charged attacks would do.
+Confirm to end this turn. The new partner takes the same tile and waits 18
+ticks plus half its normal recovery to act. Switching consumes no Poké Ball.
+
+Switch checks the tile and any attacks due before your partner can act.
+A new arrival ignores ground hazards at the start of its very first turn.
+A returning partner can take damage there. Check the Turn start forecast
+before sending a partner back onto a scorched tile.
+
+Every move costs energy. A partner in its ball recovers 1 EP every 24 ticks.
+End Turn restores 2 EP on the field, or 1 EP beside an enemy with Pressure.
+When a partner faints, choose who comes out next. The clock pauses while
+you check the tile and any attacks on the way. A replacement waits half
+its normal recovery and pays no recall time. With only one choice, the
+partner enters automatically. Auto uses party order. Turn off Choose after
+fainting in Settings to use party order in manual battles too.
+If you choose Auto during a knockout, it takes over after the move.
+You can also choose Auto directly from the replacement screen.
+
+Open Bag, pick an item and choose a portrait. You can also open the row
+of Poké Balls and choose Medicine or Revive. If another teammate already
+took the spot, Revive restores half HP in the ball. Otherwise, aim at
+an open tile where a partner fainted. Using medicine ends your turn.
+
+PLAN A TURN
+
+Choose Moves, pick a move and choose Compare positions. Pick a target, then
+try a blue tile or a suggested position. Compare the damage, angle and how
+many opponents could hit you from where they stand. Walking does not spend
+the attack. Check your aim, change it or choose Undo before confirming.
+
+Open Turn order below the portraits or press O. It shows the next turns,
+incoming attacks and changing terrain. Select a counter to preview the
+move that can break a charge. When you need to move first, choose
+“Walk then…” to check a route. Walking and attacking are separate steps.
+Aim a charging move to see its tentative impact in Turn order before
+spending energy. The numbers assume everyone
+stays in place. Tap a Pokémon in Turn order to inspect its moves or open
+its Pokédex entry. Going back keeps your aim. Point at or tap an underlined
+term to read what it means. In Moves, tap a row to aim or its info button
+to check cost, timing, stats and definitions. You can read about moves
+even when you lack the energy to use them.
+
+Instant moves like Thunderbolt, Hydro Pump and Earthquake hit now.
+Charge marks the affected tiles until impact. Move out of danger, or
+interrupt the user before it attacks. Solar Beam hits at once in sunlight.
+Recharge moves like Hyper Beam, Blast Burn and Giga Impact hit now.
+The hourglass marks the user's next turn, which it will miss. Skip shows
+when it recharges and Act shows when it can act again. Switching another
+partner or using a Full Restore cannot shorten that wait.
+
+A gold warning names an opponent that could interrupt your charge with
+a move of its own. Turn order shows when it could do that. These are
+possible responses. A move already charging has its own countdown.
+
+Missing a turn to sleep or stun grants Alert. While Alert is up, a foe
+cannot put you to sleep or stun you again. Spore can still cost two turns.
+Taking damage wakes a sleeping Pokémon. Alert ends after you act.
+
+Watch for After Surf under the portraits. Open Turn order on Pikachu's
+turn to preview Thunderbolt through the water Blastoise just spread.
+Check who will be hit, then confirm or go back. Each Pokémon uses one
+of its four moves and pays its usual EP. Try Sunny Day before Solar Beam
+to skip the charge, or use Helping Hand to strengthen a partner's move.
+If a rival sets up an attack, check the warning in Turn order. Moving
+off the water or switching can change the targets.
+
+The move preview shows remaining EP and how many ticks pass before your
+next turn. A fast move can give you another turn before an attack lands.
+If an earlier attack could break your charge, read the warning before
+choosing Confirm risk. You can still change moves or walk out of danger.
+
+Green Guest and Escort tags mark allies who take their own turns. A Guest
+fights alongside you. An Escort follows the gold route. Stand beside an
+Escort to reduce damage from moves by 35%. A dashed shield link previews
+protection. The link turns solid once you move into place.
+
+In a beacon defense, stand on a shield next to the beacon. The −50% link
+shows who is protecting it. A hit that knocks out the defender still
+deals half damage to the beacon. Keep it standing for five full rounds.
+Turn order marks the deadline and moves that cannot land in time are
+unavailable. The walk preview warns you before you leave the beacon
+unguarded. Check a shared weakness in the briefing to try new leads.
+
+In a siege, tap the enemy beacon's HP marker or choose Compare moves.
+Check your partner's four moves against the barrier. Move first shows a
+route to a tile in range. Confirm the target and watch for friendly fire.
+Extra damage stops at the barrier. Breaking it changes the weather.
+Then hit the beacon. Push away or defeat a defender standing next to it
+to remove the damage reduction before your finishing move.
+
+In a rescue, end a turn on or beside the gold seal holding the Poké Ball.
+You can undo a walk before ending the turn. Bring the freed Pokémon to
+the blue flag. The escort guards until its first turn. Stand beside it to
+reduce damage from moves by 35%. Keep the gold dots on its route open.
+After the last enemy, choose Escort to gate to check the trip home.
+
+Small icons above a Pokémon show its current conditions. Inspect the
+Pokémon in Turn order to see every effect and how long it will last.
+In Battle party, point at a condition or tap it for its description.
+Higher Speed brings turns closer together. Steps determine how far you
+can walk. Changing Speed leaves queued attacks at their scheduled time.
+
+Physical moves use Attack against Defense. Special moves use Sp. Atk
+against Sp. Def. Try Tail Whip before a physical hit or Fake Tears
+before a special hit. Check the forecast for the changed stat and how
+long it lasts. Repeating a boost or drop refreshes its duration. Opposite
+changes cancel. Switching clears temporary stat changes.
+
+Each Pokémon gets four moves. In the Pokédex, use Stat changes to find
+setup moves or Coverage to find damaging non-Normal moves outside its
+types. In Party, open Moves to replace a slot for free. Moves unlocked
+by an earlier form are still available after evolution.
+
+Red chevrons mark the next enemy arrival. Occupy its entry or build a wall
+that will last through the round. Hold the flag without nearby enemies for
+three round ends to win Control. Use Hold positions or Escort to gate when
+the field is clear. Check the outcome before confirming.
+
+In stealth missions, crossing a watched tile raises an alarm even if the
+landing tile is safe. Your partner prefers an unseen route when one fits.
+Stun the sentry or block its view. Check the Switch preview to see whether
+a reserve can avoid detection. Three alarms end the mission.
+
+Win the battle and continue through the conversation to reach the world map.
+You can also leave through Menu → Back to world map and replay the encounter.
+At the Pokémon Centre, Heal Pokémon restores your party and PC for free
+without changing the time. Rest changes the time.
+Choose the bed marked End day on the map or a rest time at the Centre.
+Check the day, time and hours that will pass. Cancel has keyboard focus.
+Only confirming advances the clock. If you rest at 07:00 until 07:00,
+a full day will pass. Before 07:00 you can rest until the same morning.
+
+TRAIN AND EXPLORE
+
+Open your Trainer Card to see your first partner and badges, change your
+name or visit a Gym. A first victory in the last chapter records your team
+in the Hall of Fame. Their levels and moves stay as they were that day.
+
+In PC Storage, search by name, Pokédex number, ability, move or held item.
+Filter by type or mark a favorite with the star in a partner's summary.
+
+When a tree blocks your view, its stump and roots stay put. You still
+have to go around it. Rotate the camera to see the canopy again.
+
+Check Party > Moves for field skills. A partner that has learned Fly,
+Surf, Dig or Teleport can help with requests from any party position.
+That skill can stay out of the four battle slots. Partners in storage
+need to rejoin your party first. Fly also cuts travel to one hour.
+Climb needs a natural climber. Field skills leave movement on the
+battlefield unchanged.
+
+In the Pokédex, select All areas to check the eight regions and sanctuaries.
+Select a missing count to see only the Pokémon you still need there. The
+Missing here shortcut shows the local species you haven't registered.
+Party & PC shows current partners. A form stays registered after evolution.
+Select the count beneath the model to see your partners of that species.
+
+Open the Pokédex for base stats, move levels, abilities, matchups, habitats
+and evolution families. Party shows the stats of your individual partners.
+Physical moves pit Attack against Defense. Special moves use Special Attack
+and Special Defense. Status moves can change conditions on the field.
+
+In Party → Training, choose one boost at levels 4, 8, 12 and 16. Each type
+has its own column. Bulbasaur has Grass and Poison. Single-type Pokémon
+share a second column called Balance. Mix the columns or reset for free.
+Open Current moves to see which stats matter for your four equipped moves.
+Training changes stats. Leveling unlocks moves. You can change your four
+between battles without paying or forgetting the others.
+
+In a battle briefing, check Type matchups. If a partner already knows a
+useful move, open Move reminder to compare it with each of the four slots.
+Save party keeps your changes and the lead order. Cancel discards both.
+
+Watch the sky when you choose Solar Beam. In sunlight it fires immediately.
+Otherwise it lands 42 ticks later. A change in the weather leaves a charge
+already in the turn order at the same time.
+
+In the Bag, Use medicine to heal a partner. Give replaces its held item
+and returns the old one. Use a stone to preview compatible evolutions.
+You spend one stone only when you confirm the evolution.
+
+Buy Berries at the Poké Mart under Held items. In Bag, choose Give and
+select a partner. Each Berry takes one held item slot and works once.
+- Sitrus restores a quarter of max HP after a hit leaves half HP or less.
+  The holder must survive the hit.
+- Lum blocks the next harmful status, including sleep and poison.
+- Leppa gives back 3 EP when your partner spends its last EP on a move.
+
+Read the forecast to see which Pokémon will eat a Berry. The HP bar shows
+the result after healing. If a step triggers a Berry, Undo puts it back.
+Winning or using Run spends any Berries eaten. Defeat restores them.
+
+Use Gear & evolution to preview the stat and ability changes. You can use
+a stone from the bag or one already held. Training follows the new types.
+Keep all four equipped moves or choose which one to replace. You can also
+review a new training choice or evolution directly after a win.
+
+CATCH WILD POKÉMON
+
+Choose Catch and a wild Pokémon to compare the chances of your Poké Balls.
+Try Quick Balls in the first round, Net Balls on Water or Bug types, Dusk
+Balls at night and Timer Balls later in a fight. Weakening the target helps.
+
+Tap the info icon next to the chosen ball to see how the species, HP,
+status, ball and conditions affect your chances. The game adds the points,
+rounds once, then limits the result to 5%–99%. A throw uses one ball
+and ends the turn.
+
+Before a wild battle, open Type matchups and look for the Move reminder.
+At level 5, 27 species can learn False Swipe. The hit leaves at least 1 HP.
+Burn, poison and dangerous ground can still knock a Pokémon out. Check
+the warning before committing your turn. Save party to keep a change.
+
+At the Poké Mart, tap the price to buy one item or Qty to choose a number.
+Buy ten of the same ball in one order to get a free Premier Ball. It works
+like a Poké Ball. Use Sell in the Bag to review a sale before confirming.
+
+On a wild expedition, Run lets you return with your catches. Read the
+summary before confirming. An hour passes. You keep spent item costs and
+current injuries. You get no prize money, experience or tracking clues.
+Use Menu to abandon an attempt if you want to discard its catches too.
+
+Game modes → Battle Tower
+
+Choose two Lv. 25 rentals from six. Review their moves and stats before
+pressing Battle. First entry is free. Later attempts cost 50 ₽, refunded
+on clearing floor 4. Old fixed-team runs restart free. Your campaign,
+wallet, inventory and best floor carry over.
+
+Tap Swap on a starter and Deploy on a reserve to exchange just that pair.
+Fainted Pokémon sit out until revived. HP carries over. After a win, choose
+one rival at full HP or Skip. At six, compare before replacing anyone.
+
+Choose supplies on floors 3, 6 and 9. Equip held items with Gear. Clearing
+floor 8 heals half of everyone's maximum HP, including fainted partners.
+After floor 12, choose 600 ₽ or one recruit still on your team. It joins
+at your party's average level. Starting rentals, legendary guardians,
+supplies and borrowed training stay behind.
+
+Guardian recruitment
+
+Win both of a guardian's campaign challenges, in either order. The first
+earns respect and a gift. The second earns trust and the guardian joins.
+Check your Pokédex for progress. Tower battles do not count.
+
+Wild expedition on the map names the first Pokémon in the next group.
+Open the briefing to see the whole group. If you track a Pokémon in the
+Pokédex, its card shows your clues or “In this group” when it is present.
+Scouted groups stay the same when you switch your party or reload. “Next
+group” means your next new expedition in that habitat. When you switch a
+pin in battle, warnings follow it. Clues stay with the first local search.
+
+Travel to a marked habitat while tracking that Pokémon. Win two
+expeditions there, or one with a deployed partner at 125 Speed or higher,
+to guarantee a sighting on your next trip. Look for the Tracked label above
+its HP bar. The forecast warns you before a knockout.
+Rest until dawn or dusk at a Centre to change the time.
+
+Watch for the gold Shiny label in battle. Auto battle and Run warn you
+before leaving a shiny behind. Check the forecast for a knockout warning,
+including shiny Pokémon in the path of an area attack.
+
+On average, one in ten expeditions follows a rare trail. On those trips,
+the map shows “Rare trail” beside the roaming Pokémon leading the group.
+Tracking guarantees a sighting after two clues without changing shiny odds.
+
+Open Pokédex → Shiny for the odds per roll. Each wild Pokémon has a
+1 in 512 chance. The leader of a rare trail gets 1 in 256. A legendary
+guardian has a 1 in 4,096 chance when it can join your team.
+
+Register all 151 species to earn the Shiny Charm. It gives every wild
+Pokémon one additional roll. Download your diploma from your Trainer
+Card or the Pokédex.
+
+All 151 species use their full base models. Alternate models are locked for
+future hats. Shiny colors use the same base models. Older saves keep their
+partners and moves. Spend refunded training points on the new paths.
+
+REPLAY THE RIVER LESSON
+
+Menu → Game modes → River lesson starts a five-turn practice encounter.
+Use Preview and Confirm to flood a bank, run electricity through the water,
+ferry Pikachu across, grow a wall of vines and burn it. Choose Free play to
+try freezing the river. Use the flask to change the active Pokémon or moves.
+Returning to the campaign restores the suspended encounter.
+
+CONTROLS
+
+Click or tap a tile to select it. Right-click or hold a Pokémon to inspect it.
+On phones, drag with one finger to pan. Pinch to zoom. Tap the four corners
+to see the whole field, then the focus icon to follow the active Pokémon.
+The sliders button opens Battle controls for rotation, overhead view, reset,
+enemy reach, history, help, sound and settings. You can turn the phone while
+choosing a move without losing your target.
+With a mouse, drag to orbit, right-drag or Shift-drag to pan, and scroll to
+zoom. On tablets, drag with two fingers to pan. Select a portrait in the turn
+order to inspect a Pokémon. Enable music and effects with the speaker.
+
+1–6   Move or undo, Moves, Catch, Bag, Guard, Switch
+T     Enemy reach      Space   End Turn and recover up to 2 EP
+Q, E  Rotate 90°       V   Overhead view       R   Reset camera
++, −  Zoom             G   Toggle grid         L   Battle history
+O     Turn order
+M     Menu             ?   Field guide         Esc Cancel or back
+Arrows move the cursor. Enter selects or confirms.
+Settings allows changes to the main controls, speed, graphics and difficulty.
+
+KEEP YOUR SAVE
+
+Use Menu → Save files → Export before changing browsers, moving this folder,
+clearing browser data or closing a temporary session. The three slots are
+stored in your browser. Import restores a backup into the selected slot after
+confirmation. The battlefield editor has its own map import and export.
+
+This private local build uses the supplied Gen1 collection. See NOTICES.txt
+for credits. The package includes no grant of redistribution rights.
+

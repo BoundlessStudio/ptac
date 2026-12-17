@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Combat field guide · Pokémon Tactics</title>
+<link rel="icon" href="asset(crest.svg)">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img width="46" height="46" alt="" src="asset(crest.svg)"><div><span class="over">Pokémon Tactics</span><h1>Combat field guide</h1></div></div>
+ <nav aria-label="Guide section">
+  <a href="#pokemon" data-section="pokemon">Pokémon <b>151</b></a>
+  <a href="#moves" data-section="moves">Moves <b>/*MOVECOUNT*/</b></a>
+  <a href="#rules" data-section="rules">Field rules</a>
+ </nav>
+</header>
+<main>
+ <div class="layout" id="library">
+  <aside aria-label="Index" class="paper">
+   <div class="finder">
+    <label for="query" id="findLabel" class="over">Find a Pokémon</label>
+    <input type="search" id="query" placeholder="Name, number or move" autocomplete="off" spellcheck="false">
+    <div class="row"><select id="type" aria-label="Filter by type"></select><select id="kind" aria-label="Filter index"></select></div>
+    <div class="caption"><span id="count" role="status"></span><button type="button" class="link" id="clear">Reset</button></div>
+   </div>
+   <div id="index" class="index"></div>
+   <select aria-label="Select a result" id="mini"></select>
+  </aside>
+  <article id="detail" tabindex="-1"></article>
+ </div>
+ <article id="rules" hidden>
+  <section class="paper lesson">
+   <span class="over">Battle basics</span>
+   <h2>Plan a pair of turns</h2>
+   <p>Try <a href="#pokemon/133">Eevee</a> and <a href="#pokemon/25">Pikachu</a> against <a href="#pokemon/65">Alakazam</a>. Check the turn order and leave a clear landing tile.</p>
+   <ol>
+    <li>Use <a href="#moves/Tail%20Whip">Tail Whip</a> to lower Defense for two turns. Check the before and after values above your target.</li>
+    <li>Follow with <a href="#moves/Trailblaze">Trailblaze</a>. Its physical hit uses that lower Defense. Landing a damaging hit on a foe raises Pikachu’s Speed and brings its next turn forward.</li>
+    <li>For a special attack such as <a href="#moves/Thunderbolt">Thunderbolt</a>, lead with <a href="#moves/Fake%20Tears">Fake Tears</a> to lower Sp. Def instead.</li>
+   </ol>
+   <p id="statRule"></p>
+   <p>Equip up to four moves in <strong>Party → Pokémon → Moves</strong>. Changing a slot is free. A Pokémon can remember moves unlocked before evolution.</p>
+   <p>Ditto knows only <strong>Transform</strong>. Mew can equip it alongside three other moves. Copy a nearby ally or foe until recalled or knocked out. You keep your HP, EP, held item and status. If Ditto has no form to copy anywhere on the field, it can use Struggle with recoil.</p>
+  </section>
+  <div id="glossary"></div>
+ </article>
+</main>
+<footer>Legends of the Wild <span>◆</span> Offline field guide</footer>
+<script id="catalogue" type="application/json">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

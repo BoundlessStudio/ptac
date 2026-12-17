@@ -1,0 +1,31 @@
+# Local dependencies and scratch data, including playtest saves.
+node_modules/
+/.work/
+/coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.blend[0-9]*
+
+# The live site has a separate checkout, history and publishing credentials.
+/sites/
+/.openai/
+/dist/
+
+# Offline packages and playtest downloads are generated locally.
+*.[zZ][iI][pP]
+*.[zZ][iI][pP].sha256
+
+# User-specific settings and keys.
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db
+Desktop.ini

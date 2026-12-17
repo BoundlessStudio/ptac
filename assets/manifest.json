@@ -1,0 +1,6641 @@
+{
+ "1": {
+  "path": "assets/models/001.js",
+  "bytes": 388802,
+  "rig": 75,
+  "dex": 1,
+  "source": "pm0001_00.blend",
+  "skeleton": "pm0001_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0001_00_00_body_mesh_shape",
+   "pm0001_00_00_eye_mesh_shape",
+   "pm0001_00_00_left_tuta_mesh_shape",
+   "pm0001_00_00_right_tuta_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0001_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0001_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0001_00_00_00400_attack01.gfbanm",
+   "cast": "pm0001_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0001_00_00_00500_damage01.gfbanm",
+   "faint": "pm0001_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0001_00_00_00550_glad01.gfbanm",
+   "rest": "pm0001_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3996
+ },
+ "2": {
+  "path": "assets/models/002.js",
+  "bytes": 598138,
+  "rig": 64,
+  "dex": 2,
+  "source": "pm0002_00.blend",
+  "skeleton": "pm0002_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0002_00_00_body_mesh_shape",
+   "pm0002_00_00_eye_mesh_shape",
+   "pm0002_00_00_flower_mesh_shape",
+   "pm0002_00_00_leaf_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0002_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0002_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0002_00_00_00400_attack01.gfbanm",
+   "cast": "pm0002_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0002_00_00_00500_damage01.gfbanm",
+   "faint": "pm0002_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0002_00_00_00550_glad01.gfbanm",
+   "rest": "pm0002_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5816
+ },
+ "3": {
+  "path": "assets/models/003.js",
+  "bytes": 859258,
+  "rig": 141,
+  "dex": 3,
+  "source": "pm0003.blend",
+  "skeleton": "pm0003_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0003_00_00_body_mesh",
+   "pm0003_00_00_crown_mesh",
+   "pm0003_00_00_eye_mesh",
+   "pm0003_00_00_flower02_mesh",
+   "pm0003_00_00_flower03_mesh",
+   "pm0003_00_00_flower04_mesh",
+   "pm0003_00_00_flower05_mesh",
+   "pm0003_00_00_flower06_mesh",
+   "pm0003_00_00_flower07_mesh",
+   "pm0003_00_00_flower08_mesh",
+   "pm0003_00_00_leaves_mesh",
+   "pm0003_00_00_shaft_mesh",
+   "pm0003_00_00_tongue_mesh",
+   "pm0003_00_00_vine_mesh",
+   "pm0003_00_00_warts_mesh"
+  ],
+  "clips": {
+   "idle": "pm0003_00_00_00001_battlewait01_loop",
+   "run": "pm0003_00_00_00100_run01_loop",
+   "melee": "pm0003_00_00_00400_attack01",
+   "cast": "pm0003_00_00_00450_rangeattack01",
+   "hit": "pm0003_00_00_00500_damage01",
+   "faint": "pm0003_00_00_00520_down01_start",
+   "victory": "pm0003_00_00_00300_roar01",
+   "rest": "pm0003_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 9832,
+  "variants": [
+   301,
+   381
+  ]
+ },
+ "4": {
+  "path": "assets/models/004.js",
+  "bytes": 441998,
+  "rig": 68,
+  "dex": 4,
+  "source": "pm0004_00.blend",
+  "skeleton": "pm0004_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0004_00_00_body_mesh_shape",
+   "pm0004_00_00_eye_mesh_shape",
+   "pm0004_00_00_fire_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0004_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0004_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0004_00_00_00400_attack01.gfbanm",
+   "cast": "pm0004_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0004_00_00_00500_damage01.gfbanm",
+   "faint": "pm0004_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0004_00_00_00550_glad01.gfbanm",
+   "rest": "pm0004_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3706
+ },
+ "5": {
+  "path": "assets/models/005.js",
+  "bytes": 445494,
+  "rig": 52,
+  "dex": 5,
+  "source": "pm0005_00.blend",
+  "skeleton": "pm0005_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0005_00_00_body_mesh_shape",
+   "pm0005_00_00_eye_mesh_shape",
+   "pm0005_00_00_fire_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0005_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0005_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0005_00_00_00400_attack01.gfbanm",
+   "cast": "pm0005_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0005_00_00_00500_damage01.gfbanm",
+   "faint": "pm0005_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0005_00_00_00550_glad01.gfbanm",
+   "rest": "pm0005_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5752
+ },
+ "6": {
+  "path": "assets/models/006.js",
+  "bytes": 894498,
+  "rig": 127,
+  "dex": 6,
+  "source": "pm0006_00.blend",
+  "skeleton": "pm0006_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0006_00_00_body_mesh_shape",
+   "pm0006_00_00_eye_mesh_shape",
+   "pm0006_00_00_fire_mesh_shape",
+   "pm0006_00_00_tongue_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0006_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0006_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0006_00_00_00400_attack01.gfbanm",
+   "cast": "pm0006_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0006_00_00_00500_damage01.gfbanm",
+   "faint": "pm0006_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0006_00_00_00550_glad01.gfbanm",
+   "rest": "pm0006_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6000,
+  "variants": [
+   651,
+   652,
+   681
+  ]
+ },
+ "7": {
+  "path": "assets/models/007.js",
+  "bytes": 396458,
+  "rig": 48,
+  "dex": 7,
+  "source": "pm0007_00.blend",
+  "skeleton": "pm0007_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0007_00_00_body_mesh_shape",
+   "pm0007_00_00_eye_mesh_shape",
+   "pm0007_00_00_shell_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0007_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0007_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0007_00_00_00400_attack01.gfbanm",
+   "cast": "pm0007_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0007_00_00_00500_damage01.gfbanm",
+   "faint": "pm0007_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0007_00_00_00550_glad01.gfbanm",
+   "rest": "pm0007_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "8": {
+  "path": "assets/models/008.js",
+  "bytes": 474970,
+  "rig": 52,
+  "dex": 8,
+  "source": "pm0008_00.blend",
+  "skeleton": "pm0008_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0008_00_00_body_mesh_shape",
+   "pm0008_00_00_eye_mesh_shape",
+   "pm0008_00_00_shell_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0008_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0008_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0008_00_00_00400_attack01.gfbanm",
+   "cast": "pm0008_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0008_00_00_00500_damage01.gfbanm",
+   "faint": "pm0008_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0008_00_00_00550_glad01.gfbanm",
+   "rest": "pm0008_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5800
+ },
+ "9": {
+  "path": "assets/models/009.js",
+  "bytes": 671998,
+  "rig": 115,
+  "dex": 9,
+  "source": "pm0009_00.blend",
+  "skeleton": "pm0009_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0009_00_00_arm_mesh_shape",
+   "pm0009_00_00_body_mesh_shape",
+   "pm0009_00_00_canon_mesh_shape",
+   "pm0009_00_00_eye_mesh_shape",
+   "pm0009_00_00_face_mesh_shape",
+   "pm0009_00_00_fang_mesh_shape",
+   "pm0009_00_00_leg_mesh_shape",
+   "pm0009_00_00_shell_mesh_shape",
+   "pm0009_00_00_tail_mesh_shape",
+   "pm0009_00_00_tongue_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0009_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0009_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0009_00_00_00400_attack01.gfbanm",
+   "cast": "pm0009_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0009_00_00_00500_damage01.gfbanm",
+   "faint": "pm0009_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0009_00_00_00550_glad01.gfbanm",
+   "rest": "pm0009_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6076,
+  "variants": [
+   951,
+   981
+  ]
+ },
+ "10": {
+  "path": "assets/models/010.js",
+  "bytes": 198567,
+  "rig": 36,
+  "dex": 10,
+  "source": "pm0010_00.blend",
+  "skeleton": "010Caterpie",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0010_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0010_00_ba10_waitA01.gfbanm",
+   "run": "pm0010_00_fi21_run01.gfbanm",
+   "melee": "pm0010_00_ba21_tokusyu01.gfbanm",
+   "cast": "pm0010_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0010_00_ba30_damageS01.gfbanm",
+   "faint": "pm0010_00_ba41_down01.gfbanm",
+   "victory": "pm0010_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4366
+ },
+ "11": {
+  "path": "assets/models/011.js",
+  "bytes": 187851,
+  "rig": 23,
+  "dex": 11,
+  "source": "pm0011_00.blend",
+  "skeleton": "011Metapod",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0011_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0011_00_ba10_waitA01.gfbanm",
+   "run": "pm0011_00_fi21_run01.gfbanm",
+   "melee": "pm0011_00_ba20_buturi01.gfbanm",
+   "cast": "pm0011_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0011_00_ba30_damageS01.gfbanm",
+   "faint": "pm0011_00_ba41_down01.gfbanm",
+   "victory": "pm0011_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3718
+ },
+ "12": {
+  "path": "assets/models/012.js",
+  "bytes": 341803,
+  "rig": 59,
+  "dex": 12,
+  "source": "pm0012_00.blend",
+  "skeleton": "012Butterfree",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0012_00_BodySkin",
+   "pm0012_00_FeelerSkin"
+  ],
+  "clips": {
+   "idle": "pm0012_00_ba10_waitA01.gfbanm",
+   "run": "pm0012_00_fi21_run01.gfbanm",
+   "melee": "pm0012_00_ba20_buturi01.gfbanm",
+   "cast": "pm0012_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0012_00_ba30_damageS01.gfbanm",
+   "faint": "pm0012_00_ba41_down01.gfbanm",
+   "victory": "pm0012_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4200,
+  "variants": [
+   1201,
+   1281
+  ]
+ },
+ "13": {
+  "path": "assets/models/013.js",
+  "bytes": 267471,
+  "rig": 49,
+  "dex": 13,
+  "source": "pm0013_00.blend",
+  "skeleton": "pm0013_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0013_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0013_00_ba10_waitA01.gfbanm",
+   "run": "pm0013_00_fi21_run01.gfbanm",
+   "melee": "pm0013_00_ba21_tokusyu01.gfbanm",
+   "cast": "pm0013_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0013_00_ba30_damageS01.gfbanm",
+   "faint": "pm0013_00_ba41_down01.gfbanm",
+   "victory": "pm0013_00_kw32_happyB01.gfbanm",
+   "rest": "pm0013_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4520
+ },
+ "14": {
+  "path": "assets/models/014.js",
+  "bytes": 150023,
+  "rig": 15,
+  "dex": 14,
+  "source": "pm0014_00.blend",
+  "skeleton": "pm0014_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0014_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0014_00_ba10_waitA01.gfbanm",
+   "run": "pm0014_00_fi21_run01.gfbanm",
+   "melee": "pm0014_00_ba21_tokusyu01.gfbanm",
+   "cast": "pm0014_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0014_00_ba30_damageS01.gfbanm",
+   "faint": "pm0014_00_ba30_damageS01.gfbanm",
+   "victory": "pm0014_00_kw32_happyB01.gfbanm",
+   "rest": "pm0014_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3906
+ },
+ "15": {
+  "path": "assets/models/015.js",
+  "bytes": 427083,
+  "rig": 49,
+  "dex": 15,
+  "source": "pm0015_00.blend",
+  "skeleton": "pm0015_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0015_00_BackBodySkin",
+   "pm0015_00_BodySkin",
+   "pm0015_00_FrontBodySkin"
+  ],
+  "clips": {
+   "idle": "pm0015_00_ba10_waitA01.gfbanm",
+   "run": "pm0015_00_fi21_run01.gfbanm",
+   "melee": "pm0015_00_ba20_buturi01.gfbanm",
+   "cast": "pm0015_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0015_00_ba30_damageS01.gfbanm",
+   "faint": "pm0015_00_ba41_down01.gfbanm",
+   "victory": "pm0015_00_kw32_happyB01.gfbanm",
+   "rest": "pm0015_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4876,
+  "variants": [
+   1551
+  ]
+ },
+ "16": {
+  "path": "assets/models/016.js",
+  "bytes": 431779,
+  "rig": 58,
+  "dex": 16,
+  "source": "pm0016_00.blend",
+  "skeleton": "pm0016_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0016_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0016_00_ba10_waitA01.gfbanm",
+   "run": "pm0016_00_fi21_run01.gfbanm",
+   "melee": "pm0016_00_ba20_buturi01.gfbanm",
+   "cast": "pm0016_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0016_00_ba30_damageS01.gfbanm",
+   "faint": "pm0016_00_ba41_down01.gfbanm",
+   "victory": "pm0016_00_kw32_happyB01.gfbanm",
+   "rest": "pm0016_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4744
+ },
+ "17": {
+  "path": "assets/models/017.js",
+  "bytes": 554475,
+  "rig": 60,
+  "dex": 17,
+  "source": "pm0017_00.blend",
+  "skeleton": "pm0017_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0017_00_BodySkin",
+   "pm0017_00_LWingSkin",
+   "pm0017_00_RWingSkin"
+  ],
+  "clips": {
+   "idle": "pm0017_00_ba10_waitA01.gfbanm",
+   "run": "pm0017_00_fi21_run01.gfbanm",
+   "melee": "pm0017_00_ba20_buturi01.gfbanm",
+   "cast": "pm0017_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0017_00_ba30_damageS01.gfbanm",
+   "faint": "pm0017_00_ba41_down01.gfbanm",
+   "victory": "pm0017_00_kw32_happyB01.gfbanm",
+   "rest": "pm0017_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5618
+ },
+ "18": {
+  "path": "assets/models/018.js",
+  "bytes": 766403,
+  "rig": 88,
+  "dex": 18,
+  "source": "pm0018_00.blend",
+  "skeleton": "pm0018_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0018_00_BodySkin",
+   "pm0018_00_WingLSkin",
+   "pm0018_00_WingRSkin"
+  ],
+  "clips": {
+   "idle": "pm0018_00_ba10_waitA01.gfbanm",
+   "run": "pm0018_00_fi21_run01.gfbanm",
+   "melee": "pm0018_00_ba20_buturi01.gfbanm",
+   "cast": "pm0018_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0018_00_ba30_damageS01.gfbanm",
+   "faint": "pm0018_00_ba41_down01.gfbanm",
+   "victory": "pm0018_00_kw32_happyB01.gfbanm",
+   "rest": "pm0018_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6072,
+  "variants": [
+   1851
+  ]
+ },
+ "19": {
+  "path": "assets/models/019.js",
+  "bytes": 449495,
+  "rig": 62,
+  "dex": 19,
+  "source": "pm0019_00.blend",
+  "skeleton": "pm0019_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0019_00_BodySkin",
+   "pm0019_00_MustacheSkin"
+  ],
+  "clips": {
+   "idle": "pm0019_00_ba10_waitA01.gfbanm",
+   "run": "pm0019_00_fi21_run01.gfbanm",
+   "melee": "pm0019_00_ba20_buturi01.gfbanm",
+   "cast": "pm0019_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0019_00_ba30_damageS01.gfbanm",
+   "faint": "pm0019_00_ba41_down01.gfbanm",
+   "victory": "pm0019_00_kw32_happyB01.gfbanm",
+   "rest": "pm0019_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4204,
+  "variants": [
+   1901,
+   1961
+  ]
+ },
+ "20": {
+  "path": "assets/models/020.js",
+  "bytes": 530687,
+  "rig": 73,
+  "dex": 20,
+  "source": "pm0020_00.blend",
+  "skeleton": "pm0020_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0020_00_BodySkin",
+   "pm0020_00_MustacheSkin"
+  ],
+  "clips": {
+   "idle": "pm0020_00_ba10_waitA01.gfbanm",
+   "run": "pm0020_00_fi21_run01.gfbanm",
+   "melee": "pm0020_00_ba20_buturi01.gfbanm",
+   "cast": "pm0020_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0020_00_ba30_damageS01.gfbanm",
+   "faint": "pm0020_00_ba41_down01.gfbanm",
+   "victory": "pm0020_00_kw32_happyB01.gfbanm",
+   "rest": "pm0020_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5496,
+  "variants": [
+   2001,
+   2061
+  ]
+ },
+ "21": {
+  "path": "assets/models/021.js",
+  "bytes": 547315,
+  "rig": 57,
+  "dex": 21,
+  "source": "pm0021_00.blend",
+  "skeleton": "pm0021_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0021_00_BodySkin",
+   "pm0021_00_LWingSkin",
+   "pm0021_00_RWingSkin"
+  ],
+  "clips": {
+   "idle": "pm0021_00_ba10_waitA01.gfbanm",
+   "run": "pm0021_00_fi21_run01.gfbanm",
+   "melee": "pm0021_00_ba20_buturi01.gfbanm",
+   "cast": "pm0021_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0021_00_ba30_damageS01.gfbanm",
+   "faint": "pm0021_00_ba41_down01.gfbanm",
+   "victory": "pm0021_00_kw32_happyB01.gfbanm",
+   "rest": "pm0021_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4856
+ },
+ "22": {
+  "path": "assets/models/022.js",
+  "bytes": 805787,
+  "rig": 82,
+  "dex": 22,
+  "source": "pm0022_00.blend",
+  "skeleton": "pm0022_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0022_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0022_00_ba10_waitA01.gfbanm",
+   "run": "pm0022_00_fi21_run01.gfbanm",
+   "melee": "pm0022_00_ba20_buturi01.gfbanm",
+   "cast": "pm0022_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0022_00_ba30_damageS01.gfbanm",
+   "faint": "pm0022_00_ba41_down01.gfbanm",
+   "victory": "pm0022_00_kw32_happyB01.gfbanm",
+   "rest": "pm0022_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6592
+ },
+ "23": {
+  "path": "assets/models/023.js",
+  "bytes": 379019,
+  "rig": 46,
+  "dex": 23,
+  "source": "pm0023_00.blend",
+  "skeleton": "pm0023_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0023_00_00_body_mesh_shape",
+   "pm0023_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0023_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0023_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0023_00_00_00400_attack01.gfbanm",
+   "cast": "pm0023_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0023_00_00_00500_damage01.gfbanm",
+   "faint": "pm0023_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0023_00_00_00550_glad01.gfbanm",
+   "rest": "pm0023_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3382
+ },
+ "24": {
+  "path": "assets/models/024.js",
+  "bytes": 378467,
+  "rig": 45,
+  "dex": 24,
+  "source": "pm0024_00.blend",
+  "skeleton": "pm0024_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0024_00_00_body_mesh_shape",
+   "pm0024_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0024_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0024_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0024_00_00_00400_attack01.gfbanm",
+   "cast": "pm0024_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0024_00_00_00500_damage01.gfbanm",
+   "faint": "pm0024_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0024_00_00_00550_glad01.gfbanm",
+   "rest": "pm0024_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4438
+ },
+ "25": {
+  "path": "assets/models/025.js",
+  "bytes": 553375,
+  "rig": 81,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_00_00_body_mesh",
+   "pm0025_00_00_sippo_mesh",
+   "pm0025_00_00_tongue_mesh",
+   "pm0026_00_00_left_eye_mesh",
+   "pm0026_00_00_right_eye_mesh"
+  ],
+  "clips": {
+   "idle": "pm0025_00_00_00000_defaultwait01_loop",
+   "run": "pm0025_00_00_00100_run01_loop",
+   "melee": "pm0025_00_00_00400_attack01",
+   "cast": "pm0025_00_00_00450_rangeattack01",
+   "hit": "pm0025_00_00_00500_damage01",
+   "faint": "pm0025_00_00_00520_down01_start",
+   "victory": "pm0025_00_00_00550_glad01"
+  },
+  "warnings": [],
+  "triangles": 3950,
+  "variants": [
+   2501,
+   2511,
+   2512,
+   2513,
+   2514,
+   2515,
+   2516,
+   2517,
+   2518,
+   2581
+  ]
+ },
+ "26": {
+  "path": "assets/models/026.js",
+  "bytes": 544447,
+  "rig": 61,
+  "dex": 26,
+  "source": "pm0026.blend",
+  "skeleton": "pm0026_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0026_00_00_body_mesh",
+   "pm0026_00_00_eye_mesh",
+   "pm0026_00_00_tail_mesh"
+  ],
+  "clips": {
+   "idle": "pm0026_00_00_00001_battlewait01_loop",
+   "run": "pm0026_00_00_00100_run01_loop",
+   "melee": "pm0026_00_00_00400_attack01",
+   "cast": "pm0026_00_00_00450_rangeattack01",
+   "hit": "pm0026_00_00_00500_damage01",
+   "faint": "pm0026_00_00_00520_down01_start",
+   "victory": "pm0026_00_00_00300_roar01",
+   "rest": "pm0026_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 6000,
+  "variants": [
+   2601,
+   2611
+  ]
+ },
+ "27": {
+  "path": "assets/models/027.js",
+  "bytes": 470155,
+  "rig": 58,
+  "dex": 27,
+  "source": "pm0027_00.blend",
+  "skeleton": "pm0027_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0027_00_00_body_mesh_shape",
+   "pm0027_00_00_eye_mesh_shape",
+   "pm0027_00_00_roll_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0027_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0027_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0027_00_00_00400_attack01.gfbanm",
+   "cast": "pm0027_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0027_00_00_00500_damage01.gfbanm",
+   "faint": "pm0027_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0027_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5380,
+  "variants": [
+   2711
+  ]
+ },
+ "28": {
+  "path": "assets/models/028.js",
+  "bytes": 612207,
+  "rig": 82,
+  "dex": 28,
+  "source": "pm0028_00.blend",
+  "skeleton": "pm0028_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0028_00_00_body_mesh_shape",
+   "pm0028_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0028_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0028_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0028_00_00_00400_attack01.gfbanm",
+   "cast": "pm0028_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0028_00_00_00500_damage01.gfbanm",
+   "faint": "pm0028_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0028_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6000,
+  "variants": [
+   2811
+  ]
+ },
+ "29": {
+  "path": "assets/models/029.js",
+  "bytes": 396063,
+  "rig": 50,
+  "dex": 29,
+  "source": "pm0029_00.blend",
+  "skeleton": "pm0029_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0029_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0029_00_ba10_waitA01.gfbanm",
+   "run": "pm0029_00_fi21_run01.gfbanm",
+   "melee": "pm0029_00_ba20_buturi01.gfbanm",
+   "cast": "pm0029_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0029_00_ba30_damageS01.gfbanm",
+   "faint": "pm0029_00_ba41_down01.gfbanm",
+   "victory": "pm0029_00_kw32_happyB01.gfbanm",
+   "rest": "pm0029_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4478
+ },
+ "30": {
+  "path": "assets/models/030.js",
+  "bytes": 410503,
+  "rig": 53,
+  "dex": 30,
+  "source": "pm0030_00.blend",
+  "skeleton": "pm0030_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0030_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0030_00_ba10_waitA01.gfbanm",
+   "run": "pm0030_00_fi21_run01.gfbanm",
+   "melee": "pm0030_00_ba20_buturi01.gfbanm",
+   "cast": "pm0030_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0030_00_ba30_damageS01.gfbanm",
+   "faint": "pm0030_00_ba41_down01.gfbanm",
+   "victory": "pm0030_00_kw32_happyB01.gfbanm",
+   "rest": "pm0030_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4982
+ },
+ "31": {
+  "path": "assets/models/031.js",
+  "bytes": 480079,
+  "rig": 56,
+  "dex": 31,
+  "source": "pm0031_00.blend",
+  "skeleton": "pm0031_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0031_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0031_00_ba10_waitA01.gfbanm",
+   "run": "pm0031_00_fi21_run01.gfbanm",
+   "melee": "pm0031_00_ba20_buturi01.gfbanm",
+   "cast": "pm0031_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0031_00_ba30_damageS01.gfbanm",
+   "faint": "pm0031_00_ba41_down01.gfbanm",
+   "victory": "pm0031_00_kw32_happyB01.gfbanm",
+   "rest": "pm0031_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4986
+ },
+ "32": {
+  "path": "assets/models/032.js",
+  "bytes": 407931,
+  "rig": 48,
+  "dex": 32,
+  "source": "pm0032_00.blend",
+  "skeleton": "pm0032_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0032_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0032_00_ba10_waitA01.gfbanm",
+   "run": "pm0032_00_fi21_run01.gfbanm",
+   "melee": "pm0032_00_ba20_buturi01.gfbanm",
+   "cast": "pm0032_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0032_00_ba30_damageS01.gfbanm",
+   "faint": "pm0032_00_ba41_down01.gfbanm",
+   "victory": "pm0032_00_kw32_happyB01.gfbanm",
+   "rest": "pm0032_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4540
+ },
+ "33": {
+  "path": "assets/models/033.js",
+  "bytes": 421107,
+  "rig": 47,
+  "dex": 33,
+  "source": "pm0033_00.blend",
+  "skeleton": "pm0033_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0033_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0033_00_ba10_waitA01.gfbanm",
+   "run": "pm0033_00_fi21_run01.gfbanm",
+   "melee": "pm0033_00_ba20_buturi01.gfbanm",
+   "cast": "pm0033_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0033_00_ba30_damageS01.gfbanm",
+   "faint": "pm0033_00_ba41_down01.gfbanm",
+   "victory": "pm0033_00_kw32_happyB01.gfbanm",
+   "rest": "pm0033_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5006
+ },
+ "34": {
+  "path": "assets/models/034.js",
+  "bytes": 521379,
+  "rig": 58,
+  "dex": 34,
+  "source": "pm0034_00.blend",
+  "skeleton": "pm0034_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0034_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0034_00_ba10_waitA01.gfbanm",
+   "run": "pm0034_00_fi21_run01.gfbanm",
+   "melee": "pm0034_00_ba20_buturi01.gfbanm",
+   "cast": "pm0034_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0034_00_ba30_damageS01.gfbanm",
+   "faint": "pm0034_00_ba41_down01.gfbanm",
+   "victory": "pm0034_00_kw32_happyB01.gfbanm",
+   "rest": "pm0034_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5714
+ },
+ "35": {
+  "path": "assets/models/035.js",
+  "bytes": 390627,
+  "rig": 57,
+  "dex": 35,
+  "source": "pm0035_00.blend",
+  "skeleton": "pm0035_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0035_00_00_body_mesh_shape",
+   "pm0035_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0035_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0035_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0035_00_00_00400_attack01.gfbanm",
+   "cast": "pm0035_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0035_00_00_00500_damage01.gfbanm",
+   "faint": "pm0035_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0035_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3989
+ },
+ "36": {
+  "path": "assets/models/036.js",
+  "bytes": 506483,
+  "rig": 63,
+  "dex": 36,
+  "source": "pm0036_00.blend",
+  "skeleton": "pm0036_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0036_00_00_body_mesh_shape",
+   "pm0036_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0036_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0036_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0036_00_00_00400_attack01.gfbanm",
+   "cast": "pm0036_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0036_00_00_00500_damage01.gfbanm",
+   "faint": "pm0036_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0036_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5678
+ },
+ "37": {
+  "path": "assets/models/037.js",
+  "bytes": 553263,
+  "rig": 88,
+  "dex": 37,
+  "source": "pm0037_00.blend",
+  "skeleton": "pm0037_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0037_00_00_body_mesh_shape",
+   "pm0037_00_00_eye_mesh_shape",
+   "pm0037_00_00_hair_mesh_shape",
+   "pm0037_00_00_roll_mesh_shape",
+   "pm0037_00_00_tail_a_mesh_shape",
+   "pm0037_00_00_tail_b_mesh_shape",
+   "pm0037_00_00_tail_c_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0037_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0037_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0037_00_00_00400_attack01.gfbanm",
+   "cast": "pm0037_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0037_00_00_00500_damage01.gfbanm",
+   "faint": "pm0037_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0037_00_00_00550_glad01.gfbanm",
+   "rest": "pm0037_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4000,
+  "variants": [
+   3711
+  ]
+ },
+ "38": {
+  "path": "assets/models/038.js",
+  "bytes": 1142443,
+  "rig": 160,
+  "dex": 38,
+  "source": "pm0038_00.blend",
+  "skeleton": "pm0038_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0038_00_00_body_mesh_shape",
+   "pm0038_00_00_center_tail_mesh_shape",
+   "pm0038_00_00_eyeball_mesh_shape",
+   "pm0038_00_00_hair_mesh_shape",
+   "pm0038_00_00_head_mesh_shape",
+   "pm0038_00_00_tail_a_mesh_shape",
+   "pm0038_00_00_tail_b_mesh_shape",
+   "pm0038_00_00_tail_c_mesh_shape",
+   "pm0038_00_00_tail_d_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0038_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0038_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0038_00_00_00400_attack01.gfbanm",
+   "cast": "pm0038_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0038_00_00_00500_damage01.gfbanm",
+   "faint": "pm0038_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0038_00_00_00550_glad01.gfbanm",
+   "rest": "pm0038_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5986,
+  "variants": [
+   3811
+  ]
+ },
+ "39": {
+  "path": "assets/models/039.js",
+  "bytes": 317083,
+  "rig": 37,
+  "dex": 39,
+  "source": "pm0039_00.blend",
+  "skeleton": "pm0039_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0039_00_00_body_mesh_shape",
+   "pm0039_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0039_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0039_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0039_00_00_00400_attack01.gfbanm",
+   "cast": "pm0039_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0039_00_00_00500_damage01.gfbanm",
+   "faint": "pm0039_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0039_00_00_00550_glad01.gfbanm",
+   "rest": "pm0039_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3990
+ },
+ "40": {
+  "path": "assets/models/040.js",
+  "bytes": 371851,
+  "rig": 50,
+  "dex": 40,
+  "source": "pm0040_00.blend",
+  "skeleton": "pm0040_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0040_00_00_body_mesh_shape",
+   "pm0040_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0040_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0040_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0040_00_00_00400_attack01.gfbanm",
+   "cast": "pm0040_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0040_00_00_00500_damage01.gfbanm",
+   "faint": "pm0040_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0040_00_00_00550_glad01.gfbanm",
+   "rest": "pm0040_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5324
+ },
+ "41": {
+  "path": "assets/models/041.js",
+  "bytes": 259499,
+  "rig": 38,
+  "dex": 41,
+  "source": "pm0041_00.blend",
+  "skeleton": "pm0041_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0041_00_BodySkin",
+   "pm0041_00_FangSkin"
+  ],
+  "clips": {
+   "idle": "pm0041_00_ba10_waitA01.gfbanm",
+   "run": "pm0041_00_fi21_run01.gfbanm",
+   "melee": "pm0041_00_ba20_buturi01.gfbanm",
+   "cast": "pm0041_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0041_00_ba30_damageS01.gfbanm",
+   "faint": "pm0041_00_ba41_down01.gfbanm",
+   "victory": "pm0041_00_kw32_happyB01.gfbanm",
+   "rest": "pm0041_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3696,
+  "variants": [
+   4101
+  ]
+ },
+ "42": {
+  "path": "assets/models/042.js",
+  "bytes": 371003,
+  "rig": 45,
+  "dex": 42,
+  "source": "pm0042_00.blend",
+  "skeleton": "pm0042_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0042_00_BodySkin",
+   "pm0042_00_FangSkin",
+   "pm0042_00_WingSkin"
+  ],
+  "clips": {
+   "idle": "pm0042_00_ba10_waitA01.gfbanm",
+   "run": "pm0042_00_fi21_run01.gfbanm",
+   "melee": "pm0042_00_ba20_buturi01.gfbanm",
+   "cast": "pm0042_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0042_00_ba30_damageS01.gfbanm",
+   "faint": "pm0042_00_ba41_down01.gfbanm",
+   "victory": "pm0042_00_kw32_happyB01.gfbanm",
+   "rest": "pm0042_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4544,
+  "variants": [
+   4201
+  ]
+ },
+ "43": {
+  "path": "assets/models/043.js",
+  "bytes": 363159,
+  "rig": 50,
+  "dex": 43,
+  "source": "pm0043_00.blend",
+  "skeleton": "pm0043_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0043_00_00_body_a_mesh_shape",
+   "pm0043_00_00_body_b_mesh_shape",
+   "pm0043_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0043_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0043_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0043_00_00_00400_attack01.gfbanm",
+   "cast": "pm0043_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0043_00_00_00500_damage01.gfbanm",
+   "faint": "pm0043_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0043_00_00_00550_glad01.gfbanm",
+   "rest": "pm0043_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3994
+ },
+ "44": {
+  "path": "assets/models/044.js",
+  "bytes": 415791,
+  "rig": 58,
+  "dex": 44,
+  "source": "pm0044.blend",
+  "skeleton": "pm0044_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0044_00_00_body_mesh",
+   "pm0044_00_00_eye_mesh",
+   "pm0044_00_00_petal_mesh"
+  ],
+  "clips": {
+   "idle": "pm0044_00_00_00001_battlewait01_loop",
+   "run": "pm0044_00_00_00100_run01_loop",
+   "melee": "pm0044_00_00_00400_attack01",
+   "cast": "pm0044_00_00_00450_rangeattack01",
+   "hit": "pm0044_00_00_00500_damage01",
+   "faint": "pm0044_00_00_00520_down01_start",
+   "victory": "pm0044_00_00_00550_glad01",
+   "rest": "pm0044_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5372,
+  "variants": [
+   4401
+  ]
+ },
+ "45": {
+  "path": "assets/models/045.js",
+  "bytes": 368419,
+  "rig": 55,
+  "dex": 45,
+  "source": "pm0045.blend",
+  "skeleton": "pm0045_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0045_00_00_body_mesh",
+   "pm0045_00_00_eye_mesh",
+   "pm0045_00_00_petal_mesh"
+  ],
+  "clips": {
+   "idle": "pm0045_00_00_00001_battlewait01_loop",
+   "run": "pm0045_00_00_00100_run01_loop",
+   "melee": "pm0045_00_00_00400_attack01",
+   "cast": "pm0045_00_00_00450_rangeattack01",
+   "hit": "pm0045_00_00_00500_damage01",
+   "faint": "pm0045_00_00_00520_down01_start",
+   "victory": "pm0045_00_00_00550_glad01",
+   "rest": "pm0045_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 4088,
+  "variants": [
+   4501
+  ]
+ },
+ "46": {
+  "path": "assets/models/046.js",
+  "bytes": 364215,
+  "rig": 51,
+  "dex": 46,
+  "source": "pm0046_00.blend",
+  "skeleton": "pm0046_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0046_00_bodySkin",
+   "pm0046_00_eyeSkin",
+   "pm0046_00_HghtLight_Skin"
+  ],
+  "clips": {
+   "idle": "pm0046_00_ba10_waitA01.gfbanm",
+   "run": "pm0046_00_fi21_run01.gfbanm",
+   "melee": "pm0046_00_ba20_buturi01.gfbanm",
+   "cast": "pm0046_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0046_00_ba30_damageS01.gfbanm",
+   "faint": "pm0046_00_ba41_down01.gfbanm",
+   "victory": "pm0046_00_kw32_happyB01.gfbanm",
+   "rest": "pm0046_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in clearEye",
+   "No albedo in BodyA01"
+  ],
+  "triangles": 5688
+ },
+ "47": {
+  "path": "assets/models/047.js",
+  "bytes": 415127,
+  "rig": 48,
+  "dex": 47,
+  "source": "pm0047_00.blend",
+  "skeleton": "pm0047_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0047_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0047_00_ba10_waitA01.gfbanm",
+   "run": "pm0047_00_fi21_run01.gfbanm",
+   "melee": "pm0047_00_ba20_buturi01.gfbanm",
+   "cast": "pm0047_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0047_00_ba30_damageS01.gfbanm",
+   "faint": "pm0047_00_ba41_down01.gfbanm",
+   "victory": "pm0047_00_kw32_happyB01.gfbanm",
+   "rest": "pm0047_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4980
+ },
+ "48": {
+  "path": "assets/models/048.js",
+  "bytes": 659307,
+  "rig": 60,
+  "dex": 48,
+  "source": "pm0048_00.blend",
+  "skeleton": "pm0048_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0048_00_00_body_mesh_shape",
+   "pm0048_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0048_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0048_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0048_00_00_00400_attack01.gfbanm",
+   "cast": "pm0048_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0048_00_00_00500_damage01.gfbanm",
+   "faint": "pm0048_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0048_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5948
+ },
+ "49": {
+  "path": "assets/models/049.js",
+  "bytes": 802691,
+  "rig": 68,
+  "dex": 49,
+  "source": "pm0049_00.blend",
+  "skeleton": "pm0049_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0049_00_00_body_a_mesh_shape",
+   "pm0049_00_00_body_b_mesh_shape",
+   "pm0049_00_00_l_eye_a_mesh_shape",
+   "pm0049_00_00_l_eye_b_mesh_shape",
+   "pm0049_00_00_l_hghtlight_mesh_shape",
+   "pm0049_00_00_r_eye_a_mesh_shape",
+   "pm0049_00_00_r_eye_b_mesh_shape",
+   "pm0049_00_00_r_hghtlight_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0049_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0049_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0049_00_00_20400_attack01.gfbanm",
+   "cast": "pm0049_00_00_20400_attack01.gfbanm",
+   "hit": "pm0049_00_00_20500_damage01.gfbanm",
+   "faint": "pm0049_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0049_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4452
+ },
+ "50": {
+  "path": "assets/models/050.js",
+  "bytes": 270315,
+  "rig": 27,
+  "dex": 50,
+  "source": "pm0050_00.blend",
+  "skeleton": "pm0050_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0050_00_00_body_mesh_shape",
+   "pm0050_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0050_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0050_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0050_00_00_00400_attack01.gfbanm",
+   "cast": "pm0050_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0050_00_00_00500_damage01.gfbanm",
+   "faint": "pm0050_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0050_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2443,
+  "variants": [
+   5011
+  ]
+ },
+ "51": {
+  "path": "assets/models/051.js",
+  "bytes": 434291,
+  "rig": 78,
+  "dex": 51,
+  "source": "pm0051_00.blend",
+  "skeleton": "pm0051_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0051_00_00_body_a_mesh_shape",
+   "pm0051_00_00_body_b_mesh_shape",
+   "pm0051_00_00_body_c_mesh_shape",
+   "pm0051_00_00_eye_a_mesh_shape",
+   "pm0051_00_00_eye_b_mesh_shape",
+   "pm0051_00_00_eye_c_mesh_shape",
+   "pm0051_00_00_rock_a_mesh_shape",
+   "pm0051_00_00_rock_b_mesh_shape",
+   "pm0051_00_00_rock_c_mesh_shape",
+   "pm0051_00_00_small_rock_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0051_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0051_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0051_00_00_00400_attack01.gfbanm",
+   "cast": "pm0051_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0051_00_00_00500_damage01.gfbanm",
+   "faint": "pm0051_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0051_00_00_00550_glad01.gfbanm",
+   "rest": "pm0051_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5893,
+  "variants": [
+   5111
+  ]
+ },
+ "52": {
+  "path": "assets/models/052.js",
+  "bytes": 561407,
+  "rig": 86,
+  "dex": 52,
+  "source": "pm0052_00.blend",
+  "skeleton": "pm0052_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0052_00_00_body_mesh_shape",
+   "pm0052_00_00_eye_mesh_shape",
+   "pm0052_00_00_nail_l_mesh_shape",
+   "pm0052_00_00_nail_r_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0052_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0052_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0052_00_00_00400_attack01.gfbanm",
+   "cast": "pm0052_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0052_00_00_00500_damage01.gfbanm",
+   "faint": "pm0052_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0052_00_00_00550_glad01.gfbanm",
+   "rest": "pm0052_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998,
+  "variants": [
+   5211,
+   5231,
+   5281
+  ]
+ },
+ "53": {
+  "path": "assets/models/053.js",
+  "bytes": 752523,
+  "rig": 82,
+  "dex": 53,
+  "source": "pm0053_00.blend",
+  "skeleton": "pm0053_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0053_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0053_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0053_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0053_00_00_00400_attack01.gfbanm",
+   "cast": "pm0053_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0053_00_00_00500_damage01.gfbanm",
+   "faint": "pm0053_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0053_00_00_00550_glad01.gfbanm",
+   "rest": "pm0053_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5994,
+  "variants": [
+   5311
+  ]
+ },
+ "54": {
+  "path": "assets/models/054.js",
+  "bytes": 407835,
+  "rig": 50,
+  "dex": 54,
+  "source": "pm0054_00.blend",
+  "skeleton": "pm0054_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0054_00_00_body_mesh_shape",
+   "pm0054_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0054_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0054_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0054_00_00_00400_attack01.gfbanm",
+   "cast": "pm0054_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0054_00_00_00500_damage01.gfbanm",
+   "faint": "pm0054_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0054_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5610
+ },
+ "55": {
+  "path": "assets/models/055.js",
+  "bytes": 621391,
+  "rig": 75,
+  "dex": 55,
+  "source": "pm0055_00.blend",
+  "skeleton": "pm0055_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0055_00_00_body_mesh_shape",
+   "pm0055_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0055_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0055_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0055_00_00_00400_attack01.gfbanm",
+   "cast": "pm0055_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0055_00_00_00500_damage01.gfbanm",
+   "faint": "pm0055_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0055_00_00_00550_glad01.gfbanm",
+   "rest": "pm0055_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5826
+ },
+ "56": {
+  "path": "assets/models/056.js",
+  "bytes": 445367,
+  "rig": 62,
+  "dex": 56,
+  "source": "pm0056_00.blend",
+  "skeleton": "pm0056_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0056_00_00_body_mesh_shape",
+   "pm0056_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0056_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0056_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0056_00_00_00400_attack01.gfbanm",
+   "cast": "pm0056_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0056_00_00_00500_damage01.gfbanm",
+   "faint": "pm0056_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0056_00_00_00550_glad01.gfbanm",
+   "rest": "pm0056_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4000
+ },
+ "57": {
+  "path": "assets/models/057.js",
+  "bytes": 450723,
+  "rig": 48,
+  "dex": 57,
+  "source": "pm0057_00.blend",
+  "skeleton": "pm0057_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0057_00_00_body_mesh_shape",
+   "pm0057_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0057_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0057_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0057_00_00_00400_attack01.gfbanm",
+   "cast": "pm0057_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0057_00_00_00500_damage01.gfbanm",
+   "faint": "pm0057_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0057_00_00_00550_glad01.gfbanm",
+   "rest": "pm0057_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "58": {
+  "path": "assets/models/058.js",
+  "bytes": 617011,
+  "rig": 64,
+  "dex": 58,
+  "source": "pm0058_00.blend",
+  "skeleton": "pm0058_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0058_00_00_body_mesh_shape",
+   "pm0058_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0058_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0058_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0058_00_00_00400_attack01.gfbanm",
+   "cast": "pm0058_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0058_00_00_00500_damage01.gfbanm",
+   "faint": "pm0058_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0058_00_00_00550_glad01.gfbanm",
+   "rest": "pm0058_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998,
+  "variants": [
+   5841
+  ]
+ },
+ "59": {
+  "path": "assets/models/059.js",
+  "bytes": 747991,
+  "rig": 70,
+  "dex": 59,
+  "source": "pm0059_00.blend",
+  "skeleton": "pm0059_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0059_00_00_body_mesh_shape",
+   "pm0059_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0059_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0059_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0059_00_00_00400_attack01.gfbanm",
+   "cast": "pm0059_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0059_00_00_00500_damage01.gfbanm",
+   "faint": "pm0059_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0059_00_00_00550_glad01.gfbanm",
+   "rest": "pm0059_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5802,
+  "variants": [
+   5941
+  ]
+ },
+ "60": {
+  "path": "assets/models/060.js",
+  "bytes": 269895,
+  "rig": 33,
+  "dex": 60,
+  "source": "pm0060_00.blend",
+  "skeleton": "pm0060_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0060_00_00_body_mesh_shape",
+   "pm0060_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0060_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0060_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0060_00_00_00400_attack01.gfbanm",
+   "cast": "pm0060_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0060_00_00_00500_damage01.gfbanm",
+   "faint": "pm0060_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0060_00_00_00550_glad01.gfbanm",
+   "rest": "pm0060_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3936
+ },
+ "61": {
+  "path": "assets/models/061.js",
+  "bytes": 362859,
+  "rig": 52,
+  "dex": 61,
+  "source": "pm0061_00.blend",
+  "skeleton": "pm0061_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0061_00_00_body_mesh_shape",
+   "pm0061_00_00_eye_mesh_shape",
+   "pm0061_00_00_lower_eyelid_mesh_shape",
+   "pm0061_00_00_upper_eyelid_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0061_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0061_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0061_00_00_00400_attack01.gfbanm",
+   "cast": "pm0061_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0061_00_00_00500_damage01.gfbanm",
+   "faint": "pm0061_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0061_00_00_00550_glad01.gfbanm",
+   "rest": "pm0061_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5178
+ },
+ "62": {
+  "path": "assets/models/062.js",
+  "bytes": 365719,
+  "rig": 60,
+  "dex": 62,
+  "source": "pm0062_00.blend",
+  "skeleton": "pm0062_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0062_00_00_body_mesh_shape",
+   "pm0062_00_00_eye_mesh_shape",
+   "pm0062_00_00_lower_eyelid_mesh_shape",
+   "pm0062_00_00_upper_eyelid_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0062_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0062_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0062_00_00_00400_attack01.gfbanm",
+   "cast": "pm0062_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0062_00_00_00500_damage01.gfbanm",
+   "faint": "pm0062_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0062_00_00_00550_glad01.gfbanm",
+   "rest": "pm0062_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5420
+ },
+ "63": {
+  "path": "assets/models/063.js",
+  "bytes": 606327,
+  "rig": 68,
+  "dex": 63,
+  "source": "pm0063_00.blend",
+  "skeleton": "pm0063_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0063_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0063_00_ba10_waitA01.gfbanm",
+   "run": "pm0063_00_fi21_run01.gfbanm",
+   "melee": "pm0063_00_ba21_tokusyu01.gfbanm",
+   "cast": "pm0063_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0063_00_ba30_damageS01.gfbanm",
+   "faint": "pm0063_00_ba41_down01.gfbanm",
+   "victory": "pm0063_00_kw32_happyB01.gfbanm",
+   "rest": "pm0063_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4790
+ },
+ "64": {
+  "path": "assets/models/064.js",
+  "bytes": 644615,
+  "rig": 74,
+  "dex": 64,
+  "source": "pm0064_00.blend",
+  "skeleton": "pm0064_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0064_00_BodySkin",
+   "pm0064_00_HigeSkin"
+  ],
+  "clips": {
+   "idle": "pm0064_00_ba10_waitA01.gfbanm",
+   "run": "pm0064_00_fi21_run01.gfbanm",
+   "melee": "pm0064_00_ba20_buturi01.gfbanm",
+   "cast": "pm0064_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0064_00_ba30_damageS01.gfbanm",
+   "faint": "pm0064_00_ba41_down01.gfbanm",
+   "victory": "pm0064_00_kw32_happyB01.gfbanm",
+   "rest": "pm0064_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5732,
+  "variants": [
+   6401
+  ]
+ },
+ "65": {
+  "path": "assets/models/065.js",
+  "bytes": 710663,
+  "rig": 88,
+  "dex": 65,
+  "source": "pm0065_00.blend",
+  "skeleton": "pm0065_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0065_00_BodySkin",
+   "pm0065_00_HigeSkin"
+  ],
+  "clips": {
+   "idle": "pm0065_00_ba10_waitA01.gfbanm",
+   "run": "pm0065_00_fi21_run01.gfbanm",
+   "melee": "pm0065_00_ba20_buturi01.gfbanm",
+   "cast": "pm0065_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0065_00_ba30_damageS01.gfbanm",
+   "faint": "pm0065_00_ba41_down01.gfbanm",
+   "victory": "pm0065_00_kw32_happyB01.gfbanm",
+   "rest": "pm0065_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5014,
+  "variants": [
+   6501,
+   6551
+  ]
+ },
+ "66": {
+  "path": "assets/models/066.js",
+  "bytes": 631343,
+  "rig": 69,
+  "dex": 66,
+  "source": "pm0066_00.blend",
+  "skeleton": "pm0066_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0066_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0066_00_ba10_waitA01.gfbanm",
+   "run": "pm0066_00_fi21_run01.gfbanm",
+   "melee": "pm0066_00_ba20_buturi01.gfbanm",
+   "cast": "pm0066_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0066_00_ba30_damageS01.gfbanm",
+   "faint": "pm0066_00_ba41_down01.gfbanm",
+   "victory": "pm0066_00_kw32_happyB01.gfbanm",
+   "rest": "pm0066_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4594
+ },
+ "67": {
+  "path": "assets/models/067.js",
+  "bytes": 575255,
+  "rig": 67,
+  "dex": 67,
+  "source": "pm0067_00.blend",
+  "skeleton": "pm0067_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0067_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0067_00_ba10_waitA01.gfbanm",
+   "run": "pm0067_00_fi21_run01.gfbanm",
+   "melee": "pm0067_00_ba20_buturi01.gfbanm",
+   "cast": "pm0067_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0067_00_ba30_damageS01.gfbanm",
+   "faint": "pm0067_00_ba41_down01.gfbanm",
+   "victory": "pm0067_00_kw32_happyB01.gfbanm",
+   "rest": "pm0067_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5622
+ },
+ "68": {
+  "path": "assets/models/068.js",
+  "bytes": 865111,
+  "rig": 107,
+  "dex": 68,
+  "source": "pm0068_00.blend",
+  "skeleton": "pm0068_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0068_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0068_00_ba10_waitA01.gfbanm",
+   "run": "pm0068_00_fi21_run01.gfbanm",
+   "melee": "pm0068_00_ba20_buturi01.gfbanm",
+   "cast": "pm0068_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0068_00_ba30_damageS01.gfbanm",
+   "faint": "pm0068_00_ba41_down01.gfbanm",
+   "victory": "pm0068_00_kw32_happyB01.gfbanm",
+   "rest": "pm0068_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6174,
+  "variants": [
+   6881
+  ]
+ },
+ "69": {
+  "path": "assets/models/069.js",
+  "bytes": 517087,
+  "rig": 75,
+  "dex": 69,
+  "source": "pm0069_00.blend",
+  "skeleton": "pm0069_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0069_00_00_body_mesh_shape",
+   "pm0069_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0069_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0069_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0069_00_00_00400_attack01.gfbanm",
+   "cast": "pm0069_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0069_00_00_00500_damage01.gfbanm",
+   "faint": "pm0069_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0069_00_00_00550_glad01.gfbanm",
+   "rest": "pm0069_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3994
+ },
+ "70": {
+  "path": "assets/models/070.js",
+  "bytes": 215751,
+  "rig": 37,
+  "dex": 70,
+  "source": "pm0070_00.blend",
+  "skeleton": "pm0070_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0070_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0070_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0070_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0070_00_00_20400_attack01.gfbanm",
+   "cast": "pm0070_00_00_20400_attack01.gfbanm",
+   "hit": "pm0070_00_00_20500_damage01.gfbanm",
+   "faint": "pm0070_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0070_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3328
+ },
+ "71": {
+  "path": "assets/models/071.js",
+  "bytes": 456815,
+  "rig": 63,
+  "dex": 71,
+  "source": "pm0071_00.blend",
+  "skeleton": "pm0071_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0071_00_00_body_mesh_shape",
+   "pm0071_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0071_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0071_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0071_00_00_20400_attack01.gfbanm",
+   "cast": "pm0071_00_00_20400_attack01.gfbanm",
+   "hit": "pm0071_00_00_20500_damage01.gfbanm",
+   "faint": "pm0071_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0071_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4706
+ },
+ "72": {
+  "path": "assets/models/072.js",
+  "bytes": 299179,
+  "rig": 28,
+  "dex": 72,
+  "source": "pm0072_00.blend",
+  "skeleton": "pm0072_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0072_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0072_00_ba10_waitA01.gfbanm",
+   "run": "pm0072_00_fi21_run01.gfbanm",
+   "melee": "pm0072_00_ba20_buturi01.gfbanm",
+   "cast": "pm0072_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0072_00_ba30_damageS01.gfbanm",
+   "faint": "pm0072_00_ba41_down01.gfbanm",
+   "victory": "pm0072_00_kw32_happyB01.gfbanm",
+   "rest": "pm0072_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4488
+ },
+ "73": {
+  "path": "assets/models/073.js",
+  "bytes": 660743,
+  "rig": 68,
+  "dex": 73,
+  "source": "pm0073_00.blend",
+  "skeleton": "pm0073_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0073_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0073_00_ba10_waitA01.gfbanm",
+   "run": "pm0073_00_fi21_run01.gfbanm",
+   "melee": "pm0073_00_ba20_buturi01.gfbanm",
+   "cast": "pm0073_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0073_00_ba30_damageS01.gfbanm",
+   "faint": "pm0073_00_ba41_down01.gfbanm",
+   "victory": "pm0073_00_kw32_happyB01.gfbanm",
+   "rest": "pm0073_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5030
+ },
+ "74": {
+  "path": "assets/models/074.js",
+  "bytes": 408367,
+  "rig": 55,
+  "dex": 74,
+  "source": "pm0074_00.blend",
+  "skeleton": "pm0074_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0074_00_00_body_mesh_shape",
+   "pm0074_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0074_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0074_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0074_00_00_20400_attack01.gfbanm",
+   "cast": "pm0074_00_00_20400_attack01.gfbanm",
+   "hit": "pm0074_00_00_20500_damage01.gfbanm",
+   "faint": "pm0074_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0074_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3982,
+  "variants": [
+   7411
+  ]
+ },
+ "75": {
+  "path": "assets/models/075.js",
+  "bytes": 512187,
+  "rig": 62,
+  "dex": 75,
+  "source": "pm0075_00.blend",
+  "skeleton": "pm0075_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0075_00_00_body_mesh_shape",
+   "pm0075_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0075_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0075_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0075_00_00_00400_attack01.gfbanm",
+   "cast": "pm0075_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0075_00_00_00500_damage01.gfbanm",
+   "faint": "pm0075_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0075_00_00_00550_glad01.gfbanm",
+   "rest": "pm0075_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5588,
+  "variants": [
+   7511
+  ]
+ },
+ "76": {
+  "path": "assets/models/076.js",
+  "bytes": 536119,
+  "rig": 92,
+  "dex": 76,
+  "source": "pm0076_00.blend",
+  "skeleton": "pm0076_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0076_00_00_eye_mesh_shape",
+   "pm0076_00_00_face_mesh_shape",
+   "pm0076_00_00_leftfoot_mesh_shape",
+   "pm0076_00_00_lefthand_mesh_shape",
+   "pm0076_00_00_rightfoot_mesh_shape",
+   "pm0076_00_00_righthand_mesh_shape",
+   "pm0076_00_00_rock_mesh_shape",
+   "pm0076_00_00_rockhole01_mesh_shape",
+   "pm0076_00_00_rockhole02_mesh_shape",
+   "pm0076_00_00_rockhole03_mesh_shape",
+   "pm0076_00_00_rockhole04_mesh_shape",
+   "pm0076_00_00_rockhole05_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0076_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0076_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0076_00_00_00400_attack01.gfbanm",
+   "cast": "pm0076_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0076_00_00_00500_damage01.gfbanm",
+   "faint": "pm0076_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0076_00_00_00550_glad01.gfbanm",
+   "rest": "pm0076_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5956,
+  "variants": [
+   7611
+  ]
+ },
+ "77": {
+  "path": "assets/models/077.js",
+  "bytes": 676779,
+  "rig": 87,
+  "dex": 77,
+  "source": "pm0077_00.blend",
+  "skeleton": "pm0077_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0077_00_BodySkin",
+   "pm0077_00_FireCoreASkin",
+   "pm0077_00_FireCoreBSkin",
+   "pm0077_00_FireCoreCSkin",
+   "pm0077_00_FireCoreDE1Skin",
+   "pm0077_00_FireCoreDE2Skin",
+   "pm0077_00_FireMaskASkin",
+   "pm0077_00_FireMaskBSkin",
+   "pm0077_00_FireMaskCSkin",
+   "pm0077_00_FireMaskDE1Skin"
+  ],
+  "clips": {
+   "idle": "pm0077_00_ba10_waitA01.gfbanm",
+   "run": "pm0077_00_fi21_run01.gfbanm",
+   "melee": "pm0077_00_ba20_buturi01.gfbanm",
+   "cast": "pm0077_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0077_00_ba30_damageS01.gfbanm",
+   "faint": "pm0077_00_ba41_down01.gfbanm",
+   "victory": "pm0077_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in FireMaskC",
+   "No albedo in FireMaskE",
+   "No albedo in FireMaskD"
+  ],
+  "triangles": 5088,
+  "variants": [
+   7731
+  ]
+ },
+ "78": {
+  "path": "assets/models/078.js",
+  "bytes": 830975,
+  "rig": 114,
+  "dex": 78,
+  "source": "pm0078_00.blend",
+  "skeleton": "pm0078_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0078_00_BodySkin",
+   "pm0078_00_FireCoreASkin",
+   "pm0078_00_FireCoreBSkin",
+   "pm0078_00_FireCoreCSkin",
+   "pm0078_00_FireCoreDFSkin",
+   "pm0078_00_FireCoreEGSkin",
+   "pm0078_00_FireMaskASkin",
+   "pm0078_00_FireMaskBSkin",
+   "pm0078_00_FireMaskCSkin",
+   "pm0078_00_FireMaskDFSkin",
+   "pm0078_00_FireMaskEGSkin"
+  ],
+  "clips": {
+   "idle": "pm0078_00_ba10_waitA01.gfbanm",
+   "run": "pm0078_00_fi21_run01.gfbanm",
+   "melee": "pm0078_00_ba20_buturi01.gfbanm",
+   "cast": "pm0078_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0078_00_ba30_damageS01.gfbanm",
+   "faint": "pm0078_00_ba41_down01.gfbanm",
+   "victory": "pm0078_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in FireMaskA",
+   "No albedo in FireMaskB",
+   "No albedo in FireMaskD",
+   "No albedo in FireMaskF",
+   "No albedo in FireMaskG",
+   "No albedo in FireMaskE"
+  ],
+  "triangles": 5845,
+  "variants": [
+   7831
+  ]
+ },
+ "79": {
+  "path": "assets/models/079.js",
+  "bytes": 360779,
+  "rig": 41,
+  "dex": 79,
+  "source": "pm0079_00.blend",
+  "skeleton": "pm0079_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0079_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0079_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0079_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0079_00_00_00400_attack01.gfbanm",
+   "cast": "pm0079_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0079_00_00_00500_damage01.gfbanm",
+   "faint": "pm0079_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0079_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4134,
+  "variants": [
+   7931
+  ]
+ },
+ "80": {
+  "path": "assets/models/080.js",
+  "bytes": 476227,
+  "rig": 62,
+  "dex": 80,
+  "source": "pm0080_00.blend",
+  "skeleton": "pm0080_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0080_00_00_body_mesh_shape",
+   "pm0080_00_00_eye_a_mesh_shape",
+   "pm0080_00_00_eye_b_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0080_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0080_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0080_00_00_00400_attack01.gfbanm",
+   "cast": "pm0080_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0080_00_00_00500_damage01.gfbanm",
+   "faint": "pm0080_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0080_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5982,
+  "variants": [
+   8031,
+   8051
+  ]
+ },
+ "81": {
+  "path": "assets/models/081.js",
+  "bytes": 151159,
+  "rig": 17,
+  "dex": 81,
+  "source": "pm0081_00.blend",
+  "skeleton": "pm0081_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0081_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0081_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0081_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0081_00_00_20400_attack01.gfbanm",
+   "cast": "pm0081_00_00_20400_attack01.gfbanm",
+   "hit": "pm0081_00_00_20500_damage01.gfbanm",
+   "faint": "pm0081_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0081_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2788
+ },
+ "82": {
+  "path": "assets/models/082.js",
+  "bytes": 248139,
+  "rig": 32,
+  "dex": 82,
+  "source": "pm0082_00.blend",
+  "skeleton": "pm0082_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0082_00_00_body_a_mesh_shape",
+   "pm0082_00_00_body_b_mesh_shape",
+   "pm0082_00_00_body_c_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0082_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0082_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0082_00_00_20400_attack01.gfbanm",
+   "cast": "pm0082_00_00_20400_attack01.gfbanm",
+   "hit": "pm0082_00_00_20500_damage01.gfbanm",
+   "faint": "pm0082_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0082_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5973
+ },
+ "83": {
+  "path": "assets/models/083.js",
+  "bytes": 507839,
+  "rig": 60,
+  "dex": 83,
+  "source": "pm0083_00.blend",
+  "skeleton": "pm0083_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0083_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0083_00_ba10_waitA01.gfbanm",
+   "run": "pm0083_00_fi21_run01.gfbanm",
+   "melee": "pm0083_00_ba20_buturi01.gfbanm",
+   "cast": "pm0083_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0083_00_ba30_damageS01.gfbanm",
+   "faint": "pm0083_00_ba41_down01.gfbanm",
+   "victory": "pm0083_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5312,
+  "variants": [
+   8331
+  ]
+ },
+ "84": {
+  "path": "assets/models/084.js",
+  "bytes": 576335,
+  "rig": 76,
+  "dex": 84,
+  "source": "pm0084.blend",
+  "skeleton": "pm0084_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0084_00_00_body_mesh",
+   "pm0084_00_00_eye_mesh",
+   "pm0084_00_00_neck_mesh"
+  ],
+  "clips": {
+   "idle": "pm0084_00_00_00001_battlewait01_loop",
+   "run": "pm0084_00_00_00100_run01_loop",
+   "melee": "pm0084_00_00_00400_attack01",
+   "cast": "pm0084_00_00_00450_rangeattack01",
+   "hit": "pm0084_00_00_00500_damage01",
+   "faint": "pm0084_00_00_00520_down01_start",
+   "victory": "pm0084_00_00_00550_glad01",
+   "rest": "pm0084_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5980,
+  "variants": [
+   8401
+  ]
+ },
+ "85": {
+  "path": "assets/models/085.js",
+  "bytes": 685195,
+  "rig": 90,
+  "dex": 85,
+  "source": "pm0085.blend",
+  "skeleton": "pm0085_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0085_00_00_body_mesh",
+   "pm0085_00_00_eye_a_mesh",
+   "pm0085_00_00_eye_b_mesh",
+   "pm0085_00_00_eye_c_mesh"
+  ],
+  "clips": {
+   "idle": "pm0085_00_00_00001_battlewait01_loop",
+   "run": "pm0085_00_00_00100_run01_loop",
+   "melee": "pm0085_00_00_00400_attack01",
+   "cast": "pm0085_00_00_00450_rangeattack01",
+   "hit": "pm0085_00_00_00500_damage01",
+   "faint": "pm0085_00_00_00520_down01_start",
+   "victory": "pm0085_00_00_00550_glad01",
+   "rest": "pm0085_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 7728,
+  "variants": [
+   8501
+  ]
+ },
+ "86": {
+  "path": "assets/models/086.js",
+  "bytes": 392103,
+  "rig": 51,
+  "dex": 86,
+  "source": "pm0086_00.blend",
+  "skeleton": "pm0086_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0086_00_00_body_mesh_shape",
+   "pm0086_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0086_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0086_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0086_00_00_00400_attack01.gfbanm",
+   "cast": "pm0086_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0086_00_00_00500_damage01.gfbanm",
+   "faint": "pm0086_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0086_00_00_00550_glad01.gfbanm",
+   "rest": "pm0086_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3942
+ },
+ "87": {
+  "path": "assets/models/087.js",
+  "bytes": 615623,
+  "rig": 46,
+  "dex": 87,
+  "source": "pm0087_00.blend",
+  "skeleton": "pm0087_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0087_00_00_body_mesh_shape",
+   "pm0087_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0087_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0087_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0087_00_00_10400_attack01.gfbanm",
+   "cast": "pm0087_00_00_10400_attack01.gfbanm",
+   "hit": "pm0087_00_00_10500_damage01.gfbanm",
+   "faint": "pm0087_00_00_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0087_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5420
+ },
+ "88": {
+  "path": "assets/models/088.js",
+  "bytes": 527799,
+  "rig": 91,
+  "dex": 88,
+  "source": "pm0088_00.blend",
+  "skeleton": "pm0088_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0088_00_00_body_mesh_shape",
+   "pm0088_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0088_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0088_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0088_00_00_00400_attack01.gfbanm",
+   "cast": "pm0088_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0088_00_00_00500_damage01.gfbanm",
+   "faint": "pm0088_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0088_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4984,
+  "variants": [
+   8811
+  ]
+ },
+ "89": {
+  "path": "assets/models/089.js",
+  "bytes": 611043,
+  "rig": 76,
+  "dex": 89,
+  "source": "pm0089_00.blend",
+  "skeleton": "pm0089_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0089_00_00_body_mesh_shape",
+   "pm0089_00_00_eye_mesh_shape",
+   "pm0089_00_00_liquid_a_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0089_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0089_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0089_00_00_00400_attack01.gfbanm",
+   "cast": "pm0089_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0089_00_00_00500_damage01.gfbanm",
+   "faint": "pm0089_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0089_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5576,
+  "variants": [
+   8911
+  ]
+ },
+ "90": {
+  "path": "assets/models/090.js",
+  "bytes": 223615,
+  "rig": 27,
+  "dex": 90,
+  "source": "pm0090_00.blend",
+  "skeleton": "pm0090_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0090_00_00_body_mesh_shape",
+   "pm0090_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0090_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0090_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0090_00_00_00400_attack01.gfbanm",
+   "cast": "pm0090_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0090_00_00_00500_damage01.gfbanm",
+   "faint": "pm0090_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0090_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3982
+ },
+ "91": {
+  "path": "assets/models/091.js",
+  "bytes": 289483,
+  "rig": 43,
+  "dex": 91,
+  "source": "pm0091_00.blend",
+  "skeleton": "pm0091_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0091_00_00_body_mesh_shape",
+   "pm0091_00_00_eye_mesh_shape",
+   "pm0091_00_00_mouth_a_mesh_shape",
+   "pm0091_00_00_tooth_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0091_00_00_10000_defaultwait01_loop.gfbanm",
+   "run": "pm0091_00_00_10100_run01_loop.gfbanm",
+   "melee": "pm0091_00_00_10400_attack01.gfbanm",
+   "cast": "pm0091_00_00_10400_attack01.gfbanm",
+   "hit": "pm0091_00_00_10500_damage01.gfbanm",
+   "faint": "pm0091_00_00_10152_jumpdown01_start.gfbanm",
+   "victory": "pm0091_00_00_10550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5638
+ },
+ "92": {
+  "path": "assets/models/092.js",
+  "bytes": 206747,
+  "rig": 28,
+  "dex": 92,
+  "source": "pm0092_00.blend",
+  "skeleton": "pm0092_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0092_00_00_body_mesh_shape",
+   "pm0092_00_00_eye_mesh_shape",
+   "pm0092_00_00_smoke_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0092_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0092_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0092_00_00_20400_attack01.gfbanm",
+   "cast": "pm0092_00_00_20400_attack01.gfbanm",
+   "hit": "pm0092_00_00_20500_damage01.gfbanm",
+   "faint": "pm0092_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0092_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4660
+ },
+ "93": {
+  "path": "assets/models/093.js",
+  "bytes": 363283,
+  "rig": 68,
+  "dex": 93,
+  "source": "pm0093_00.blend",
+  "skeleton": "pm0093_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0093_00_00_body_mesh_shape",
+   "pm0093_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0093_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0093_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0093_00_00_20400_attack01.gfbanm",
+   "cast": "pm0093_00_00_20400_attack01.gfbanm",
+   "hit": "pm0093_00_00_20500_damage01.gfbanm",
+   "faint": "pm0093_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0093_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4700
+ },
+ "94": {
+  "path": "assets/models/094.js",
+  "bytes": 387919,
+  "rig": 67,
+  "dex": 94,
+  "source": "pm0094_00.blend",
+  "skeleton": "pm0094_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0094_00_00_body_mesh_shape",
+   "pm0094_00_00_eye_mesh_shape",
+   "pm0094_00_00_normaltongue_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0094_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0094_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0094_00_00_00400_attack01.gfbanm",
+   "cast": "pm0094_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0094_00_00_00500_damage01.gfbanm",
+   "faint": "pm0094_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0094_00_00_00550_glad01.gfbanm",
+   "rest": "pm0094_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5588,
+  "variants": [
+   9451,
+   9481
+  ]
+ },
+ "95": {
+  "path": "assets/models/095.js",
+  "bytes": 415439,
+  "rig": 31,
+  "dex": 95,
+  "source": "pm0095_00.blend",
+  "skeleton": "pm0095_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0095_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0095_00_ba10_waitA01.gfbanm",
+   "run": "pm0095_00_fi21_run01.gfbanm",
+   "melee": "pm0095_00_ba20_buturi01.gfbanm",
+   "cast": "pm0095_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0095_00_ba30_damageS01.gfbanm",
+   "faint": "pm0095_00_ba41_down01.gfbanm",
+   "victory": "pm0095_00_kw32_happyB01.gfbanm",
+   "rest": "pm0095_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3630
+ },
+ "96": {
+  "path": "assets/models/096.js",
+  "bytes": 530687,
+  "rig": 59,
+  "dex": 96,
+  "source": "pm0096_00.blend",
+  "skeleton": "pm0096_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0096_00_00_body_mesh_shape",
+   "pm0096_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0096_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0096_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0096_00_00_00400_attack01.gfbanm",
+   "cast": "pm0096_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0096_00_00_00500_damage01.gfbanm",
+   "faint": "pm0096_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0096_00_00_00550_glad01.gfbanm",
+   "rest": "pm0096_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5494
+ },
+ "97": {
+  "path": "assets/models/097.js",
+  "bytes": 631339,
+  "rig": 94,
+  "dex": 97,
+  "source": "pm0097.blend",
+  "skeleton": "pm0097_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0097_00_00_body_mesh",
+   "pm0097_00_00_eye_mesh",
+   "pm0097_00_00_fur_mesh",
+   "pm0097_00_00_zeni_mesh"
+  ],
+  "clips": {
+   "idle": "pm0097_00_00_00001_battlewait01_loop",
+   "run": "pm0097_00_00_00100_run01_loop",
+   "melee": "pm0097_00_00_00400_attack01",
+   "cast": "pm0097_00_00_00450_rangeattack01",
+   "hit": "pm0097_00_00_00500_damage01",
+   "faint": "pm0097_00_00_00520_down01_start",
+   "victory": "pm0097_00_00_00550_glad01",
+   "rest": "pm0097_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 6000,
+  "variants": [
+   9701
+  ]
+ },
+ "98": {
+  "path": "assets/models/098.js",
+  "bytes": 334835,
+  "rig": 41,
+  "dex": 98,
+  "source": "pm0098_00.blend",
+  "skeleton": "pm0098_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0098_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0098_00_ba10_waitA01.gfbanm",
+   "run": "pm0098_00_fi21_run01.gfbanm",
+   "melee": "pm0098_00_ba20_buturi01.gfbanm",
+   "cast": "pm0098_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0098_00_ba30_damageS01.gfbanm",
+   "faint": "pm0098_00_ba41_down01.gfbanm",
+   "victory": "pm0098_00_kw32_happyB01.gfbanm",
+   "rest": "pm0098_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5448
+ },
+ "99": {
+  "path": "assets/models/099.js",
+  "bytes": 490799,
+  "rig": 42,
+  "dex": 99,
+  "source": "pm0099_00.blend",
+  "skeleton": "pm0099_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0099_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0099_00_ba10_waitA01.gfbanm",
+   "run": "pm0099_00_fi21_run01.gfbanm",
+   "melee": "pm0099_00_ba20_buturi01.gfbanm",
+   "cast": "pm0099_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0099_00_ba30_damageS01.gfbanm",
+   "faint": "pm0099_00_ba41_down01.gfbanm",
+   "victory": "pm0099_00_kw32_happyB01.gfbanm",
+   "rest": "pm0099_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5528,
+  "variants": [
+   9981
+  ]
+ },
+ "100": {
+  "path": "assets/models/100.js",
+  "bytes": 162904,
+  "rig": 26,
+  "dex": 100,
+  "source": "pm0100_00.blend",
+  "skeleton": "pm0100_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0100_00_00_body_mesh_shape",
+   "pm0100_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0100_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0100_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0100_00_00_00400_attack01.gfbanm",
+   "cast": "pm0100_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0100_00_00_00500_damage01.gfbanm",
+   "faint": "pm0100_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0100_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2654,
+  "variants": [
+   10041
+  ]
+ },
+ "101": {
+  "path": "assets/models/101.js",
+  "bytes": 183376,
+  "rig": 49,
+  "dex": 101,
+  "source": "pm0101_00.blend",
+  "skeleton": "pm0101_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0101_00_00_body_mesh_shape",
+   "pm0101_00_00_eye_mesh_shape",
+   "pm0101_00_00_mouth_a_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0101_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0101_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0101_00_00_00400_attack01.gfbanm",
+   "cast": "pm0101_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0101_00_00_00500_damage01.gfbanm",
+   "faint": "pm0101_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0101_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3045,
+  "variants": [
+   10141
+  ]
+ },
+ "102": {
+  "path": "assets/models/102.js",
+  "bytes": 420260,
+  "rig": 84,
+  "dex": 102,
+  "source": "pm0102_00.blend",
+  "skeleton": "pm0102_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0102_00_00_body_mesh_shape",
+   "pm0102_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0102_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0102_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0102_00_00_00400_attack01.gfbanm",
+   "cast": "pm0102_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0102_00_00_00500_damage01.gfbanm",
+   "faint": "pm0102_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0102_00_00_00550_glad01.gfbanm",
+   "rest": "pm0102_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6000
+ },
+ "103": {
+  "path": "assets/models/103.js",
+  "bytes": 651972,
+  "rig": 104,
+  "dex": 103,
+  "source": "pm0103_00.blend",
+  "skeleton": "pm0103_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0103_00_00_body_mesh_shape",
+   "pm0103_00_00_eye_a_mesh_shape",
+   "pm0103_00_00_eye_b_mesh_shape",
+   "pm0103_00_00_eye_c_mesh_shape",
+   "pm0103_00_00_head_a_mesh_shape",
+   "pm0103_00_00_head_b_mesh_shape",
+   "pm0103_00_00_head_c_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0103_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0103_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0103_00_00_00400_attack01.gfbanm",
+   "cast": "pm0103_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0103_00_00_00500_damage01.gfbanm",
+   "faint": "pm0103_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0103_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6000,
+  "variants": [
+   10311
+  ]
+ },
+ "104": {
+  "path": "assets/models/104.js",
+  "bytes": 393452,
+  "rig": 53,
+  "dex": 104,
+  "source": "pm0104_00.blend",
+  "skeleton": "pm0104_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0104_00_BodySkin",
+   "pm0104_00_HeadSkin",
+   "pm0104_00_WeaponSkin"
+  ],
+  "clips": {
+   "idle": "pm0104_00_ba10_waitA01.gfbanm",
+   "run": "pm0104_00_fi21_run01.gfbanm",
+   "melee": "pm0104_00_ba20_buturi01.gfbanm",
+   "cast": "pm0104_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0104_00_ba30_damageS01.gfbanm",
+   "faint": "pm0104_00_ba41_down01.gfbanm",
+   "victory": "pm0104_00_kw32_happyB01.gfbanm",
+   "rest": "pm0104_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4998
+ },
+ "105": {
+  "path": "assets/models/105.js",
+  "bytes": 375440,
+  "rig": 53,
+  "dex": 105,
+  "source": "pm0105_00.blend",
+  "skeleton": "pm0105_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0105_00_BodySkin",
+   "pm0105_00_HeadSkin",
+   "pm0105_00_WeaponSkin"
+  ],
+  "clips": {
+   "idle": "pm0105_00_ba10_waitA01.gfbanm",
+   "run": "pm0105_00_fi21_run01.gfbanm",
+   "melee": "pm0105_00_ba20_buturi01.gfbanm",
+   "cast": "pm0105_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0105_00_ba30_damageS01.gfbanm",
+   "faint": "pm0105_00_ba41_down01.gfbanm",
+   "victory": "pm0105_00_kw32_happyB01.gfbanm",
+   "rest": "pm0105_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4984,
+  "variants": [
+   10561
+  ]
+ },
+ "106": {
+  "path": "assets/models/106.js",
+  "bytes": 397808,
+  "rig": 58,
+  "dex": 106,
+  "source": "pm0106_00.blend",
+  "skeleton": "pm0106_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0106_00_00_body_mesh_shape",
+   "pm0106_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0106_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0106_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0106_00_00_00400_attack01.gfbanm",
+   "cast": "pm0106_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0106_00_00_00500_damage01.gfbanm",
+   "faint": "pm0106_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0106_00_00_00550_glad01.gfbanm",
+   "rest": "pm0106_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5272
+ },
+ "107": {
+  "path": "assets/models/107.js",
+  "bytes": 367940,
+  "rig": 48,
+  "dex": 107,
+  "source": "pm0107_00.blend",
+  "skeleton": "pm0107_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0107_00_00_body_mesh_shape",
+   "pm0107_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0107_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0107_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0107_00_00_00400_attack01.gfbanm",
+   "cast": "pm0107_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0107_00_00_00500_damage01.gfbanm",
+   "faint": "pm0107_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0107_00_00_00550_glad01.gfbanm",
+   "rest": "pm0107_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5606
+ },
+ "108": {
+  "path": "assets/models/108.js",
+  "bytes": 454000,
+  "rig": 56,
+  "dex": 108,
+  "source": "pm0108_00.blend",
+  "skeleton": "pm0108_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0108_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0108_00_ba10_waitA01.gfbanm",
+   "run": "pm0108_00_fi21_run01.gfbanm",
+   "melee": "pm0108_00_ba20_buturi01.gfbanm",
+   "cast": "pm0108_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0108_00_ba30_damageS01.gfbanm",
+   "faint": "pm0108_00_ba41_down01.gfbanm",
+   "victory": "pm0108_00_kw32_happyB01.gfbanm",
+   "rest": "pm0108_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5160
+ },
+ "109": {
+  "path": "assets/models/109.js",
+  "bytes": 156832,
+  "rig": 89,
+  "dex": 109,
+  "source": "pm0109_00.blend",
+  "skeleton": "pm0109_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0109_00_00_body_mesh_shape",
+   "pm0109_00_00_eye_mesh_shape",
+   "pm0109_00_00_tooth_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0109_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0109_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0109_00_00_20400_attack01.gfbanm",
+   "cast": "pm0109_00_00_20400_attack01.gfbanm",
+   "hit": "pm0109_00_00_20500_damage01.gfbanm",
+   "faint": "pm0109_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0109_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2468
+ },
+ "110": {
+  "path": "assets/models/110.js",
+  "bytes": 284372,
+  "rig": 95,
+  "dex": 110,
+  "source": "pm0110_00.blend",
+  "skeleton": "pm0110_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0110_00_00_body_mesh_shape",
+   "pm0110_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0110_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0110_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0110_00_00_20400_attack01.gfbanm",
+   "cast": "pm0110_00_00_20400_attack01.gfbanm",
+   "hit": "pm0110_00_00_20500_damage01.gfbanm",
+   "faint": "pm0110_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0110_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2840,
+  "variants": [
+   11031
+  ]
+ },
+ "111": {
+  "path": "assets/models/111.js",
+  "bytes": 495092,
+  "rig": 56,
+  "dex": 111,
+  "source": "pm0111.blend",
+  "skeleton": "pm0111_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0111_00_00_body_mesh",
+   "pm0111_00_00_eye_mesh",
+   "pm0111_00_00_horn_mesh"
+  ],
+  "clips": {
+   "idle": "pm0111_00_00_00000_defaultwait01_loop",
+   "run": "pm0111_00_00_00100_run01_loop",
+   "melee": "pm0111_00_00_00400_attack01",
+   "cast": "pm0111_00_00_00450_rangeattack01",
+   "hit": "pm0111_00_00_00500_damage01",
+   "faint": "pm0111_00_00_00520_down01_start",
+   "victory": "pm0111_00_00_00550_glad01"
+  },
+  "warnings": [],
+  "triangles": 5772,
+  "variants": [
+   11101
+  ]
+ },
+ "112": {
+  "path": "assets/models/112.js",
+  "bytes": 496012,
+  "rig": 62,
+  "dex": 112,
+  "source": "pm0112.blend",
+  "skeleton": "pm0112_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0112_00_00_angle_mesh",
+   "pm0112_00_00_body_mesh",
+   "pm0112_00_00_eye_mesh"
+  ],
+  "clips": {
+   "idle": "pm0112_00_00_00001_battlewait01_loop",
+   "run": "pm0112_00_00_00100_run01_loop",
+   "melee": "pm0112_00_00_00400_attack01",
+   "cast": "pm0112_00_00_00450_rangeattack01",
+   "hit": "pm0112_00_00_00500_damage01",
+   "faint": "pm0112_00_00_00520_down01_start",
+   "victory": "pm0112_00_00_00550_glad01",
+   "rest": "pm0112_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5656,
+  "variants": [
+   11201
+  ]
+ },
+ "113": {
+  "path": "assets/models/113.js",
+  "bytes": 458036,
+  "rig": 68,
+  "dex": 113,
+  "source": "pm0113_00.blend",
+  "skeleton": "pm0113_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0113_00_00_body_mesh_shape",
+   "pm0113_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0113_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0113_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0113_00_00_00400_attack01.gfbanm",
+   "cast": "pm0113_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0113_00_00_00500_damage01.gfbanm",
+   "faint": "pm0113_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0113_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4750
+ },
+ "114": {
+  "path": "assets/models/114.js",
+  "bytes": 471840,
+  "rig": 33,
+  "dex": 114,
+  "source": "pm0114_00.blend",
+  "skeleton": "pm0114_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0114_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0114_00_ba10_waitA01.gfbanm",
+   "run": "pm0114_00_fi21_run01.gfbanm",
+   "melee": "pm0114_00_ba20_buturi01.gfbanm",
+   "cast": "pm0114_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0114_00_ba30_damageS01.gfbanm",
+   "faint": "pm0114_00_ba41_down01.gfbanm",
+   "victory": "pm0114_00_kw32_happyB01.gfbanm",
+   "rest": "pm0114_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5382
+ },
+ "115": {
+  "path": "assets/models/115.js",
+  "bytes": 781992,
+  "rig": 101,
+  "dex": 115,
+  "source": "pm0115_00.blend",
+  "skeleton": "pm0115_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0115_00_BodyASkin",
+   "pm0115_00_BodyBSkin"
+  ],
+  "clips": {
+   "idle": "pm0115_00_ba10_waitA01.gfbanm",
+   "run": "pm0115_00_fi21_run01.gfbanm",
+   "melee": "pm0115_00_ba20_buturi01.gfbanm",
+   "cast": "pm0115_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0115_00_ba30_damageS01.gfbanm",
+   "faint": "pm0115_00_ba41_down01.gfbanm",
+   "victory": "pm0115_00_kw32_happyB01.gfbanm",
+   "rest": "pm0115_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6798,
+  "variants": [
+   11551
+  ]
+ },
+ "116": {
+  "path": "assets/models/116.js",
+  "bytes": 266060,
+  "rig": 47,
+  "dex": 116,
+  "source": "pm0116_00.blend",
+  "skeleton": "pm0116_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0116_00_00_body_mesh_shape",
+   "pm0116_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0116_00_00_10000_defaultwait01_loop.gfbanm",
+   "run": "pm0116_00_00_10100_run01_loop.gfbanm",
+   "melee": "pm0116_00_00_10400_attack01.gfbanm",
+   "cast": "pm0116_00_00_10400_attack01.gfbanm",
+   "hit": "pm0116_00_00_10500_damage01.gfbanm",
+   "faint": "pm0116_00_00_10152_jumpdown01_start.gfbanm",
+   "victory": "pm0116_00_00_10550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3920
+ },
+ "117": {
+  "path": "assets/models/117.js",
+  "bytes": 310040,
+  "rig": 42,
+  "dex": 117,
+  "source": "pm0117_00.blend",
+  "skeleton": "pm0117_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0117_00_00_body_mesh_shape",
+   "pm0117_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0117_00_00_10000_defaultwait01_loop.gfbanm",
+   "run": "pm0117_00_00_10100_run01_loop.gfbanm",
+   "melee": "pm0117_00_00_10400_attack01.gfbanm",
+   "cast": "pm0117_00_00_10400_attack01.gfbanm",
+   "hit": "pm0117_00_00_10500_damage01.gfbanm",
+   "faint": "pm0117_00_00_10152_jumpdown01_start.gfbanm",
+   "victory": "pm0117_00_00_10550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5512
+ },
+ "118": {
+  "path": "assets/models/118.js",
+  "bytes": 498468,
+  "rig": 44,
+  "dex": 118,
+  "source": "pm0118_00.blend",
+  "skeleton": "pm0118_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0118_00_BodySkin",
+   "pm0118_00_HornSkin"
+  ],
+  "clips": {
+   "idle": "pm0118_00_ba10_waitA01.gfbanm",
+   "run": "pm0118_00_fi21_run01.gfbanm",
+   "melee": "pm0118_00_ba20_buturi01.gfbanm",
+   "cast": "pm0118_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0118_00_ba30_damageS01.gfbanm",
+   "faint": "pm0118_00_ba41_down01.gfbanm",
+   "victory": "pm0118_00_kw32_happyB01.gfbanm",
+   "rest": "pm0118_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4308,
+  "variants": [
+   11801
+  ]
+ },
+ "119": {
+  "path": "assets/models/119.js",
+  "bytes": 453956,
+  "rig": 49,
+  "dex": 119,
+  "source": "pm0119_00.blend",
+  "skeleton": "pm0119_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0119_00_BodySkin",
+   "pm0119_00_HornSkin"
+  ],
+  "clips": {
+   "idle": "pm0119_00_ba10_waitA01.gfbanm",
+   "run": "pm0119_00_fi21_run01.gfbanm",
+   "melee": "pm0119_00_ba20_buturi01.gfbanm",
+   "cast": "pm0119_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0119_00_ba30_damageS01.gfbanm",
+   "faint": "pm0119_00_ba41_down01.gfbanm",
+   "victory": "pm0119_00_kw32_happyB01.gfbanm",
+   "rest": "pm0119_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4734,
+  "variants": [
+   11901
+  ]
+ },
+ "120": {
+  "path": "assets/models/120.js",
+  "bytes": 242296,
+  "rig": 31,
+  "dex": 120,
+  "source": "pm0120_00.blend",
+  "skeleton": "pm0120_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0120_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0120_00_ba10_waitA01.gfbanm",
+   "run": "pm0120_00_fi21_run01.gfbanm",
+   "melee": "pm0120_00_ba20_buturi01.gfbanm",
+   "cast": "pm0120_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0120_00_ba30_damageS01.gfbanm",
+   "faint": "pm0120_00_ba41_down01.gfbanm",
+   "victory": "pm0120_00_kw32_happyB01.gfbanm",
+   "rest": "pm0120_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 2808
+ },
+ "121": {
+  "path": "assets/models/121.js",
+  "bytes": 336160,
+  "rig": 43,
+  "dex": 121,
+  "source": "pm0121_00.blend",
+  "skeleton": "pm0121_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0121_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0121_00_ba10_waitA01.gfbanm",
+   "run": "pm0121_00_fi21_run01.gfbanm",
+   "melee": "pm0121_00_ba20_buturi01.gfbanm",
+   "cast": "pm0121_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0121_00_ba30_damageS01.gfbanm",
+   "faint": "pm0121_00_ba41_down01.gfbanm",
+   "victory": "pm0121_00_kw32_happyB01.gfbanm",
+   "rest": "pm0121_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3816
+ },
+ "122": {
+  "path": "assets/models/122.js",
+  "bytes": 494488,
+  "rig": 59,
+  "dex": 122,
+  "source": "pm0122_00.blend",
+  "skeleton": "pm0122_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0122_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0122_00_ba10_waitA01.gfbanm",
+   "run": "pm0122_00_fi21_run01.gfbanm",
+   "melee": "pm0122_00_ba20_buturi01.gfbanm",
+   "cast": "pm0122_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0122_00_ba30_damageS01.gfbanm",
+   "faint": "pm0122_00_ba41_down01.gfbanm",
+   "victory": "pm0122_00_kw32_happyB01.gfbanm",
+   "rest": "pm0122_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4966,
+  "variants": [
+   12231
+  ]
+ },
+ "123": {
+  "path": "assets/models/123.js",
+  "bytes": 389272,
+  "rig": 72,
+  "dex": 123,
+  "source": "pm0123.blend",
+  "skeleton": "pm0123_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0113_00_00_eye_mesh",
+   "pm0123_00_00_body_mesh",
+   "pm0123_00_00_hip_mesh",
+   "pm0123_00_00_wing_a_mesh",
+   "pm0123_00_00_wing_b_mesh",
+   "pm0123_00_00_wing_c_mesh",
+   "pm0123_00_00_wing_d_mesh"
+  ],
+  "clips": {
+   "idle": "pm0123_00_00_00001_battlewait01_loop",
+   "run": "pm0123_00_00_00100_run01_loop",
+   "melee": "pm0123_00_00_00400_attack01",
+   "cast": "pm0123_00_00_00450_rangeattack01",
+   "hit": "pm0123_00_00_00500_damage01",
+   "faint": "pm0123_00_00_00520_down01_start",
+   "victory": "pm0123_00_00_00550_glad01",
+   "rest": "pm0123_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 6184,
+  "variants": [
+   12301
+  ]
+ },
+ "124": {
+  "path": "assets/models/124.js",
+  "bytes": 958100,
+  "rig": 101,
+  "dex": 124,
+  "source": "pm0124_00.blend",
+  "skeleton": "pm0124_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0124_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0124_00_ba10_waitA01.gfbanm",
+   "run": "pm0124_00_fi21_run01.gfbanm",
+   "melee": "pm0124_00_ba20_buturi01.gfbanm",
+   "cast": "pm0124_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0124_00_ba30_damageS01.gfbanm",
+   "faint": "pm0124_00_ba41_down01.gfbanm",
+   "victory": "pm0124_00_kw32_happyB01.gfbanm",
+   "rest": "pm0124_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5434
+ },
+ "125": {
+  "path": "assets/models/125.js",
+  "bytes": 646512,
+  "rig": 89,
+  "dex": 125,
+  "source": "pm0125_00.blend",
+  "skeleton": "pm0125_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0125_00_00_body_mesh_shape",
+   "pm0125_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0125_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0125_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0125_00_00_00400_attack01.gfbanm",
+   "cast": "pm0125_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0125_00_00_00500_damage01.gfbanm",
+   "faint": "pm0125_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0125_00_00_00550_glad01.gfbanm",
+   "rest": "pm0125_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5702
+ },
+ "126": {
+  "path": "assets/models/126.js",
+  "bytes": 744788,
+  "rig": 76,
+  "dex": 126,
+  "source": "pm0126_00.blend",
+  "skeleton": "pm0126_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0126_00_00_body_mesh_shape",
+   "pm0126_00_00_eye_mesh_shape",
+   "pm0126_00_00_fire_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0126_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0126_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0126_00_00_00400_attack01.gfbanm",
+   "cast": "pm0126_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0126_00_00_00500_damage01.gfbanm",
+   "faint": "pm0126_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0126_00_00_00550_glad01.gfbanm",
+   "rest": "pm0126_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5868
+ },
+ "127": {
+  "path": "assets/models/127.js",
+  "bytes": 483600,
+  "rig": 65,
+  "dex": 127,
+  "source": "pm0127_00.blend",
+  "skeleton": "pm0127_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0127_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0127_00_ba10_waitA01.gfbanm",
+   "run": "pm0127_00_fi21_run01.gfbanm",
+   "melee": "pm0127_00_ba20_buturi01.gfbanm",
+   "cast": "pm0127_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0127_00_ba30_damageS01.gfbanm",
+   "faint": "pm0127_00_ba41_down01.gfbanm",
+   "victory": "pm0127_00_kw32_happyB01.gfbanm",
+   "rest": "pm0127_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4864,
+  "variants": [
+   12751
+  ]
+ },
+ "128": {
+  "path": "assets/models/128.js",
+  "bytes": 626156,
+  "rig": 73,
+  "dex": 128,
+  "source": "pm0128_00.blend",
+  "skeleton": "pm0128_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0128_00_00_body_mesh_shape",
+   "pm0128_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0128_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0128_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0128_00_00_00400_attack01.gfbanm",
+   "cast": "pm0128_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0128_00_00_00500_damage01.gfbanm",
+   "faint": "pm0128_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0128_00_00_00550_glad01.gfbanm",
+   "rest": "pm0128_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5350,
+  "variants": [
+   1281151,
+   1281251,
+   1281351
+  ]
+ },
+ "129": {
+  "path": "assets/models/129.js",
+  "bytes": 305376,
+  "rig": 42,
+  "dex": 129,
+  "source": "pm0129.blend",
+  "skeleton": "pm0129_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0129_00_00_body_mesh",
+   "pm0129_00_00_eye_mesh",
+   "pm0129_00_00_whisker_mesh"
+  ],
+  "clips": {
+   "idle": "pm0129_00_00_00000_defaultwait01_loop",
+   "run": "pm0129_00_00_00100_run01_loop",
+   "melee": "pm0129_00_00_00400_attack01",
+   "cast": "pm0129_00_00_00400_attack01",
+   "hit": "pm0129_00_00_00500_damage01",
+   "faint": "pm0129_00_00_00520_down01_start",
+   "victory": "pm0129_00_00_00300_roar01"
+  },
+  "warnings": [],
+  "triangles": 4104,
+  "variants": [
+   12901
+  ]
+ },
+ "130": {
+  "path": "assets/models/130.js",
+  "bytes": 630928,
+  "rig": 69,
+  "dex": 130,
+  "source": "pm0130.blend",
+  "skeleton": "pm0130_00_00",
+  "scale": 1,
+  "parts": [
+   "pm0130_00_00_body_mesh",
+   "pm0130_00_00_eye_mesh",
+   "pm0130_00_00_mustache_mesh"
+  ],
+  "clips": {
+   "idle": "pm0130_00_00_10000_defaultwait01_loop",
+   "run": "pm0130_00_00_10100_run01_loop",
+   "melee": "pm0130_00_00_10400_attack01",
+   "cast": "pm0130_00_00_10400_attack01",
+   "hit": "pm0130_00_00_10500_damage01",
+   "faint": "pm0130_00_00_10152_jumpdown01_start",
+   "victory": "pm0130_00_00_10550_glad01"
+  },
+  "warnings": [],
+  "triangles": 6068,
+  "variants": [
+   13001,
+   13051
+  ]
+ },
+ "131": {
+  "path": "assets/models/131.js",
+  "bytes": 484672,
+  "rig": 53,
+  "dex": 131,
+  "source": "pm0131_00.blend",
+  "skeleton": "pm0131_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0131_00_00_body_mesh_shape",
+   "pm0131_00_00_eye_mesh_shape",
+   "pm0131_00_00_shell_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0131_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0131_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0131_00_00_00400_attack01.gfbanm",
+   "cast": "pm0131_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0131_00_00_00500_damage01.gfbanm",
+   "faint": "pm0131_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0131_00_00_00550_glad01.gfbanm",
+   "rest": "pm0131_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5340,
+  "variants": [
+   13181
+  ]
+ },
+ "132": {
+  "path": "assets/models/132.js",
+  "bytes": 295256,
+  "rig": 44,
+  "dex": 132,
+  "source": "pm0132_00.blend",
+  "skeleton": "pm0132_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0132_00_00_body_mesh_shape",
+   "pm0132_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0132_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0132_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0132_00_00_00400_attack01.gfbanm",
+   "cast": "pm0132_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0132_00_00_00500_damage01.gfbanm",
+   "faint": "pm0132_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0132_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3996
+ },
+ "133": {
+  "path": "assets/models/133.js",
+  "bytes": 469224,
+  "rig": 81,
+  "dex": 133,
+  "source": "pm0133_00.blend",
+  "skeleton": "pm0133_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0133_00_00_body_mesh_shape",
+   "pm0133_00_00_eye_mesh_shape",
+   "pm0133_00_00_fur_mesh_shape",
+   "pm0133_00_00_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0133_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0133_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0133_00_00_00400_attack01.gfbanm",
+   "cast": "pm0133_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0133_00_00_00500_damage01.gfbanm",
+   "faint": "pm0133_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0133_00_00_00550_glad01.gfbanm",
+   "rest": "pm0133_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4000,
+  "variants": [
+   13301,
+   13381
+  ]
+ },
+ "134": {
+  "path": "assets/models/134.js",
+  "bytes": 551860,
+  "rig": 68,
+  "dex": 134,
+  "source": "pm0134_00.blend",
+  "skeleton": "pm0134_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0134_00_00_body_mesh_shape",
+   "pm0134_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0134_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0134_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0134_00_00_00400_attack01.gfbanm",
+   "cast": "pm0134_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0134_00_00_00500_damage01.gfbanm",
+   "faint": "pm0134_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0134_00_00_00550_glad01.gfbanm",
+   "rest": "pm0134_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "135": {
+  "path": "assets/models/135.js",
+  "bytes": 596020,
+  "rig": 69,
+  "dex": 135,
+  "source": "pm0135_00.blend",
+  "skeleton": "pm0135_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0135_00_00_body_mesh_shape",
+   "pm0135_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0135_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0135_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0135_00_00_00400_attack01.gfbanm",
+   "cast": "pm0135_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0135_00_00_00500_damage01.gfbanm",
+   "faint": "pm0135_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0135_00_00_00550_glad01.gfbanm",
+   "rest": "pm0135_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5428
+ },
+ "136": {
+  "path": "assets/models/136.js",
+  "bytes": 646904,
+  "rig": 75,
+  "dex": 136,
+  "source": "pm0136_00.blend",
+  "skeleton": "pm0136_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0136_00_00_body_mesh_shape",
+   "pm0136_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0136_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0136_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0136_00_00_00400_attack01.gfbanm",
+   "cast": "pm0136_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0136_00_00_00500_damage01.gfbanm",
+   "faint": "pm0136_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0136_00_00_00550_glad01.gfbanm",
+   "rest": "pm0136_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5996
+ },
+ "137": {
+  "path": "assets/models/137.js",
+  "bytes": 72464,
+  "rig": 14,
+  "dex": 137,
+  "source": "pm0137_00.blend",
+  "skeleton": "pm0137_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0137_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0137_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0137_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0137_00_00_20400_attack01.gfbanm",
+   "cast": "pm0137_00_00_20400_attack01.gfbanm",
+   "hit": "pm0137_00_00_20500_damage01.gfbanm",
+   "faint": "pm0137_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0137_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 186
+ },
+ "138": {
+  "path": "assets/models/138.js",
+  "bytes": 375672,
+  "rig": 39,
+  "dex": 138,
+  "source": "pm0138_00.blend",
+  "skeleton": "pm0138_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0138_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0138_00_ba10_waitA01.gfbanm",
+   "run": "pm0138_00_fi21_run01.gfbanm",
+   "melee": "pm0138_00_ba20_buturi01.gfbanm",
+   "cast": "pm0138_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0138_00_ba30_damageS01.gfbanm",
+   "faint": "pm0138_00_ba41_down01.gfbanm",
+   "victory": "pm0138_00_kw32_happyB01.gfbanm",
+   "rest": "pm0138_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4766
+ },
+ "139": {
+  "path": "assets/models/139.js",
+  "bytes": 596880,
+  "rig": 58,
+  "dex": 139,
+  "source": "pm0139_00.blend",
+  "skeleton": "pm0139_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0139_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0139_00_ba10_waitA01.gfbanm",
+   "run": "pm0139_00_fi21_run01.gfbanm",
+   "melee": "pm0139_00_ba20_buturi01.gfbanm",
+   "cast": "pm0139_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0139_00_ba30_damageS01.gfbanm",
+   "faint": "pm0139_00_ba41_down01.gfbanm",
+   "victory": "pm0139_00_kw32_happyB01.gfbanm",
+   "rest": "pm0139_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5914
+ },
+ "140": {
+  "path": "assets/models/140.js",
+  "bytes": 207520,
+  "rig": 33,
+  "dex": 140,
+  "source": "pm0140_00.blend",
+  "skeleton": "pm0140_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0140_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0140_00_ba10_waitA01.gfbanm",
+   "run": "pm0140_00_fi21_run01.gfbanm",
+   "melee": "pm0140_00_ba21_tokusyu01.gfbanm",
+   "cast": "pm0140_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0140_00_ba30_damageS01.gfbanm",
+   "faint": "pm0140_00_ba30_damageS01.gfbanm",
+   "victory": "pm0140_00_kw32_happyB01.gfbanm",
+   "rest": "pm0140_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3060
+ },
+ "141": {
+  "path": "assets/models/141.js",
+  "bytes": 464192,
+  "rig": 45,
+  "dex": 141,
+  "source": "pm0141_00.blend",
+  "skeleton": "pm0141_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0141_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0141_00_ba10_waitA01.gfbanm",
+   "run": "pm0141_00_fi21_run01.gfbanm",
+   "melee": "pm0141_00_ba20_buturi01.gfbanm",
+   "cast": "pm0141_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0141_00_ba30_damageS01.gfbanm",
+   "faint": "pm0141_00_ba41_down01.gfbanm",
+   "victory": "pm0141_00_kw32_happyB01.gfbanm",
+   "rest": "pm0141_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5590
+ },
+ "142": {
+  "path": "assets/models/142.js",
+  "bytes": 583512,
+  "rig": 64,
+  "dex": 142,
+  "source": "pm0142_00.blend",
+  "skeleton": "pm0142_00",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0142_00_Skin"
+  ],
+  "clips": {
+   "idle": "pm0142_00_ba10_waitA01.gfbanm",
+   "run": "pm0142_00_fi21_run01.gfbanm",
+   "melee": "pm0142_00_ba20_buturi01.gfbanm",
+   "cast": "pm0142_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0142_00_ba30_damageS01.gfbanm",
+   "faint": "pm0142_00_ba41_down01.gfbanm",
+   "victory": "pm0142_00_kw32_happyB01.gfbanm",
+   "rest": "pm0142_00_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5488,
+  "variants": [
+   14251
+  ]
+ },
+ "143": {
+  "path": "assets/models/143.js",
+  "bytes": 420864,
+  "rig": 47,
+  "dex": 143,
+  "source": "pm0143_00.blend",
+  "skeleton": "pm0143_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0143_00_00_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0143_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0143_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0143_00_00_00400_attack01.gfbanm",
+   "cast": "pm0143_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0143_00_00_00500_damage01.gfbanm",
+   "faint": "pm0143_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0143_00_00_00550_glad01.gfbanm",
+   "rest": "pm0143_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5576,
+  "variants": [
+   14381
+  ]
+ },
+ "144": {
+  "path": "assets/models/144.js",
+  "bytes": 737068,
+  "rig": 91,
+  "dex": 144,
+  "source": "pm0144_00.blend",
+  "skeleton": "pm0144_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0144_00_00_body_mesh_shape",
+   "pm0144_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0144_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0144_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0144_00_00_20400_attack01.gfbanm",
+   "cast": "pm0144_00_00_20400_attack01.gfbanm",
+   "hit": "pm0144_00_00_20500_damage01.gfbanm",
+   "faint": "pm0144_00_00_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0144_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6852,
+  "variants": [
+   14431
+  ]
+ },
+ "145": {
+  "path": "assets/models/145.js",
+  "bytes": 611080,
+  "rig": 75,
+  "dex": 145,
+  "source": "pm0145_00.blend",
+  "skeleton": "pm0145_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0145_00_00_body_mesh_shape",
+   "pm0145_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0145_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0145_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0145_00_00_20400_attack01.gfbanm",
+   "cast": "pm0145_00_00_20400_attack01.gfbanm",
+   "hit": "pm0145_00_00_20500_damage01.gfbanm",
+   "faint": "pm0145_00_00_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0145_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6236,
+  "variants": [
+   14531
+  ]
+ },
+ "146": {
+  "path": "assets/models/146.js",
+  "bytes": 932004,
+  "rig": 110,
+  "dex": 146,
+  "source": "pm0146_00.blend",
+  "skeleton": "pm0146_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0146_00_00_body_mesh_shape",
+   "pm0146_00_00_eye_mesh_shape",
+   "pm0146_00_00_fire_a_01_mesh_shape",
+   "pm0146_00_00_fire_a_02_mesh_shape",
+   "pm0146_00_00_fire_b_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0146_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0146_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0146_00_00_20400_attack01.gfbanm",
+   "cast": "pm0146_00_00_20400_attack01.gfbanm",
+   "hit": "pm0146_00_00_20500_damage01.gfbanm",
+   "faint": "pm0146_00_00_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0146_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9548,
+  "variants": [
+   14631
+  ]
+ },
+ "147": {
+  "path": "assets/models/147.js",
+  "bytes": 278512,
+  "rig": 39,
+  "dex": 147,
+  "source": "pm0147_00.blend",
+  "skeleton": "pm0147_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0147_00_00_body_mesh_shape",
+   "pm0147_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0147_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0147_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0147_00_00_00400_attack01.gfbanm",
+   "cast": "pm0147_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0147_00_00_00500_damage01.gfbanm",
+   "faint": "pm0147_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0147_00_00_00550_glad01.gfbanm",
+   "rest": "pm0147_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4038
+ },
+ "148": {
+  "path": "assets/models/148.js",
+  "bytes": 415668,
+  "rig": 47,
+  "dex": 148,
+  "source": "pm0148_00.blend",
+  "skeleton": "pm0148_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0148_00_00_body_mesh_shape",
+   "pm0148_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0148_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0148_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0148_00_00_00400_attack01.gfbanm",
+   "cast": "pm0148_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0148_00_00_00500_damage01.gfbanm",
+   "faint": "pm0148_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0148_00_00_00550_glad01.gfbanm",
+   "rest": "pm0148_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5172
+ },
+ "149": {
+  "path": "assets/models/149.js",
+  "bytes": 571348,
+  "rig": 79,
+  "dex": 149,
+  "source": "pm0149_00.blend",
+  "skeleton": "pm0149_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0149_00_00_body_mesh_shape",
+   "pm0149_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0149_00_00_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0149_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0149_00_00_20400_attack01.gfbanm",
+   "cast": "pm0149_00_00_20400_attack01.gfbanm",
+   "hit": "pm0149_00_00_20500_damage01.gfbanm",
+   "faint": "pm0149_00_00_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0149_00_00_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5890
+ },
+ "150": {
+  "path": "assets/models/150.js",
+  "bytes": 773624,
+  "rig": 87,
+  "dex": 150,
+  "source": "pm0150_00.blend",
+  "skeleton": "pm0150_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0150_00_00_body_mesh_shape",
+   "pm0150_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0150_00_00_00001_battlewait01_loop.gfbanm",
+   "run": "pm0150_00_00_00100_run01_loop.gfbanm",
+   "melee": "pm0150_00_00_00400_attack01.gfbanm",
+   "cast": "pm0150_00_00_00450_rangeattack01.gfbanm",
+   "hit": "pm0150_00_00_00500_damage01.gfbanm",
+   "faint": "pm0150_00_00_00520_down01_start.gfbanm",
+   "victory": "pm0150_00_00_00550_glad01.gfbanm",
+   "rest": "pm0150_00_00_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9986,
+  "variants": [
+   15051,
+   15052
+  ]
+ },
+ "151": {
+  "path": "assets/models/151.js",
+  "bytes": 298164,
+  "rig": 54,
+  "dex": 151,
+  "source": "pm0151_00.blend",
+  "skeleton": "pm0151_00_00.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0151_00_00_body_mesh_shape",
+   "pm0151_00_00_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0151_00_00_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0151_00_00_20100_run01_loop.gfbanm",
+   "melee": "pm0151_00_00_20400_attack01.gfbanm",
+   "cast": "pm0151_00_00_20400_attack01.gfbanm",
+   "hit": "pm0151_00_00_20500_damage01.gfbanm",
+   "faint": "pm0151_00_00_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0151_00_00_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "301": {
+  "path": "assets/models/301.js",
+  "bytes": 861564,
+  "rig": 147,
+  "dex": 3,
+  "source": "pm0003.blend",
+  "skeleton": "pm0003_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0003_00_00_body_mesh.001",
+   "pm0003_00_00_crown_mesh.001",
+   "pm0003_00_00_eye_mesh.001",
+   "pm0003_00_00_flower02_mesh.001",
+   "pm0003_00_00_flower03_mesh.001",
+   "pm0003_00_00_flower04_mesh.001",
+   "pm0003_00_00_flower05_mesh.001",
+   "pm0003_00_00_flower06_mesh.001",
+   "pm0003_00_00_flower07_mesh.001",
+   "pm0003_00_00_flower08_mesh.001",
+   "pm0003_00_00_leaves_mesh.001",
+   "pm0003_00_00_shaft_mesh.001",
+   "pm0003_00_00_tongue_mesh.001",
+   "pm0003_00_00_vine_mesh.001",
+   "pm0003_00_00_warts_mesh.001",
+   "pm0003_01_00_flower01_mesh"
+  ],
+  "clips": {
+   "idle": "pm0003_01_00_00001_battlewait01_loop",
+   "run": "pm0003_01_00_00100_run01_loop",
+   "melee": "pm0003_01_00_00400_attack01",
+   "cast": "pm0003_01_00_00450_rangeattack01",
+   "hit": "pm0003_01_00_00500_damage01",
+   "faint": "pm0003_01_00_00520_down01_start",
+   "victory": "pm0003_01_00_00300_roar01",
+   "rest": "pm0003_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 9922
+ },
+ "381": {
+  "path": "assets/models/381.js",
+  "bytes": 1250400,
+  "rig": 172,
+  "dex": 3,
+  "source": "pm0003_81.blend",
+  "skeleton": "pm0003_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0003_81_00_BodyASkin",
+   "pm0003_81_00_BodyBSkin",
+   "pm0003_81_00_BodyCSkin",
+   "pm0003_81_00_BodyDSkin"
+  ],
+  "clips": {
+   "idle": "pm0003_81_idle",
+   "melee": "pm0003_81_attack",
+   "cast": "pm0003_81_attack2",
+   "faint": "pm0003_81_down",
+   "victory": "pm0003_81_roar",
+   "rest": "pm0003_81_idle2"
+  },
+  "warnings": [
+   "Missing run",
+   "Missing hit"
+  ],
+  "triangles": 14946
+ },
+ "651": {
+  "path": "assets/models/651.js",
+  "bytes": 994176,
+  "rig": 107,
+  "dex": 6,
+  "source": "pm0006_51.blend",
+  "skeleton": "006CharizardMegaX",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0006_51_BodySkin",
+   "pm0006_51_FireCore1Skin",
+   "pm0006_51_FireCore2Skin",
+   "pm0006_51_FireCore3Skin",
+   "pm0006_51_FireCStenSkin",
+   "pm0006_51_TongueSkin"
+  ],
+  "clips": {
+   "idle": "006CharizardMegaX_idle",
+   "run": "006CharizardMegaX_run",
+   "melee": "006CharizardMegaX_attack1",
+   "cast": "006CharizardMegaX_attack2",
+   "hit": "006CharizardMegaX_hit",
+   "faint": "006CharizardMegaX_down",
+   "victory": "006CharizardMegaX_roar",
+   "rest": "006CharizardMegaX_idle2"
+  },
+  "warnings": [
+   "No albedo in FireMaskC",
+   "No albedo in FireMaskB",
+   "No albedo in FireMaskA",
+   "No albedo in FireCoreC",
+   "No albedo in FireCoreB",
+   "No albedo in FireCoreA"
+  ],
+  "triangles": 8110
+ },
+ "652": {
+  "path": "assets/models/652.js",
+  "bytes": 827236,
+  "rig": 93,
+  "dex": 6,
+  "source": "pm0006_52.blend",
+  "skeleton": "006CharizardMegaY",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0006_52_BodySkin",
+   "pm0006_52_FireAStenSkin",
+   "pm0006_52_FireCore1Skin",
+   "pm0006_52_FireCore2Skin",
+   "pm0006_52_FireCore3Skin",
+   "pm0006_52_TongueSkin"
+  ],
+  "clips": {
+   "idle": "006CharizardMegaY_idle",
+   "run": "006CharizardMegaY_run",
+   "melee": "006CharizardMegaY_attack1",
+   "cast": "006CharizardMegaY_attack2",
+   "hit": "006CharizardMegaY_hit",
+   "faint": "006CharizardMegaY_down",
+   "victory": "006CharizardMegaY_roar"
+  },
+  "warnings": [
+   "No albedo in FireCore",
+   "No albedo in FireMask",
+   "Missing rest"
+  ],
+  "triangles": 9398
+ },
+ "681": {
+  "path": "assets/models/681.js",
+  "bytes": 1591080,
+  "rig": 178,
+  "dex": 6,
+  "source": "pm0006_81.blend",
+  "skeleton": "pm0006_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0006_81_00_BodySkin",
+   "pm0006_81_00_HornFireSkin",
+   "pm0006_81_00_MouthFireSkin",
+   "pm0006_81_00_MouthFireSparkSkin",
+   "pm0006_81_00_TailFireSkin",
+   "pm0006_81_00_TailFireSparkSkin",
+   "pm0006_81_00_WingFireSkin",
+   "pm0006_81_00_WingFireSparkASkin",
+   "pm0006_81_00_WingFireSparkBSkin"
+  ],
+  "clips": {
+   "idle": "pm0006_81_idle",
+   "melee": "pm0006_81_attack1",
+   "cast": "pm0006_81_attack2",
+   "hit": "pm0006_81_hit",
+   "faint": "pm0006_81_down",
+   "victory": "pm0006_81_roar",
+   "rest": "pm0006_81_idle2"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 14946
+ },
+ "951": {
+  "path": "assets/models/951.js",
+  "bytes": 658492,
+  "rig": 76,
+  "dex": 9,
+  "source": "pm0009_51.blend",
+  "skeleton": "009BlastoiseMega",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0009_51_BodySkin",
+   "pm0009_51_CanonSkin",
+   "pm0009_51_ClosedSkin",
+   "pm0009_51_LArmCanonSkin",
+   "pm0009_51_LArmClosedSkin",
+   "pm0009_51_RArmCanonSkin",
+   "pm0009_51_RArmClosedSkin"
+  ],
+  "clips": {
+   "idle": "009BlastoiseMega_idle",
+   "run": "009BlastoiseMega_run",
+   "melee": "009BlastoiseMega_attack1",
+   "cast": "009BlastoiseMega_attack2",
+   "hit": "009BlastoiseMega_hit",
+   "faint": "009BlastoiseMega_down",
+   "victory": "009BlastoiseMega_roar",
+   "rest": "009BlastoiseMega_idle2"
+  },
+  "warnings": [],
+  "triangles": 10682
+ },
+ "981": {
+  "path": "assets/models/981.js",
+  "bytes": 772512,
+  "rig": 76,
+  "dex": 9,
+  "source": "pm0009_81.blend",
+  "skeleton": "pm0009_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0009_81_00_BodySkin",
+   "pm0009_81_00_CanonSkin",
+   "pm0009_81_00_ShellSkin"
+  ],
+  "clips": {
+   "idle": "pm0009_81_idle",
+   "melee": "pm0009_81_attack",
+   "cast": "pm0009_81_attack",
+   "faint": "pm0009_81_down?",
+   "victory": "pm0009_81_roar",
+   "rest": "pm0009_81_idle2"
+  },
+  "warnings": [
+   "Missing run",
+   "Missing hit"
+  ],
+  "triangles": 14914
+ },
+ "1201": {
+  "path": "assets/models/1201.js",
+  "bytes": 338597,
+  "rig": 59,
+  "dex": 12,
+  "source": "pm0012_00.blend",
+  "skeleton": "012Butterfree.001",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0012_00_BodySkin.001",
+   "pm0012_00_FeelerSkin.001"
+  ],
+  "clips": {
+   "idle": "pm0012_00_ba10_waitA01.gfbanm",
+   "run": "pm0012_00_fi21_run01.gfbanm",
+   "melee": "pm0012_00_ba20_buturi01.gfbanm",
+   "cast": "pm0012_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0012_00_ba30_damageS01.gfbanm",
+   "faint": "pm0012_00_ba41_down01.gfbanm",
+   "victory": "pm0012_00_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4200
+ },
+ "1281": {
+  "path": "assets/models/1281.js",
+  "bytes": 904401,
+  "rig": 183,
+  "dex": 12,
+  "source": "pm0012_81.blend",
+  "skeleton": "pm0012_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0012_81_00_BodySkin",
+   "pm0012_81_00_FurSkin",
+   "pm0012_81_00_ScalesASkin",
+   "pm0012_81_00_ScalesBSkin",
+   "pm0012_81_00_ScalesCSkin",
+   "pm0012_81_00_ScalesDSkin",
+   "pm0012_81_00_ScalesESkin",
+   "pm0012_81_00_ScalesFSkin",
+   "pm0012_81_00_ScalesGSkin",
+   "pm0012_81_00_ScalesHSkin",
+   "pm0012_81_00_ScalesISkin",
+   "pm0012_81_00_ScalesJSkin",
+   "pm0012_81_00_ScalesKSkin",
+   "pm0012_81_00_ScalesLSkin",
+   "pm0012_81_00_ScalesMSkin",
+   "pm0012_81_00_ScalesNSkin",
+   "pm0012_81_00_ScalesOSkin",
+   "pm0012_81_00_ScalesPSkin",
+   "pm0012_81_00_ScalesQSkin",
+   "pm0012_81_00_ScalesRSkin",
+   "pm0012_81_00_ScalesSSkin",
+   "pm0012_81_00_ScalesTSkin",
+   "pm0012_81_00_ScalesUSkin",
+   "pm0012_81_00_ScalesVSkin",
+   "pm0012_81_00_ScalesWSkin",
+   "pm0012_81_00_ScalesXSkin",
+   "pm0012_81_00_ScalesYSkin",
+   "pm0012_81_00_WingA1LSkin",
+   "pm0012_81_00_WingA1RSkin",
+   "pm0012_81_00_WingA2LSkin",
+   "pm0012_81_00_WingA2RSkin",
+   "pm0012_81_00_WingB1LSkin",
+   "pm0012_81_00_WingB1RSkin",
+   "pm0012_81_00_WingB2LSkin",
+   "pm0012_81_00_WingB2RSkin"
+  ],
+  "clips": {
+   "idle": "pm0012_81_idle",
+   "melee": "pm0012_81_attack",
+   "cast": "pm0012_81_attack2",
+   "hit": "pm0012_81_hit",
+   "faint": "pm0012_81_down"
+  },
+  "warnings": [
+   "Missing run",
+   "Missing victory",
+   "Missing rest"
+  ],
+  "triangles": 10462
+ },
+ "1551": {
+  "path": "assets/models/1551.js",
+  "bytes": 373261,
+  "rig": 56,
+  "dex": 15,
+  "source": "pm0015_51.blend",
+  "skeleton": "pm0015_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0015_51_BodySkin",
+   "pm0015_51_WingSkin"
+  ],
+  "clips": {
+   "idle": "pm0015_51_idle",
+   "run": "pm0015_51_run",
+   "melee": "pm0015_51_attack1",
+   "cast": "pm0015_51_attack2",
+   "hit": "pm0015_51_hit",
+   "faint": "pm0015_51_down",
+   "victory": "pm0015_51_idle3",
+   "rest": "pm0015_51_idle2"
+  },
+  "warnings": [],
+  "triangles": 6746
+ },
+ "1851": {
+  "path": "assets/models/1851.js",
+  "bytes": 1116213,
+  "rig": 109,
+  "dex": 18,
+  "source": "pm0018_51.blend",
+  "skeleton": "pm0018_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0018_51_BodySkyASkin",
+   "pm0018_51_BodySkyBSkin"
+  ],
+  "clips": {
+   "idle": "pm0018_51_idle",
+   "run": "pm0018_51_run",
+   "melee": "pm0018_51_attack1",
+   "cast": "pm0018_51_attack2",
+   "hit": "pm0018_51_hit",
+   "faint": "pm0018_51_down",
+   "victory": "pm0018_51_roar",
+   "rest": "pm0018_51_idle2"
+  },
+  "warnings": [],
+  "triangles": 10468
+ },
+ "1901": {
+  "path": "assets/models/1901.js",
+  "bytes": 466721,
+  "rig": 62,
+  "dex": 19,
+  "source": "pm0019_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0019_00_BodySkin",
+   "pm0019_01_MustacheSkin"
+  ],
+  "clips": {
+   "idle": "1CE943D46FBB3296[FullHash=7FA677F1B5251A2D].gfbanm"
+  },
+  "warnings": [
+   "Missing run",
+   "Missing melee",
+   "Missing cast",
+   "Missing hit",
+   "Missing faint",
+   "Missing victory",
+   "Missing rest"
+  ],
+  "triangles": 4204
+ },
+ "1961": {
+  "path": "assets/models/1961.js",
+  "bytes": 574721,
+  "rig": 57,
+  "dex": 19,
+  "source": "pm0019_61.blend",
+  "skeleton": "pm0019_61",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0019_61_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0019_61_idle",
+   "run": "pm0019_61_run",
+   "melee": "pm0019_61_attack1",
+   "cast": "pm0019_61_attack2",
+   "hit": "pm0019_61_hit",
+   "faint": "pm0019_61_down",
+   "victory": "pm0019_61_idle3",
+   "rest": "pm0019_61_idle2"
+  },
+  "warnings": [],
+  "triangles": 6008
+ },
+ "2001": {
+  "path": "assets/models/2001.js",
+  "bytes": 567677,
+  "rig": 73,
+  "dex": 20,
+  "source": "pm0020_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0020_00_BodySkin",
+   "pm0020_01_MustacheSkin"
+  ],
+  "clips": {
+   "idle": "5DFB028BD7E559FF[FullHash=E0DD6A2A9E86492].gfbanm"
+  },
+  "warnings": [
+   "Missing run",
+   "Missing melee",
+   "Missing cast",
+   "Missing hit",
+   "Missing faint",
+   "Missing victory",
+   "Missing rest"
+  ],
+  "triangles": 5496
+ },
+ "2061": {
+  "path": "assets/models/2061.js",
+  "bytes": 764105,
+  "rig": 79,
+  "dex": 20,
+  "source": "pm0020_61.blend",
+  "skeleton": "pm0020_61",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0020_61_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0020_61_idle",
+   "run": "pm0020_61_run",
+   "melee": "pm0020_61_attack1",
+   "cast": "pm0020_61_attack2",
+   "hit": "pm0020_61_hit",
+   "faint": "pm0020_61_down",
+   "victory": "pm0020_61_idle3",
+   "rest": "pm0020_61_idle2"
+  },
+  "warnings": [],
+  "triangles": 7932
+ },
+ "2501": {
+  "path": "assets/models/2501.js",
+  "bytes": 551769,
+  "rig": 81,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_00_00_body_mesh.001",
+   "pm0025_00_00_tongue_mesh.001",
+   "pm0025_01_00_sippo_mesh",
+   "pm0026_00_00_left_eye_mesh.001",
+   "pm0026_00_00_right_eye_mesh.001"
+  ],
+  "clips": {
+   "idle": "pm0025_01_00_00000_defaultwait01_loop",
+   "run": "pm0025_01_00_00100_run01_loop",
+   "melee": "pm0025_01_00_00400_attack01",
+   "cast": "pm0025_01_00_00450_rangeattack01",
+   "hit": "pm0025_01_00_00500_damage01",
+   "faint": "pm0025_01_00_00520_down01_start",
+   "victory": "pm0025_01_00_00550_glad01"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "2511": {
+  "path": "assets/models/2511.js",
+  "bytes": 641241,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_11_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh",
+   "pm0025_11_00_sacap_mu_mesh",
+   "pm0025_11_00_sippo_mesh",
+   "pm0025_11_00_tongue_mesh",
+   "pm0026_11_00_left_eye_mesh",
+   "pm0026_11_00_right_eye_mesh"
+  ],
+  "clips": {
+   "idle": "pm0025_11_00_00000_defaultwait01_loop",
+   "run": "pm0025_11_00_00100_run01_loop",
+   "melee": "pm0025_11_00_00400_attack01",
+   "cast": "pm0025_11_00_00450_rangeattack01",
+   "hit": "pm0025_11_00_00500_damage01",
+   "faint": "pm0025_11_00_00520_down01_start",
+   "victory": "pm0025_11_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.002"
+  ],
+  "triangles": 3990
+ },
+ "2512": {
+  "path": "assets/models/2512.js",
+  "bytes": 630113,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_12_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.001",
+   "pm0025_11_00_sippo_mesh.001",
+   "pm0025_11_00_tongue_mesh.001",
+   "pm0025_12_00_sacap_ag_mesh",
+   "pm0026_11_00_left_eye_mesh.001",
+   "pm0026_11_00_right_eye_mesh.001"
+  ],
+  "clips": {
+   "idle": "pm0025_12_00_00000_defaultwait01_loop",
+   "run": "pm0025_12_00_00100_run01_loop",
+   "melee": "pm0025_12_00_00400_attack01",
+   "cast": "pm0025_12_00_00450_rangeattack01",
+   "hit": "pm0025_12_00_00500_damage01",
+   "faint": "pm0025_12_00_00520_down01_start",
+   "victory": "pm0025_12_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.003"
+  ],
+  "triangles": 3938
+ },
+ "2513": {
+  "path": "assets/models/2513.js",
+  "bytes": 626185,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_13_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.002",
+   "pm0025_11_00_sippo_mesh.002",
+   "pm0025_11_00_tongue_mesh.002",
+   "pm0025_13_00_sacap_dp_mesh",
+   "pm0026_11_00_left_eye_mesh.002",
+   "pm0026_11_00_right_eye_mesh.002"
+  ],
+  "clips": {
+   "idle": "pm0025_13_00_00000_defaultwait01_loop",
+   "run": "pm0025_13_00_00100_run01_loop",
+   "melee": "pm0025_13_00_00400_attack01",
+   "cast": "pm0025_13_00_00450_rangeattack01",
+   "hit": "pm0025_13_00_00500_damage01",
+   "faint": "pm0025_13_00_00520_down01_start",
+   "victory": "pm0025_13_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.004"
+  ],
+  "triangles": 3916
+ },
+ "2514": {
+  "path": "assets/models/2514.js",
+  "bytes": 633361,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_14_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.003",
+   "pm0025_11_00_sippo_mesh.003",
+   "pm0025_11_00_tongue_mesh.003",
+   "pm0025_14_00_sacap_bw_mesh",
+   "pm0026_11_00_left_eye_mesh.003",
+   "pm0026_11_00_right_eye_mesh.003"
+  ],
+  "clips": {
+   "idle": "pm0025_14_00_00000_defaultwait01_loop",
+   "run": "pm0025_14_00_00100_run01_loop",
+   "melee": "pm0025_14_00_00400_attack01",
+   "cast": "pm0025_14_00_00450_rangeattack01",
+   "hit": "pm0025_14_00_00500_damage01",
+   "faint": "pm0025_14_00_00520_down01_start",
+   "victory": "pm0025_14_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.005"
+  ],
+  "triangles": 3982
+ },
+ "2515": {
+  "path": "assets/models/2515.js",
+  "bytes": 645817,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_15_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.004",
+   "pm0025_11_00_sippo_mesh.004",
+   "pm0025_11_00_tongue_mesh.004",
+   "pm0025_15_00_sacap_xy_mesh",
+   "pm0026_11_00_left_eye_mesh.004",
+   "pm0026_11_00_right_eye_mesh.004"
+  ],
+  "clips": {
+   "idle": "pm0025_15_00_00000_defaultwait01_loop",
+   "run": "pm0025_15_00_00100_run01_loop",
+   "melee": "pm0025_15_00_00400_attack01",
+   "cast": "pm0025_15_00_00450_rangeattack01",
+   "hit": "pm0025_15_00_00500_damage01",
+   "faint": "pm0025_15_00_00520_down01_start",
+   "victory": "pm0025_15_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.006"
+  ],
+  "triangles": 3974
+ },
+ "2516": {
+  "path": "assets/models/2516.js",
+  "bytes": 664265,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_16_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.005",
+   "pm0025_11_00_sippo_mesh.005",
+   "pm0025_11_00_tongue_mesh.005",
+   "pm0025_16_00_sacap_ni_mesh",
+   "pm0026_11_00_left_eye_mesh.005",
+   "pm0026_11_00_right_eye_mesh.005"
+  ],
+  "clips": {
+   "idle": "pm0025_16_00_00000_defaultwait01_loop",
+   "run": "pm0025_16_00_00100_run01_loop",
+   "melee": "pm0025_16_00_00400_attack01",
+   "cast": "pm0025_16_00_00450_rangeattack01",
+   "hit": "pm0025_16_00_00500_damage01",
+   "faint": "pm0025_16_00_00520_down01_start",
+   "victory": "pm0025_16_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.007"
+  ],
+  "triangles": 3946
+ },
+ "2517": {
+  "path": "assets/models/2517.js",
+  "bytes": 638521,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_17_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.006",
+   "pm0025_11_00_sippo_mesh.006",
+   "pm0025_11_00_tongue_mesh.006",
+   "pm0025_17_00_sacap_mo_mesh",
+   "pm0026_11_00_left_eye_mesh.006",
+   "pm0026_11_00_right_eye_mesh.006"
+  ],
+  "clips": {
+   "idle": "pm0025_17_00_00000_defaultwait01_loop",
+   "run": "pm0025_17_00_00100_run01_loop",
+   "melee": "pm0025_17_00_00400_attack01",
+   "cast": "pm0025_17_00_00450_rangeattack01",
+   "hit": "pm0025_17_00_00500_damage01",
+   "faint": "pm0025_17_00_00520_down01_start",
+   "victory": "pm0025_17_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.008"
+  ],
+  "triangles": 3990
+ },
+ "2518": {
+  "path": "assets/models/2518.js",
+  "bytes": 652805,
+  "rig": 87,
+  "dex": 25,
+  "source": "pm0025.blend",
+  "skeleton": "pm0025_18_00",
+  "scale": 1,
+  "parts": [
+   "pm0025_11_00_body_mesh.007",
+   "pm0025_11_00_sippo_mesh.007",
+   "pm0025_11_00_tongue_mesh.007",
+   "pm0025_18_00_sacap_right_i_mesh",
+   "pm0026_11_00_left_eye_mesh.007",
+   "pm0026_11_00_right_eye_mesh.007"
+  ],
+  "clips": {
+   "idle": "pm0025_18_00_00000_defaultwait01_loop",
+   "run": "pm0025_18_00_00100_run01_loop",
+   "melee": "pm0025_18_00_00400_attack01",
+   "cast": "pm0025_18_00_00450_rangeattack01",
+   "hit": "pm0025_18_00_00500_damage01",
+   "faint": "pm0025_18_00_00520_down01_start",
+   "victory": "pm0025_18_00_00550_glad01"
+  },
+  "warnings": [
+   "No albedo in body_a.009"
+  ],
+  "triangles": 4000
+ },
+ "2581": {
+  "path": "assets/models/2581.js",
+  "bytes": 561997,
+  "rig": 71,
+  "dex": 25,
+  "source": "pm0025_81.blend",
+  "skeleton": "pm0025_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0025_81_00_BodySkin",
+   "pm0025_81_00_TailSkin"
+  ],
+  "clips": {
+   "idle": "pm0025_81_idle",
+   "melee": "pm0025_81_attack1",
+   "cast": "pm0025_81_attack2",
+   "hit": "pm0025_81_hit",
+   "faint": "pm0025_81_down",
+   "victory": "pm0025_81_idle3",
+   "rest": "pm0025_81_idle2"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 6422
+ },
+ "2601": {
+  "path": "assets/models/2601.js",
+  "bytes": 523293,
+  "rig": 61,
+  "dex": 26,
+  "source": "pm0026.blend",
+  "skeleton": "pm0026_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0026_00_00_body_mesh.001",
+   "pm0026_00_00_eye_mesh.001",
+   "pm0026_01_00_tail_mesh"
+  ],
+  "clips": {
+   "idle": "pm0026_01_00_00001_battlewait01_loop",
+   "run": "pm0026_01_00_00100_run01_loop",
+   "melee": "pm0026_01_00_00400_attack01",
+   "cast": "pm0026_01_00_00450_rangeattack01",
+   "hit": "pm0026_01_00_00500_damage01",
+   "faint": "pm0026_01_00_00520_down01_start",
+   "victory": "pm0026_01_00_00550_glad01",
+   "rest": "pm0026_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 6000
+ },
+ "2611": {
+  "path": "assets/models/2611.js",
+  "bytes": 407605,
+  "rig": 54,
+  "dex": 26,
+  "source": "pm0026.blend",
+  "skeleton": "pm0026_00_11",
+  "scale": 1,
+  "parts": [
+   "pm0026_00_11_body_mesh",
+   "pm0026_00_11_eye_mesh"
+  ],
+  "clips": {
+   "idle": "pm0026_00_00_00001_battlewait01_loop",
+   "run": "pm0026_00_00_00100_run01_loop",
+   "melee": "pm0026_00_00_00400_attack01",
+   "cast": "pm0026_00_00_00450_rangeattack01",
+   "hit": "pm0026_00_00_00500_damage01",
+   "faint": "pm0026_00_00_00520_down01_start",
+   "victory": "pm0026_00_00_00550_glad01",
+   "rest": "pm0026_00_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "2711": {
+  "path": "assets/models/2711.js",
+  "bytes": 453001,
+  "rig": 65,
+  "dex": 27,
+  "source": "pm0027_11.blend",
+  "skeleton": "pm0027_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0027_00_11_body_a_mesh_shape",
+   "pm0027_00_11_eye_mesh_shape",
+   "pm0027_00_11_eyelid_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0027_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0027_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0027_00_11_00400_attack01.gfbanm",
+   "cast": "pm0027_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0027_00_11_00500_damage01.gfbanm",
+   "faint": "pm0027_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0027_00_11_00550_glad01.gfbanm",
+   "rest": "pm0027_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "2811": {
+  "path": "assets/models/2811.js",
+  "bytes": 641877,
+  "rig": 66,
+  "dex": 28,
+  "source": "pm0028_11.blend",
+  "skeleton": "pm0028_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0028_00_11_body_mesh_shape",
+   "pm0028_00_11_eye_mesh_shape",
+   "pm0028_00_11_ice_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0028_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0028_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0028_00_11_00400_attack01.gfbanm",
+   "cast": "pm0028_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0028_00_11_00500_damage01.gfbanm",
+   "faint": "pm0028_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0028_00_11_00550_glad01.gfbanm",
+   "rest": "pm0028_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "3711": {
+  "path": "assets/models/3711.js",
+  "bytes": 484417,
+  "rig": 65,
+  "dex": 37,
+  "source": "pm0037_11.blend",
+  "skeleton": "pm0037_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0037_00_11_body_mesh_shape",
+   "pm0037_00_11_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0037_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0037_00_11_00100_run01_loop.gfbanm",
+   "faint": "pm0037_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0037_00_11_00550_glad01.gfbanm",
+   "rest": "pm0037_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [
+   "Missing melee",
+   "Missing cast",
+   "Missing hit"
+  ],
+  "triangles": 3993
+ },
+ "3811": {
+  "path": "assets/models/3811.js",
+  "bytes": 1245117,
+  "rig": 134,
+  "dex": 38,
+  "source": "pm0038_11.blend",
+  "skeleton": "pm0038_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0038_00_11_body_mesh_shape",
+   "pm0038_00_11_eye_mesh_shape",
+   "pm0038_00_11_face_mesh_shape",
+   "pm0038_00_11_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0038_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0038_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0038_00_11_00400_attack01.gfbanm",
+   "cast": "pm0038_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0038_00_11_00500_damage01.gfbanm",
+   "faint": "pm0038_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0038_00_11_00550_glad01.gfbanm",
+   "rest": "pm0038_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5999
+ },
+ "4101": {
+  "path": "assets/models/4101.js",
+  "bytes": 415001,
+  "rig": 38,
+  "dex": 41,
+  "source": "pm0041_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0041_00_BodySkin",
+   "pm0041_01_FangSkin"
+  ],
+  "clips": {
+   "idle": "pm0041_01_ba10_waitA01.gfbanm",
+   "run": "pm0041_01_fi21_run01.gfbanm",
+   "melee": "pm0041_01_ba20_buturi01.gfbanm",
+   "cast": "pm0041_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0041_01_ba30_damageS01.gfbanm",
+   "faint": "pm0041_01_ba41_down01.gfbanm",
+   "victory": "pm0041_01_kw32_happyB01.gfbanm",
+   "rest": "pm0041_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3696
+ },
+ "4201": {
+  "path": "assets/models/4201.js",
+  "bytes": 567993,
+  "rig": 45,
+  "dex": 42,
+  "source": "pm0042_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0042_00_BodySkin",
+   "pm0042_00_WingSkin",
+   "pm0042_01_FangSkin"
+  ],
+  "clips": {
+   "idle": "pm0042_01_ba10_waitA01.gfbanm",
+   "run": "pm0042_01_fi21_run01.gfbanm",
+   "melee": "pm0042_01_ba20_buturi01.gfbanm",
+   "cast": "pm0042_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0042_01_ba30_damageS01.gfbanm",
+   "faint": "pm0042_01_ba41_down01.gfbanm",
+   "victory": "pm0042_01_kw32_happyB01.gfbanm",
+   "rest": "pm0042_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4544
+ },
+ "4401": {
+  "path": "assets/models/4401.js",
+  "bytes": 486001,
+  "rig": 58,
+  "dex": 44,
+  "source": "pm0044.blend",
+  "skeleton": "pm0044_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0044_01_00_body_mesh",
+   "pm0044_01_00_eye_mesh",
+   "pm0044_01_00_petal_mesh"
+  ],
+  "clips": {
+   "idle": "pm0044_01_00_00001_battlewait01_loop",
+   "run": "pm0044_01_00_00100_run01_loop",
+   "melee": "pm0044_01_00_00400_attack01",
+   "cast": "pm0044_01_00_00450_rangeattack01",
+   "hit": "pm0044_01_00_00500_damage01",
+   "faint": "pm0044_01_00_00520_down01_start",
+   "victory": "pm0044_01_00_00550_glad01",
+   "rest": "pm0044_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5372
+ },
+ "4501": {
+  "path": "assets/models/4501.js",
+  "bytes": 372169,
+  "rig": 55,
+  "dex": 45,
+  "source": "pm0045.blend",
+  "skeleton": "pm0045_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0045_00_00_body_mesh.001",
+   "pm0045_00_00_eye_mesh.001",
+   "pm0045_01_00_petal_mesh"
+  ],
+  "clips": {
+   "idle": "pm0045_01_00_00001_battlewait01_loop",
+   "run": "pm0045_01_00_00100_run01_loop",
+   "melee": "pm0045_01_00_00400_attack01",
+   "cast": "pm0045_01_00_00450_rangeattack01",
+   "hit": "pm0045_01_00_00500_damage01",
+   "faint": "pm0045_01_00_00520_down01_start",
+   "victory": "pm0045_01_00_00550_glad01",
+   "rest": "pm0045_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 4088
+ },
+ "5011": {
+  "path": "assets/models/5011.js",
+  "bytes": 308445,
+  "rig": 35,
+  "dex": 50,
+  "source": "pm0050_11.blend",
+  "skeleton": "pm0050_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0050_00_11_body_mesh_shape",
+   "pm0050_00_11_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0050_00_11_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0050_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0050_00_11_00400_attack01.gfbanm",
+   "cast": "pm0050_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0050_00_11_00500_damage01.gfbanm",
+   "faint": "pm0050_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0050_00_11_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3130
+ },
+ "5111": {
+  "path": "assets/models/5111.js",
+  "bytes": 983501,
+  "rig": 142,
+  "dex": 51,
+  "source": "pm0051_11.blend",
+  "skeleton": "pm0051_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0051_00_11_ashleybody_mesh_shape",
+   "pm0051_00_11_ashleyeye_mesh_shape",
+   "pm0051_00_11_ashleyhair_mesh_shape",
+   "pm0051_00_11_jessicabody_mesh_shape",
+   "pm0051_00_11_jessicaeye_mesh_shape",
+   "pm0051_00_11_jessicahair_mesh_shape",
+   "pm0051_00_11_michaelbody_mesh_shape",
+   "pm0051_00_11_michaeleye_mesh_shape",
+   "pm0051_00_11_michaelhair_mesh_shape",
+   "pm0051_00_11_stone_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0051_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0051_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0051_00_11_00400_attack01.gfbanm",
+   "cast": "pm0051_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0051_00_11_00500_damage01.gfbanm",
+   "faint": "pm0051_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0051_00_11_00550_glad01.gfbanm",
+   "rest": "pm0051_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "5211": {
+  "path": "assets/models/5211.js",
+  "bytes": 561409,
+  "rig": 82,
+  "dex": 52,
+  "source": "pm0052_11.blend",
+  "skeleton": "pm0052_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0052_00_11_body_mesh_shape",
+   "pm0052_00_11_eye_mesh_shape",
+   "pm0052_00_11_tooth_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0052_00_11_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0052_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0052_00_11_00400_attack01.gfbanm",
+   "cast": "pm0052_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0052_00_11_00500_damage01.gfbanm",
+   "faint": "pm0052_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0052_00_11_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "5231": {
+  "path": "assets/models/5231.js",
+  "bytes": 837273,
+  "rig": 113,
+  "dex": 52,
+  "source": "pm0052_31.blend",
+  "skeleton": "pm0052_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0052_00_31_body_mesh_shape",
+   "pm0052_00_31_claw_l_mesh_shape",
+   "pm0052_00_31_claw_r_mesh_shape",
+   "pm0052_00_31_eye_mesh_shape",
+   "pm0052_00_31_tooth_a_mesh_shape",
+   "pm0052_00_31_tooth_b_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0052_00_31_00001_battlewait01_loop.gfbanm",
+   "run": "pm0052_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0052_00_31_00400_attack01.gfbanm",
+   "cast": "pm0052_00_31_00450_rangeattack01.gfbanm",
+   "hit": "pm0052_00_31_00500_damage01.gfbanm",
+   "faint": "pm0052_00_31_00520_down01_start.gfbanm",
+   "victory": "pm0052_00_31_00550_glad01.gfbanm",
+   "rest": "pm0052_00_31_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3991
+ },
+ "5281": {
+  "path": "assets/models/5281.js",
+  "bytes": 845757,
+  "rig": 104,
+  "dex": 52,
+  "source": "pm0052_81.blend",
+  "skeleton": "pm0052_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0052_81_00_BodySkin",
+   "pm0052_81_00_TailASkin"
+  ],
+  "clips": {
+   "idle": "pm0052_81_idle",
+   "melee": "pm0052_81_attack1",
+   "cast": "pm0052_81_attack",
+   "hit": "pm0052_81_hit",
+   "faint": "pm0052_81_down",
+   "victory": "pm0052_81_roar",
+   "rest": "pm0052_81_idle2"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 8294
+ },
+ "5311": {
+  "path": "assets/models/5311.js",
+  "bytes": 620977,
+  "rig": 83,
+  "dex": 53,
+  "source": "pm0053_11.blend",
+  "skeleton": "pm0053_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0053_00_11_body_mesh_shape",
+   "pm0053_00_11_eye_mesh_shape",
+   "pm0053_00_11_feeler_mesh_shape",
+   "pm0053_00_11_head_mesh_shape",
+   "pm0053_00_11_teeth_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0053_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0053_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0053_00_11_00400_attack01.gfbanm",
+   "cast": "pm0053_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0053_00_11_00500_damage01.gfbanm",
+   "faint": "pm0053_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0053_00_11_00550_glad01.gfbanm",
+   "rest": "pm0053_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5996
+ },
+ "5841": {
+  "path": "assets/models/5841.js",
+  "bytes": 492497,
+  "rig": 72,
+  "dex": 58,
+  "source": "pm0058_41.blend",
+  "skeleton": "pm0058_00_41.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0058_00_41_body_mesh_shape",
+   "pm0058_00_41_ear_mesh_shape",
+   "pm0058_00_41_hair2_mesh_shape",
+   "pm0058_00_41_hair_mesh_shape",
+   "pm0058_00_41_mouth_mesh_shape",
+   "pm0058_00_41_nail_mesh_shape",
+   "pm0058_00_41_teeth_mesh_shape",
+   "pm0058_00_41_tongue_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0058_00_41_00001_battlewait01_loop.gfbanm",
+   "run": "pm0058_00_41_00100_run01_loop.gfbanm",
+   "melee": "pm0058_00_41_00400_attack01.gfbanm",
+   "cast": "pm0058_00_41_00450_rangeattack01.gfbanm",
+   "hit": "pm0058_00_41_00500_damage01.gfbanm",
+   "faint": "pm0058_00_41_00520_down01_start.gfbanm",
+   "victory": "pm0058_00_41_00550_glad01.gfbanm",
+   "rest": "pm0058_00_41_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3998
+ },
+ "5941": {
+  "path": "assets/models/5941.js",
+  "bytes": 943105,
+  "rig": 90,
+  "dex": 59,
+  "source": "pm0059_41.blend",
+  "skeleton": "pm0059_00_41.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0059_00_41_body_mesh_shape",
+   "pm0059_00_41_eye_mesh_shape",
+   "pm0059_00_41_head_mesh_shape",
+   "pm0059_00_41_legfeeler_mesh_shape",
+   "pm0059_00_41_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0059_00_41_00001_battlewait01_loop.gfbanm",
+   "run": "pm0059_00_41_00100_run01_loop.gfbanm",
+   "melee": "pm0059_00_41_00400_attack01.gfbanm",
+   "cast": "pm0059_00_41_00450_rangeattack01.gfbanm",
+   "hit": "pm0059_00_41_00500_damage01.gfbanm",
+   "faint": "pm0059_00_41_00520_down01_start.gfbanm",
+   "victory": "pm0059_00_41_00550_glad01.gfbanm",
+   "rest": "pm0059_00_41_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9920
+ },
+ "6401": {
+  "path": "assets/models/6401.js",
+  "bytes": 904589,
+  "rig": 74,
+  "dex": 64,
+  "source": "pm0064_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0064_00_BodySkin",
+   "pm0064_01_HigeSkin"
+  ],
+  "clips": {
+   "idle": "pm0064_01_ba10_waitA01.gfbanm",
+   "run": "pm0064_01_fi21_run01.gfbanm",
+   "melee": "pm0064_01_ba20_buturi01.gfbanm",
+   "cast": "pm0064_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0064_01_ba30_damageS01.gfbanm",
+   "faint": "pm0064_01_ba41_down01.gfbanm",
+   "victory": "pm0064_01_kw32_happyB01.gfbanm",
+   "rest": "pm0064_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5732
+ },
+ "6501": {
+  "path": "assets/models/6501.js",
+  "bytes": 946861,
+  "rig": 88,
+  "dex": 65,
+  "source": "pm0065_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0065_00_BodySkin",
+   "pm0065_01_HigeSkin"
+  ],
+  "clips": {
+   "idle": "pm0065_01_ba10_waitA01.gfbanm",
+   "run": "pm0065_01_fi21_run01.gfbanm",
+   "melee": "pm0065_01_ba20_buturi01.gfbanm",
+   "cast": "pm0065_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0065_01_ba30_damageS01.gfbanm",
+   "faint": "pm0065_01_ba41_down01.gfbanm",
+   "victory": "pm0065_01_kw32_happyB01.gfbanm",
+   "rest": "pm0065_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5014
+ },
+ "6551": {
+  "path": "assets/models/6551.js",
+  "bytes": 827269,
+  "rig": 93,
+  "dex": 65,
+  "source": "pm0065_51.blend",
+  "skeleton": "pm0065_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0065_51_Skin"
+  ],
+  "clips": {
+   "idle": "pm0065_51_idle",
+   "run": "pm0065_51_run",
+   "melee": "pm0065_51_attack",
+   "cast": "pm0065_51_attack2",
+   "hit": "pm0065_51_hit",
+   "faint": "pm0065_51_down",
+   "victory": "pm0065_51_idle2"
+  },
+  "warnings": [],
+  "triangles": 9974
+ },
+ "6881": {
+  "path": "assets/models/6881.js",
+  "bytes": 1212421,
+  "rig": 128,
+  "dex": 68,
+  "source": "pm0068_81.blend",
+  "skeleton": "pm0068_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0068_81_00_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0068_81_idle",
+   "melee": "pm0068_81_attack1",
+   "cast": "pm0068_81_attack2",
+   "hit": "pm0068_81_hit",
+   "faint": "pm0068_81_down",
+   "victory": "pm0068_81_roar",
+   "rest": "pm0068_81_idle2"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 9840
+ },
+ "7411": {
+  "path": "assets/models/7411.js",
+  "bytes": 431673,
+  "rig": 64,
+  "dex": 74,
+  "source": "pm0074_11.blend",
+  "skeleton": "pm0074_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0074_00_11_body_mesh_shape",
+   "pm0074_00_11_eye_mesh_shape",
+   "pm0074_00_11_stone_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0074_00_11_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0074_00_11_20100_run01_loop.gfbanm",
+   "melee": "pm0074_00_11_20400_attack01.gfbanm",
+   "cast": "pm0074_00_11_20400_attack01.gfbanm",
+   "hit": "pm0074_00_11_20500_damage01.gfbanm",
+   "faint": "pm0074_00_11_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0074_00_11_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3986
+ },
+ "7511": {
+  "path": "assets/models/7511.js",
+  "bytes": 683137,
+  "rig": 84,
+  "dex": 75,
+  "source": "pm0075_11.blend",
+  "skeleton": "pm0075_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0075_00_11_body_a_mesh_shape",
+   "pm0075_00_11_body_b_mesh_shape",
+   "pm0075_00_11_body_c_mesh_shape",
+   "pm0075_00_11_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0075_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0075_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0075_00_11_00400_attack01.gfbanm",
+   "cast": "pm0075_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0075_00_11_00500_damage01.gfbanm",
+   "faint": "pm0075_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0075_00_11_00550_glad01.gfbanm",
+   "rest": "pm0075_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5999
+ },
+ "7611": {
+  "path": "assets/models/7611.js",
+  "bytes": 686925,
+  "rig": 68,
+  "dex": 76,
+  "source": "pm0076_11.blend",
+  "skeleton": "pm0076_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0076_00_11_body_a_mesh_shape",
+   "pm0076_00_11_body_c_mesh_shape",
+   "pm0076_00_11_body_d_mesh_shape",
+   "pm0076_00_11_bodybinc_mesh_shape",
+   "pm0076_00_11_bodyinc_mesh_shape",
+   "pm0076_00_11_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0076_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0076_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0076_00_11_00400_attack01.gfbanm",
+   "cast": "pm0076_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0076_00_11_00500_damage01.gfbanm",
+   "faint": "pm0076_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0076_00_11_00550_glad01.gfbanm",
+   "rest": "pm0076_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "7731": {
+  "path": "assets/models/7731.js",
+  "bytes": 1226709,
+  "rig": 114,
+  "dex": 77,
+  "source": "pm0077_31.blend",
+  "skeleton": "pm0077_31",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0077_00_31_BodySkin",
+   "pm0077_00_31_HaedHairSkin",
+   "pm0077_00_31_HairSkin",
+   "pm0077_00_31_HornSkin",
+   "pm0077_00_31_LegFurSkin",
+   "pm0077_00_31_TailSkin"
+  ],
+  "clips": {
+   "idle": "pm0077_31_idle",
+   "run": "pm0077_31_run",
+   "melee": "pm0077_31_attack1",
+   "cast": "pm0077_31_attack2",
+   "hit": "pm0077_31_hit",
+   "faint": "pm0077_31_down",
+   "victory": "pm0077_31_idle3",
+   "rest": "pm0077_31_idle2"
+  },
+  "warnings": [],
+  "triangles": 14903
+ },
+ "7831": {
+  "path": "assets/models/7831.js",
+  "bytes": 1313385,
+  "rig": 148,
+  "dex": 78,
+  "source": "pm0078_31.blend",
+  "skeleton": "pm0078_31",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0078_00_31_BangSkin",
+   "pm0078_00_31_BodySkin",
+   "pm0078_00_31_HairASkin",
+   "pm0078_00_31_HairBSkin",
+   "pm0078_00_31_LegFurSkin",
+   "pm0078_00_31_TailSkin"
+  ],
+  "clips": {
+   "idle": "pm0078_00_31_ba10_waitA01.gfbanm",
+   "run": "pm0078_00_31_fi21_run01.gfbanm",
+   "melee": "pm0078_00_31_ba20_buturi01.gfbanm",
+   "cast": "pm0078_00_31_ba21_tokusyu01.gfbanm",
+   "hit": "pm0078_00_31_ba30_damageS01.gfbanm",
+   "faint": "pm0078_00_31_ba41_down01.gfbanm",
+   "victory": "pm0078_00_31_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 12746
+ },
+ "7931": {
+  "path": "assets/models/7931.js",
+  "bytes": 403801,
+  "rig": 40,
+  "dex": 79,
+  "source": "pm0079_31.blend",
+  "skeleton": "pm0079_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0079_00_31_body_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0079_00_31_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0079_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0079_00_31_00400_attack01.gfbanm",
+   "cast": "pm0079_00_31_00450_rangeattack01.gfbanm",
+   "hit": "pm0079_00_31_00500_damage01.gfbanm",
+   "faint": "pm0079_00_31_00520_down01_start.gfbanm",
+   "victory": "pm0079_00_31_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4526
+ },
+ "8031": {
+  "path": "assets/models/8031.js",
+  "bytes": 567589,
+  "rig": 64,
+  "dex": 80,
+  "source": "pm0080_31.blend",
+  "skeleton": "pm0080_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0080_00_31_body_a_mesh_shape",
+   "pm0080_00_31_body_b_mesh_shape",
+   "pm0080_00_31_eye_a_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0080_00_31_00001_battlewait01_loop.gfbanm",
+   "run": "pm0080_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0080_00_31_00400_attack01.gfbanm",
+   "cast": "pm0080_00_31_00450_rangeattack01.gfbanm",
+   "hit": "pm0080_00_31_00500_damage01.gfbanm",
+   "faint": "pm0080_00_31_00520_down01_start.gfbanm",
+   "victory": "pm0080_00_31_00550_glad01.gfbanm",
+   "rest": "pm0080_00_31_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5980
+ },
+ "8051": {
+  "path": "assets/models/8051.js",
+  "bytes": 477669,
+  "rig": 50,
+  "dex": 80,
+  "source": "pm0080_51.blend",
+  "skeleton": "pm0080_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0080_51_ArmSkin",
+   "pm0080_51_BodySkin",
+   "pm0080_51_FutaSkin",
+   "pm0080_51_HeadSkin",
+   "pm0080_51_KibaSkin",
+   "pm0080_51_TeethSkin"
+  ],
+  "clips": {
+   "idle": "pm0080_51_ba10_waitA01.gfbanm",
+   "run": "pm0080_51_fi21_run01.gfbanm",
+   "melee": "pm0080_51_ba20_buturi01.gfbanm",
+   "cast": "pm0080_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0080_51_ba30_damageS01.gfbanm",
+   "faint": "pm0080_51_ba41_down01.gfbanm",
+   "victory": "pm0080_51_ba01_landA01.gfbanm",
+   "rest": "pm0080_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 8606
+ },
+ "8331": {
+  "path": "assets/models/8331.js",
+  "bytes": 782705,
+  "rig": 98,
+  "dex": 83,
+  "source": "pm0083_31.blend",
+  "skeleton": "pm0083_31",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0083_00_31_BodySkin",
+   "pm0083_00_31_GreenOnionsSkin",
+   "pm0083_00_31_WingOpenLSkin",
+   "pm0083_00_31_WingOpenRSkin"
+  ],
+  "clips": {
+   "idle": "pm0083_00_31_ba10_waitA01.gfbanm",
+   "run": "pm0083_00_31_fi21_run01.gfbanm",
+   "melee": "pm0083_00_31_ba20_buturi01.gfbanm",
+   "cast": "pm0083_00_31_ba21_tokusyu01.gfbanm",
+   "hit": "pm0083_00_31_ba30_damageS01.gfbanm",
+   "faint": "pm0083_00_31_ba41_down01.gfbanm",
+   "victory": "pm0083_00_31_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 7890
+ },
+ "8401": {
+  "path": "assets/models/8401.js",
+  "bytes": 576237,
+  "rig": 76,
+  "dex": 84,
+  "source": "pm0084.blend",
+  "skeleton": "pm0084_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0084_00_00_body_mesh.001",
+   "pm0084_00_00_eye_mesh.001",
+   "pm0084_01_00_neck_mesh"
+  ],
+  "clips": {
+   "idle": "pm0084_01_00_00001_battlewait01_loop",
+   "run": "pm0084_01_00_00100_run01_loop",
+   "melee": "pm0084_01_00_00400_attack01",
+   "cast": "pm0084_01_00_00450_rangeattack01",
+   "hit": "pm0084_01_00_00500_damage01",
+   "faint": "pm0084_01_00_00520_down01_start",
+   "victory": "pm0084_01_00_00550_glad01",
+   "rest": "pm0084_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5980
+ },
+ "8501": {
+  "path": "assets/models/8501.js",
+  "bytes": 687833,
+  "rig": 90,
+  "dex": 85,
+  "source": "pm0085.blend",
+  "skeleton": "pm0085_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0085_00_00_eye_a_mesh.001",
+   "pm0085_00_00_eye_b_mesh.001",
+   "pm0085_00_00_eye_c_mesh.001",
+   "pm0085_01_00_body_mesh"
+  ],
+  "clips": {
+   "idle": "pm0085_01_00_00001_battlewait01_loop",
+   "run": "pm0085_01_00_00100_run01_loop",
+   "melee": "pm0085_01_00_00400_attack01",
+   "cast": "pm0085_01_00_00450_rangeattack01",
+   "hit": "pm0085_01_00_00500_damage01",
+   "faint": "pm0085_01_00_00520_down01_start",
+   "victory": "pm0085_01_00_00550_glad01",
+   "rest": "pm0085_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 7728
+ },
+ "8811": {
+  "path": "assets/models/8811.js",
+  "bytes": 774409,
+  "rig": 86,
+  "dex": 88,
+  "source": "pm0088_11.blend",
+  "skeleton": "pm0088_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0088_00_11_body_mesh_shape",
+   "pm0088_00_11_eye_mesh_shape",
+   "pm0088_00_11_left_teeth_mesh_shape",
+   "pm0088_00_11_right_teeth_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0088_00_11_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0088_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0088_00_11_00400_attack01.gfbanm",
+   "cast": "pm0088_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0088_00_11_00500_damage01.gfbanm",
+   "faint": "pm0088_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0088_00_11_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3734
+ },
+ "8911": {
+  "path": "assets/models/8911.js",
+  "bytes": 949133,
+  "rig": 118,
+  "dex": 89,
+  "source": "pm0089_11.blend",
+  "skeleton": "pm0089_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0089_00_11_body_mesh_shape",
+   "pm0089_00_11_eye_mesh_shape",
+   "pm0089_00_11_iwa_mesh_shape",
+   "pm0089_00_11_liquid_a_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0089_00_11_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0089_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0089_00_11_00400_attack01.gfbanm",
+   "cast": "pm0089_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0089_00_11_00500_damage01.gfbanm",
+   "faint": "pm0089_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0089_00_11_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6000
+ },
+ "9451": {
+  "path": "assets/models/9451.js",
+  "bytes": 738781,
+  "rig": 85,
+  "dex": 94,
+  "source": "pm0094_51.blend",
+  "skeleton": "pm0094_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0094_51_BodySkin",
+   "pm0094_51_YukaSkin"
+  ],
+  "clips": {
+   "idle": "pm0094_51_ba10_waitA01.gfbanm",
+   "run": "pm0094_51_fi21_run01.gfbanm",
+   "melee": "pm0094_51_ba20_buturi01.gfbanm",
+   "cast": "pm0094_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0094_51_ba30_damageS01.gfbanm",
+   "faint": "pm0094_51_ba41_down01.gfbanm",
+   "victory": "pm0094_51_ba01_landA01.gfbanm",
+   "rest": "pm0094_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in Yuka"
+  ],
+  "triangles": 7688
+ },
+ "9481": {
+  "path": "assets/models/9481.js",
+  "bytes": 703429,
+  "rig": 90,
+  "dex": 94,
+  "source": "pm0094_81.blend",
+  "skeleton": "pm0094_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0094_81_00_ArmSkin",
+   "pm0094_81_00_BodySkin",
+   "pm0094_81_00_IrisSkin",
+   "pm0094_81_00_TailSkin",
+   "pm0094_81_00_TangueSkin",
+   "pm0094_81_00_TeethSkin",
+   "pm0094_81_00_YukaSkin"
+  ],
+  "clips": {
+   "idle": "pm0094_81_00_ba10_waitA01.gfbanm",
+   "melee": "pm0094_81_00_ba20_buturi01.gfbanm",
+   "cast": "pm0094_81_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0094_81_00_ba30_damageS01.gfbanm",
+   "faint": "pm0094_81_00_ba41_down01.gfbanm",
+   "victory": "pm0094_81_00_ba02_roar01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in Yuka",
+   "Missing run"
+  ],
+  "triangles": 8656
+ },
+ "9701": {
+  "path": "assets/models/9701.js",
+  "bytes": 621661,
+  "rig": 94,
+  "dex": 97,
+  "source": "pm0097.blend",
+  "skeleton": "pm0097_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0097_00_00_body_mesh.001",
+   "pm0097_00_00_eye_mesh.001",
+   "pm0097_01_00_fur_mesh",
+   "pm0097_01_00_zeni_mesh"
+  ],
+  "clips": {
+   "idle": "pm0097_01_00_00001_battlewait01_loop",
+   "run": "pm0097_01_00_00100_run01_loop",
+   "melee": "pm0097_01_00_00400_attack01",
+   "cast": "pm0097_01_00_00450_rangeattack01",
+   "hit": "pm0097_01_00_00500_damage01",
+   "faint": "pm0097_01_00_00520_down01_start",
+   "victory": "pm0097_01_00_00550_glad01",
+   "rest": "pm0097_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "9981": {
+  "path": "assets/models/9981.js",
+  "bytes": 638889,
+  "rig": 61,
+  "dex": 99,
+  "source": "pm0099_81.blend",
+  "skeleton": "pm0099_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0099_81_00_BodySkin",
+   "pm0099_81_00_BubbleSkin",
+   "pm0099_81_00_HandSkin"
+  ],
+  "clips": {
+   "idle": "pm0099_81_00_ba10_waitA01.gfbanm",
+   "melee": "pm0099_81_00_ba20_buturi01.gfbanm",
+   "cast": "pm0099_81_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0099_81_00_ba30_damageS01.gfbanm",
+   "faint": "pm0099_81_00_ba41_down01.gfbanm",
+   "victory": "pm0099_81_00_ba02_roar01.gfbanm"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 9986
+ },
+ "10041": {
+  "path": "assets/models/10041.js",
+  "bytes": 156122,
+  "rig": 22,
+  "dex": 100,
+  "source": "pm0100_41.blend",
+  "skeleton": "pm0100_00_41.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0100_00_41_body_mesh_shape",
+   "pm0100_00_41_eye_mesh_shape",
+   "pm0100_00_41_inner_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0100_00_41_00001_battlewait01_loop.gfbanm",
+   "run": "pm0100_00_41_00100_run01_loop.gfbanm",
+   "melee": "pm0100_00_41_00400_attack01.gfbanm",
+   "cast": "pm0100_00_41_00450_rangeattack01.gfbanm",
+   "hit": "pm0100_00_41_00500_damage01.gfbanm",
+   "faint": "pm0100_00_41_00520_down01_start.gfbanm",
+   "victory": "pm0100_00_41_00550_glad01.gfbanm",
+   "rest": "pm0100_00_41_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3270
+ },
+ "10141": {
+  "path": "assets/models/10141.js",
+  "bytes": 152970,
+  "rig": 17,
+  "dex": 101,
+  "source": "pm0101_41.blend",
+  "skeleton": "pm0101_00_41.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0101_00_41_body_mesh_shape",
+   "pm0101_00_41_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0101_00_41_00001_battlewait01_loop.gfbanm",
+   "run": "pm0101_00_41_00100_run01_loop.gfbanm",
+   "melee": "pm0101_00_41_00400_attack01.gfbanm",
+   "cast": "pm0101_00_41_00450_rangeattack01.gfbanm",
+   "hit": "pm0101_00_41_00500_damage01.gfbanm",
+   "faint": "pm0101_00_41_00520_down01_start.gfbanm",
+   "victory": "pm0101_00_41_00550_glad01.gfbanm",
+   "rest": "pm0101_00_41_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 3032
+ },
+ "10311": {
+  "path": "assets/models/10311.js",
+  "bytes": 1222510,
+  "rig": 151,
+  "dex": 103,
+  "source": "pm0103_11.blend",
+  "skeleton": "pm0103_00_11.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0103_00_11_body_mesh_shape",
+   "pm0103_00_11_eye_a_mesh_shape",
+   "pm0103_00_11_eye_b_mesh_shape",
+   "pm0103_00_11_eye_c_mesh_shape",
+   "pm0103_00_11_eye_d_mesh_shape",
+   "pm0103_00_11_head_a_mesh_shape",
+   "pm0103_00_11_head_b_mesh_shape",
+   "pm0103_00_11_leaves_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0103_00_11_00001_battlewait01_loop.gfbanm",
+   "run": "pm0103_00_11_00100_run01_loop.gfbanm",
+   "melee": "pm0103_00_11_00400_attack01.gfbanm",
+   "cast": "pm0103_00_11_00450_rangeattack01.gfbanm",
+   "hit": "pm0103_00_11_00500_damage01.gfbanm",
+   "faint": "pm0103_00_11_00520_down01_start.gfbanm",
+   "victory": "pm0103_00_11_00550_glad01.gfbanm",
+   "rest": "pm0103_00_11_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9882
+ },
+ "10561": {
+  "path": "assets/models/10561.js",
+  "bytes": 638078,
+  "rig": 80,
+  "dex": 105,
+  "source": "pm0105_61.blend",
+  "skeleton": "pm0105_61",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0105_61_BodySkin",
+   "pm0105_61_HeadSkin",
+   "pm0105_61_L_FireAStenSkin",
+   "pm0105_61_L_FireCore1Skin",
+   "pm0105_61_L_FireCore2Skin",
+   "pm0105_61_L_FireCore3Skin",
+   "pm0105_61_R_FireAStenSkin",
+   "pm0105_61_R_FireCore1Skin",
+   "pm0105_61_R_FireCore2Skin",
+   "pm0105_61_R_FireCore3Skin",
+   "pm0105_61_WeaponSkin"
+  ],
+  "clips": {
+   "idle": "pm0105_61_ba10_waitA01.gfbanm",
+   "run": "pm0105_61_fi21_run01.gfbanm",
+   "melee": "pm0105_61_ba20_buturi01.gfbanm",
+   "cast": "pm0105_61_ba21_tokusyu01.gfbanm",
+   "hit": "pm0105_61_ba30_damageS01.gfbanm",
+   "faint": "pm0105_61_ba41_down01.gfbanm",
+   "victory": "pm0105_61_kw32_happyB01.gfbanm",
+   "rest": "pm0105_61_fi01_wait01.gfbanm"
+  },
+  "warnings": [
+   "No albedo in FireMaskA",
+   "No albedo in FireMaskB"
+  ],
+  "triangles": 7562
+ },
+ "11031": {
+  "path": "assets/models/11031.js",
+  "bytes": 901394,
+  "rig": 201,
+  "dex": 110,
+  "source": "pm0110_31.blend",
+  "skeleton": "pm0110_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0110_00_31_body_a_mesh_shape",
+   "pm0110_00_31_body_b_mesh_shape",
+   "pm0110_00_31_body_c_mesh_shape",
+   "pm0110_00_31_cloud_mesh_shape",
+   "pm0110_00_31_eye_a_mesh_shape",
+   "pm0110_00_31_eye_b_mesh_shape",
+   "pm0110_00_31_smoke_e_mesh_shape",
+   "pm0110_00_31_smoke_f_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0110_00_31_20000_defaultwait01_loop.gfbanm",
+   "run": "pm0110_00_31_20100_run01_loop.gfbanm",
+   "melee": "pm0110_00_31_20400_attack01.gfbanm",
+   "cast": "pm0110_00_31_20400_attack01.gfbanm",
+   "hit": "pm0110_00_31_20500_damage01.gfbanm",
+   "faint": "pm0110_00_31_20152_jumpdown01_start.gfbanm",
+   "victory": "pm0110_00_31_20550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5848
+ },
+ "11101": {
+  "path": "assets/models/11101.js",
+  "bytes": 494970,
+  "rig": 56,
+  "dex": 111,
+  "source": "pm0111.blend",
+  "skeleton": "pm0111_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0111_00_00_body_mesh.001",
+   "pm0111_00_00_eye_mesh.001",
+   "pm0111_01_00_horn_mesh"
+  ],
+  "clips": {
+   "idle": "pm0111_01_00_00000_defaultwait01_loop",
+   "run": "pm0111_01_00_00100_run01_loop",
+   "melee": "pm0111_01_00_00400_attack01",
+   "cast": "pm0111_01_00_00450_rangeattack01",
+   "hit": "pm0111_01_00_00500_damage01",
+   "faint": "pm0111_01_00_00520_down01_start",
+   "victory": "pm0111_01_00_00550_glad01"
+  },
+  "warnings": [],
+  "triangles": 5772
+ },
+ "11201": {
+  "path": "assets/models/11201.js",
+  "bytes": 495590,
+  "rig": 62,
+  "dex": 112,
+  "source": "pm0112.blend",
+  "skeleton": "pm0112_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0112_00_00_body_mesh.001",
+   "pm0112_00_00_eye_mesh.001",
+   "pm0112_01_00_angle_mesh"
+  ],
+  "clips": {
+   "idle": "pm0112_01_00_00001_battlewait01_loop",
+   "run": "pm0112_01_00_00100_run01_loop",
+   "melee": "pm0112_01_00_00400_attack01",
+   "cast": "pm0112_01_00_00450_rangeattack01",
+   "hit": "pm0112_01_00_00500_damage01",
+   "faint": "pm0112_01_00_00520_down01_start",
+   "victory": "pm0112_01_00_00550_glad01",
+   "rest": "pm0112_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 5656
+ },
+ "11551": {
+  "path": "assets/models/11551.js",
+  "bytes": 934734,
+  "rig": 109,
+  "dex": 115,
+  "source": "pm0115_51.blend",
+  "skeleton": "pm0115_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0115_51_BodyASkin",
+   "pm0115_51_BodyBSkin"
+  ],
+  "clips": {
+   "idle": "pm0115_51_ba10_waitA01.gfbanm",
+   "run": "pm0115_51_fi21_run01.gfbanm",
+   "melee": "pm0115_51_ba20_buturi01.gfbanm",
+   "cast": "pm0115_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0115_51_ba30_damageS01.gfbanm",
+   "faint": "pm0115_51_ba41_down01.gfbanm",
+   "victory": "pm0115_51_ba01_landA01.gfbanm",
+   "rest": "pm0115_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9178
+ },
+ "11801": {
+  "path": "assets/models/11801.js",
+  "bytes": 692290,
+  "rig": 44,
+  "dex": 118,
+  "source": "pm0118_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0118_00_BodySkin",
+   "pm0118_01_HornSkin"
+  ],
+  "clips": {
+   "idle": "pm0118_01_ba10_waitA01.gfbanm",
+   "run": "pm0118_01_fi21_run01.gfbanm",
+   "melee": "pm0118_01_ba20_buturi01.gfbanm",
+   "cast": "pm0118_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0118_01_ba30_damageS01.gfbanm",
+   "faint": "pm0118_01_ba41_down01.gfbanm",
+   "victory": "pm0118_01_kw32_happyB01.gfbanm",
+   "rest": "pm0118_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4308
+ },
+ "11901": {
+  "path": "assets/models/11901.js",
+  "bytes": 707278,
+  "rig": 49,
+  "dex": 119,
+  "source": "pm0119_01.blend",
+  "skeleton": "Armature",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0119_00_BodySkin",
+   "pm0119_01_HornSkin"
+  ],
+  "clips": {
+   "idle": "pm0119_01_ba10_waitA01.gfbanm",
+   "run": "pm0119_01_fi21_run01.gfbanm",
+   "melee": "pm0119_01_ba20_buturi01.gfbanm",
+   "cast": "pm0119_01_ba21_tokusyu01.gfbanm",
+   "hit": "pm0119_01_ba30_damageS01.gfbanm",
+   "faint": "pm0119_01_ba41_down01.gfbanm",
+   "victory": "pm0119_01_kw32_happyB01.gfbanm",
+   "rest": "pm0119_01_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 4734
+ },
+ "12231": {
+  "path": "assets/models/12231.js",
+  "bytes": 721146,
+  "rig": 69,
+  "dex": 122,
+  "source": "pm0122_31.blend",
+  "skeleton": "pm0122_31",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0122_00_31_BodySkin",
+   "pm0122_00_31_HandSkin",
+   "pm0122_00_31_HeadSkin",
+   "pm0122_00_31_LegsSkin"
+  ],
+  "clips": {
+   "idle": "pm0122_00_31_ba10_waitA01.gfbanm",
+   "run": "pm0122_00_31_fi21_run01.gfbanm",
+   "melee": "pm0122_00_31_ba20_buturi01.gfbanm",
+   "cast": "pm0122_00_31_ba21_tokusyu01.gfbanm",
+   "hit": "pm0122_00_31_ba30_damageS01.gfbanm",
+   "faint": "pm0122_00_31_ba41_down01.gfbanm",
+   "victory": "pm0122_00_31_kw32_happyB01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 10172
+ },
+ "12301": {
+  "path": "assets/models/12301.js",
+  "bytes": 470638,
+  "rig": 72,
+  "dex": 123,
+  "source": "pm0123.blend",
+  "skeleton": "pm0123_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0113_00_00_eye_mesh.001",
+   "pm0123_00_00_body_mesh.001",
+   "pm0123_00_00_wing_a_mesh.001",
+   "pm0123_00_00_wing_b_mesh.001",
+   "pm0123_00_00_wing_c_mesh.001",
+   "pm0123_00_00_wing_d_mesh.001",
+   "pm0123_01_00_hip_mesh"
+  ],
+  "clips": {
+   "idle": "pm0123_01_00_00001_battlewait01_loop",
+   "run": "pm0123_01_00_00100_run01_loop",
+   "melee": "pm0123_01_00_00400_attack01",
+   "cast": "pm0123_01_00_00450_rangeattack01",
+   "hit": "pm0123_01_00_00500_damage01",
+   "faint": "pm0123_01_00_00520_down01_start",
+   "victory": "pm0123_01_00_00550_glad01",
+   "rest": "pm0123_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 6184
+ },
+ "12751": {
+  "path": "assets/models/12751.js",
+  "bytes": 635958,
+  "rig": 74,
+  "dex": 127,
+  "source": "pm0127_51.blend",
+  "skeleton": "pm0127_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0127_51_BodyASkin",
+   "pm0127_51_BodyBSkin",
+   "pm0127_51_BodyCSkin"
+  ],
+  "clips": {
+   "idle": "pm0127_51_ba10_waitA01.gfbanm",
+   "run": "pm0127_51_fi21_run01.gfbanm",
+   "melee": "pm0127_51_ba20_buturi01.gfbanm",
+   "cast": "pm0127_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0127_51_ba30_damageS01.gfbanm",
+   "faint": "pm0127_51_ba41_down01.gfbanm",
+   "victory": "pm0127_51_ba02_megaappeal01.gfbanm",
+   "rest": "pm0127_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9028
+ },
+ "12901": {
+  "path": "assets/models/12901.js",
+  "bytes": 305174,
+  "rig": 42,
+  "dex": 129,
+  "source": "pm0129.blend",
+  "skeleton": "pm0129_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0129_00_00_body_mesh.001",
+   "pm0129_00_00_eye_mesh.001",
+   "pm0129_01_00_whisker_mesh"
+  ],
+  "clips": {
+   "idle": "pm0129_01_00_00000_defaultwait01_loop",
+   "run": "pm0129_01_00_00100_run01_loop",
+   "melee": "pm0129_01_00_00400_attack01",
+   "cast": "pm0129_01_00_00400_attack01",
+   "hit": "pm0129_01_00_00500_damage01",
+   "faint": "pm0129_01_00_00520_down01_start",
+   "victory": "pm0129_01_00_00300_roar01"
+  },
+  "warnings": [],
+  "triangles": 4104
+ },
+ "13001": {
+  "path": "assets/models/13001.js",
+  "bytes": 630730,
+  "rig": 69,
+  "dex": 130,
+  "source": "pm0130.blend",
+  "skeleton": "pm0130_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0130_00_00_body_mesh.001",
+   "pm0130_00_00_eye_mesh.001",
+   "pm0130_01_00_mustache_mesh"
+  ],
+  "clips": {
+   "idle": "pm0130_01_00_10000_defaultwait01_loop",
+   "run": "pm0130_01_00_10100_run01_loop",
+   "melee": "pm0130_01_00_10400_attack01",
+   "cast": "pm0130_01_00_10400_attack01",
+   "hit": "pm0130_01_00_10500_damage01",
+   "faint": "pm0130_01_00_10152_jumpdown01_start",
+   "victory": "pm0130_01_00_10550_glad01"
+  },
+  "warnings": [],
+  "triangles": 6068
+ },
+ "13051": {
+  "path": "assets/models/13051.js",
+  "bytes": 882434,
+  "rig": 69,
+  "dex": 130,
+  "source": "pm0130_51.blend",
+  "skeleton": "pm0130_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0130_51_Skin"
+  ],
+  "clips": {
+   "idle": "pm0130_51_ba10_waitA01.gfbanm",
+   "run": "pm0130_51_fi21_run01.gfbanm",
+   "melee": "pm0130_51_ba20_buturi01.gfbanm",
+   "cast": "pm0130_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0130_51_ba30_damageS01.gfbanm",
+   "faint": "pm0130_51_ba41_down01.gfbanm",
+   "victory": "pm0130_51_ba02_megaappeal01.gfbanm",
+   "rest": "pm0130_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9432
+ },
+ "13181": {
+  "path": "assets/models/13181.js",
+  "bytes": 724706,
+  "rig": 114,
+  "dex": 131,
+  "source": "pm0131_81.blend",
+  "skeleton": "pm0131_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0131_81_00_BodySkin",
+   "pm0131_81_00_CrystalASkin",
+   "pm0131_81_00_CrystalBSkin",
+   "pm0131_81_00_CrystalCSkin",
+   "pm0131_81_00_CrystalDSkin",
+   "pm0131_81_00_CrystalESkin",
+   "pm0131_81_00_CrystalFSkin",
+   "pm0131_81_00_CrystalGSkin",
+   "pm0131_81_00_ScoreASkin",
+   "pm0131_81_00_ScoreBSkin",
+   "pm0131_81_00_shineASkin",
+   "pm0131_81_00_shineBSkin",
+   "pm0131_81_00_shineCSkin"
+  ],
+  "clips": {
+   "idle": "pm0131_81_00_ba10_waitA01.gfbanm",
+   "melee": "pm0131_81_00_ba20_buturi01.gfbanm",
+   "cast": "pm0131_81_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0131_81_00_ba30_damageS01.gfbanm",
+   "faint": "pm0131_81_00_ba41_down01.gfbanm",
+   "victory": "pm0131_81_00_ba02_roar01.gfbanm"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 11362
+ },
+ "13301": {
+  "path": "assets/models/13301.js",
+  "bytes": 489626,
+  "rig": 81,
+  "dex": 133,
+  "source": "pm0133.blend",
+  "skeleton": "pm0133_01_00",
+  "scale": 1,
+  "parts": [
+   "pm0133_00_00_body_mesh.001",
+   "pm0133_00_00_eye_mesh.001",
+   "pm0133_00_00_fur_mesh.001",
+   "pm0133_01_00_tail_mesh"
+  ],
+  "clips": {
+   "idle": "pm0133_01_00_00001_battlewait01_loop",
+   "run": "pm0133_01_00_00100_run01_loop",
+   "melee": "pm0133_01_00_00400_attack01",
+   "cast": "pm0133_01_00_00450_rangeattack01",
+   "hit": "pm0133_01_00_00500_damage01",
+   "faint": "pm0133_01_00_00520_down01_start",
+   "victory": "pm0133_01_00_00550_glad01",
+   "rest": "pm0133_01_00_00000_defaultwait01_loop"
+  },
+  "warnings": [],
+  "triangles": 4000
+ },
+ "13381": {
+  "path": "assets/models/13381.js",
+  "bytes": 728666,
+  "rig": 88,
+  "dex": 133,
+  "source": "pm0133_81.blend",
+  "skeleton": "pm0133_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0133_81_00_BodySkin",
+   "pm0133_81_00_FurSkin",
+   "pm0133_81_00_HeadSkin",
+   "pm0133_81_00_TailSkin"
+  ],
+  "clips": {
+   "idle": "pm0133_81_00_ba10_waitA01.gfbanm",
+   "melee": "pm0133_81_00_ba20_buturi01.gfbanm",
+   "cast": "pm0133_81_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0133_81_00_ba30_damageS01.gfbanm",
+   "faint": "pm0133_81_00_ba41_down01.gfbanm",
+   "victory": "pm0133_81_00_ba02_roar01.gfbanm"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 9420
+ },
+ "14251": {
+  "path": "assets/models/14251.js",
+  "bytes": 742498,
+  "rig": 65,
+  "dex": 142,
+  "source": "pm0142_51.blend",
+  "skeleton": "pm0142_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0142_51_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0142_51_ba10_waitA01.gfbanm",
+   "run": "pm0142_51_fi21_run01.gfbanm",
+   "melee": "pm0142_51_ba20_buturi01.gfbanm",
+   "cast": "pm0142_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0142_51_ba30_damageS01.gfbanm",
+   "faint": "pm0142_51_ba41_down01.gfbanm",
+   "victory": "pm0142_51_ba02_megaappeal01.gfbanm",
+   "rest": "pm0142_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 8256
+ },
+ "14381": {
+  "path": "assets/models/14381.js",
+  "bytes": 1026586,
+  "rig": 97,
+  "dex": 143,
+  "source": "pm0143_81.blend",
+  "skeleton": "pm0143_81",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0143_81_00_BodySkin",
+   "pm0143_81_00_FootSkin",
+   "pm0143_81_00_HeadSkin",
+   "pm0143_81_00_HedgeSkin",
+   "pm0143_81_00_TreeSkin",
+   "pm0143_81_00_WeedsSkin"
+  ],
+  "clips": {
+   "idle": "pm0143_81_00_ba10_waitA01.gfbanm",
+   "melee": "pm0143_81_00_ba20_buturi01.gfbanm",
+   "cast": "pm0143_81_00_ba21_tokusyu01.gfbanm",
+   "hit": "pm0143_81_00_ba30_damageS01.gfbanm",
+   "faint": "pm0143_81_00_ba41_down01.gfbanm",
+   "victory": "pm0143_81_00_ba02_roar01.gfbanm"
+  },
+  "warnings": [
+   "Missing run"
+  ],
+  "triangles": 14927
+ },
+ "14431": {
+  "path": "assets/models/14431.js",
+  "bytes": 1290686,
+  "rig": 154,
+  "dex": 144,
+  "source": "pm0144_31.blend",
+  "skeleton": "pm0144_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0144_00_31_body_mesh_shape",
+   "pm0144_00_31_eye_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0144_00_31_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0144_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0144_00_31_20400_attack01.gfbanm",
+   "cast": "pm0144_00_31_20400_attack01.gfbanm",
+   "hit": "pm0144_00_31_20500_damage01.gfbanm",
+   "faint": "pm0144_00_31_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0144_00_31_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9998
+ },
+ "14531": {
+  "path": "assets/models/14531.js",
+  "bytes": 1074242,
+  "rig": 145,
+  "dex": 145,
+  "source": "pm0145_31.blend",
+  "skeleton": "pm0145_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0145_00_31_body_mesh_shape",
+   "pm0145_00_31_leg_mesh_shape",
+   "pm0145_00_31_wing_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0145_00_31_00001_battlewait01_loop.gfbanm",
+   "run": "pm0145_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0145_00_31_00400_attack01.gfbanm",
+   "cast": "pm0145_00_31_00450_rangeattack01.gfbanm",
+   "hit": "pm0145_00_31_00500_damage01.gfbanm",
+   "faint": "pm0145_00_31_00520_down01_start.gfbanm",
+   "victory": "pm0145_00_31_00550_glad01.gfbanm",
+   "rest": "pm0145_00_31_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5998
+ },
+ "14631": {
+  "path": "assets/models/14631.js",
+  "bytes": 1330602,
+  "rig": 163,
+  "dex": 146,
+  "source": "pm0146_31.blend",
+  "skeleton": "pm0146_00_31.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0146_00_31_body_mesh_shape",
+   "pm0146_00_31_eye_mesh_shape",
+   "pm0146_00_31_fire_a_01_mesh_shape",
+   "pm0146_00_31_fire_a_02_mesh_shape",
+   "pm0146_00_31_fire_b_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0146_00_31_00000_defaultwait01_loop.gfbanm",
+   "run": "pm0146_00_31_00100_run01_loop.gfbanm",
+   "melee": "pm0146_00_31_20400_attack01.gfbanm",
+   "cast": "pm0146_00_31_20400_attack01.gfbanm",
+   "hit": "pm0146_00_31_20500_damage01.gfbanm",
+   "faint": "pm0146_00_31_00152_jumpdown01_start.gfbanm",
+   "victory": "pm0146_00_31_00550_glad01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 10000
+ },
+ "15051": {
+  "path": "assets/models/15051.js",
+  "bytes": 745518,
+  "rig": 82,
+  "dex": 150,
+  "source": "pm0150_51.blend",
+  "skeleton": "pm0150_51",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0150_51_Skin"
+  ],
+  "clips": {
+   "idle": "pm0150_51_ba10_waitA01.gfbanm",
+   "run": "pm0150_51_fi21_run01.gfbanm",
+   "melee": "pm0150_51_ba20_buturi01.gfbanm",
+   "cast": "pm0150_51_ba21_tokusyu01.gfbanm",
+   "hit": "pm0150_51_ba30_damageS01.gfbanm",
+   "faint": "pm0150_51_ba41_down01.gfbanm",
+   "victory": "pm0150_51_ba01_landA01.gfbanm",
+   "rest": "pm0150_51_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 9186
+ },
+ "15052": {
+  "path": "assets/models/15052.js",
+  "bytes": 744922,
+  "rig": 72,
+  "dex": 150,
+  "source": "pm0150_52.blend",
+  "skeleton": "pm0150_52",
+  "scale": 0.009999999776482582,
+  "parts": [
+   "pm0150_52_BodySkin"
+  ],
+  "clips": {
+   "idle": "pm0150_52_ba10_waitA01.gfbanm",
+   "run": "pm0150_52_fi21_run01.gfbanm",
+   "melee": "pm0150_52_ba20_buturi01.gfbanm",
+   "cast": "pm0150_52_ba21_tokusyu01.gfbanm",
+   "hit": "pm0150_52_ba30_damageS01.gfbanm",
+   "faint": "pm0150_52_ba41_down01.gfbanm",
+   "victory": "pm0150_52_ba02_megaappeal01.gfbanm",
+   "rest": "pm0150_52_fi01_wait01.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 6976
+ },
+ "1281151": {
+  "path": "assets/models/1281151.js",
+  "bytes": 877092,
+  "rig": 108,
+  "dex": 128,
+  "source": "pm0128_11_51.blend",
+  "skeleton": "pm0128_11_51.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0128_11_51_body_mesh_shape",
+   "pm0128_11_51_eye_mesh_shape",
+   "pm0128_11_51_fur_mesh_shape",
+   "pm0128_11_51_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0128_11_51_00001_battlewait01_loop.gfbanm",
+   "run": "pm0128_11_51_00100_run01_loop.gfbanm",
+   "melee": "pm0128_11_51_00400_attack01.gfbanm",
+   "cast": "pm0128_11_51_00450_rangeattack01.gfbanm",
+   "hit": "pm0128_11_51_00500_damage01.gfbanm",
+   "faint": "pm0128_11_51_00520_down01_start.gfbanm",
+   "victory": "pm0128_11_51_00550_glad01.gfbanm",
+   "rest": "pm0128_11_51_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5988
+ },
+ "1281251": {
+  "path": "assets/models/1281251.js",
+  "bytes": 845480,
+  "rig": 100,
+  "dex": 128,
+  "source": "pm0128_12_51.blend",
+  "skeleton": "pm0128_12_51.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0128_12_51_body_mesh_shape",
+   "pm0128_12_51_eye_mesh_shape",
+   "pm0128_12_51_fur_mesh_shape",
+   "pm0128_12_51_head_mesh_shape",
+   "pm0128_12_51_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0128_12_51_00001_battlewait01_loop.gfbanm",
+   "run": "pm0128_12_51_00100_run01_loop.gfbanm",
+   "melee": "pm0128_12_51_00400_attack01.gfbanm",
+   "cast": "pm0128_12_51_00450_rangeattack01.gfbanm",
+   "hit": "pm0128_12_51_00500_damage01.gfbanm",
+   "faint": "pm0128_12_51_00520_down01_start.gfbanm",
+   "victory": "pm0128_12_51_00550_glad01.gfbanm",
+   "rest": "pm0128_12_51_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5988
+ },
+ "1281351": {
+  "path": "assets/models/1281351.js",
+  "bytes": 974656,
+  "rig": 115,
+  "dex": 128,
+  "source": "pm0128_13_51.blend",
+  "skeleton": "pm0128_13_51.trmdl",
+  "scale": 1,
+  "parts": [
+   "pm0128_13_51_body_mesh_shape",
+   "pm0128_13_51_eye_mesh_shape",
+   "pm0128_13_51_fur_mesh_shape",
+   "pm0128_13_51_head_mesh_shape",
+   "pm0128_13_51_tail_mesh_shape"
+  ],
+  "clips": {
+   "idle": "pm0128_13_51_00001_battlewait01_loop.gfbanm",
+   "run": "pm0128_13_51_00100_run01_loop.gfbanm",
+   "melee": "pm0128_13_51_00400_attack01.gfbanm",
+   "cast": "pm0128_13_51_00450_rangeattack01.gfbanm",
+   "hit": "pm0128_13_51_00500_damage01.gfbanm",
+   "faint": "pm0128_13_51_00520_down01_start.gfbanm",
+   "victory": "pm0128_13_51_00550_glad01.gfbanm",
+   "rest": "pm0128_13_51_00000_defaultwait01_loop.gfbanm"
+  },
+  "warnings": [],
+  "triangles": 5992
+ }
+}

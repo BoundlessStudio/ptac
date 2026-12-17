@@ -1,0 +1,24 @@
+**Pokémon Tactics • Updates 30 & 31**
+December 16–17, 2026 • <https://ptac.rgbknights.com/>
+
+**Have a Tower run from before Update 31?** Choose **Restart free** for a fresh draft. Your campaign, Pokémon, items, money and best floor are safe. The old run can’t continue.
+
+**Battle Tower**
+• Pick 2 of 6 Lv. 25 rentals and climb 12 floors. First run free, then 50 ₽ per run. Clear floor 4 for a refund.
+• After a win, recruit one defeated Pokémon at full HP or skip. Your team keeps its current HP. At six, choose exactly who to replace. Tap **Swap** and **Deploy** to change starters.
+• Pick a Tower item after floors 3, 6 and 9. Floor 8 heals the team, including fainted Pokémon.
+• Clear floor 12 for **600 ₽ or one recruit** from your final team. Starting rentals and guardians stay behind.
+
+**Wild expeditions**
+• “Tracks of” names the group leader. **In this group** confirms your target. Two clues guarantee it in the next new group in its habitat. Once scouted, the group and its shinies stay the same even if you reload or switch your party. Odds haven’t changed.
+• **Win or Run to keep catches.** Defeat or discarding the hunt releases them. Settings → Auto Catch now lets you choose Off, Tracked & Shiny (default), Unregistered or All Wild.
+
+**Guardians**
+• Win both challenges in either order. The first awards a held item and marks the guardian Seen. The tougher second earns trust and recruits the guardian. Previous recruits stay yours.
+
+**Battle & field**
+• Only 6 moves charge. Solar Beam hits immediately in sun. Watch the striped tiles and Turn order.
+• **Four new moves** — Skull Bash and Sky Attack charge first. Giga Impact and Blast Burn work like Hyper Beam. They hit now and cost your next turn.
+• Fly, Surf, Dig and Teleport count once learned, even in reserve. Trees leave visible stumps when fading. Mr. Mime and Weedle stay on their tiles.
+
+**Beta feedback** • Which rentals did you pick, and what floor gave you trouble?

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon Tactics · Gen 1 model review</title>
+<link rel="icon" href="data:image/svg+xml;base64,%CREST%">
+<style>
+@font-face{font-family:Nunito;src:url(data:font/woff2;base64,%FONT%)}
+@font-face{font-family:Lora;src:url(data:font/woff2;base64,%TITLE%)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffdb92;--soft:#acc3cf;--edge:#345167;--title:Lora,Georgia,serif;--body:Nunito,system-ui,sans-serif}
+body{margin:0;color:#edf5f6;background:radial-gradient(ellipse at 18% 0,#21405a,transparent 680px),#081522;font:15px var(--body);line-height:1.45;min-height:100vh}
+main{max-width:1510px;padding:32px clamp(15px,4vw,68px) 36px;margin:auto}
+h1,h2,h3{font-family:var(--title);font-weight:normal;margin:0;line-height:1.18}
+h1{font-size:clamp(29px,3vw,46px)}h2{font-size:clamp(24px,2.4vw,37px)}
+button,select,input{font:inherit;color:inherit;background:#132738;border:1px solid var(--edge);border-radius:9px;padding:9px 14px}
+button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #89d6fc;outline-offset:2px}
+button:hover{background-color:#243e53;border-color:var(--soft)}
+header,.filters,nav,.titles,.numbers,.eyebrow,.detail,.meta,.detailnav{display:flex;align-items:center;gap:13px}
+.eyebrow{font-size:12px;color:var(--gold);letter-spacing:.15em;font-weight:bold;text-transform:uppercase}
+.eyebrow img{height:26px}.eyebrow{margin-bottom:9px}
+header{justify-content:space-between;gap:22px;flex-wrap:wrap}
+.numbers{gap:0}.numbers span{color:var(--soft);padding:0 clamp(12px,2vw,30px);border-left:1px solid var(--edge);font-size:13px}
+.numbers span:last-child{padding-right:0}.numbers b{color:#fff3d5;font:26px var(--title);display:block}
+.detail{background:linear-gradient(115deg,#172e42,#102335);border:1px solid #4b6275;border-radius:18px;display:grid;grid-template-columns:minmax(335px,42%) 1fr;margin:25px 0 18px;overflow:hidden;gap:0}
+.compare{display:flex;align-items:stretch;justify-content:center;flex-wrap:nowrap;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--t) 23%,#1b3348),#0c2133);height:100%;min-height:245px}
+figure{margin:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:12px}
+figure img{width:min(100%,218px);aspect-ratio:1;object-fit:contain}
+figure+figure{border-left:1px solid #cfdded2b}figcaption{font-size:12px;color:#fff1ce;letter-spacing:.12em;text-transform:uppercase}
+.summary{padding:22px clamp(16px,2vw,32px)}.summary p{max-width:68ch;margin:13px 0;font-size:16px}
+.titles{gap:10px;flex-wrap:wrap}.titles .code{color:var(--gold);font-weight:bold}
+.type{color:var(--t);border:1px solid color-mix(in srgb,var(--t) 45%,transparent);padding:3px 8px;border-radius:7px;font-size:12px}
+.meta{flex-wrap:wrap;color:var(--soft);font-size:13px;gap:6px 15px}.detailnav{margin-top:16px;gap:8px;flex-wrap:wrap}
+.detailnav button{padding:6px 12px;font-size:14px}
+#compare{margin-left:auto;color:var(--gold)}
+button[aria-pressed=true]{color:var(--gold);border-color:#e2bb72;background-color:#483b28}
+.filters{justify-content:space-between;gap:9px;margin:15px 0 12px;flex-wrap:wrap}
+.filters input{flex:1;min-width:180px}.filters span{color:var(--soft);font-size:14px;margin-left:auto}
+nav{gap:6px;flex-wrap:wrap;margin-bottom:18px}
+nav button{font-size:14px;padding:6px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.card{position:relative;display:flex;flex-direction:column;text-align:left;min-width:0;padding:8px 12px 13px;align-items:stretch;justify-content:space-around;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--t) 20%,#143149),#0e2234 80%);border:1px solid #2b485e;border-radius:13px}
+.card:focus-visible,.card:hover,.card[aria-current=true]{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--t) 34%,#1e3f56),#142f45 79%);border-color:var(--gold)}
+.card[aria-current=true]{box-shadow:inset 0 0 0 1px var(--gold)}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.card b{font:17px var(--title);overflow-wrap:anywhere;text-align:center}
+.card small{color:#d0e4ef;position:absolute;top:9px;left:10px;background:#102436c7;padding:0 4px;border-radius:4px}
+.card i{width:7px;height:7px;background:var(--gold);border-radius:50%;position:absolute;top:14px;right:12px}
+footer{color:var(--soft);font-size:14px;margin:30px 0 0;padding:14px 0 10px;border-top:1px solid var(--edge)}footer p{max-width:90ch}
+a{color:var(--gold)}
+#empty{padding:30px 0}
+@media(max-width:810px){.detail{grid-template-columns:1fr}.compare{min-height:170px}figure img{width:min(100%,180px)}.summary{padding:16px}.summary p{font-size:15px}.numbers span:first-child{padding-left:0;border:0}.numbers b{font-size:22px}.numbers span{font-size:12px}main{padding-top:20px}}
+@media(max-width:450px){.grid{grid-template-columns:repeat(2,1fr)}.numbers{width:100%;justify-content:space-between}.numbers span{padding-inline:7px}.numbers b{font-size:18px}.numbers span{font-size:11px}.detailnav button{font-size:12px;padding-inline:8px}nav button{font-size:13px;padding:5px 9px}.eyebrow{font-size:10px}.filters input{flex-basis:100%}.filters button,.filters select{font-size:13px;padding:8px}.meta{font-size:12px}header{gap:14px}.detail{margin:17px 0}.summary .titles{gap:8px}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow"><img alt="" src="data:image/svg+xml;base64,%CREST%">Pokémon Tactics &nbsp; · &nbsp; %DATE%</div>
+<h1>Gen 1 model review</h1></div><div class="numbers" id="stats"></div></header>
+<section class="detail" id="detail" aria-label="Selected model"></section>
+<div class="filters"><input id="search" type="search" autocomplete="off" placeholder="Search by name or Pokédex number" aria-label="Find a Pokémon">
+<select id="types" aria-label="Filter by type"><option value="">All types</option></select>
+<button type="button" id="changes" aria-pressed="false">Review notes</button>
+<span id="count" role="status"></span></div>
+<nav id="views" aria-label="Preview poses"></nav>
+<div class="grid" id="gallery"></div><p id="empty" hidden>No match. <button id="reset">Clear filters</button></p>
+<footer><p>Each image is a frame from the game’s 3D renderer. Select a Pokémon to see its source file and checks. A gold dot marks a review note. The arrow keys move through the filtered roster.</p>
+<p>All 151 base species use full-detail geometry. Shiny colors reuse the base rig. Kakuna and Kabuto share a hit and faint motion with an in-game fade. The 93 alternate rigs remain in the local archive for future hats.</p>
+<a href="https://ptac.rgbknights.com/">Play Pokémon Tactics ↗</a></footer>
+</main>
+<script id="models" type="application/json">%MODELS%</script>
+<script>
+const el=id=>document.getElementById(id),all=JSON.parse(el('models').textContent)
+const kinds={idle:'Idle',reverse:'Rear',field:'On field',selected:'Selected',shiny:'Shiny',run:'Move',melee:'Melee',cast:'Ranged',hit:'Hit',faint:'Faint',victory:'Victory'}
+let selected=4,pose='idle',rows=all,notes=false,compare=true
+const num=n=>'#'+String(n).padStart(3,'0'),total=k=>all.reduce((n,r)=>n+r[k],0)
+const data=n=>n.toLocaleString('en-CA')
+const image=b=>'data:image/png;base64,'+b
+const pic=(m,k)=>'<img src="'+image(m.frames[k])+'" alt="'+m.name+' · '+kinds[k]+'">'
+el('stats').innerHTML=[[all.length,'Base models'],[total('motionCount'),'Motion slots'],[total('samples'),'Pose samples'],[total('orbit'),'Orbit views']].map(([n,k])=>'<span><b>'+data(n)+'</b>'+k+'</span>').join('')
+el('types').innerHTML+=[...new Set(all.flatMap(m=>m.types))].sort().map(t=>'<option>'+t+'</option>').join('')
+el('views').innerHTML=Object.keys(kinds).map(k=>'<button type="button" data-pose="'+k+'">'+kinds[k]+'</button>').join('')
+function detail(){
+ const m=all[selected-1],old=m.before&&compare&&pose==='idle'
+ const alt=pose==='field'?'selected':pose==='selected'?'field':pose==='shiny'?'idle':pose==='idle'?'reverse':'idle'
+ const first=old?'<img alt="'+m.name+' before the update" src="'+image(m.before)+'">':pic(m,pose)
+ const second=old&&m.after?'<img alt="'+m.name+' after the update" src="'+image(m.after)+'">':old?pic(m,'idle'):pic(m,alt)
+ const toggle=pose==='idle'&&m.before?'<button id="compare">'+(old?'See rear view':'Before &amp; after')+'</button>':''
+ el('detail').style.setProperty('--t',m.color)
+ el('detail').innerHTML='<div class="compare"><figure>'+first+'<figcaption>'+(old?'Before':kinds[pose])+'</figcaption></figure><figure>'+second+'<figcaption>'+(old?'Updated':kinds[alt])+'</figcaption></figure></div>'+
+ '<div class="summary"><div class="titles"><span class="code">'+num(m.id)+'</span><h2>'+m.name+'</h2><span class="type">'+m.types.join(' / ')+'</span></div>'+
+ '<p>'+(m.note||'The silhouette stays in frame in all 16 orbit checks. The field and selection views use the same geometry.')+'</p>'+
+ '<div class="meta"><span>'+m.samples+' sampled poses</span><span>'+m.hp+' HP bar checks</span><span>'+(m.wide?'2 × 2 tiles':'1 tile')+'</span></div>'+
+ '<div class="meta"><span>'+m.source+'</span><span>'+data(m.triangles)+' triangles</span></div>'+
+ '<div class="detailnav"><button id="prev" aria-label="Previous Pokémon">← Previous</button><button id="next" aria-label="Next Pokémon">Next →</button>'+toggle+'</div></div>'
+ for(const btn of document.querySelectorAll('.card'))btn.setAttribute('aria-current',Number(btn.dataset.id)===selected?'true':'false')
+ el('prev').onclick=()=>step(-1)
+ el('next').onclick=()=>step(1)
+ if(el('compare'))el('compare').onclick=()=>{compare=!compare;detail()}
+}
+function show(){
+ const q=el('search').value.trim().toLowerCase().replace(/^#/,'')
+ const t=el('types').value
+ rows=all.filter(m=>(!t||m.types.includes(t))&&(!notes||m.note)&&(!q||m.id===Number(q)||m.name.toLowerCase().replace('’',"'").includes(q.replace('’',"'"))))
+ el('count').textContent=rows.length+' of '+all.length
+ el('changes').setAttribute('aria-pressed',String(notes))
+ for(const b of el('views').children)b.setAttribute('aria-pressed',String(b.dataset.pose===pose))
+ el('gallery').innerHTML=rows.map(m=>'<button class="card" type="button" data-id="'+m.id+'" style="--t:'+m.color+'"><small>'+num(m.id)+'</small>'+(m.note?'<i aria-label="Has a review note"></i>':'')+pic(m,pose)+'<b>'+m.name+'</b></button>').join('')
+ el('empty').hidden=rows.length>0
+ el('detail').style.display=rows.length?'':'none'
+ if(!rows.length)return
+ if(!rows.some(m=>m.id===selected))selected=rows[0].id
+ detail()
+}
+function step(dir){
+ if(!rows.length)return
+ selected=rows[(rows.findIndex(m=>m.id===selected)+dir+rows.length)%rows.length].id
+ detail()
+}
+el('views').onclick=e=>{if(e.target.dataset.pose){pose=e.target.dataset.pose;show()}}
+el('gallery').onclick=e=>{
+ const b=e.target.closest('[data-id]')
+ if(b){selected=Number(b.dataset.id);detail();if(el('detail').getBoundingClientRect().top<0)el('detail').scrollIntoView({block:'start'})}
+}
+document.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select'))return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+  step(e.key==='ArrowLeft'?-1:1)
+  if(el('detail').getBoundingClientRect().top<0)el('detail').scrollIntoView({block:'start'})
+ }
+}
+el('changes').onclick=()=>{notes=!notes;show()}
+el('search').oninput=el('types').onchange=show
+el('reset').onclick=()=>{el('search').value=el('types').value='';notes=false;show()}
+show()
+</script></body></html>
