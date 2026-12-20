@@ -1,0 +1,802 @@
+[
+  {
+    "ver": 41,
+    "run": "original",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "offline",
+    "bundle": "7055bce99f695f07",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7213,
+      "draws": 424,
+      "fps": 58.8,
+      "medianMs": 16.6,
+      "p95Ms": 18.3,
+      "worstMs": 75.3,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2417,
+      "draws": 145,
+      "fps": 60,
+      "medianMs": 16.5,
+      "p95Ms": 17.9,
+      "worstMs": 19.7,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 31.2,
+        "rafGapMs": 34.2,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 18.5,
+        "rafGapMs": 19.2,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 23.9,
+        "rafGapMs": 27.3,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 41,
+    "run": "original",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "local-web",
+    "bundle": "fde791cf5f54bbf3",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7209,
+      "draws": 425,
+      "fps": 59,
+      "medianMs": 16.7,
+      "p95Ms": 18.4,
+      "worstMs": 71.2,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2403,
+      "draws": 144,
+      "fps": 59.9,
+      "medianMs": 16.7,
+      "p95Ms": 18,
+      "worstMs": 19,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 36,
+        "rafGapMs": 39.1,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 18.5,
+        "rafGapMs": 20.6,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 22.5,
+        "rafGapMs": 25,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 41,
+    "run": "initial",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "offline",
+    "bundle": "7055bce99f695f07",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7207,
+      "draws": 389,
+      "fps": 54,
+      "medianMs": 16.6,
+      "p95Ms": 21,
+      "worstMs": 449.9,
+      "over100": 2
+    },
+    "still": {
+      "elapsedMs": 2420,
+      "draws": 125,
+      "fps": 51.6,
+      "medianMs": 16.8,
+      "p95Ms": 21.5,
+      "worstMs": 186.8,
+      "over100": 2
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 449.9,
+        "rafGapMs": 454.9,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 26.5,
+        "rafGapMs": 26.5,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 25.3,
+        "rafGapMs": 25.2,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 41,
+    "run": "initial",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "local-web",
+    "bundle": "fde791cf5f54bbf3",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7208,
+      "draws": 417,
+      "fps": 57.8,
+      "medianMs": 16.6,
+      "p95Ms": 21.6,
+      "worstMs": 74.6,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2417,
+      "draws": 145,
+      "fps": 60,
+      "medianMs": 16.5,
+      "p95Ms": 20.3,
+      "worstMs": 28.5,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 56.6,
+        "rafGapMs": 60.8,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 36.2,
+        "rafGapMs": 43.2,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 36.1,
+        "rafGapMs": 41.5,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 43,
+    "run": "initial",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "offline",
+    "bundle": "7e9fd4d0a4a93da8",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7207,
+      "draws": 422,
+      "fps": 58.6,
+      "medianMs": 16.6,
+      "p95Ms": 20.7,
+      "worstMs": 79.9,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2415,
+      "draws": 145,
+      "fps": 60,
+      "medianMs": 16.8,
+      "p95Ms": 19.7,
+      "worstMs": 22.5,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 40.2,
+        "rafGapMs": 45.2,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 20.7,
+        "rafGapMs": 20.9,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 23.5,
+        "rafGapMs": 26.5,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 43,
+    "run": "initial",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "local-web",
+    "bundle": "455b01ca50b6b926",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7208,
+      "draws": 424,
+      "fps": 58.8,
+      "medianMs": 16.6,
+      "p95Ms": 19.1,
+      "worstMs": 75.9,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2406,
+      "draws": 143,
+      "fps": 59.4,
+      "medianMs": 16.5,
+      "p95Ms": 21.7,
+      "worstMs": 28.6,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 38.2,
+        "rafGapMs": 42.3,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 18.2,
+        "rafGapMs": 19.8,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 20.7,
+        "rafGapMs": 23.3,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 41,
+    "run": "timing",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "offline",
+    "bundle": "7055bce99f695f07",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7209,
+      "draws": 427,
+      "fps": 59.2,
+      "medianMs": 16.6,
+      "p95Ms": 19,
+      "worstMs": 71.5,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2402,
+      "draws": 144,
+      "fps": 59.9,
+      "medianMs": 16.7,
+      "p95Ms": 18.7,
+      "worstMs": 26.2,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 29.2,
+        "rafGapMs": 33.1,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 18.6,
+        "rafGapMs": 19.7,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 20.4,
+        "rafGapMs": 23.1,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 41,
+    "run": "timing",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "local-web",
+    "bundle": "fde791cf5f54bbf3",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7212,
+      "draws": 427,
+      "fps": 59.2,
+      "medianMs": 16.5,
+      "p95Ms": 19.2,
+      "worstMs": 74.6,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2416,
+      "draws": 144,
+      "fps": 59.6,
+      "medianMs": 16.7,
+      "p95Ms": 19,
+      "worstMs": 26.6,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 30.8,
+        "rafGapMs": 33.9,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 17.7,
+        "rafGapMs": 18.6,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 23.6,
+        "rafGapMs": 26.6,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 43,
+    "run": "timing",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "offline",
+    "bundle": "7e9fd4d0a4a93da8",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7232,
+      "draws": 426,
+      "fps": 58.9,
+      "medianMs": 16.6,
+      "p95Ms": 18.3,
+      "worstMs": 70.5,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2416,
+      "draws": 144,
+      "fps": 59.6,
+      "medianMs": 16.6,
+      "p95Ms": 17.5,
+      "worstMs": 26.9,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 27.1,
+        "rafGapMs": 28.8,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 17.4,
+        "rafGapMs": 19.5,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 21.7,
+        "rafGapMs": 24.6,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  },
+  {
+    "ver": 43,
+    "run": "timing",
+    "channel": "chrome",
+    "version": "159.0.8154.110",
+    "target": "local-web",
+    "bundle": "455b01ca50b6b926",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "Balanced",
+    "rigs": [
+      [
+        26,
+        6000
+      ],
+      [
+        9,
+        6076
+      ],
+      [
+        6,
+        6000
+      ],
+      [
+        68,
+        6174
+      ],
+      [
+        111,
+        5772
+      ],
+      [
+        67,
+        5622
+      ]
+    ],
+    "active": {
+      "elapsedMs": 7204,
+      "draws": 425,
+      "fps": 59,
+      "medianMs": 16.6,
+      "p95Ms": 19,
+      "worstMs": 80.9,
+      "over100": 0
+    },
+    "still": {
+      "elapsedMs": 2402,
+      "draws": 144,
+      "fps": 59.9,
+      "medianMs": 16.7,
+      "p95Ms": 17.7,
+      "worstMs": 28.7,
+      "over100": 0
+    },
+    "advanced": 3,
+    "animations": 3,
+    "lost": false,
+    "panels": [
+      {
+        "id": 26,
+        "drawGapMs": 34.9,
+        "rafGapMs": 38.5,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 6,
+        "drawGapMs": 18.6,
+        "rafGapMs": 20.8,
+        "visible": true,
+        "contrast": 10.4
+      },
+      {
+        "id": 9,
+        "drawGapMs": 27.5,
+        "rafGapMs": 31.5,
+        "visible": true,
+        "contrast": 10.4
+      }
+    ]
+  }
+]

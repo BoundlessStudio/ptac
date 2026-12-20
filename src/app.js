@@ -1,4 +1,13 @@
-import {betterHit,readMoves,supportArea} from './move-reading.js'
+import {captureMoment,catchWatch} from './catch-feedback.js'
+import {menuTabs,menuKey} from './game-menu.js'
+import {handleClub,installClub,matchGuard} from './community/wire.js'
+import {command} from './community/match.js'
+import {watchGraphics} from './graphics-recovery.js'
+import {slotKey,watchSlot} from './save-slots.js'
+import {showDrill,labAction} from './kanto/drill-ui.js'
+import {blockedCatch} from './capacity.js'
+import {renderGuidance,noteAction,recommendation as oakAdvice} from './kanto/oak.js'
+import {betterHit,readMoves,stopsCharge,supportArea} from './move-reading.js'
 import {stepReading,stepReport} from './step-guide.js'
 import {roleOf} from './field-cues.js'
 import {showFollowMove} from './play-notes.js'
@@ -10,6 +19,7 @@ import {giveMedicine,reviewMedicine} from './medicine.js'
 import {battleParty} from './battle-party.js'
 import {chooseSwitch,reviewSwitch,commitSwitch,chooseReplacement,confirmReplacement} from './switch.js'
 import {bindDefinitions} from './terms.js'
+import {savedView,setView} from './view-settings.js'
 import {orderPanel,counterPlan} from './orders.js'
 import {positionControls} from './position-controls.js'
 import {formationScreens} from './formation.js'
@@ -17,18 +27,19 @@ import {Field} from './stage.js'
 import {modelId} from './forms.js'
 import {currentStep,progressLesson,riverSteps} from './lesson.js'
 import {canRally,escorting,travelPartner,waveNote} from './objectives.js'
-import {withReplacementChoice,sendReplacement,replacements,tooLate,rally,escortPlan,rescueApproach,battle,active,footprint,unit,alive,where,move,undo,wait,act,passengers,ferryPlan,occupant,affordable,validTarget,targets,range,actions,movement,itemMove,area,timeline,routeAlarm,reserves,switchPlan} from './combat.js'
+import {pivotOptions,switchingMove,withReplacementChoice,sendReplacement,replacements,tooLate,rally,escortPlan,rescueApproach,battle,active,footprint,unit,alive,where,move,undo,wait,act,passengers,ferryPlan,occupant,affordable,validTarget,targets,range,actions,movement,itemMove,area,timeline,routeAlarm,reserves,switchPlan} from './combat.js'
 import {at,dist,regions,valid} from './boards.js'
-import {moves,items,balls,clamp,weatherRules,moveInWeather} from './rules.js'
+import {moves,items,balls,clamp,weatherShift,moveInWeather} from './rules.js'
 import {ballCount} from './balls.js'
 import {plan,auto as playAI} from './ai.js'
 import {btn,ib,esc,ico,label,artFace,pad} from './icons.js'
 import {wildStars} from './collection.js'
 import {warnBeforeAuto} from './hunt-ui.js'
 import {catchModes,catchTurn} from './auto-catch.js'
+import {callFrequency} from './community/call-frequency.js'
 import {preview,guardPlan,targetPoints,incoming,routeInfo,threatMap,needsWarning} from './planning.js'
 import {aimHUD,threatHUD} from './tactical-ui.js'
-import {battleHUD,initiative,guardPanel,tileInfo,wetLabel,helpContent,missionContent,inspectContent} from './ui.js'
+import {battleHUD,initiative,guardPanel,tileInfo,wetLabel,helpContent,missionContent,inspectContent,captureHint} from './ui.js'
 import {Sound} from './sound.js'
 import {volumeSettings} from './audio-options.js'
 import {encounterMusic} from './music/catalog.js'
@@ -38,14 +49,25 @@ import {screens,read} from './screens.js'
 import {opening} from './opening.js'
 import {person} from './portraits.js'
 const $=sel=>document.querySelector(sel)
+// Keep the live region mounted. Its message leaves the accessibility tree
+// with the visual cue, including when another screen dismisses it early.
+function showNotice(message,battleCue=false){
+ const el=$('#toast'),line=document.createElement('span')
+ line.textContent=message
+ el.classList.toggle('battle-cue',battleCue)
+ el.classList.add('on')
+ el.replaceChildren(line)
+ return el
+}
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 const defaults={left:'Q',right:'E',move:'1',skills:'2',capture:'3',bag:'4',guard:'5',switch:'6',threat:'T',orders:'O',resetView:'R',top:'V',log:'L',grid:'G',menu:'M'}
-const settings={autoCatch:'Tracked & Shiny',askNext:true,autoCries:true,sound:false,speed:1,grid:true,reduced:false,quality:'High',keys:{},difficulty:'Standard'}
+const settings={compact:false,rememberView:true,mapRequests:true,mapCleared:true,autoCatch:'Tracked & Shiny',askNext:true,autoCries:true,sound:false,speed:1,grid:true,reduced:false,quality:'High',keys:{},difficulty:'Standard'}
 function loadSettings(){
  const o=read('pwt-options')
- const s={...settings,...volumeSettings(o),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,keys:{}}
+ const s={...settings,...volumeSettings(o),calls:callFrequency(o?.calls),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,keys:{}}
  if(!o||typeof o!=='object')return s
- for(const k of ['sound','grid','reduced','askNext','autoCries'])if(typeof o[k]==='boolean')s[k]=o[k]
+ s.camera=savedView(o.camera)
+ for(const k of ['compact','rememberView','sound','grid','reduced','askNext','autoCries','mapRequests','mapCleared'])if(typeof o[k]==='boolean')s[k]=o[k]
  if(['High','Balanced','Low'].includes(o.quality))s.quality=o.quality
  if(catchModes.includes(o.autoCatch))s.autoCatch=o.autoCatch
  if(['Relaxed','Standard','Expert'].includes(o.difficulty))s.difficulty=o.difficulty
@@ -60,28 +82,49 @@ function loadSettings(){
  if(new Set(Object.values({...defaults,...s.keys})).size!==Object.keys(defaults).length)s.keys={}
  return s
 }
+// The battlefield remains visible under a conversation. Keep its inputs
+// out of the keyboard order until the dialog is dismissed.
+function dialogTab(e,modal){
+ const box=modal.querySelector('[role="dialog"]')
+ if(!box)return
+ const controls=[...box.querySelectorAll('button,input,select,textarea,summary,a[href],[tabindex]')]
+  .filter(node=>node.tabIndex>=0&&!node.matches(':disabled')&&!node.closest('[inert]')&&node.getClientRects().length&&getComputedStyle(node).visibility==='visible')
+ const first=controls[0],last=controls.at(-1)
+ const outside=!controls.includes(e.target)
+ if(outside||e.target===(e.shiftKey?first:last)){
+  e.preventDefault()
+  const target=e.shiftKey?last:first
+  ;(target||box).focus()
+ }
+}
 class Game{
  constructor(){
   this.modal=$('#modal');this.float=$('#float');this.hud=$('#hud')
   this.canvas=$('#stage');this.page='';this.timers=0;this.seq=0
   this.settings=loadSettings();this.onError=failure
+  document.body.classList.toggle('compact-field',this.settings.compact)
   this.audio=new Sound(this.settings,()=>this.toast('Couldn’t load the audio. Try again or check the game files.'))
   this.stage=new Field(this.canvas,$('#tags'),this.settings)
   this.bindInput()
  }
  key(id){return this.settings.keys?.[id]||defaults[id]||''}
  toast(t,len=2200,battleCue=false){
-  const el=$('#toast');el.textContent=t;el.classList.toggle('battle-cue',battleCue);el.classList.add('on')
+  const el=showNotice(t,battleCue)
   clearTimeout(this.tipTimer);this.tipTimer=setTimeout(()=>el.classList.remove('on'),len)
  }
  modalState(covered,scene=false){
+  this.releaseMap?.()
   this.stage.covered=covered
   document.body.classList.toggle('reduced',this.settings.reduced)
   document.body.classList.toggle('dialogue',scene)
   if(covered&&$('#toast').classList.contains('battle-cue'))$('#toast').classList.remove('on')
   if(scene)$('#toast').classList.remove('on')
   else if(!this.front)this.stage.endScene()
-  if(this.front)$('#gateway').inert=!!covered
+  const blocked=!!(covered||scene)
+  if(blocked)this.cancelCanvasInput?.()
+  this.canvas.inert=blocked||!!this.front
+  this.hud.inert=this.float.inert=blocked
+  if(this.front)$('#gateway').inert=blocked
  }
  close(){
   if(this.front)return this.mainTitle()
@@ -92,12 +135,21 @@ class Game{
   else if(this.b&&!this.b.end){this.paint();this.schedule()}
  }
  dialog(key,title,content,opts={}){
+  const tabs=opts.menuTabs,refocus=tabs&&document.activeElement?.closest('.menu-tabs')
+  if(this.page==='settings'&&key!=='settings')this.keyPending=null
+  const keepSlot=key===this.page&&opts.cls==='compare-moves'&&this.modal.querySelector('.choose-slot button:focus-visible')
   this.modalState(key!=='scene',key==='scene');this.hideViewer?.();this.page=key;this.previous=opts.back??'game'
-  const close=opts.lock?'':ib(opts.back&&opts.back!=='game'?opts.back:'close',opts.back&&opts.back!=='game'?'ChevronLeft':'X',opts.back&&opts.back!=='game'?'Back':'Close','',19)
-  this.modal.innerHTML=`<section role="dialog" aria-modal="true" aria-label="${esc(title)}" class="dialog ${opts.cls||''}" style="--width:${opts.width||640}px">
-   <header class="dialog-head"><div>${opts.label?label(opts.label):''}<h2>${esc(title)}</h2></div>${close}</header>
-   <div class="dialog-body">${content}</div>${opts.foot?'<div class="foot">'+opts.foot+'</div>':''}</section>`
+  const back=opts.back&&opts.back!=='game'
+  const close=opts.lock?'':tabs?ib(key==='modes'&&opts.back==='world'?'world':'close','X','Close menu','',20):
+   ib(back?opts.back:'close',back?'ChevronLeft':'X',back?'Back':'Close','',19)
+  const heading=tabs?menuTabs(key):`<div>${opts.label?label(opts.label):''}<h2>${esc(title)}</h2></div>`
+  this.modal.innerHTML=`<section role="dialog" tabindex="-1" aria-modal="true" aria-label="${esc(title)}" class="dialog ${opts.cls||''}${tabs?' game-menu':''}" style="--width:${opts.width||640}px">
+   <header class="dialog-head">${heading}${close}</header>
+   <div class="dialog-body"${tabs?' id="game-panel" role="tabpanel" aria-labelledby="game-tab-'+key+'"':''}>${content}</div>${opts.foot?'<div class="foot">'+opts.foot+'</div>':''}</section>`
   this.locked=!!opts.lock
+  this.modal.firstElementChild.focus({preventScroll:true})
+  if(refocus)this.modal.querySelector('.menu-tabs [aria-selected=true]').focus({preventScroll:true})
+  if(keepSlot)this.modal.querySelector('.choose-slot button.active')?.focus()
  }
  returnOpponent(){
   const choice=this.versus
@@ -120,14 +172,20 @@ class Game{
  async start(b,context={},freshEncounter=false){
   let sid=++this.seq
   const firstTurn=!b.units.some(v=>!v.side&&!v.npc&&v.turns>Number(v.uid===b.cur))
-  this.introduce=firstTurn?b.units.filter(roleOf).map(v=>v.uid):[]
-  if(firstTurn&&context.main===0)this.introduce.push('first')
+  this.introduce=firstTurn?b.units.filter(v=>roleOf(v)).map(v=>v.uid):[]
+  // Oak steps back on a free expedition. Remind the player how to inspect
+  // a tile once, without covering tutorials, allies or a resumed battle.
+  if(firstTurn&&freshEncounter&&context.expedition&&!this.c.expeditions&&!this.introduce.length)this.introduce.push('first')
   this.modalState(false);$('#toast').classList.remove('on');this.hideViewer?.();this.home=false;this.editor=null;this.auto=false;this.acting=true;this.ctx=context
   this.modal.innerHTML='';this.page='';this.hud.innerHTML='';this.float.innerHTML=''
   this.b=b;this.foePick=null;this.versus=null;this.positions=null;this.target=null;this.hover=null;this.formation=null;this.stage.selected=null;this.mode='none';this.ready=false;this.frame=null
   this.isStory=b.mode==='Story'
   b.events=[]
+  this.stage.rehearsal=!!context.lab
   this.stage.guided=!!context.opening
+  // Lock the accepted starters, inventory and enemy group before model
+  // loading. A disappearing tab must never reroll an entered encounter.
+  if(freshEncounter&&this.autosave)this.save()
   await this.stage.bind(b)
   if(this.seq!==sid)return
   this.ready=true;this.acting=false
@@ -136,7 +194,7 @@ class Game{
   if(freshEncounter&&context.expedition&&!this.page&&!b.end){
    // Announce only a Pokémon the player can actually see. Resuming a
    // battle, reopening Formation or inspecting a save must stay quiet.
-   const visible=alive(b).filter(v=>v.wild&&!v.wisp)
+   const visible=alive(b).filter(v=>v.wild)
    const lead=wildStars(b)[0]||visible.find(v=>v.uid===b.trailUid)||visible[0]
    if(lead){
     const kind=lead.luminous?'✦ Shiny ':lead.uid===b.trailUid?'Tracked ':'Wild '
@@ -158,6 +216,7 @@ class Game{
   this.autoTimer&&clearTimeout(this.autoTimer)
   const b=this.b
   this.save()
+  if(this.ctx.lab)return showDrill(this)
   if(b.replacement){
    const queued=this.auto
    this.auto=false;this.mode='none';this.stage.cells('acting')
@@ -172,25 +231,21 @@ class Game{
   this.select(this.player()?(u.moved?'skills':'move'):'none')
   if(b.practice&&b.lesson===riverSteps.length){
    this.auto=false
-   if(this.ctx.opening){
-    this.dialog('lessonComplete','River lesson complete',
-     '<div class="lesson-after">'+person(8,104)+'<div><h3>Tamsin</h3><p>“Your turn to lead! Pick a wild Pokémon to compare your moves. If a hit looks weak, try a different type or attack from higher ground. Something’s stirring across the river…”</p></div></div>',
-     {label:'Sunbrook Bridge · 5 / 5',lock:true,width:590,foot:btn('finishMode','Begin Chapter 1'+ico('ArrowRight',17),'gold')})
-    return
-   }
-   this.dialog('lessonComplete','River lesson complete','<div class="brief"><p>You flooded a bank, conducted electricity through the river and carried Pikachu across. The vines burned because you planted them on a dry bridge. Vines rooted in water resist fire.</p><p>Keep experimenting. Use the flask to switch the active Pokémon, moves or weather. An Ice move will freeze the crossing.</p></div>',{label:'Sandbox · 5 / 5',lock:true,width:600,foot:btn('finishMode','Return to campaign','secondary')+btn('lessonEnd','Free play','gold')})
+   this.dialog('lessonComplete','Route 1 practice complete','<div class="brief"><p>You flooded a bank, conducted electricity through the river and carried Pikachu across. The vines burned because you planted them on a dry bridge. Vines rooted in water resist fire.</p><p>Keep experimenting. Use the flask to switch the active Pokémon, moves or weather. An Ice move will freeze the crossing.</p></div>',{label:'Sandbox · 5 / 5',lock:true,width:600,foot:btn('finishMode',this.quickPlay?'Game modes':'Return to campaign','secondary')+btn('lessonEnd','Free play','gold')})
    return
   }
   if(!this.loadingHome&&this.ctx.intro&&!this.ctx.read){this.intro();return}
+  if(!this.loadingHome&&this.ctx.expedition&&this.player()&&this.explainRun())return
   this.schedule()
  }
  player(){const u=active(this.b);return !this.b.replacement&&u&&(!u.side||this.b.manual)&&!u.npc&&!this.acting&&!this.b.end}
  schedule(){
   clearTimeout(this.autoTimer)
+  if(this.suspended||document.hidden)return
   if(this.formation||this.loadingHome||this.home||this.acting||!this.b||this.b.end||this.b.replacement||this.page||this.editor||this.player()&&!this.auto)return
   this.autoTimer=setTimeout(()=>{
-   if(!this.b.end&&!this.acting&&!this.page&&(this.auto||!this.player())){
-    const hunt=this.auto&&this.player()&&catchTurn(this)
+   if(!this.suspended&&!document.hidden&&!this.b.end&&!this.acting&&!this.page&&(this.auto||!this.player())){
+    const hunt=!this.clubMatch&&this.auto&&this.player()&&catchTurn(this)
     if(hunt?.pause){this.auto=false;this.paint();this.toast(hunt.pause);return}
     this.execute(()=>{
      playAI(this.b,hunt||plan(this.b))
@@ -277,7 +332,8 @@ class Game{
   const focus=this.mode==='aim'&&this.target!=null?occupant(b,b.tiles[this.target])?.uid:
    this.mode==='skills'?this.matchUid:undefined
   const newcomer=this.mode==='move'&&this.introduce?.length?b.units.find(v=>this.introduce.includes(v.uid)&&v.hp&&!v.reserve):null
-  this.stage.cells(mode,indices,t?.i,highlights,{anchor:this.target??newcomer?.i,step:step&&!step.route.fatal&&!step.route.alarmLoss?t.i:null,projection:this.projection,reading:this.mode==='skills'?this.matchRead?.v:null,orders:this.orders,coverage:this.coverage,scout:this.scout,focus,escort:this.guide?.remaining})
+  const lessonCell=renderGuidance(this)
+  this.stage.cells(mode,indices,t?.i,highlights,{lessonCell,threatUids:step?.threatUids,anchor:this.target??lessonCell??newcomer?.i,step:step&&!step.route.fatal&&!step.route.alarmLoss?t.i:null,projection:this.projection,reading:this.mode==='skills'?this.matchRead?.v:null,orders:this.orders,coverage:this.coverage,scout:this.scout,focus,escort:this.guide?.remaining})
  }
  scoutFoe(id){
   const b=this.b,u=active(b),origin=where(b,u)
@@ -289,21 +345,26 @@ class Game{
   this.select('threat')
 
  }
- async execute(fn){
+ async execute(fn,op='auto',...args){
   if(this.acting||this.b.end)return
   const b=this.b,sid=this.seq,u=active(b)
   b.events=[]
   const before=structuredClone(b)
   const ask=!this.auto&&this.settings.askNext&&b.fieldLimit&&!b.practice&&b.lesson==null
+  const bytes=this.clubMatch&&command(b,op,...args)
   if(!(ask?withReplacementChoice(b,fn):fn()))return
+  if(bytes)this.clubMatch.tape.push(bytes[0]|(ask?128:0),...bytes.slice(1))
   const events=b.events.splice(0)
+  for(const ev of events)if(ev.type==='capture')ev.moment=captureMoment(this,before,ev)
   if(!u.side&&!u.npc&&!u.moved)this.introduce=[]
   for(const v of b.units)if(roleOf(v)&&!unit(before,v.uid))this.introduce.push(v.uid)
+  if(b.tutorial)noteAction(b,u,events,{auto:this.auto,previewed:this.mode==='aim'&&this.target!=null&&!!this.projection,
+   step:this.hud.querySelector('.oak-coach[data-cell]')?.dataset.cell,positioned:active(before).moved,from:active(before).i})
   if(b.lesson!=null)progressLesson(b,u,events)
   this.positions=null;this.acting=true;this.mode='none'
   this.frame=before
   this.stage.cells('acting');this.float.innerHTML=''
-  if(before.replacement){
+  if(before.replacement||this.ctx.lab){
    this.modalState(false);this.modal.innerHTML='';this.page='';this.hud.innerHTML=''
   }else{
    const ballAction=events.find(e=>e.type==='capture'||e.type==='recall')
@@ -313,10 +374,10 @@ class Game{
   this.stage.refreshPhone()
   if(events.some(e=>e.type==='walk'))this.audio.fx('step')
   await this.stage.animate(events,ev=>{
-   if(ev.phase===3&&!b.end&&this.ctx.main===31)this.battleMusic()
+   if(!b.end&&this.ctx.league===4&&ev.type==='faint')this.battleMusic()
    this.audio.fx(ev.element)
    if(ev.type!=='capture')this.toast((unit(b,ev.uid)?.name??'Sky')+' · '+ev.name,850,true)
-  },cue=>this.audio.fx(cue))
+  },cue=>this.audio.fx(cue),before)
   if(!events.length)await pause(145)
   if(this.seq!==sid)return
   if(!this.auto&&!b.end){
@@ -329,6 +390,7 @@ class Game{
   }
   if(b.end&&this.page){this.modal.innerHTML='';this.page=''}
   this.begin()
+  if(!b.end&&!this.page&&b.weather!==before.weather)this.toast(b.weather+' · '+weatherShift[b.weather],3700,true)
  }
  tileClick(t,inspect=false){
   if(this.formation){this.formPlace(t).catch(failure);return}
@@ -363,9 +425,9 @@ class Game{
   if(this.mode==='aim'){
    const m=this.skill
    if(!validTarget(b,u,m,t)){
-    if(m.effect==='copy'&&v&&(v===u||v.original||v.id===132||v.wisp)){
+    if(m.effect==='copy'&&v&&(v===u||v.original||v.id===132)){
      this.target=null;this.hover=t.i;this.redraw()
-     this.toast(v===u?'Choose another Pokémon':v.original?'This Pokémon is already transformed':v.wisp?'A wisp has no form to copy':'Ditto has no other moves to copy',1700)
+     this.toast(v===u?'Choose another Pokémon':v.original?'This Pokémon is already transformed':'Ditto has no other moves to copy',1700)
      return
     }
     if((v&&v!==u||b.barrier&&t.i===b.goal)&&!u.moved&&this.compare(t))return
@@ -392,7 +454,7 @@ class Game{
     this.hover=t.i;this.redraw()
     if(route.alarmLoss){
      this.dialog('fatalMove','This route raises the third alarm',
-      '<div class="region-title">'+artFace(u,68)+'<p>'+esc(u.name)+' would cross a sentry’s sightline. The third alarm ends the mission immediately, even if you reach the seal. Break sight or choose another route.</p></div>',
+      '<div class="region-title">'+artFace(u,68)+'<p>'+esc(u.name)+' would cross a sentry’s sightline. The third alarm ends the mission immediately, even if you reach the flag. Break sight or choose another route.</p></div>',
       {label:'Infiltration · 2 of 3 alarms',width:480,foot:btn('close','Stay here','secondary')+btn('acceptMove:'+t.i,ico('TriangleAlert',16)+'Move anyway','gold confirm-risk')})
      return
     }
@@ -401,7 +463,7 @@ class Game{
      {label:'Terrain hazard · Tile '+(t.x+1)+', '+(t.z+1),width:460,foot:btn('close','Stay here','secondary')+btn('acceptMove:'+t.i,ico('TriangleAlert',16)+'Move anyway','gold confirm-risk')})
     return
    }
-   this.execute(()=>move(b,t.i));return
+   this.execute(()=>move(b,t.i),'move',t.i);return
   }
   if(this.mode!=='move'){this.select('move');return}
   this.toast(u.moved?'Already moved · choose an action or undo':t.prop?'Blocked by '+t.prop:'Select a blue tile to move',1500)
@@ -414,6 +476,10 @@ class Game{
  async dispatch(raw){
   if(this.entering)return
   const [cmd,...args]=raw.split(':'),arg=args[0],val=+arg,b=this.b
+  if(cmd==='club')return handleClub(this,args)
+  if(matchGuard(this,cmd))return
+  if(['labList','labOpen','labUse','labExit'].includes(cmd))return labAction(this,cmd,arg)
+  if(!this.home&&this.ctx?.lab){if(cmd==='back'&&this.page==='drill')this.backAction();return}
   if(this.stage.phone.enabled&&!this.page){
    if(cmd==='fieldView')return this.stage.phone.toggle(this.stage)
    if(cmd==='fieldTools'){
@@ -423,8 +489,11 @@ class Game{
    }
    if(cmd==='field'&&['audio','settings'].includes(arg))return this.dispatch(arg)
   }
-  if(this.page==='result')this.resultTop=this.modal.querySelector('.dialog-body')?.scrollTop||0
-  if(['firstGame','partnerPick','beginJourney','continueSlot','mainTitle','titleSound','storyPause','storyPage','storyNext','storyPrev','storySkip','returnTitle'].includes(cmd))
+  if(this.page==='result'){
+   this.resultTop=this.modal.querySelector('.dialog-body')?.scrollTop||0
+   this.resultLibrary=!!this.modal.querySelector('.move-library[open]')
+  }
+  if(['ackReset','trainerIntro','meetStarters','firstGame','partnerPick','beginJourney','continueSlot','mainTitle','titleSound','storyPause','storyPage','storyNext','storyPrev','storySkip','returnTitle'].includes(cmd))
    return this.openingAction(cmd,args)
   if(this.front){
    if(cmd==='back')return this.backAction()
@@ -452,13 +521,19 @@ class Game{
    if(cmd==='skipLesson')return this.finishMode()
    if(cmd==='skills'||cmd==='move')return this.dispatch('lessonAim')
    if(['orders','switch','wait','auto','threat','guard','capture','bag','log','help','laboratory','aimAt','passenger','compare'].includes(cmd)){
-    this.toast('Use Preview and Confirm to follow the River lesson.')
+    this.toast('Use Preview and Confirm to follow the Route 1 practice.')
     return
    }
   }
   const u=b&&active(b),s=this.stage
   if(this.formation&&!['rotateL','rotateR','left','right','zoomIn','zoomOut','resetView','top'].includes(cmd))return this.formCommand(cmd,val)
   switch(cmd){
+   case 'oakWalk':{
+    if(!b?.tutorial||this.home||this.page||this.editor||this.acting||this.frame||this.auto||this.positions||this.mode!=='move'||b.coach?.quiet||b.end||!this.player()||!this.paths?.has(val))return
+    const tip=oakAdvice(this)
+    if(tip?.walk&&tip.cell===val)this.tileClick(b.tiles[val])
+    return
+   }
    case 'switch':
     if(arg!=null)break
     if(this.page&&this.page!=='switchPick'||!this.player()||this.editor||this.home)return
@@ -494,28 +569,28 @@ class Game{
    case 'acceptAlarm':{
     if(this.page!=='lastAlarm'||!this.player())return
     this.close()
-    await this.execute(()=>wait(b,arg!=='wait',arg==='wait'?undefined:val))
+    await this.execute(()=>wait(b,arg!=='wait',arg==='wait'?undefined:val),'wait',arg!=='wait',val)
     return
    }
    case 'acceptRally':
     if(this.page!=='rally'||!canRally(b)||!this.player())return
     this.close()
-    await this.execute(()=>rally(b))
+    await this.execute(()=>rally(b),'rally')
     return
    case 'acceptMove':
     if(this.page!=='fatalMove'||this.mode!=='move'||this.acting||!this.player()||this.kbd!==val||!this.paths.has(val))return
     this.close()
-    await this.execute(()=>move(b,val))
+    await this.execute(()=>move(b,val),'move',val)
     return
    case 'formation':return this.formOpen()
    case 'close':this.close();return
    case 'back':this.backAction();return
-   case 'rotateL':case 'left':s.rotate(-1);return
-   case 'rotateR':case 'right':s.rotate(1);return
-   case 'zoomIn':s.zoom(1.17);return
-   case 'zoomOut':s.zoom(1/1.17);return
-   case 'top':s.top();return
-   case 'resetView':s.resetCamera();return
+   case 'rotateL':case 'left':s.rotate(-1);this.cameraChanged('orbit');return
+   case 'rotateR':case 'right':s.rotate(1);this.cameraChanged('orbit');return
+   case 'zoomIn':s.zoom(1.17);this.cameraChanged('zoom');return
+   case 'zoomOut':s.zoom(1/1.17);this.cameraChanged('zoom');return
+   case 'top':s.top();this.cameraChanged('orbit');return
+   case 'resetView':s.resetCamera();this.cameraChanged('reset');return
    case 'grid':this.settings.grid=!this.settings.grid;this.paint();this.options();return
    case 'lessonAim':{
     const step=currentStep(b)
@@ -537,12 +612,12 @@ class Game{
      const first=replacements(b)[0]
      if(!first)return chooseReplacement(this)
      this.auto=true
-     return this.execute(()=>sendReplacement(b,first.uid,false))
+     return this.execute(()=>sendReplacement(b,first.uid,false),'replace',first.uid,false)
     }
     this.auto=!this.auto;this.paint();this.schedule();this.toast(this.auto?'Auto battle on':'Manual control');return
    }
    case 'log':this.dialog('log','Battle history',b.log.map((row,i)=>`<div class="log-row"><span>${pad(b.log.length-i)}</span>${esc(row)}</div>`).join(''),{label:b.label});return
-   case 'help':this.dialog('help','Field guide',helpContent(this),{width:820,label:'How to play',foot:!this.home&&!this.isStory||this.editor||this.acting?'':btn('riverLesson',ico('Waves',18)+'Try the river lesson','gold'),back:this.page==='menu'?'menu':'game'});return
+   case 'help':this.dialog('help','Field guide',helpContent(this),{width:820,label:'How to play',foot:this.c?.league||!this.home&&!this.isStory||this.editor||this.acting?'':btn('riverLesson',ico('Waves',18)+'Route 1 practice','gold'),back:this.page==='menu'?'menu':'game'});return
    case 'tryMove':return tryMove(this,arg)
    case 'foeReturn':
     if(this.page==='inspect'&&this.previous==='foeReturn'&&this.foePick)showOpponent(this,this.foePick.subject,this.foePick.preferred)
@@ -556,16 +631,16 @@ class Game{
    case 'fortAim':return aimAtFort(this,val)
    case 'fieldCry':{
     const other=unit(b,val)
-    if(this.page==='inspect'&&other&&!other.reserve&&!other.wisp)this.playCry(modelId(other))
+    if(this.page==='inspect'&&other&&!other.reserve)this.playCry(modelId(other))
     return
    }
    case 'inspect':{
     const other=unit(b,val),inOrder=args[1]==='orders',fromFoe=args[1]==='opponent'&&this.foePick?.subject===val
     if(inOrder&&this.page==='orders')this.orderTop=this.modal.querySelector('.dialog-body').scrollTop
-    if(other&&!other.reserve)this.dialog('inspect',other.name,inspectContent(b,other),{width:635,back:inOrder?'ordersReturn':fromFoe?'foeReturn':undefined,label:other.side?other.wild?(this.c.caught.includes(other.id)?'Wild Pokémon · Caught':'Wild Pokémon · New species'):'Opponent':'Your party',foot:btn('inspectDex:'+val,ico('BookOpen',16)+'Pokédex','secondary')+(!this.home&&!this.editor&&this.player()&&other.hp&&other.side!==u.side?btn('scout:'+val,ico('Eye',17)+'Show reach','gold'):'')})
+    if(other&&!other.reserve)this.dialog('inspect',other.name,inspectContent(b,other),{width:635,back:inOrder?'ordersReturn':fromFoe?'foeReturn':undefined,label:other.side?other.wild?(this.c.caught.includes(other.id)?'Wild Pokémon · Caught':'Wild Pokémon · New species'):'Opponent':roleOf(other)?.title||'Your party',foot:btn('inspectDex:'+val,ico('BookOpen',16)+'Pokédex','secondary')+(!this.home&&!this.editor&&this.player()&&other.hp&&other.side!==u.side?btn('scout:'+val,ico('Eye',17)+'Show reach','gold'):'')})
     return
    }
-   case 'weather':case 'objective':this.dialog('mission',b.label,missionContent(b),{label:b.mode+' · Round '+b.round});return
+   case 'weather':case 'objective':this.dialog('mission',b.label,missionContent(b,catchWatch(this),this.c),{label:b.mode+' · Round '+b.round});return
   }
   if(cmd==='scout'&&this.page==='inspect')this.close()
   if(await this.extra(cmd,args))return
@@ -576,12 +651,12 @@ class Game{
     if(!canRally(b))return
     const v=travelPartner(b)
     const after=structuredClone(b)
-    if(!rally(after)){this.toast('Clear the next tile on the traveler’s route.');return}
+    if(!rally(after)){this.toast('Clear the next tile on the escort route.');return}
     const risks=alive(b).filter(a=>!a.side&&unit(after,a.uid).hp<a.hp).map(a=>esc(a.name)+' −'+(a.hp-unit(after,a.uid).hp)+' HP')
-    const title=v?'Escort to gate':'Hold positions'
+    const title=v?'Escort to flag':'Hold positions'
     const arrival=b.wave?waveNote(b)+'. ':''
     const report=b.objective==='control'?'Banner held for '+after.progress+' of 3 rounds. ':''
-    const outcome=v?'Guard in place while '+esc(v.name)+' follows the route. '+(after.end==='win'?'They will reach the gate.':after.end?'':'Clear the next stretch to keep moving.'):
+    const outcome=v?'Guard in place while '+esc(v.name)+' follows the route. '+(after.end==='win'?esc(v.name)+' will reach the flag.':after.end?'':'Clear the next stretch to keep moving.'):
      arrival+'Guard in place until the end of this round. '+report+(after.end==='win'?'This will secure victory.':'')
     const danger=risks.length>0||after.end==='loss'
     this.dialog('rally',title,'<div class="brief"><p>'+outcome+' This commits your turn. Weather and status effects still apply.</p>'+
@@ -593,10 +668,11 @@ class Game{
    case 'threat':if(this.mode==='threat')this.backAction();else this.scoutFoe();break
    case 'scout':this.scoutFoe(val);break
    case 'move':
-    if(u.moved&&undo(b)){await s.sync();this.save()}
+    if(u.moved&&undo(b)){if(this.clubMatch)this.clubMatch.tape.push(2);await s.sync();this.save()}
     this.select('move');break
    case 'skills':case 'bag':case 'capture':case 'guard':
-    if(cmd==='capture'&&(u.side||!alive(b).some(v=>v.wild))){this.toast('Only wild Pokémon can be caught.');break}
+    if(cmd==='capture'&&(u.side||!alive(b).some(v=>v.wild))){this.toast(captureHint(b));break}
+    if(cmd==='capture'&&blockedCatch(b)){this.toast('PC Storage is full. Win or use Run to keep existing catches.');break}
     if(cmd==='capture'&&!ballCount(b.bag)){this.toast('No Poké Balls left. Restock at the Poké Mart.');break}
     this.select(this.mode===cmd?'move':cmd);break
    case 'dismissWelcome':this.introduce.shift();this.paint();break
@@ -633,9 +709,10 @@ class Game{
    }
    case 'aim':{
     const m=actions(u,b).find(k=>k.name===arg)||(items[arg]?itemMove(arg):null)
-    if(!affordable(u,m)||tooLate(b,m))return
+    if(!affordable(u,m)||tooLate(b,m)||m.effect==='baton'&&!pivotOptions(b,u,m).length)return
     this.back=this.mode
-    const match=this.mode==='skills'&&this.matchUid?this.matchRead?.rows.find(e=>e.m.name===arg):null
+    const row=this.mode==='skills'&&this.matchRead?.rows.find(e=>e.m.name===arg)
+    const match=(this.matchUid||stopsCharge(this.matchRead,row))?row:null
     this.select('aim',m)
     if(match?.aim!=null||!m.r){this.kbd=this.target=match?.aim??u.i;this.redraw()}
     break
@@ -650,9 +727,26 @@ class Game{
     if(v&&this.mode==='aim'){this.kbd=this.target=this.points.get(val);this.redraw()}
     break
    }
-   case 'passenger':this.passenger=val;this.redraw();break
+   case 'passenger':{
+    if(this.mode!=='aim'||this.page)return
+    const legal=this.skill.effect==='ferry'?passengers(b,u):pivotOptions(b,u,this.skill)
+    if(!legal.some(v=>v.uid===val))return
+    this.passenger=val;this.redraw()
+    this.float.querySelector('[data-act="passenger:'+val+'"]')?.focus({preventScroll:true})
+    break
+   }
+   case 'impact':{
+    if(this.mode!=='aim'||this.page||this.target==null||!this.projection?.rows.some(row=>row.uid===val))return
+    const view=this.float.querySelector('.tactics-scroll')
+    const row=view?.querySelector('[data-hit="'+val+'"]')
+    if(!row)return
+    for(const link of this.float.querySelectorAll('.hit-link'))link.setAttribute('aria-pressed',String(link.dataset.act===raw))
+    for(const el of view.querySelectorAll('.hit-row'))el.classList.toggle('reading',el===row)
+    view.scrollTop+=row.getBoundingClientRect().top-view.getBoundingClientRect().top-3
+    return
+   }
    case 'confirm':
-    if(this.mode==='aim'&&this.target!=null)await this.execute(()=>act(b,this.skill,this.target,this.passenger));break
+    if(this.mode==='aim'&&this.target!=null)await this.execute(()=>act(b,this.skill,this.target,this.passenger),'act',this.skill,this.target,this.skill.effect==='ferry'||switchingMove(this.skill)?this.passenger:null);break
    case 'face':case 'wait':
     if(b.progress>=2&&routeAlarm(b,u,[u.i])){
      const canSwitch=reserves(b,u).some(v=>switchPlan(b,u,v)?.reason==='')
@@ -661,10 +755,18 @@ class Game{
       {label:'Infiltration · 2 of 3 alarms',width:460,foot:btn('close','Go back','secondary')+btn('acceptAlarm:'+(cmd==='face'?val:'wait'),ico('TriangleAlert',16)+'End anyway','gold confirm-risk')})
      return
     }
-    await this.execute(()=>wait(b,cmd==='face',cmd==='face'?val:undefined));break
+    await this.execute(()=>wait(b,cmd==='face',cmd==='face'?val:undefined),'wait',cmd==='face',val);break
   }
  }
- options(){try{localStorage.setItem('pwt-options',JSON.stringify(this.settings))}catch{}}
+ options(){this.cameraWrite=null;try{localStorage.setItem('pwt-options',JSON.stringify(this.settings))}catch{}}
+ cameraChanged(kind,defer=false){
+  const f=this.stage
+  if(this.editor||this.formation||f.guided||f.rehearsal||f.shot||this.home)return
+  if(!setView(this.settings,f.view,kind))return
+  clearTimeout(this.cameraWrite)
+  if(defer)this.cameraWrite=setTimeout(()=>this.options(),150)
+  else this.options()
+ }
  bindInput(){
   bindDefinitions()
   const closeTools=()=>{
@@ -672,13 +774,23 @@ class Game{
    if(el)el.setAttribute('aria-expanded','false')
    return !!el
   }
+  // The backdrop is inert. A selection drag that ends outside a text field
+  // can also send its click to #modal. Only explicit controls navigate back.
+  this.modal.addEventListener('pointerdown',e=>{
+   if(e.target===this.modal)e.preventDefault()
+  })
   document.addEventListener('pointerdown',e=>{
-   if(!this.stage.phone.enabled||e.target.closest('#field-controls,.field-tools-toggle'))return
+   if(this.page||!this.stage.phone.enabled||e.target.closest('#field-controls,.field-tools-toggle'))return
    if(closeTools()&&e.target===this.canvas)e.stopPropagation()
   },true)
   document.addEventListener('click',e=>{
+   const limit=e.target.closest('[data-unavailable]')
+   if(limit&&!e.target.closest('.skill-info')){
+    this.dispatch('moveGuide:'+limit.dataset.unavailable).catch(failure)
+    return
+   }
    const el=e.target.closest('button[data-act]')
-   if(!el||el.disabled){if(e.target===this.modal)this.backAction();return}
+   if(!el||el.disabled)return
    if(this.settings.sound){
     this.audio.unlock()
     if(!el.dataset.act.startsWith('fieldCry:')&&el.dataset.act!=='clip:cry')this.audio.fx('tick')
@@ -693,6 +805,8 @@ class Game{
    if(e.ctrlKey||e.altKey||e.metaKey)return
    if(this.entering)return
    if(this.keyPending)return this.remap(e)
+   if(e.key==='Tab'&&this.page)return dialogTab(e,this.modal)
+   if(this.page&&menuKey(e))return
    if(this.front&&this.openingKey(e))return
    if(this.page==='scene'&&['Enter',' '].includes(e.key)&&!e.target.matches('button:focus-visible')){
     e.preventDefault()
@@ -701,7 +815,7 @@ class Game{
    }
    if(e.key==='Escape'){e.preventDefault();if(!closeTools())this.backAction();return}
    if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)||this.page||!this.ready)return
-   if(e.key==='Enter'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+   if(['Enter',' '].includes(e.key)&&e.target.matches('button:focus-visible'))return
    let key=e.key.toUpperCase()
    let cmd=Object.keys(defaults).find(k=>this.key(k)===key)||({' ':'wait','+':'zoomIn','=':'zoomIn','-':'zoomOut','?':'help','/':'help'})[key]
    if(this.editor&&!['top','left','right','resetView','zoomIn','zoomOut','menu'].includes(cmd))return
@@ -738,6 +852,39 @@ class Game{
    return stage.pick(e.clientX,e.clientY,!this.editor&&!e.altKey,e.button===2?null:priority)
   }
   let drag=null,previousPair=null
+  // Ignore the release of a board gesture interrupted by a dialog.
+  this.cancelCanvasInput=()=>{
+   drag=previousPair=null
+   for(const id of pts.keys())if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)
+   pts.clear()
+  }
+  // A phone can suspend the tab between the rules resolving and the
+  // animations finishing. Save the resolved state, never the old frame.
+  const sleep=()=>{
+   if(this.suspended)return
+   this.suspended=true
+   clearTimeout(this.autoTimer)
+   this.cancelCanvasInput()
+   if(this.cameraWrite){clearTimeout(this.cameraWrite);this.options()}
+   if(this.frame&&!this.formation&&!this.home)this.save()
+  }
+  const wake=()=>{
+   if(document.hidden||stage.lost||!this.suspended)return
+   this.suspended=false
+   if(!this.ready||!this.b)return
+   // Read sizes on the next visible frame, after Android restores orientation.
+   stage.watchSize()
+   if(!this.home&&!this.page&&!this.acting&&!this.editor)this.schedule()
+  }
+  watchGraphics(this,sleep,wake)
+  document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
+  window.addEventListener('storage',event=>{
+   if(this.front||this.editor||this.entering||!this.ready||!this.autosave)return
+   if(event.key!==null&&event.key!==slotKey(this.slot))return
+   if(watchSlot(this)&&this.page==='saves')this.saveMenu()
+  })
+  window.addEventListener('pagehide',sleep)
+  window.addEventListener('pageshow',wake)
   const pinch=()=>{
    const [a,b]=[...pts.values()]
    return {d:Math.hypot(b.x-a.x,b.y-a.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}
@@ -769,6 +916,7 @@ class Game{
     if(prev?.d>1){
      stage.zoom(pair.d/prev.d,prev.x,prev.y)
      stage.pan(pair.x-prev.x,pair.y-prev.y)
+     this.cameraChanged('zoom',true)
     }
     previousPair=pair;return
    }
@@ -778,7 +926,7 @@ class Game{
     drag.active=true
     if(drag.pan)stage.pan(dx,dy)
     else if(this.editor&&this.tool!=='camera'&&e.pointerType!=='touch'){const c=stage.pick(e.clientX,e.clientY,false);if(c&&c.i!==drag.last){this.editTile(c,true);drag.last=c.i}}
-    else{stage.view.angle-=dx*.008;stage.view.pitch=clamp(stage.view.pitch+dy*.006,.32,1.52)}
+    else{stage.view.angle-=dx*.008;stage.view.pitch=clamp(stage.view.pitch+dy*.006,.32,1.52);this.cameraChanged('orbit',true)}
     drag.x=e.clientX;drag.y=e.clientY;return
    }
    if(this.acting||this.guiding()||e.pointerType==='touch'||this.b?.end)return
@@ -807,7 +955,7 @@ class Game{
   })
   canvas.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null})
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
-  canvas.addEventListener('wheel',e=>{e.preventDefault();stage.zoom(Math.exp(-clamp(e.deltaY,-160,160)*.0011),e.clientX,e.clientY)},{passive:false})
+  canvas.addEventListener('wheel',e=>{e.preventDefault();stage.zoom(Math.exp(-clamp(e.deltaY,-160,160)*.0011),e.clientX,e.clientY);this.cameraChanged('zoom',true)},{passive:false})
  }
 }
 Object.assign(Game.prototype,screens,formationScreens,positionControls,opening)
@@ -819,13 +967,14 @@ function failure(err){
   $('#loadvalue').textContent=''
   $('#retryLoad').hidden=false
  }
- else {const el=$('#toast');el.textContent='Could not complete that action. '+err.message;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),4500)}
+ else {const el=showNotice('Could not complete that action. '+err.message);setTimeout(()=>el.classList.remove('on'),4500)}
 }
 try{
  const game=new Game()
  if(location.hash==='#test')window.game=game
  game.launch().then(()=>{
   openMusicLink(game)
+  installClub(game)
   window.addEventListener('hashchange',()=>openMusicLink(game))
  }).catch(failure)
 }catch(e){failure(e)}

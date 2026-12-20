@@ -8,7 +8,7 @@ import {btn,ico} from './icons.js'
 export const riverSteps=[
  [9,'Surf',51,'Flood the bank','Send Surf across the river. Water will pool around Snorlax and flow down to the river.'],
  [25,'Thunder Shock',59,'Charge the current','Aim at the near edge of the water. The river now connects Pikachu to both opponents.'],
- [131,'Ferry',61,'Cross together','Lapras can carry an adjacent ally. Take Pikachu across and look for its landing tile.'],
+ [131,'Ferry',61,'Cross together','Lapras can carry a teammate standing beside it. Take Pikachu across and look for its landing tile.'],
  [3,'Vine Wall',39,'Close the bridge','You control both sides here. Grow a wall in front of Venusaur to block the crossing.'],
  [6,'Flamethrower',39,'Clear the vines','Set the new vines alight. The fire removes the wall and leaves the bridge burning.']
 ]
@@ -35,7 +35,7 @@ export function riverInsight(b,p){
 export function riverMap(){
  const map=board(0)
  map.starts=[[47,58,57,37],[29,51,62,42]]
- map.name='Sunbrook Bridge'
+ map.name='Route 1 crossing'
  return map
 }
 export const riverOrder=riverSteps.map(s=>s[0])
@@ -71,7 +71,7 @@ export function takeTurn(b,uid){
  if(u.side)b.manual=true
  if(u!==was){was.at=b.time+Math.max(1,Math.round(9500/was.speed));delete was.undo;was.moved=false}
  b.cur=uid;u.at=b.time;u.moved=false;delete u.undo
- delete u.status.guard;delete u.status.sleep;delete u.status.stun
+ delete u.status.guard;delete u.status.sleep;delete u.status.flinch;delete u.status.paralysis
  u.energy=u.cap
  return true
 }

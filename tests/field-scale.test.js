@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {alive,battle,footprint,forecast,gap,occupant,projectSwitch,recallTicks,reserves,speedDelay,switchPlan,switchPokemon} from '../src/combat.js'
-import {newCampaign} from '../src/campaign.js'
+import {postgame} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import {runBattle} from '../src/challenges.js'
 import {reachFloor} from './tower-fixture.mjs'
 import {fieldSetup} from '../src/framing.js'
@@ -50,27 +51,31 @@ test('Onix can switch into the last square with a teammate and a guardian beside
  assert.ok(reserves(b,onix).includes(rat))
 })
 
-test('Suspended guardian battles shed obsolete footprints and keep their turn and health',()=>{
- const c=newCampaign(483),run=reachFloor(c,7)
+test('Tower guardians keep one tactical tile through reload and reject obsolete footprints',()=>{
+ const c=postgame(483),run=reachFloor(c,7)
  const b=runBattle(run),guardian=b.units.find(u=>u.boss)
- guardian.wide=true
- const state={version:2,c,b,ctx:{kind:'tower',run},home:false}
+ const state={...saveTag,c,b,ctx:{kind:'tower',run},home:false}
  assert.ok(validSave(state))
  const restored=restoreSave(JSON.parse(JSON.stringify(state))).b
  const monster=restored.units.find(u=>u.boss)
  assert.ok(!Object.hasOwn(monster,'wide'))
  assert.equal(monster.hp,guardian.hp)
+ const old=structuredClone(state)
+ old.b.units.find(u=>u.boss).wide=true
+ assert.equal(restoreSave(old),null)
  assert.equal(monster.i,guardian.i)
  assert.deepEqual(footprint(restored,monster),[restored.tiles[guardian.i]])
  assert.deepEqual([restored.cur,restored.time,restored.seed],[b.cur,b.time,b.seed])
 })
 
-test('The Tower rental can still hit the Storm guardian when both have Conduit',()=>{
- const run=reachFloor(newCampaign(1),7)
+test('The Tower rental can still hit the Storm guardian with immunity and Pressure correctly separated',()=>{
+ const run=reachFloor(postgame(1),7)
  const b=runBattle(run),jolteon=b.units.find(u=>u.id===135),zapdos=b.units.find(u=>u.boss)
  assert.equal(zapdos.id,145)
- assert.equal(jolteon.passive,'Conduit')
- assert.equal(forecast(b,jolteon,moves.Thunderbolt,zapdos).reason,'Conduit')
+ assert.equal(jolteon.passive,'Volt Absorb')
+ assert.equal(zapdos.passive,'Pressure')
+ assert.ok(forecast(b,jolteon,moves.Thunderbolt,zapdos).power>0)
+ assert.equal(forecast(b,zapdos,moves.Thunderbolt,jolteon).reason,'Volt Absorb')
  assert.ok(jolteon.moves.some(k=>moves[k].c===1&&forecast(b,jolteon,moves[k],zapdos).power>0))
 })
 

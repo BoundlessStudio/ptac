@@ -20,7 +20,7 @@ import {triplet,anchor,thunderWave} from './fx-motion.js'
 import {earth,freeze,frost} from './fx-earth.js'
 
 function mineral({style,name}){
- return ['rock','breach','stone'].includes(style)||name==='Rock Slide'||name==='Meteor'
+ return ['rock','breach','stone'].includes(style)||name==='Rock Slide'||name==='Smack Down'
 }
 
 // A restrained accent on affected cells. On large fields delay it slightly
@@ -28,8 +28,8 @@ function mineral({style,name}){
 function contact(c){
  const {el,g,pts,d,r,cam,support,style,tint,light,name}=c
  const wet=el==='Water',fire=el==='Fire',plant=el==='Grass'||el==='Bug'
- if(mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds'].includes(style)||name==='Synthesis'||name==='Toxic rain')return
- if((['cuts','dash','jaw','rush'].includes(style)&&name!=='Razor Leaf'&&pts.length<2)||style==='arc'||name==='Magnetic Tug'||wet&&['jet','crest'].includes(style))return
+ if(mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds'].includes(style)||name==='Synthesis')return
+ if((['cuts','dash','jaw','rush'].includes(style)&&name!=='Razor Leaf'&&pts.length<2)||style==='arc'||wet&&['jet','crest'].includes(style))return
  const earth=['Ground','Rock','Steel'].includes(el)
  const dust=[]
  for(const [i,q] of pts.entries()){
@@ -55,32 +55,32 @@ function contact(c){
 
 function signature(context){
  const {style,name,el}=context
- if(name==='Falling sun'||style==='cinder'||style==='jet'&&el!=='Water')return blaze(context)
+ if(style==='cinder'||style==='jet'&&el!=='Water')return blaze(context)
  if(style==='stars')return stars(context)
- if(style==='seeds')return name==='Nectar sip'?drain(context):bubbles(context)
- if(style==='venom'||name==='Toxic rain')return venom(context)
+ if(style==='seeds')return bubbles(context)
+ if(style==='venom')return venom(context)
  if(style==='beam')return beam(context)
  if(style==='frost')return frost(context)
  if(mineral(context))return earth(context)
  if(style==='hop')return splash(context)
  if(style==='crest')return surf(context)
  if(style==='swirl')return vortex(context)
- if(name==='Triplet'||name==='Tri Attack')return triplet(context)
+ if(name==='Tri Attack')return triplet(context)
  if(name==='Thunder Wave')return thunderWave(context)
- if(name==='Anchor')return anchor(context)
- if(style==='arc'||name==='Magnetic Tug')return lightning(context)
+ if(name==='Bind')return anchor(context)
+ if(style==='arc')return lightning(context)
  if(name==='Razor Leaf')return razor(context)
  if(style==='twine')return tendrils(context)
  if(style==='weather')return callWeather(context)
  if(style==='wind')return wind(context)
  if(['dash','cuts','jaw','rush'].includes(style))return strike(context)
  if(style==='drain')return drain(context)
- if(['mind','warp','wisp','shade'].includes(style)||name==='Call wisp')return mind(context)
+ if(['mind','warp','wisp','shade'].includes(style))return mind(context)
  if(['glow','hymn','shield','sleep'].includes(style)||name==='Synthesis')return blessing(context)
  if(style==='jet'&&el==='Water')return pump(context)
  if(style==='lash')return lash(context)
  if(style==='bloom')return swarm(context)
- if(name==='Skyfall')return wind(context)
+ if(name==='Sky Attack')return wind(context)
  return thorn(context)
 }
 

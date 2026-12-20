@@ -42,7 +42,7 @@ const heights=[
 ]
 export function fieldSetup(u){
  const height=heights[modelId(u)]/100
- const size=u.wisp?Math.min(height,.52):u.boss?Math.min(2.16,height*1.18):height
+ const size=u.boss?Math.min(2.16,height*1.18):height
  return {field:true,size,shiny:u.luminous,airborne:floatsAtRest(u)}
 }
 

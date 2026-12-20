@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>From Pallet Town to the League · Pokémon Tactics 2.1 campaign review</title>
+<style>
+:root{--paper:#f6f3ec;--ink:#142e40;--dim:#465e69;--line:#ced9d9;--deep:#102a3d;--gold:#ffcf75;--teal:#016858;--rust:#8b3d20;--font:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);font:16px/1.55 'Segoe UI',system-ui,sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #c15118;outline-offset:4px}
+header :focus-visible{outline-color:var(--gold)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-family:var(--font);line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.15rem,4.2vw,3.54rem);letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,3.3vw,2.8rem);letter-spacing:-.035em;margin:.16em 0 .45em}
+h3{font-size:1.5rem;letter-spacing:-.02em}
+header{background:radial-gradient(ellipse at 80% 25%,#265269,#0e2536 71%);color:#fff9e8;border-bottom:4px solid #d8a955}
+.wrap{width:min(1140px,92%);margin:auto}
+nav{display:flex;align-items:center;gap:1.4rem;padding:17px 0;border-bottom:1px solid #ffffff35;font-size:.94rem}
+.brand{margin-right:auto;display:flex;align-items:center;gap:.65rem;font-weight:700;font-family:var(--font);font-size:1.2rem;line-height:1.18}
+.seal{display:block;width:33px;height:33px;flex:none;border:2px solid var(--gold);border-radius:50%;position:relative;background:linear-gradient(transparent 46%,var(--gold) 47% 53%,transparent 54%)}
+.seal:before{content:"";display:block;position:absolute;inset:8px;background:#fbf1d6;border-radius:50%;border:3px solid var(--deep);outline:1px solid var(--gold)}
+.call{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:var(--deep);text-decoration:none;font-weight:750;padding:.68em 1.05em;border-radius:.55em;min-height:44px;white-space:nowrap}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:4%;padding:45px 0 38px}
+.hero p{margin-top:1em;color:#d5e7ed;font-size:1.08rem;max-width:52ch}
+.hero figure{position:relative;margin:4px 1px}
+img{width:100%;display:block;max-width:100%}
+.hero img{border-radius:14px;outline:1px solid #f9d489a3;box-shadow:0 14px 35px #0004}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-weight:750;font-size:.78rem;color:var(--teal)}
+header .kicker{color:var(--gold);margin-bottom:13px}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;border-top:1px solid #ffffff35;padding:22px 0 27px}
+.numbers strong{font:700 2rem/1 var(--font);color:var(--gold);letter-spacing:-.02em;display:block;margin-bottom:7px}
+.numbers span{font-size:.93rem;color:#eaf0f1;line-height:1.32;display:block}
+section{margin:44px 0}
+section+section{border-top:1px solid #bfc9c7;padding-top:38px}
+.lede{color:var(--dim);max-width:83ch}
+.panel{background:white;border-radius:16px;border:1px solid var(--line);padding:clamp(14px,2.4vw,30px);margin:24px 0;box-shadow:0 4px 10px #192f3a05}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-bottom:24px}
+label{display:grid;gap:5px;font-weight:650;font-size:.92rem;flex:1 1 160px}
+select{font-size:1rem;font-weight:500;border:1px solid #708894;background:#f9fcfd;border-radius:7px;min-height:45px;padding:8px 30px 8px 11px;max-width:100%}
+.reset{font-size:.94rem;border:1px solid #849aa4;border-radius:7px;background:#fff;min-height:45px;padding:8px 20px}
+.reset:hover{background:#eef7f7}
+.note{font-size:.94rem;color:var(--dim)}
+.inset{padding:14px 17px;border-radius:8px;border-left:4px solid var(--teal);background:#e8f4f0;margin-top:14px}
+.inset b{color:#005244}
+.heading-row{display:flex;align-items:baseline;justify-content:space-between;column-gap:1em;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left}
+td,th{border-top:1px solid #d8e1e0;padding:12px 10px;vertical-align:middle}
+thead th{border:0;color:var(--dim);font-weight:650;font-size:.92rem}
+tbody th{font-weight:650}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+.matrix{table-layout:fixed;margin:10px 0 11px;line-height:1.2}
+.matrix th:first-child{width:17%}
+.matrix td,.matrix th:not(:first-child){text-align:right}
+.matrix td{font-size:.96rem}
+.track{display:block;height:7px;border-radius:8px;overflow:hidden;margin:6px 0 1px;background:#eaf0f1}
+.track i{display:block;height:100%;background:#516d84;border-radius:inherit}
+td:nth-child(3) .track i{background:#98601b}
+td:nth-child(4) .track i{background:#057963}
+.matrix tbody th button{padding:6px 10px;font-weight:650;line-height:1.14;border:1px solid transparent;min-height:44px;background:#f3f6f8;border-radius:8px;text-align:left;width:100%;color:var(--ink)}
+.matrix button[aria-pressed=true]{color:white;background:var(--deep)}
+.matrix tbody th button:hover{border-color:#376277}
+.matrix .chosen{background:#f1f8f6}
+.under{display:flex;gap:16px;align-items:start;justify-content:space-between;margin:10px 0 4px}
+.under b{flex:1 0 auto;color:var(--teal)}
+.footnote{font-size:.9rem;color:var(--dim);margin-top:16px;line-height:1.5}
+aside{background:#e9eee9;border:1px solid var(--line);border-radius:13px;padding:22px}
+.rail{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px;align-items:start}
+.details{display:grid;gap:18px}
+.lesson{border-left:3px solid #b98842;padding:0 0 0 20px}
+.lesson h3{margin-bottom:10px}
+.lesson p+p{margin-top:.6em}
+.lesson p{max-width:69ch}
+details{margin-top:12px}
+.walkthrough{border:1px solid var(--line);border-radius:12px;background:#fffef9;padding:7px 16px 9px;margin-top:24px}
+.walkthrough .reel{margin:18px 0 14px}
+.walkthrough p{max-width:80ch}
+.walkthrough summary{min-height:44px}
+summary{display:list-item;cursor:pointer;color:#075d51;font-weight:700;padding:9px 0}
+details p{color:var(--dim)}
+.reel{margin:28px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.reel button{margin:0;padding:0;border:0;background:transparent;text-align:left;align-self:start}
+.reel img{border-radius:12px;border:1px solid #79909a}
+.reel button span{display:block;padding-top:8px;font-weight:650}
+.reel button:hover span{text-decoration:underline}
+dialog{padding:8px;border:1px solid #e5ce91;border-radius:14px;width:min(95vw,48vh);max-height:98vh;margin:auto;background:var(--deep);color:#fff}
+dialog::backdrop{background:#00101ada}
+dialog img{max-height:83vh;object-fit:contain}
+dialog button{font-weight:650;border:1px solid #b8d0db;border-radius:7px;background:transparent;min-height:44px;padding:6px 15px;margin:6px auto 0;width:100%}
+dialog button:focus-visible{outline-color:var(--gold)}
+.runs{font-size:.96rem}
+.trip{margin-top:26px;padding-top:24px;border-top:1px solid var(--line)}
+.trip h3{margin-bottom:12px}
+.trip .controls{justify-content:start;margin-bottom:17px}
+.controls label{min-width:0;grid-template-columns:minmax(0,1fr)}
+.controls select{min-width:0;width:100%}
+.trip select{min-height:44px;max-width:100%}
+#tripOrder{font-weight:650;color:var(--teal);overflow-wrap:anywhere;margin:7px 0}
+#tripStats{color:var(--dim);font-size:.94rem;margin:8px 0 12px}
+#tripLog{max-height:22rem;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:#f5f8f7;border:1px solid var(--line);border-radius:10px;list-style:none;padding:0;margin:0}
+#tripLog:focus-visible{outline:3px solid #c15118;outline-offset:3px}
+#tripLog li{display:grid;grid-template-columns:5.8em 1fr 6em 6em;align-items:baseline;gap:12px;padding:12px 15px;line-height:1.45}
+#tripLog li+li{border-top:1px solid #d5dfdd}
+#tripLog li span{font-size:.92rem;color:var(--dim)}
+#tripLog li strong{color:var(--teal);text-align:right}
+#tripLog li .loss{color:var(--rust)}
+#tripLog li .escape{color:var(--dim)}
+#tripLog li b{font-weight:600}
+#tripLog li span:nth-child(3){text-align:right}
+#tripLog li b i{font-style:normal;display:inline-block;margin-right:.4em;font-variant-numeric:tabular-nums;color:var(--dim)}
+@media(max-width:720px){
+ #tripLog li{grid-template-columns:1fr auto;gap:2px 10px;padding:12px;font-size:.93rem}
+ #tripLog li b{grid-area:2/1/3/3}
+ #tripLog li strong{grid-area:1/2/2/3}
+ #tripLog li span:nth-child(3){text-align:left;grid-area:3/1/4/3}
+}
+.runs small{color:var(--dim);display:block;font-size:.9rem;font-weight:400}
+.runs td:nth-child(n+5),.runs thead th:nth-child(n+5){text-align:right}
+.runs td:last-child{font-weight:700}
+.pill{font-size:.83rem;font-weight:700;background:#dbeee6;color:#135348;border-radius:6px;padding:4px 7px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.pairs h3{margin-bottom:13px}
+.pairs ol{margin:0;padding-left:21px}
+.pairs li+li{margin-top:.6em}
+.pairs li::marker{font-weight:bold;color:var(--teal)}
+.pairs ol strong{display:block}
+.pairs p+p{margin-top:.7em}
+.summary{background:#102d41;color:white;border-radius:17px;padding:clamp(19px,3vw,32px)}
+.summary h3{color:#ffdf96}
+.summary p{color:#e4eff2}
+.tower{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,320px);gap:clamp(20px,4vw,60px);align-items:center}
+.tower p{margin:12px 0}
+.tower h3{font-size:clamp(1.5rem,3vw,2rem)}
+.tower figure button{display:block;padding:0;background:transparent;border:0;width:min(100%,300px);margin:auto}
+.tower img{border-radius:16px}
+.tower figcaption{font-size:.91rem;color:var(--dim);margin-top:9px;text-align:center}
+.tower table{table-layout:fixed;line-height:1.25}
+.tower th,.tower td{padding:11px 4px;text-align:right;overflow-wrap:anywhere}
+.tower th:first-child{width:43%;text-align:left}
+.tower td:last-child{font-weight:700;color:var(--teal)}
+#summit td:last-child{color:inherit;font-weight:inherit}
+.tower label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600;margin-top:15px}
+.tower select{min-height:44px;padding:5px 11px;border:1px solid #84959d;border-radius:6px;background:white}
+@media(max-width:760px){.tower{grid-template-columns:1fr}.tower figure button{width:min(100%,246px)}.tower td,.tower th{font-size:.94rem}}
+footer{border-top:1px solid var(--line);font-size:.9rem;color:var(--dim);padding:19px 0 32px}
+footer p+p{margin-top:9px}
+code{overflow-wrap:anywhere}
+@media(max-width:890px){
+ .hero{grid-template-columns:1fr;gap:23px;padding:30px 0}
+ .hero p{max-width:70ch}
+ .hero img{max-width:640px}
+ .hero figure{max-width:100%}
+ .numbers{grid-template-columns:repeat(2,1fr)}
+ .rail,.pairs{grid-template-columns:1fr}
+ nav a:not(.call){display:none}
+ .runs,.runs tbody{display:block}
+ .runs thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .runs tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:16px 0;border-top:1px solid var(--line)}
+ .runs tbody tr:first-child{border-top:none;padding-top:0}
+ .runs th,.runs td{display:block;padding:0;border:none}
+ .runs tbody td:nth-child(n+5){text-align:left}
+ .runs td:before{content:attr(data-label);display:block;color:var(--dim);font-size:.85rem;font-weight:500}
+ .runs td:last-child:before{margin-bottom:3px}
+ .runs tbody th{grid-column:1/-1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:1.24rem}
+}
+@media(max-width:665px){
+ nav{gap:8px}
+ .brand{font-size:1.01rem}
+ .numbers strong{font-size:1.62rem}
+ .seal{width:28px;height:28px}
+ .seal:before{inset:6px}
+ .call{padding:.55em .75em}
+ section{margin:32px 0}
+ section+section{padding-top:30px}
+ .reel{grid-template-columns:1fr 1fr;gap:19px 12px}
+ .controls{gap:11px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .controls select{font-size:.96rem;padding:6px}
+ .trip .controls{grid-template-columns:1fr}
+ .matrix th:first-child{width:27%}
+ .matrix td,.matrix th{font-size:.9rem;padding:8px 4px}
+ .matrix tbody th button{padding:5px}
+ .matrix th:first-child{padding-left:0}
+ .under{display:block}
+ .under b{display:block;margin-bottom:6px}
+ .press th,.press td{font-size:.9rem;padding:10px 5px}
+ .press td{font-variant-numeric:tabular-nums}
+ .press th{line-height:1.24}
+}
+@media(max-width:438px){
+ .panel{padding:15px 10px}
+ .matrix th:first-child{width:28%}
+ .matrix td,.matrix th{padding:7px 3px}
+ .matrix tbody th button{padding:5px 3px}
+ .matrix td .den,.matrix .wide{display:none}
+ .press td,.press th{font-size:.86rem;padding:10px 3px}
+ .press th:first-child{width:27%}
+ .hero p{font-size:1rem}
+}
+.press small{display:block;font-size:.875rem;line-height:1.25;color:var(--dim);margin-top:.24em;font-weight:400}
+.press td{font-weight:680}
+#indigo .controls{margin:16px 0}
+#indigo .rail{align-items:center;grid-template-columns:1fr 1.1fr;gap:26px}
+#indigo strong{color:var(--teal)}
+#indigo p+p{margin-top:12px}
+#indigo .track{height:9px;margin:0}
+#indigo .track i{background:#a4542d}
+#indigo tr:last-child .track i{background:var(--teal)}
+#indigo tr:last-child{color:var(--teal);font-weight:680}
+#indigo td,#indigo th{padding:8px 5px;font-size:.95rem}
+#indigo tbody th{width:6.5em}
+#indigo thead th:not(:first-child){text-align:right}
+@media(max-width:470px){
+ #indigo tbody tr{position:relative}
+ #indigo td:nth-child(2){width:0;padding-inline:0}
+ #indigo .track{position:absolute;inset:auto 0 1px;height:5px}
+ #indigo tbody tr td,#indigo tbody tr th{padding:10px 2px 13px;border:0}
+}
+#indigo td:nth-child(n+3){text-align:right;width:4.6em}
+@media(max-width:845px){#indigo .rail{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media(max-width:410px){
+ #indigo{padding-inline:10px}
+ #indigo th{width:5.6em}
+ #indigo td,#indigo th{padding:9px 2px;font-size:.9rem}
+ #indigo td:nth-child(n+3){width:4.1em}
+ .press small{font-size:.815rem}
+ .press small span{display:block}
+}
+@media print{
+ nav a,.reset,.controls{display:none}
+ .wrap{width:100%}
+ header,.summary{print-color-adjust:exact}
+ section,article,figure,tr{break-inside:avoid}
+ body{font-size:11pt}
+ .reel{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <nav aria-label="Review contents">
+  <span class="brand"><i class="seal" aria-hidden="true"></i>Pokémon Tactics</span>
+   <a href="#first">First Badge</a><a href="#routes">Journeys</a><a href="#playtest">Playtest</a>
+  <a class="call" href="#checks">Test coverage ↓</a>
+  </nav>
+  <div class="hero">
+  <div><div class="kicker">Revised Kanto · Local campaign review</div>
+    <h1>From Pallet Town to the League</h1>
+  <p>All four starters reached Champion. The clearest risk for a new player is going straight from Oak’s lessons to a Gym with three partners. See where each team struggled and how it recovered.</p>
+   </div>
+   <figure><img src="@@choose-pikachu@@" width="844" style="height:auto" alt="Choosing Pikachu from four starters at Oak’s laboratory in portrait on a phone."></figure>
+  </div>
+  <div class="numbers" id="numbers"></div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="first">
+  <div class="kicker">01 · Opening difficulty</div>
+  <h2>How hard is the first Badge?</h2>
+  <p class="lede">Each team started with its chosen partner, Pidgey and one meadow catch. To earn a Badge it had to defeat both the Gym trainer and the Leader on its first attempt. Choose a row to see where runs stopped.</p>
+  <div class="panel">
+   <div class="controls">
+    <label>Difficulty<select id="difficulty"></select></label>
+    <label>Starter<select id="starter"></select></label>
+    <label>Meadow catch<select id="pick"><option value="0">Both choices</option><option value="19">Rattata</option><option value="69">Bellsprout</option></select></label>
+    <button class="reset" id="reset" type="button">Reset filters</button>
+   </div>
+   <div class="heading-row"><h3>First attempts cleared</h3><span class="note" id="sample"></span></div>
+   <table aria-label="Gyms cleared on the first attempt" class="matrix">
+    <thead><tr><th scope="col">Leader</th><th scope="col">Direct</th><th scope="col">Prep</th><th scope="col">Explore<span class="wide"> + prep</span></th></tr></thead>
+    <tbody id="matrix"></tbody>
+   </table>
+   <p class="note"><b>Direct</b> goes straight to the Gym. <b>Prep</b> uses free move and lineup suggestions. <b>Explore</b> adds two wild expeditions before the same preparation.</p>
+   <div class="inset" id="focus" aria-live="polite"></div>
+   <details>
+    <summary>How to read this comparison</summary>
+    <p>Each group used the same 32 starting seeds. The trainer could visit the Center before either match. The exploration group visited Viridian City and Cerulean City using All Wild. The simulator used Auto in combat. It did not grind for levels or try again. Catching partners and gaining EXP can both affect the result. Use these counts to compare strategies. Human win rates remain unknown.</p>
+   </details>
+  </div>
+  <div class="rail">
+   <div class="details">
+    <article class="lesson"><h3>Cinnabar · Change the weather</h3>
+     <p>Rain Dance weakens Fire attacks and boosts Water. Before the first fight, players can find a partner who can learn it. After a loss, the new result screen puts the next step first. Players without a match can follow Psyduck’s trail in Cerulean City.</p>
+     <p id="fire"></p>
+     <p id="rain-retry"></p>
+    </article>
+    <article class="lesson"><h3>Vermilion · Bring a safe switch</h3>
+     <p>Squirtle can relearn Mud Shot for free, but Electric moves still threaten it. Diglett can switch into Electric attacks safely. The briefing introduces the ranged move and the loss screen explains where to find Diglett.</p>
+     <p id="surge"></p>
+     <p id="dig-retry"></p>
+     <p id="dig-pair" class="inset"></p>
+    </article>
+   </div>
+   <aside>
+    <div class="kicker">Reading the result</div>
+    <h3 style="margin:8px 0 13px">Watch the next move, too.</h3>
+   <p>Jolteon’s Trailblaze can finish a weakened partner. Pidgeot resists Grass, but sending it in puts it at risk from Thunderbolt. The League review checks the opponent’s other moves before suggesting a replacement.</p>
+   <p style="margin-top:12px">For a beta session, ask which Pokémon the player would keep in reserve for Jolteon and why. Then see whether the recovery screen helps them make that change.</p>
+   </aside>
+  </div>
+  <details id="solo" class="walkthrough">
+   <summary>Skipped the catches? Get two partners without money or balls</summary>
+   <p>In Viridian City, open <strong>Explore city</strong> on a phone or use the sidebar on desktop. Choose <strong>Catch a partner with Oak</strong>. Catch Pidgey, return to Oak and choose Rattata or Bellsprout. He supplies the balls. Your own items, money, pinned trail and the clock stay where they were.</p>
+   <div class="reel" role="group" aria-label="An empty wallet in Viridian City">
+    <button type="button"><img src="@@solo-map@@" alt="Viridian City with Bulbasaur alone, after a blackout. Explore city is below the first Gym button."><span>1 · Explore city ↗</span></button>
+    <button type="button"><img src="@@solo-city@@" alt="Catch a partner with Oak is above City services. Farfetch’d tracks are still listed below."><span>2 · Find Oak ↗</span></button>
+    <button type="button"><img src="@@solo-pidgey@@" alt="Oak offers Pidgey on Route 1 with free practice supplies."><span>3 · Catch Pidgey ↗</span></button>
+    <button type="button"><img src="@@solo-meadow@@" alt="Oak’s second visit offers a choice of Rattata or Bellsprout."><span>4 · Choose a third ↗</span></button>
+   </div>
+   <p id="solo-path"></p>
+   <p id="solo-trail" style="margin-top:12px"></p>
+  </details>
+  <details id="ember" class="walkthrough">
+   <summary>Follow Ember’s route to the Volcano Badge</summary>
+   <p id="ember-path"></p>
+   <div class="reel" role="group" aria-label="Ember’s Cinnabar journey">
+    <button type="button"><img src="@@ember-coach@@" alt="After a loss in Cinnabar, the new recovery panel offers Review party and a link to Psyduck."><span>1 · Choose a counter ↗</span></button>
+    <button type="button"><img src="@@ember-duck@@" alt="Oak offers to bring the first Cerulean catch home. Use Run to keep it."><span>2 · Visit Cerulean ↗</span></button>
+    <button type="button"><img src="@@ember-field@@" alt="Goldeen and Pidgey face Blaine’s Fire team over the lava at Cinnabar Gym."><span>3 · Face Blaine ↗</span></button>
+    <button type="button"><img src="@@ember-badge@@" alt="Victory. Ember receives the Volcano Badge and Flamethrower."><span>4 · First Badge ↗</span></button>
+   </div>
+  </details>
+  <div class="reel" id="general" role="group" aria-label="Open full phone screenshots">
+   <button type="button"><img src="@@viridian-phone@@" alt="The portrait map at Viridian City with Choose your first Gym and Explore city visible."><span>Viridian map ↗</span></button>
+   <button type="button"><img src="@@vine-wall@@" alt="Vine Whip and Vine Wall with the six individual stats. Attack is highlighted."><span>Move comparison ↗</span></button>
+   <button type="button"><img src="@@cinnabar-retry@@" alt="After a loss at Cinnabar, the game suggests Psyduck, the trail and a weather move."><span>First Gym retry ↗</span></button>
+   <button type="button"><img src="@@league-retry@@" alt="After a loss to Jolteon, Oak suggests keeping Pikachu ready to resist Thunderbolt."><span>League retry ↗</span></button>
+   <button type="button"><img src="@@explore-city@@" alt="City services, local missions, wild expeditions and paths on the separate phone location screen."><span>Explore city ↗</span></button>
+   <button type="button"><img src="@@care@@" alt="The Party screen identifies poison, burn, sleep and a fainted partner and suggests treatment."><span>Party conditions ↗</span></button>
+   <button type="button"><img src="@@mail@@" alt="Unread Pokégear messages, Mark all read and access to Oak."><span>Inbox ↗</span></button>
+   <button type="button"><img src="@@league-victory@@" alt="Ivy defeats the Champion and earns a place in the Hall of Fame."><span>Championship ↗</span></button>
+  </div>
+  <p class="footnote">Select a phone screen to inspect it. These are game captures from browser tests.</p>
+ </section>
+ <section id="routes">
+  <div class="kicker">02 · End-to-end checks</div>
+  <h2>Eight journeys through the game controls</h2>
+  <p class="lede">Eight trainers took on Silph Co. at different points, from zero Badges to seven. Each followed the missing lead back to Mt. Moon and then returned to Silph. They used the game menus and Auto in combat. The counts run from the end of Oak’s opening lessons to the first title.</p>
+  <div class="panel">
+   <table class="runs" aria-label="Eight championship journeys">
+    <thead><tr><th scope="col">Trainer</th><th scope="col">Partners</th><th scope="col">First Gym</th><th scope="col">Difficulty</th><th scope="col">Fights</th><th scope="col">Defeats</th><th scope="col">Escapes</th><th scope="col">Ending</th></tr></thead>
+    <tbody id="journeys"></tbody>
+   </table>
+  <p class="footnote">Each journey used a fresh local save. Portrait and landscape runs used browser touch emulation. An escape means the trainer chose Run in a wild battle. Defeats include interrupted League attempts. No data came from beta players.</p>
+   <div class="trip">
+    <h3>Trace an individual run</h3>
+    <p>Pick a trainer to see their Badge order and every setback. Battle numbers start after the tutorial. Switch to the full log to see what the team did between attempts.</p>
+    <div class="controls">
+     <label>Journey<select id="runner"></select></label>
+     <label>Show<select id="tripScope"><option value="losses">Defeats</option><option value="league">Pokémon League</option><option value="wild">Wild expeditions</option><option value="all">All battles</option></select></label>
+    </div>
+    <div aria-live="polite"><p id="tripOrder"></p><p id="tripStats"></p></div>
+    <ol tabindex="0" aria-label="Selected battles in play order" id="tripLog"></ol>
+   </div>
+  </div>
+  <div class="pairs">
+   <div><h3>What kept the journey open</h3>
+    <p style="margin-top:13px">Missing a lesson didn’t close the road. A solo player can return to Oak for another catch or borrow Pidgey for an early Viridian hunt. Skipping the Forest leaves all seven opening Gyms available.</p>
+    <p>After a knockout, the replacement screen still works when one side has no damaging move ready. The same preview works for a voluntary switch. Both paths were tested before and after reloading a battle.</p>
+    <p>Normal blackouts return the team to the last Center the next morning and cost 10% of cash. The League uses a separate rule. A loss restores the entry team and supplies, and the next attempt starts at Lorelei. Ivy reached the Champion four times. Three losses and the final win took 20 League battles. Check that players understand this commitment before they enter.</p>
+   </div>
+   <div class="summary"><h3>Could Pikachu still catch them all?</h3>
+    <p id="collection"></p>
+    <p>Earthquake spares its user. The forecast warns about grounded partners in range. On a failed throw, an asleep Pokémon stays asleep. An ordinary wild Pokémon can react on its very first turn.</p>
+    <p>Oak’s first catch shows Pidgey investigating berries. Rattata and Bellsprout appear separately for the second lesson. The other species stays available in the wild.</p>
+   </div>
+  </div>
+  <article class="panel tower" id="quiet">
+   <div>
+    <h3>A fifth partner at Pokémon Tower</h3>
+    <p>A beta team with four partners kept losing to a rival with five. We rebuilt the matchup with current moves. What happens if a trainer adds one partner instead of trying to gain more levels at the cap?</p>
+    <p>We took the save from the twelfth defeat and replayed the duel with the same 256 seeds in each setup. Compare how often the original team won with how often it won after adding the same Machoke.</p>
+    <label for="quietMode">Difficulty <select id="quietMode"><option value="0">Relaxed</option><option selected value="1">Standard</option><option value="2">Expert</option></select></label>
+    <table aria-label="Wins from 256 Pokémon Tower replays per team">
+     <thead><tr><th scope="col">Preparation</th><th scope="col">Original four</th><th scope="col">With Machoke</th></tr></thead>
+     <tbody id="towerRows"></tbody>
+    </table>
+    <p class="inset" id="quietDelta" aria-live="polite"></p>
+    <details>
+     <summary>What changed in each rematch?</summary>
+     <p>Type matchups applies the suggested lead and free Move Reminder choices. In the gear trials, Pikachu held Eviolite and Dugtrio held Muscle Band. Raticate and Pidgeot have already reached their final evolutions, so Eviolite cannot boost their defenses. We added the same level 35 Machoke in each five-member trial.</p>
+     <p>The 6,144 Auto battles use one particular team. A different party or a human trainer may get a different result. A single victory after a lineup change tells us very little, so each comparison reuses 256 starting seeds.</p>
+    </details>
+   </div>
+   <figure>
+    <button type="button" id="towerShot" aria-label="Enlarge the Pokémon Tower recovery hint"><img src="@@quiet-floor@@" alt="The party can review its lineup or look up an additional partner after the Pokémon Tower battle."></button>
+    <figcaption>After the playtest, we added a way to find a useful partner in storage or track one in the wild.</figcaption>
+   </figure>
+  </article>
+  <article class="panel tower" id="summit">
+   <div>
+    <h3>Who leads on Victory Road?</h3>
+    <p>A previous playtest took ten attempts to beat this rival. The party had five Pokémon and room for one more. In the revised game, Graveler and Onix survived the first climb with 1 HP each. After a blackout, the trainer paired Tangela with Golduck and beat the Hiker in three rounds. We restored the five partners’ original order before facing the rival.</p>
+    <label for="summitMode">Difficulty <select id="summitMode"><option value="0">Relaxed</option><option selected value="1">Standard</option><option value="2">Expert</option></select></label>
+    <p><strong>First attempt.</strong> The rival brought six Pokémon. We compared the same five partners with two leads and three sets of held items. Each number is wins in 256 tries.</p>
+    <table aria-label="Wins by lead and held items on Victory Road">
+     <thead><tr><th scope="col">Held items</th><th scope="col">Tangela</th><th scope="col">Golduck</th></tr></thead>
+     <tbody id="gearRows"></tbody>
+    </table>
+    <details>
+     <summary>Which items did we try?</summary>
+     <p>First, we gave Golduck Wise Glasses. For the full set we also gave Charizard an Expert Belt, Tangela a Shell Bell, Pidgeot Leftovers and Raticate a Muscle Band. All five came from the Bag.</p>
+    </details>
+    <p><strong>After a defeat.</strong> We continued the same trial after recovery in Viridian. The second Saffron expedition produced a level <span id="voltorb-level"></span> Voltorb. All three teams kept the experience from both outings. Only the sixth slot changed.</p>
+    <p class="inset" id="sixthDelta" aria-live="polite"></p>
+    <p>Thunderbolt can hit Pidgeot, Gyarados and Blastoise for extra damage. Rhydon is immune. Ask whether the player sees that risk and knows when to switch. A different catch will have its own stats and moves.</p>
+   </div>
+   <figure>
+    <button type="button" id="summitShot" aria-label="Enlarge the Victory Road matchup"><img src="@@summit-ember@@" alt="A Victory Road matchup with the rival. Check the turn order and the opposing team before committing a partner."></button>
+    <figcaption>Check the rival’s reserves before choosing a lead. Which opponent will the party have trouble answering late in the fight?</figcaption>
+   </figure>
+  </article>
+ </section>
+ <section id="playtest">
+  <div class="kicker">03 · Human playtest priorities</div>
+  <h2>Where to watch the next player</h2>
+  <p class="lede">Let the player choose a route without coaching. Record their starter, second catch, Badge count, team levels and difficulty. Ask what they would try next before explaining the mechanic.</p>
+  <div class="panel" id="pressure">
+   <h3>Defeats as a share of simulated attempts</h3>
+   <table class="press" aria-label="Defeats per attempt in the full simulation">
+    <thead><tr><th scope="col">Fight</th><th scope="col">Relaxed</th><th scope="col">Standard</th><th scope="col">Expert</th></tr></thead>
+    <tbody id="fightRows"></tbody>
+   </table>
+   <p class="footnote">The figures count defeats out of fights played, including retries along each completed route. Shared sections count once. When a plan stalled, the test returned to an earned save and tried another strategy. The table counts the replacement plan. Use these results to choose what to observe in a human playtest.</p>
+   <details id="indigo" class="walkthrough">
+    <summary>Where did each League run end?</summary>
+    <div class="controls">
+     <label>League difficulty<select id="leagueMode"><option value="1">Standard</option><option value="0">Relaxed</option><option value="2">Expert</option></select></label>
+     <label>Original starter<select id="leagueStarter"><option value="0">All starters</option></select></label>
+    </div>
+    <div class="rail">
+     <div>
+      <p id="leagueCost" aria-live="polite"></p>
+      <p>Every defeat restores the party and Bag, then sends the trainer back to Lorelei. A loss to the Champion costs another four wins to get a rematch.</p>
+      <p><strong>Watch the first restart.</strong> Does the player understand what came back? Can they find a new move or teammate before locking in again?</p>
+     </div>
+     <table aria-label="League runs by final outcome">
+      <thead><tr><th scope="col" colspan="2">Run ended</th><th scope="col">Runs</th><th scope="col">Share</th></tr></thead>
+      <tbody id="leagueRows"></tbody>
+     </table>
+    </div>
+    <p class="footnote">Each entry counts once, even when the trainer tried several times. The first five rows show who beat the trainer. The last row counts uninterrupted five-win streaks. Team choices, routes and random seeds also vary across starters.</p>
+   </details>
+  </div>
+  <div class="pairs" style="margin-top:22px">
+   <ol><li><strong>Route 1 and Viridian City</strong>Does the second catch feel like a real choice? Can players locate healing and the PC, tell who needs treatment and clear unread messages without losing invitations?</li>
+    <li><strong>Vermilion and Cinnabar</strong>Can the player tell why their last move failed? Can they teach the suggested move or pin the suggested species without help?</li></ol>
+   <ol start="3"><li><strong>Pokémon Tower</strong>If the rival outnumbers them, can the player add another partner or find the suggested trail? Do they know recruits can join without replacing a starter?</li>
+    <li><strong>Victory Road</strong>Does the player notice the rival’s reserve, keep a counter available and understand which opposing moves threaten it?</li>
+    <li><strong>Indigo Plateau</strong>Do supplies last until the Champion? Does the player understand the five-match reset and know that their original supplies returned?</li></ol>
+  </div>
+  <details id="checks">
+   <summary>How much ground did the tests cover?</summary>
+   <p id="coverage"></p>
+   <p style="margin-top:10px" id="replan"></p>
+   <p style="margin-top:10px" id="gates"></p>
+   <p style="margin-top:10px" id="wild"></p>
+  </details>
+ </section>
+</main>
+<dialog id="zoom" aria-label="Enlarged game screenshot"><img alt="" id="screen"><form method="dialog"><button type="submit">Close screenshot</button></form></dialog>
+<footer class="wrap">
+ <p><strong>Limits.</strong> Automated play cannot establish fun or human difficulty. There’s no physical phone, phone camera, native Safari or real Discord round-trip result here. A debug Android WebView stalled once during rotation and backgrounding. The save recovered, and repeated checks passed.</p>
+ <p id="build"></p>
+</footer>
+<script>
+const data=@@data@@
+const $=id=>document.getElementById(id)
+const fmt=n=>n.toLocaleString('en-US')
+const node=(tag,text,classes)=>{
+ const el=document.createElement(tag)
+ if(text!=null)el.textContent=text
+ if(classes)el.className=classes
+ return el
+}
+const sum=list=>list.reduce((n,x)=>n+x,0)
+const f=data.fire,s=data.surge
+const milestones=[
+ ['4 of 4','Starters reached Champion'],
+ [data.preview?fmt(data.report.campaigns):fmt(data.totals.titles),data.preview?'Completed training runs':'Paths through the League'],
+ [fmt(sum(data.first.flatMap(row=>row.gyms.flatMap(g=>g.flat())))),'First Gym attempts'],
+ [data.collection?'151 of 151':'3 of 3',data.collection?'Caught on one Pikachu save':'Endings in browser journeys']
+]
+for(const [value,text]of milestones){
+ const el=node('div')
+ el.append(node('strong',value),node('span',text))
+ $('numbers').append(el)
+}
+$('difficulty').add(new Option('Standard',1))
+$('difficulty').add(new Option('Relaxed',0))
+$('difficulty').add(new Option('Expert',2))
+$('starter').add(new Option('All starters',0))
+for(const [id,name]of data.starters)$('starter').add(new Option(name,id))
+let active=6
+const rows=data.leaders.map((leader,i)=>{
+ const row=node('tr')
+ const head=node('th');head.scope='row'
+ const button=node('button',leader)
+ button.type='button'
+ button.setAttribute('aria-controls','focus')
+ button.addEventListener('click',()=>{active=i;render()})
+ head.append(button);row.append(head)
+ const cells=[0,1,2].map(()=>{
+  const td=node('td')
+  row.append(td)
+  return td
+ })
+ $('matrix').append(row)
+ return {button,row,cells}
+})
+function render(){
+ const matches=data.first.filter(r=>r.difficulty===+$('difficulty').value&&(!+$('starter').value||r.id===+$('starter').value)&&(!+$('pick').value||r.pick===+$('pick').value))
+ const total=sum(matches.map(r=>sum(r.gyms[0][0])))
+ $('sample').textContent='Out of '+total+' attempts per strategy'
+ const tally=rows.map(({row,cells,button},i)=>{
+  button.setAttribute('aria-pressed',i===active)
+  row.classList.toggle('chosen',i===active)
+  return cells.map((td,col)=>{
+   const counts=[0,1,2].map(stop=>sum(matches.map(r=>r.gyms[i][col][stop])))
+   const wins=counts[2]
+   const track=node('span',null,'track'),bar=node('i')
+   track.setAttribute('aria-hidden','true')
+   bar.style.width=(100*wins/total)+'%'
+   track.append(bar)
+   td.replaceChildren(String(wins),node('span',' / '+total,'den'),track)
+   td.setAttribute('aria-label',wins+' out of '+total+' badges')
+   return counts
+  })
+ })
+ const [direct,prep,explore]=tally[active]
+ const detail=node('div',null,'under')
+ detail.append(node('b',data.leaders[active]+'  ·  '+data.difficulties[+$('difficulty').value]),node('span','Without preparation, '+direct[0]+' stopped at the trainer, '+direct[1]+' lost to the Leader and '+direct[2]+' earned the Badge. With preparation alone, '+prep[2]+' earned it. After two expeditions plus preparation, '+explore[2]+' did.'))
+ $('focus').replaceChildren(detail)
+}
+for(const id of ['starter','difficulty','pick'])$(id).addEventListener('change',render)
+$('reset').addEventListener('click',()=>{for(const id of ['difficulty','starter','pick'])$(id).selectedIndex=0;active=6;render()})
+render()
+$('fire').textContent='In a separate Standard test, '+f.first+' of '+f.trials+' teams earned the Badge on their first try using Rain Dance when available. By their second try, '+f.clear+' had earned it. '+f.caught+' of '+f.searched+' teams sent to look for Psyduck caught one within eight outings. The test included rest, catches and training between attempts.'
+const [anyNew,tracked]=data.solo.results
+$('solo-path').textContent='We skipped every opening lesson, sold the balls and spent the proceeds. Of '+fmt(data.solo.total)+' automated starts, '+fmt(data.solo.oak)+' came home empty-handed after one hunt. Every one of those saves recovered both missed partners with Oak.'
+$('solo-trail').textContent='We also continued each original hunt separately. With Auto Catch set to Unregistered, 90% had a new partner within '+anyNew.p90+' outings. Following the advertised species on Tracked & Shiny took '+tracked.p90+' outings to reach the same mark. All '+data.solo.after24+' runs still looking after 24 trips had pinned Farfetch’d. Oak was still available.'
+$('surge').textContent='One early Squirtle lineup beat Lt. Surge in '+s.first+' of '+s.trials+' seeded trials. It won '+s.mud+' after relearning Mud Shot. In the trail test, '+s.quick+' caught Diglett on the first outing and '+s.missed+' still had no catch after eight. '+s.wins+' of '+s.found+' teams that brought back Diglett then won. Those teams also gained battle experience.'
+const {blaine:rainRetry,surge:digRetry}=data.retry
+$('rain-retry').textContent='We continued the remaining '+rainRetry.teams+' saves with the same team, money and supplies. A low-level Psyduck could train in reserve. At half HP or less, the team could attack before using Rain Dance if the opponent still had Sunny Day. All earned the Badge within '+rainRetry.byOuting.length+' more outings. '+rainRetry.byOuting[0]+' needed just one.'
+const formats=new Intl.ListFormat('en',{type:'conjunction'})
+$('dig-retry').textContent=digRetry.teams?('The '+digRetry.teams+' teams still searching kept looking. Their catches came on outings '+formats.format(digRetry.caught.map(n=>String(n+8)))+'. All earned the Badge after returning to the Gym.'):'Every search found Diglett by the eighth outing.'
+const cohort=data.hunt.report.filter(r=>r.autoCatch==='Tracked & Shiny')
+$('dig-pair').textContent='Can a change of lead shorten the search? In '+data.hunt.trials+' paired hunts, the opening lineup brought Diglett home on the first outing '+cohort[0].first+' times. With the suggested pair, that rose to '+cohort[2].first+'. The recommendation uses existing partners. Catch odds are unchanged.'
+const ember=data.journeys.find(j=>j.trainer==='Ember')
+document.querySelector('img[alt*="over the lava"]').alt=data.firstBadge.lead+' and Pidgey face Blaine’s Fire team over the lava at Cinnabar Gym.'
+const beforeBlaine=ember.pathLog.slice(0,1+ember.pathLog.findIndex(row=>row[1].startsWith('Blaine ·')&&row[3]==='Won'))
+const hunts=beforeBlaine.filter(row=>row[1].startsWith('Wild · '))
+$('ember-path').textContent='Ember took Charmander, Pidgey and Rattata straight to Cinnabar. After the first defeat, the trainer followed Psyduck’s trail in Cerulean City. The first catch was '+data.firstBadge.firstCatch+'. After '+hunts.length+' wild outings, '+data.firstBadge.lead+' led the team back into the Gym. Ember won the rematch against the trainer in '+beforeBlaine.at(-2)[2]+' rounds and beat Blaine in '+beforeBlaine.at(-1)[2]+'.'
+for(const j of data.journeys){
+ const tr=node('tr'),th=node('th',j.trainer)
+ th.scope='row'
+ th.append(node('small',j.channel))
+ tr.append(th)
+ for(const [label,value] of [['Partners',j.partner+' + '+j.pick],['First Gym',j.first],['Difficulty',j.mode],['Fights',j.battles],['Defeats',j.lost],['Escapes',j.retreats],['Ending',j.group]]){
+  const td=node('td')
+  td.dataset.label=label
+  td.append(label==='Ending'?node('span',value,'pill'):String(value))
+  tr.append(td)
+ }
+ $('journeys').append(tr)
+}
+for(const j of data.journeys){
+ $('runner').add(new Option(j.trainer+' · '+j.partner,j.trainer))
+}
+$('runner').value='Ivy'
+function itinerary(){
+ const j=data.journeys.find(j=>j.trainer===$('runner').value)
+ const scope=$('tripScope').value
+ // Keep momentum from a previous keyboard or touch scroll in its old
+ // viewport. A new trainer or filter always starts at the first match.
+ const previous=$('tripLog'),log=previous.cloneNode(false)
+ for(const [i,[day,name,rounds,result]] of j.pathLog.entries()){
+  if(scope==='losses'&&result!=='Defeated')continue
+  if(scope==='league'&&!name.startsWith('League · '))continue
+  if(scope==='wild'&&!name.startsWith('Wild · '))continue
+  const line=node('li')
+  const title=node('b')
+  title.append(node('i','#'+(i+1)),name)
+  line.append(node('span','Day '+day),title,node('span',rounds+' round'+(rounds===1?'':'s')),node('strong',result,result==='Defeated'?'loss':result==='Escaped'?'escape':'win'))
+  log.append(line)
+ }
+ const hadFocus=document.activeElement===previous
+ previous.replaceWith(log)
+ if(hadFocus)log.focus({preventScroll:true})
+ $('tripOrder').textContent=j.order.join(' → ')
+ const n=log.childElementCount
+ const rollover=j.pathLog.at(-1)[0]!==j.day?' The result was logged after midnight on day '+j.pathLog.at(-1)[0]+'.':''
+ $('tripStats').textContent=j.trainer+' reached Silph Co. with '+j.rocketAt+(j.rocketAt===1?' Badge':' Badges')+' and entered the Hall of Fame on day '+j.day+'.'+rollover+' '+j.attempts+' League attempt'+(j.attempts===1?'':'s')+' · '+j.caught+' species caught · Showing '+n+' of '+j.battles+' battles.'
+ log.hidden=!n
+}
+for(const id of ['runner','tripScope'])$(id).addEventListener('change',itinerary)
+itinerary()
+$('collection').textContent=data.collection?'Yes. '+data.collection.trainer+'’s Pikachu journey reached all '+data.collection.visits+' stops, completed '+data.collection.requests+' requests, defended the title and registered all 151 species as Caught. We checked the diploma and Shiny Charm after reloading.':'The full collection trial has its own checkpoint after the first title.'
+function quiet(){
+ const rows=data.tower.rows[+$('quietMode').value]
+ const titles=['Current moves','Type matchups','Held items','Both changes']
+ $('towerRows').replaceChildren()
+ for(const [i,[before,after]] of rows.entries()){
+  const tr=node('tr'),th=node('th',titles[i])
+  th.scope='row'
+  tr.append(th,node('td',before+' / '+data.tower.trials),node('td',after+' / '+data.tower.trials))
+  $('towerRows').append(tr)
+ }
+ const [,,gain,loss]=rows[0]
+ $('quietDelta').textContent='With the original moves, adding Machoke turned '+gain+' defeats into wins. '+(loss?loss+' wins became defeats.':'Every previous win held.')
+}
+$('quietMode').addEventListener('change',quiet)
+quiet()
+$('voltorb-level').textContent=data.summit.level
+function summit(){
+ const {leads,additions}=data.summit.rows[+$('summitMode').value]
+ const labels=['None','Golduck only','All five']
+ $('gearRows').replaceChildren()
+ for(const [i,[a,b]] of leads.entries()){
+  const tr=node('tr'),th=node('th',labels[i])
+  th.scope='row'
+  tr.append(th,node('td',a),node('td',b))
+  $('gearRows').append(tr)
+ }
+ const [five,orb,evolved]=additions
+ $('sixthDelta').textContent='With Voltorb in storage, the team won '+five+' of 256. With Voltorb in reserve, it won '+orb+'. Evolving that same Voltorb into Electrode without changing its moves gave '+evolved+' wins.'
+}
+$('summitMode').addEventListener('change',summit)
+summit()
+$('pressure').hidden=!data.pressure
+for(const fight of data.pressure||[]){
+ const tr=node('tr'),th=node('th',fight.name);th.scope='row';tr.append(th)
+ for(const [losses,games] of fight.points){
+  const td=node('td',(100*losses/games).toFixed(1)+'%')
+  const counts=node('small',fmt(losses)+' ')
+  counts.append(node('span','of '+fmt(games)))
+  td.setAttribute('aria-label',td.textContent+' · '+fmt(losses)+' defeats in '+fmt(games)+' fights')
+  td.append(counts)
+  tr.append(td)
+ }
+ $('fightRows').append(tr)
+}
+function showLeague(){
+ const mode=Number($('leagueMode').value),id=Number($('leagueStarter').value)
+ const groups=data.indigo.filter(r=>r.mode===mode&&(!id||id===r.id))
+ const entries=sum(groups.map(g=>g.entries)),battles=sum(groups.map(g=>g.battles))
+ const labels=['Lorelei','Bruno','Agatha','Lance','Champion','Won title']
+ const ends=labels.map((_,i)=>sum(groups.map(g=>g.ends[i])))
+ const titles=ends.at(-1)
+ const average=(battles/titles).toFixed(1)
+ $('leagueCost').replaceChildren(node('strong',average+' fights per title. '),
+  'Across '+fmt(entries)+' entries the trainer played '+fmt(battles)+' League battles, won '+fmt(titles)+' titles and restarted '+fmt(entries-titles)+' times.')
+ $('leagueRows').replaceChildren()
+ for(const [i,label] of labels.entries()){
+  const row=node('tr'),head=node('th',label),bar=node('td')
+  const track=node('span',null,'track'),fill=node('i')
+  head.scope='row'
+  const pct=100*ends[i]/entries
+  fill.style.width=pct+'%'
+  track.setAttribute('aria-hidden','true')
+  track.append(fill)
+  bar.append(track)
+  row.append(head,bar,node('td',fmt(ends[i])),node('td',pct&&pct<0.05?'<0.1%':pct.toFixed(1)+'%'))
+  $('leagueRows').append(row)
+ }
+}
+if(data.indigo){
+ for(const [id,name]of data.starters)$('leagueStarter').add(new Option(name,id))
+ for(const id of ['leagueMode','leagueStarter'])$(id).addEventListener('change',showLeague)
+ showLeague()
+}
+const t=data.totals,r=data.report,w=data.wild
+$('coverage').textContent='One pass completed '+fmt(r.campaigns)+' itineraries in '+fmt(r.battles)+' battles. It covered '+fmt(r.coverage)+' combinations of starter, meadow choice, difficulty, Leader and position in the Badge order. '+(t?'The full sweep reached Champion on '+fmt(t.titles)+' paths across four starters, 5,040 Gym orders and three difficulties. The runner used earned saves to branch at shared decisions. '+fmt(t.attempts)+' battles and '+fmt(t.turns)+' turns count shared segments once. '+fmt(t.replans)+' checkpoints required a change of plan.':'The complete sweep is still running.')
+$('replan').textContent=data.adapt.length?data.adapt.map(a=>'One '+a.mode+' run with '+a.starter+' and '+a.meadow+' lost '+a.original+' League attempts with the same plan. The trainer earned the title after changing the team. '+a.changes.map(([name,move,place])=>name+' came from '+(place==='PC'?'the PC':place==='Power Plant'?'the Power Plant':place)+' to help with '+move+'.').join(' ')).join(' '):'All 168 itineraries completed with their initial plan.'
+const g=data.gates
+$('gates').textContent='The map checks compared '+fmt(g.states)+' story and Gym states, including '+fmt(g.legalChoices)+' available actions and '+fmt(g.checkedLocks)+' locked ones. A separate recovery test forced '+fmt(g.losses)+' losses outside the League and '+fmt(g.leagueLosses)+' inside it across '+fmt(g.recoveryTrips)+' journeys. It checked '+fmt(g.reloads)+' reloads and retried '+fmt(g.brokenPuzzles)+' puzzles. These checks exercise access and recovery rules, independently of battle difficulty.'
+$('wild').textContent='Across '+fmt(w.runs)+' wild encounters in '+w.habitats+' habitats, the test exercised '+w.styles+' instincts, '+fmt(w.turns)+' wild turns and '+fmt(w.reloads)+' reload comparisons. No repeated guard loop, skipped reachable detour, premature wake or flagged friendly knockout remained in this sample. Tactical waits still occur.'
+$('build').textContent='Pokémon Tactics · Revised Kanto · Local '+(data.preview?'preview':'campaign verification')+' · Simulation build '+data.build
+function linkedWalkthrough(){
+ const guide=document.getElementById(location.hash.slice(1))
+ if(guide?.matches('details.walkthrough')){
+  guide.open=true
+  guide.scrollIntoView()
+ }
+}
+addEventListener('hashchange',linkedWalkthrough)
+linkedWalkthrough()
+const zoom=$('zoom')
+for(const b of document.querySelectorAll('.reel button,#towerShot,#summitShot'))b.addEventListener('click',()=>{
+ const img=b.querySelector('img')
+ $('screen').src=img.src
+ $('screen').alt=img.alt
+ zoom.showModal()
+})
+zoom.addEventListener('click',e=>{if(e.target===zoom)zoom.close()})
+</script>
+</body>
+</html>

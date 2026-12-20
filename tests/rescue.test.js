@@ -5,7 +5,7 @@ import {victoryDetail,escorting,travelPartner,shieldTiles,canRally} from '../src
 import {storyline,requests} from '../src/story.js'
 import {at} from '../src/boards.js'
 import {validSave,restoreSave} from '../src/saves.js'
-import {newCampaign,encounter,settle} from '../src/campaign.js'
+import {settle} from '../src/campaign.js'
 import {routeInfo} from '../src/planning.js'
 import {moves} from '../src/rules.js'
 import {rescueSetup} from './rescue-fixture.mjs'
@@ -19,15 +19,16 @@ function free(d){
  assert.equal(b.cur,2)
  return travelPartner(b)
 }
-test('Eight rescues and eight escorts feature individual Pokémon in the briefing',()=>{
+test('All Kanto rescues and escorts feature individual Pokémon in the briefing',()=>{
  const all=[...storyline,...requests]
  for(const kind of ['rescue','escort']){
   const quests=all.filter(q=>q.objective===kind)
-  assert.equal(quests.length,8)
+  assert.equal(quests.length,kind==='rescue'?10:6)
   for(const q of quests){
    assert.ok(q.traveler)
    assert.match(goalTitle(q),kind==='escort'?/Guide /:/Free /)
-   if(kind==='rescue')assert.match(goalHelp(q),/seal/)
+   if(kind==='rescue')assert.match(goalHelp(q),/marked Poké Ball.*blue flag/)
+   else assert.match(goalTitle(q),/to the flag/)
   }
  }
 })
@@ -35,7 +36,7 @@ test('The seal keeps Undo until the turn is committed. The released Pokémon tra
  const d=rescueSetup(),{b}=d
  const t=at(b,7,4),p=active(b),seal=b.goal
  assert.ok(validSave(d))
- assert.equal(goalTitle(b),'Free Horsea')
+ assert.equal(goalTitle(b),'Free Clefairy')
  assert.ok(routeInfo(b,p,t,movement(b,p).get(t.i)).seal)
  assert.ok(move(b,t.i))
  assert.ok(atSeal(b,p))
@@ -47,22 +48,26 @@ test('The seal keeps Undo until the turn is committed. The released Pokémon tra
  assert.equal(undo(b),true)
  assert.equal(atSeal(b,p),false)
  const v=free(d)
- assert.equal(v.id,116)
+ assert.equal(v.id,35)
  assert.ok(v.npc&&v.escort&&!v.wild)
  assert.equal(v.status.guard,1)
  assert.equal(v.i,seal)
  assert.equal(undo(b),false)
- assert.equal(goalTitle(b),'Guide Horsea home')
+ assert.equal(goalTitle(b),'Protect Clefairy until it reaches the blue flag')
  assert.ok(escorting(b)&&b.tiles[b.goal].x<=3)
  assert.equal(travelerGuard(b),p)
  assert.ok(b.events.some(e=>e.type==='arrive'&&e.uid===v.uid))
- assert.ok(b.events.some(e=>e.text==='Horsea is free!'))
+ assert.ok(b.events.some(e=>e.text==='Clefairy is free!'))
  assert.ok(shieldTiles(b).every(t=>!alive(b).some(q=>q.i===t.i)))
  assert.equal(b.units.filter(q=>q.escort).length,1)
  assert.ok(escortPlan(b).path.length)
  assert.ok(validSave(d))
  const loaded=roundtrip(d)
  assert.deepEqual(loaded.b.rescue,b.rescue)
+ assert.equal(goalTitle(loaded.b),'Protect Clefairy until it reaches the blue flag')
+ assert.match(b.log.at(-1),/Free Clefairy\.$/)
+ assert.deepEqual(loaded.b.log,b.log,'Opening instructions must not change retroactively')
+ assert.deepEqual(roundtrip(loaded).b.log,b.log)
  assert.equal(travelPartner(loaded.b).i,v.i)
  assert.equal(loaded.b.goal,b.goal)
  assert.ok(!canRally(b))
@@ -94,17 +99,17 @@ test('A quiet return can be escorted in one command, counts as seen and pays onl
  assert.ok(rally(b))
  assert.equal(b.end,'win')
  assert.equal(travelPartner(b).i,b.goal)
- assert.match(victoryDetail(b),/Horsea brought home/)
+ assert.match(victoryDetail(b),/Clefairy brought home/)
  const prize=settle(c,b,ctx)
  const coins=c.coins
  assert.equal(settle(c,b,ctx),prize)
  assert.equal(c.coins,coins)
- assert.ok(c.seen.includes(116))
- assert.ok(!c.caught.includes(116)&&c.box.length===original)
+ assert.ok(c.seen.includes(35))
+ assert.ok(!c.caught.includes(35)&&c.box.length===original)
  assert.equal(c.done.length,5)
  assert.ok(validSave(d))
 })
-test('No accidental win after the guest faints. Reject corrupt return state, retain old seal missions',()=>{
+test('No accidental win after the guest faints. Reject corrupt return state, including a missing seal',()=>{
  const d=rescueSetup(),{b}=d,v=free(d)
  assert.equal(validSave({...d,ctx:{main:0}}),false)
  for(const change of [{uid:1},{uid:undefined},{seal:b.goal},{id:1},{id:201}]){
@@ -115,17 +120,16 @@ test('No accidental win after the guest faints. Reject corrupt return state, ret
  v.hp=0
  wait(b)
  assert.equal(b.end,'loss')
- assert.match(b.reason,/Horsea fainted/)
- const legacy=rescueSetup()
- delete legacy.b.rescue
- const old=roundtrip(legacy).b
- assert.ok(move(old,at(old,7,4).i))
- assert.equal(old.end,'win')
- assert.equal(travelPartner(old),undefined)
+ assert.match(b.reason,/Clefairy fainted/)
+ const damaged=rescueSetup()
+ delete damaged.b.rescue
+ assert.equal(roundtrip(damaged),null)
 })
 test('Pidgey can reach its trainer even with a gap wider than a single flight',()=>{
- const c=newCampaign()
- const b=encounter(c,{side:42})
+ const {b}=rescueSetup()
+ b.rescue.id=16
+ b.goal=b.rescue.seal=43
+ for(const i of [37,38,39])b.tiles[i].kind='void'
  b.units.forEach(v=>{if(v.side){v.hp=0;delete v.reserve;delete v.restAt}})
  const leader=b.units[0]
  leader.i=42;leader.at=b.time;b.cur=leader.uid

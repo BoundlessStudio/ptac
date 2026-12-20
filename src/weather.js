@@ -1,8 +1,9 @@
+import {artPath} from './art-path.js'
 import * as T from 'three'
 import {rng} from './rules.js'
-export const landscapes=['valley','coast','canyon','fen','cinder','winter','skyreach','crown']
-export function skyKey(b){return b.feature==='cave'?'cave':landscapes[b.region]||'valley'}
-const haze={valley:0x50819c,coast:0x4a9db4,canyon:0x95716a,fen:0x184467,cinder:0x643957,winter:0x7499c3,skyreach:0x8298c8,crown:0x5b4480,cave:0x2d3067}
+import {fieldSite,kantoSkies,regionalSkies} from './kanto/field-sites.js'
+export function skyKey(b){return fieldSite(b)?.sky||(b.feature==='cave'?'cave':regionalSkies[b.region]||'sky-greenway')}
+const haze={...kantoSkies,coast:0x4a9db4,fen:0x184467,cinder:0x643957,winter:0x7499c3,cave:0x2d3067}
 // The weather field is anchored to the board in world space, not the viewport.
 // Deterministic spawn points keep drops in place as the camera orbits.
 export class WeatherLayer{
@@ -101,14 +102,18 @@ export class WeatherLayer{
  }
  set(field){
   const b=field.b,weather=b.weather,key=skyKey(b)
-  document.getElementById('sky').style.backgroundImage='url("assets/'+key+'.webp")'
+  document.getElementById('sky').style.backgroundImage='url("'+artPath(key+'.webp')+'")'
   const fog=field.post.mat.uniforms.mistColor.value
   fog.setHex(haze[key]).multiplyScalar(b.night?.32:['Rain','Thunder'].includes(weather)?.6:1)
-  this.showRain=weather==='Rain'||weather==='Thunder'
-  const snow=weather==='Snow',sand=weather==='Sandstorm',petals=key==='skyreach'
-  this.uniforms.mode.value=snow?1:sand?2:petals?3:0
-  this.uniforms.hue.value.setHex(snow?0xf6feff:sand?0xffce71:petals?0xffcbdc:key==='cinder'?0xff9832:b.night?0x86eaff:0xfffcac)
-  this.dust.geometry.setDrawRange(0,snow?584:sand?820:petals?220:104)
+  // Weather remains a tactical effect under a roof. Show the charge in
+  // the air or a cool suspended mist instead of rain across the ceiling.
+  const inside=fieldSite(b)?.sheltered,wet=weather==='Rain'||weather==='Thunder'
+  const indoorStorm=wet&&inside
+  this.showRain=wet&&!inside
+  const snow=weather==='Snow',sand=weather==='Sandstorm',petals=fieldSite(b)?.key==='rainbow'
+  this.uniforms.mode.value=snow?1:sand?2:indoorStorm?0:petals?3:0
+  this.uniforms.hue.value.setHex(snow?0xf6feff:sand?0xffce71:indoorStorm?(weather==='Thunder'?0x81e3ff:0xa2cafa):petals?0xffcbdc:key==='cinder'?0xff9832:b.night?0x86eaff:0xfffcac)
+  this.dust.geometry.setDrawRange(0,snow?584:sand?820:indoorStorm?216:petals?220:104)
  }
  draw(field,time){
   this.uniforms.time.value=time

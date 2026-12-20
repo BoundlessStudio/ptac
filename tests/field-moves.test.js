@@ -62,7 +62,7 @@ test('Solar Beam in sun fires immediately, with consistent cost, range and forec
 
 test('Splash crosses an obstacle and Flail grows stronger at low HP',()=>{
  const {b,u,v,t}=setup(129)
- u.moves=['Splash','Flail','Vault','Tackle']
+ u.moves=['Splash','Flail','Quick Attack','Tackle']
  const m=moves.Flail,full=forecast(b,u,m,v).power
  u.hp=1
  const last=forecast(b,u,m,v).power

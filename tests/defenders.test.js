@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {battle,act,active,beaconGuard,protectsBeacon,where,movement,wait,move,undo,footprint,alive,routeAlarm,switchPokemon} from '../src/combat.js'
-import {at,dist,valid} from '../src/boards.js'
+import {at,dist,valid,battlefields} from '../src/boards.js'
 import {preview,routeInfo,switchOutlook} from '../src/planning.js'
 import {moves} from '../src/rules.js'
 import {battlefield} from './field-fixture.mjs'
 import {plan,auto} from '../src/ai.js'
 
-test('All 40 boards start campaign beacon battles with legal protection, including Onix',()=>{
- for(const lead of [25,95])for(let map=0;map<40;map++){
+test('All boards start campaign beacon battles with legal protection, including Onix',()=>{
+ for(const lead of [25,95])for(const {id:map} of battlefields){
   const b=battle({map,objective:'guard',team:[lead,4,7,1],level:22,fieldLimit:2})
   const guard=beaconGuard(b),goal=b.tiles[b.goal]
   assert.ok(guard,b.name)
@@ -53,7 +53,7 @@ test('A second partner retains cover. Fainted Pokémon, guests and stored partne
  assert.equal(routeInfo(b,a,tile,movement(b,a).get(tile.i)).shelter,null)
  assert.ok(move(b,tile.i))
  assert.equal(beaconGuard(b),g)
- for(const override of [{reserve:true},{side:1},{npc:true},{hp:0},{wisp:true},{escort:true}])assert.equal(protectsBeacon(b,{...g,...override}),false)
+ for(const override of [{reserve:true},{side:1},{npc:true},{hp:0},{escort:true}])assert.equal(protectsBeacon(b,{...g,...override}),false)
  assert.ok(undo(b))
  a.i=tile.i;g.i=at(b,1,2).i
  const near=at(b,2,4)
@@ -83,20 +83,20 @@ test('A real switch evades the last alarm. The incoming partner is warned and st
 })
 test('Guest and fainted Pokémon cannot lose a stealth mission. A hidden switch can stay unseen',()=>{
  const {b,a,v}=infiltration()
- for(const override of [{npc:true},{wisp:true},{hp:0},{reserve:true},{escort:true}])assert.equal(routeAlarm(b,{...a,...override},[a.i]),false)
+ for(const override of [{npc:true},{hp:0},{reserve:true},{escort:true}])assert.equal(routeAlarm(b,{...a,...override},[a.i]),false)
  v.status.veil=1
  const p=switchOutlook(b,v.uid)
  assert.equal(p.exposed,false);assert.equal(p.avoidsAlarm,true)
  a.npc=true
  assert.ok(wait(b));assert.equal(b.progress,2);assert.equal(b.end,undefined)
 })
-test('When pinned in sight, the planner can use an immediate stun instead of ringing the final alarm',()=>{
+test('When pinned in sight, the planner can use an immediate flinch instead of ringing the final alarm',()=>{
  const {b,a,w}=infiltration()
- a.steps=0;a.moves=['Thunder Wave']
+ w.i=at(b,4,3).i;a.steps=0;a.moves=['Bite']
  const choice=plan(b)
- assert.equal(choice.m?.name,'Thunder Wave')
+ assert.equal(choice.m?.name,'Bite')
  auto(b,choice)
- assert.equal(b.progress,2);assert.ok(w.status.stun)
+ assert.equal(b.progress,2);assert.ok(w.status.flinch)
 })
 test('A cornered Pokémon can spend a turn switching if a partner has an unseen route out',()=>{
  const {b,a,v}=infiltration()

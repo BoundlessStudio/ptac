@@ -136,8 +136,8 @@ export function armillary(g,p,x,y,z,k,heart){
  }
  const m=c.mesh(g);m.position.set(x,y+1.59*k,z);m.userData.clockwork=true;m.userData.background=true
 }
-export function stair(p,r,x,y,z,dx,dz,h){
- const stones=['#b69574','#bfa57e','#d4b88c','#ccb795','#e2cea6']
+export function stair(p,r,x,y,z,dx,dz,h,palette){
+ const stones=palette||['#b69574','#bfa57e','#d4b88c','#ccb795','#e2cea6']
  const n=4
  for(let j=0;j<n;j++){
   const u=.5-.087*(n-1-j)

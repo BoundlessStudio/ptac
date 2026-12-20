@@ -20,6 +20,10 @@ async function run(){
   await page.waitForTimeout(100)
   const report=await page.evaluate(selector=>{
    const failures=[]
+   const caption=document.querySelector('.story-caption')?.getBoundingClientRect()
+   const ribbon=document.querySelector('.league-view aside')?.getBoundingClientRect()
+   if(ribbon&&caption&&ribbon.bottom>caption.top)failures.push(['Badge case behind Oak',ribbon.bottom,caption.top])
+   if(caption&&document.querySelector('.prologue-2')&&caption.top/innerHeight<.43)failures.push(['First partners behind Oak',caption.top/innerHeight])
    for(const el of document.querySelectorAll(selector)){
     const {x,y,width:w,height:h}=el.getBoundingClientRect()
     if(!w||!h||getComputedStyle(el).visibility==='hidden')continue
@@ -36,7 +40,7 @@ async function run(){
   },selector)
   if(report.length){await shot('mismatch-'+label);errors.push([label,report])}
  }
- const sizes=[[320,568],[568,320],[360,740],[844,390],[375,667],[768,1024],[1024,768],[390,844]]
+ const sizes=[[320,568],[568,320],[360,640],[360,740],[844,390],[375,667],[768,1024],[1024,768],[390,844]]
  const size=([width,height])=>page.setViewportSize({width,height})
  try{
   await page.goto(address)
@@ -53,41 +57,43 @@ async function run(){
   assert.ok(await page.locator('[data-act="switch:reduced"]').evaluate(e=>e.classList.contains('on')))
   await tap('back')
   await tap('firstGame')
-  await wait('.trainer-start')
-  for(const s of sizes){
-   await size(s)
-   await check('choice-'+s.join('x'),'.trainer-start button,.trainer-start input,.trainer-start h1,.partner-title h2')
-   if([320,568,390,768].includes(s[0]))await shot('pick'+s[0])
-  }
-  await tap('beginJourney')
   await wait('.manual')
-  for(let i=0;i<4;i++){
-   for(const s of sizes){
+  for(let i=0;i<3;i++){
+   await wait('.prologue-'+i)
+   if(i===1)assert.equal(await page.locator('.league-view .gym-badge').count(),8)
+   for(const s of sizes.concat([[1440,900]])){
     await size(s)
-    await check('scene'+i+'-'+s.join('x'),'.prologue button,.story-caption,.story-caption .person')
-    if(s[0]===390||s[0]===568)await shot('scene'+i+'-'+s[0])
+    await check('scene'+i+'-'+s.join('x'),'.prologue button,.story-caption,.story-caption .person,.league-view aside,.league-view .gym-badge')
+    if([390,568,320,1440].includes(s[0]))await shot('scene'+i+'-'+s[0])
    }
    await tap('storyNext')
   }
-  for(let i=0;i<5;i++){
-   await wait('.lesson-guide')
-   for(const s of [sizes[0],sizes[1],sizes[6],sizes[7]]){
-    await size(s)
-    await check('guide'+i+'-'+s.join('x'),'.opening-lesson button,.lesson-guide,.lesson-copy p')
-   }
-   await tap('lessonAim')
-   await wait('.tactics-card')
-   await check('forecast'+i,'.intro-ribbon button,.confirm,.tactics-card')
-   await tap('confirm')
+  await wait('#trainerName')
+  for(const s of sizes){
+   await size(s)
+   await check('name-'+s.join('x'),'.trainer-start button,#trainerName')
   }
-  await tap('finishMode');await wait('.dock')
+  await tap('meetStarters')
+  await wait('.partner-choice')
+  for(const s of sizes){
+   await size(s)
+   await check('choice-'+s.join('x'),'.trainer-start button,.trainer-start h1,.partner-title h2')
+   if([320,568,390,768].includes(s[0]))await shot('pick'+s[0])
+  }
+  await tap('beginJourney')
+  await wait('.cutscene')
+  await tap('enterBattle');await wait('.oak-coach')
+  for(const s of sizes){
+   await size(s)
+   await check('guide-'+s.join('x'),'.oak-coach,.oak-coach button,.dock button')
+  }
   await tap('menu');await tap('returnTitle');await wait('.title-choice')
   await title('return')
   await tap('continueSlot:1')
-  await wait('.dock')
-  assert.match(await page.locator('.vitals').innerText(),/Pikachu/)
+  await wait('.oak-coach')
+  assert.match(await page.locator('.vitals').first().innerText(),/Bulbasaur/)
   assert.deepEqual(errors,[])
-  console.log('Touch checks passed at eight viewport sizes. The story respected reduced motion, all five actions played and Continue restored Chapter 1.')
+  console.log('Touch checks passed at nine viewport sizes. The story respected reduced motion and Continue restored Oak’s lesson.')
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

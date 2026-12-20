@@ -1,15 +1,10 @@
+import {gymBoards} from './kanto/arenas.js'
+import {gyms} from './kanto/leaders.js'
 // Each row paints both the terrain and its elevation. The two deployment zones
 // are mirrored unless an encounter specifies a formation.
 export const regions=[
- ['Larkspur Vale','Greenwake','Aster','Grass','Clear','A lowland league of ferrymen who elect their own warden.'],
- ['Azure Strand','Saltglass','Maris','Water','Rain','The tide courts hold the last safe passage through the southern reefs.'],
- ['Redspire Range','Redoubt','Tor','Rock','Sandstorm','Quarries, bell towers and towns that move with the ore lifts.'],
- ['Lantern Fen','Mothlight','Yara','Poison','Thunder','The marsh monasteries keep records even the court has forgotten.'],
- ['The Cinder Isles','Kilnhaven','Sol','Fire','Sun','Furnaces turn the mountain’s pulse into light for distant cities.'],
- ['Glasswinter','Whitehall','Neve','Ice','Snow','Winter lasts as long as the northern council keeps the snow gates shut.'],
- ['Aerie Reach','Highwatch','Iris','Flying','Clear','A kingdom adrift on seven islands above the cloud line.'],
- ['The Hollow Crown','Crownfall','Cael','Dragon','Thunder','The seat of the regency, suspended above an open fault.']
-].map(([name,town,leader,type,weather,lore],id)=>({id,name,town,leader,type,weather,lore}))
+ ['Kanto Meadows','Pallet Town','Grass','Clear'],['Vermilion Coast','Vermilion City','Water','Rain'],['Mt. Moon Foothills','Pewter City','Rock','Sandstorm'],['Lavender Wetlands','Fuchsia City','Poison','Clear'],['Cinnabar Volcano','Cinnabar Island','Fire','Sun'],['Seafoam Islands','Seafoam Islands','Ice','Snow'],['Indigo Highlands','Indigo Plateau','Dragon','Clear'],['Central Kanto','Saffron City','Psychic','Thunder']
+].map(([name,town,type,weather],id)=>({id,name,town,type,weather}))
 export const battlefields=[]
 function chart(name,rows,feature='ruins'){
  const id=battlefields.length
@@ -19,8 +14,10 @@ function chart(name,rows,feature='ruins'){
  battlefields.push({id,name,rows:data,w,h,region:Math.floor(id/5),feature})
 }
 // . is sky. ~ is a river. = stone bridge. + wooden bridge. 0..5 uplands.
-// a..f stone road at each height. T/Y trees. R/X rock. v marsh. ^ lava.
-chart('Sunbrook Bridge',`
+// a..f stone road at each height. T/t/Y trees. R/r/X rocks. v marsh. ^ lava.
+// Lowercase t and r sit on a height 2 shelf. When the cover breaks,
+// a traveler with Jump 1 can climb back to the adjacent height 3 bank.
+chart('Route 1 Bridge',`
 .33T2~.34Y.
 32221~~23R3
 2T211~~1222
@@ -30,7 +27,7 @@ chart('Sunbrook Bridge',`
 1111~0122T2
 .T21~~1233.
 `,'watch')
-chart('Orchard Steps',`
+chart('Oak’s Training Field',`
 .23Y345Y33.
 T222d34d221
 21T1c33c1T1
@@ -40,7 +37,7 @@ T222d34d221
 1T100001211
 .11T00012T.
 `,'village')
-chart('The Weir',`
+chart('Viridian Rise',`
 .12T0~01T2.
 11110~01121
 11~++~++~11
@@ -50,8 +47,8 @@ b++bb=bb++b
 1T~00~00~T2
 .1~~~0~~~1.
 `,'mill')
-chart('Harebell Wood',`
-.T2Y2334Y3T
+chart('Viridian Forest',`
+.T2Y2334Y3t
 2222T33R333
 1T2122c22T2
 111bbc2c112
@@ -60,7 +57,7 @@ T11b111b11T
 1T0~~~01121
 .T11~T11T2.
 `,'grove')
-chart('The First Hall',`
+chart('Celadon Gardens',`
 ..33dd3Y3..
 .32dc2cd23.
 222ccRcc222
@@ -70,7 +67,7 @@ cc2cb1bc2cc
 .111bbb111.
 ..T11b11T..
 `,'gate')
-chart('Whelk Bay',`
+chart('Cerulean Inlet',`
 ..T32~~~22.
 33221~01R22
 2R11~~00112
@@ -80,7 +77,7 @@ chart('Whelk Bay',`
 000~~~~~000
 .~~00000~~.
 `,'port')
-chart('Pearl Fleet',`
+chart('Vermilion Harbor',`
 .22~~~~~2T.
 21b+~++~b12
 1bb~+bb+~b1
@@ -90,7 +87,7 @@ chart('Pearl Fleet',`
 11b++b++b11
 .0~~~~~~~0.
 `,'port')
-chart('Brine Gardens',`
+chart('Sea Route',`
 .T120000T2.
 1112R11T222
 1T11~~~~~21
@@ -100,8 +97,8 @@ chart('Brine Gardens',`
 11~0~~~0~11
 .T0000000T.
 `,'grove')
-chart('Slipstream',`
-.R33~~~34R.
+chart('Nugget Bridge',`
+.r33~~~34R.
 2321~0~2222
 2110~0~0T11
 11++~b~++11
@@ -110,7 +107,7 @@ chart('Slipstream',`
 1~~01~0T~~1
 .0T00~0011.
 `,'mill')
-chart('Court of Tides',`
+chart('Cape Pools',`
 ..3TdddT3..
 .2cc2c2cc2.
 2c22~~~22c2
@@ -120,7 +117,7 @@ cbbb===bbbc
 .1bb1b1bb1.
 ..1T0~0T1..
 `,'gate')
-chart('Saffron Cut',`
+chart('Route 10 Pass',`
 .43R3433R4.
 32223332223
 2R1cccc1R22
@@ -130,17 +127,17 @@ chart('Saffron Cut',`
 32cbbcc2223
 .3R33434R4.
 `,'watch')
-chart('Crane Pass',`
-..34R..R33.
+chart('Route 3 Ridge',`
+..34R..r33.
 .2332..3222
 22R1b==b21R
 21122..2112
 1bbb1..1bb1
 11R1b++b1R1
 22223..3212
-.R33...R32.
+.R33...r32.
 `,'gate')
-chart('Understone',`
+chart('Mt. Moon',`
 .344X55X44.
 33223343323
 2X21R2R22X2
@@ -150,8 +147,8 @@ chart('Understone',`
 12c11111c21
 .R322R223R.
 `,'cave')
-chart('Copper Ladder',`
-.R3445443R.
+chart('Diglett’s Cave',`
+.r3445443r.
 33dddeddd33
 2dcRcdcRcd2
 2ccbc2cbcc2
@@ -160,7 +157,7 @@ chart('Copper Ladder',`
 1Rbbbbb11R1
 .1100R0011.
 `,'village')
-chart('Bastion Ring',`
+chart('Pewter Quarry',`
 ..X44444X..
 .33ddRdd33.
 23dc2c2cd32
@@ -170,7 +167,7 @@ chart('Bastion Ring',`
 .221bbb122.
 ..22cRc22..
 `,'gate')
-chart('Glimmermire',`
+chart('Safari Marsh',`
 .T22vv1vT2.
 1211v~vv221
 1Tvv~~v1111
@@ -180,7 +177,7 @@ chart('Glimmermire',`
 1T1vv~v11T1
 .11Tvv11v1.
 `,'grove')
-chart('Ink Pools',`
+chart('Fuchsia Wetlands',`
 ..32T2Y23..
 .221v1v122.
 11v~v1v~v11
@@ -190,7 +187,7 @@ chart('Ink Pools',`
 .1Tv1b1vT1.
 ..1vv~vv1..
 `,'cave')
-chart('Bellmakers’ Walk',`
+chart('Lavender Walk',`
 .Y2T3d3T2Y.
 2222RcR2222
 2111ccc1112
@@ -200,7 +197,7 @@ chart('Bellmakers’ Walk',`
 1T11v~v11T1
 .111vvv111.
 `,'village')
-chart('Silent Archive',`
+chart('Pokémon Tower',`
 .33R3d3R33.
 32c2cdcc223
 2cT1bbb1Tc2
@@ -210,7 +207,7 @@ chart('Silent Archive',`
 1211bbb1121
 .2R2ccc2R2.
 `,'lab')
-chart('Vesper Abbey',`
+chart('Warden’s Retreat',`
 ..3Y4e4Y3..
 .3d3ddd3d3.
 22cRc2cRc22
@@ -220,8 +217,8 @@ chart('Vesper Abbey',`
 .1211b1121.
 ..2Tv~vT2..
 `,'gate')
-chart('Ember Ford',`
-.R321^^234.
+chart('Cinnabar Shore',`
+.r321^^234.
 332R1^12223
 2211b=b1R22
 111b1^1b112
@@ -230,7 +227,7 @@ chart('Ember Ford',`
 2111^^R1122
 .2R1^12R22.
 `,'watch')
-chart('Ash Lofts',`
+chart('Cinnabar Lab',`
 .43R^55^R4.
 3332^44^333
 22R1b33b122
@@ -240,8 +237,8 @@ chart('Ash Lofts',`
 21111^11112
 .R232^232R.
 `,'village')
-chart('Glass Foundry',`
-..R4eee4R..
+chart('Pokémon Mansion',`
+..r4eee4r..
 .33ddddd33.
 2ccc^^^ccc2
 1bR1=c=1Rb1
@@ -250,7 +247,7 @@ chart('Glass Foundry',`
 .1R1bbb1R1.
 ..11b^b11..
 `,'lab')
-chart('Pyre Teeth',`
+chart('Volcanic Crags',`
 .33^3R3^33.
 32R^222^R23
 221^1b1^122
@@ -260,8 +257,8 @@ chart('Pyre Teeth',`
 21^^111^^12
 .R3223223R.
 `,'cave')
-chart('The Caldera',`
-..443R344..
+chart('Cinnabar Caldera',`
+..443r344..
 .43d333d34.
 3d2b^^^b2d3
 2c1=cRc=1c2
@@ -270,18 +267,18 @@ chart('The Caldera',`
 .2cbbbbb c2.
 ..222R222..
 `.replace('b c','bc'),'gate')
-chart('Drift Landing',`
+chart('Route 19 · Breakwater',`
 .Y32Y~2Y32.
 33221~12R22
 2Y111~~1212
 11bb1~~1b11
-1bb1b==bb11
+1bbbb==bb11
 1Y11~01Y111
 221~~0112R2
 .32Y~1223Y.
 `,'port')
-chart('Cloudbreak',`
-.3R45.54Y3.
+chart('Route 20 · Outer Shoals',`
+.3r45.54Y3.
 33344.44333
 2Ycc3.3ccR2
 22b1b=b1b22
@@ -290,8 +287,11 @@ chart('Cloudbreak',`
 2112R.22112
 .232..2Y32.
 `,'watch')
-chart('Crystal Mine',`
-.R3R443R33.
+// These two coastal layouts share grid plans with the approach to
+// Seafoam. Their own climate and shore material belong to the coast.
+battlefields[25].region=battlefields[26].region=1
+chart('Seafoam Cavern',`
+.R3r443r33.
 3223d33d223
 2R122~222R2
 211b~~~b112
@@ -300,8 +300,8 @@ chart('Crystal Mine',`
 12110R01121
 .R2222222R.
 `,'cave')
-chart('Frostworks',`
-.4R4ede4R4.
+chart('Seafoam Falls',`
+.4r4ede4r4.
 33dddcddd33
 2cc~~c~~cc2
 1b1~1c1~1b1
@@ -310,7 +310,7 @@ chart('Frostworks',`
 21111b11112
 .3R2ccc2R3.
 `,'lab')
-chart('Winter Crown',`
+chart('Frozen Crossing',`
 ..Y4dde4Y..
 .33d3d3d33.
 22cR2c2Rc22
@@ -320,7 +320,7 @@ chart('Winter Crown',`
 .211bbb112.
 ..Y2ccc2Y..
 `,'gate')
-chart('Songbird Roost',`
+chart('Route 22',`
 .3Y3...33Y.
 3322...3223
 2R22c=c21T2
@@ -330,7 +330,7 @@ chart('Songbird Roost',`
 .1233.3321.
 ..2Y...Y2..
 `,'grove')
-chart('Windmill Crown',`
+chart('Route 23',`
 ..34YeY43..
 .333ddd333.
 22R2.c.2R22
@@ -340,7 +340,7 @@ chart('Windmill Crown',`
 .1T11b11T1.
 ..122c221..
 `,'mill')
-chart('Isle of Bells',`
+chart('Victory Road',`
 .33Y...Y33.
 3322.3.2233
 2112=d=2112
@@ -350,7 +350,7 @@ chart('Isle of Bells',`
 .121+b+121.
 ..23...32..
 `,'watch')
-chart('Seven Bridges',`
+chart('Cycling Road',`
 ..Y3...3Y..
 .322=d=223.
 22R1.2.1R22
@@ -360,7 +360,7 @@ chart('Seven Bridges',`
 .111.b.111.
 ..2T+++T2..
 `,'port')
-chart('Temple of Air',`
+chart('Indigo Plateau',`
 ..34e5e43..
 .3d3ded3d3.
 22c..d..c22
@@ -370,8 +370,8 @@ chart('Temple of Air',`
 .2111b1112.
 ..Y22c22Y..
 `,'gate')
-chart('The Lost Road',`
-.R43.5.34R.
+chart('Fighting Dojo',`
+.r43.5.34r.
 33d3.d.3d33
 2ccR2c2Rcc2
 2b221b122b2
@@ -380,7 +380,7 @@ chart('The Lost Road',`
 211b===b112
 .R22...22R.
 `,'ruins')
-chart('Signal Vault',`
+chart('Rocket Hideout',`
 ..4X454X4..
 .33ddddd33.
 22cR2c2Rc22
@@ -390,7 +390,7 @@ chart('Signal Vault',`
 .1bbbRbbb1.
 ..22ccc22..
 `,'lab')
-chart('Ivory Ramparts',`
+chart('Silph Co.',`
 .X44eee44X.
 333d3d3d333
 2R2c2c2c2R2
@@ -400,7 +400,7 @@ chart('Ivory Ramparts',`
 211b1R1b112
 .R22ccc22R.
 `,'watch')
-chart('Broken Throne',`
+chart('Cerulean Cave',`
 ..X4e.e4X..
 .33ddedd33.
 2ccR3d3Rcc2
@@ -410,8 +410,8 @@ chart('Broken Throne',`
 .22ccbcc22.
 ..2R...R2..
 `,'gate')
-chart('The Worldheart',`
-..R3ded3R..
+chart('Champion’s Court',`
+..r3ded3r..
 .33d3d3d33.
 2Rc22c22cR2
 2cc1~b~1cc2
@@ -420,6 +420,10 @@ chart('The Worldheart',`
 .221bbb122.
 ..3R.c.R3..
 `,'heart')
+for(const [i,[region,feature,rows]] of gymBoards.entries()){
+ chart(gyms[i].venue,rows.join(' '),feature)
+ battlefields.at(-1).region=region
+}
 export function board(source){
  const def=typeof source==='number'?battlefields[source]:source
  if(def.tiles)return structuredClone(def)
@@ -429,12 +433,28 @@ export function board(source){
   const level='abcdef'.indexOf(ch)
   let height=level>=0?level:(+ch||0),prop=''
   if(level>=0)kind='road'
-  if('TRYX'.includes(ch)){prop='TY'.includes(ch)?'tree':'rock';height='YX'.includes(ch)?3:1}
+  if('TtYRrX'.includes(ch)){
+   prop='TtY'.includes(ch)?'tree':'rock'
+   height='YX'.includes(ch)?3:'tr'.includes(ch)?2:1
+  }
   if(ch==='.')kind='void'
   if(ch==='~')kind='water'
   if(ch==='v')kind='marsh'
   if(ch==='^')kind='lava'
   if('=+'.includes(ch)){kind=ch==='='?'bridge':'wood';height=1}
+  // Keep the exact height and footprint of each shelf. In Route 19
+  // the higher banks remain accessible by road. On Route 20 the tide
+  // covers one more terrace, leaving two narrow crossings on the piers.
+  if((id===25||id===26)&&kind==='grass'){
+   const tide=id===25?1:2
+   kind=!prop&&height<=tide?'water':'sand'
+  }
+  // A stone memorial with a reflecting pool. Both marsh and water have
+  // the same movement cost, conduction and ice rules.
+  if(id===18){
+   if(kind==='grass')kind='stone'
+   if(kind==='marsh')kind='water'
+  }
   return {x,z,i:z*w+x,h:height,kind,prop}
  }))
  return {id,name,w,h,region,feature,tiles}

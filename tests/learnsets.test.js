@@ -1,15 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {ids,createMon,species,v12Moves,getLearn} from '../src/roster.js'
-import {newCampaign} from '../src/campaign.js'
+import {ids,createMon,species,getLearn} from '../src/roster.js'
+import {postgame} from './kanto-fixtures.mjs'
+import {save} from './kanto-path.mjs'
+import {guardians} from '../src/collection.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {moves} from '../src/rules.js'
 
 test('The 151 starting sets are distinct, include a 1 EP attack outside Ditto, and match the reference move data',()=>{
  const table=JSON.parse(readFileSync(new URL('./reference-moves.json',import.meta.url)))
  const signatures=new Map(),covered=new Set()
- assert.equal(Object.keys(table).length,139)
+ assert.equal(Object.keys(table).length,184)
  for(const [k,[type,category]] of Object.entries(table)){
   assert.equal(moves[k].type,type,k)
   assert.equal(moves[k].category,category,k)
@@ -36,38 +38,26 @@ test('The 151 starting sets are distinct, include a 1 EP attack outside Ditto, a
  assert.equal(species[129].learn[0],'Splash')
  assert.ok(!species[129].learn.includes('Surf'))
 })
-test('Old partners keep their unlocks at every level, except Ditto’s retired moves. Fresh saves gain no extras.',()=>{
+test('All species retain the exact level pool. The four slots, or Ditto’s single move, never expand on reload',()=>{
+ const c=postgame(23)
+ // Legendary recruitment and its specific two-trial record have separate tests.
+ const wild=ids.filter(id=>!guardians.includes(id))
+ c.caught=wild.slice()
+ c.seen=ids.slice()
  for(let level=1;level<=55;level++){
-  const c=newCampaign()
-  delete c.moveEdition
-  c.box=ids.map(id=>{
-   const m=createMon(id,level)
-   m.moves=v12Moves(m).slice(-4)
-   return m
-  })
-  const original={version:2,c,home:true}
-  const copy=restoreSave(structuredClone(original))
-  assert.ok(copy&&validSave(copy))
-  assert.equal(copy.c.moveEdition,1)
-  for(const [j,m] of copy.c.box.entries()){
-   const prior=c.box[j],now=getLearn(m)
-   if(m.id===132){
-    assert.deepEqual(m.moves,['Transform'])
-    assert.deepEqual(now,m.moves)
-    assert.equal(m.legacy,undefined)
-    continue
-   }
-   assert.deepEqual(m.moves,prior.moves)
-   assert.deepEqual(new Set(now),new Set([...getLearn(prior),...v12Moves(prior)]))
-   assert.equal(now.length,new Set(now).size)
+  c.box=wild.map(id=>createMon(id,level))
+  const d=save(c)
+  const copy=restoreSave(structuredClone(d))
+  assert.ok(copy&&validSave(copy),'Lv. '+level)
+  assert.deepEqual(copy,d)
+  for(const m of [...copy.c.box,...guardians.map(id=>createMon(id,level))]){
+   const s=species[m.id],available=s.learn.filter((k,i)=>s.levels[i]<=level)
+   assert.deepEqual(getLearn(m),available)
+   assert.deepEqual(m.moves,available.slice(0,4))
+   assert.equal(new Set(available).size,available.length)
+   assert.equal(m.legacy,undefined)
   }
-  assert.deepEqual(restoreSave(structuredClone(copy)),copy)
+  const old={version:2,c,home:true}
+  assert.equal(restoreSave(old),null)
  }
- const c=newCampaign()
- c.box=ids.map(id=>createMon(id,55))
- const modern={version:2,c,home:true}
- assert.deepEqual(restoreSave(structuredClone(modern)),modern)
- c.moveEdition=4
- assert.equal(restoreSave(modern),null)
 })
-

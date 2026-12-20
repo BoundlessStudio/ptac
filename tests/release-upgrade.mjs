@@ -1,166 +1,118 @@
-// Serve the previous hosted HTML, JS and CSS for the first visit. Reload the
-// same local origin with this release and keep its browser storage intact.
-// This test never touches a player's Chrome profile or the public Site.
+// Same-origin update test. A real pre-Kanto build, if available, creates
+// an in-progress battle. A source checkout without the Sites directory
+// exercises the same reset boundary with a full older collection instead.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {existsSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {getLearn,v12Moves} from '../src/roster.js'
-import {updateMoveNames,currentName} from '../src/move-names.js'
 import {preview} from '../tools/server.mjs'
+import {validSave} from '../src/saves.js'
 
-const repo=resolve('sites/legends-of-the-wild')
-if(process.argv.includes('--candidate')){
- process.env.TACTICS_SITE_DIR=resolve('.work/upgrade-candidate')
- await import('../tools/site.mjs')
-}
-const filter=process.argv.find(s=>s.startsWith('--version='))?.slice(10)
-if(filter)assert.match(filter,/^(4|5|[7-9]|[12][0-9]|3[01])$/)
-await check(4,'0bd79dc540f38fcb506e202301232c7250ecdc8b')
-await check(5,'9277a85dc13d9063b006be8af4c1c563923828cd')
-await check(7,'533a447b08e3617e8294fbd0f09b86cd95412814')
-await check(8,'0431fd0348b10c522835cd246ea4212fd2ee9d67')
-await check(9,'4764d7fd0f62fb6f1a25a2a9706a1d758b2c3282')
-await check(10,'86bfe3a70df20f8ef817ebadf13ef81070277a53')
-await check(11,'fb1ab4c54d6237a31e4e28a4bb122ace9a7b9e7a')
-await check(12,'6df7ea770b20ed49d70c4818be6624f6568c0771')
-await check(13,'f8a01b17c7ab8a5352f1d1aeca0b8d510c322488')
-await check(14,'abd189c79ba004570dc6a7862f43aa617c73053d')
-await check(15,'a4acf74731c1e372ca823e2a31ce60dc1fee8285')
-await check(16,'13926bf6bc33020b0e0405c293aa99054402c4e6')
-await check(17,'df8ad6fa7737b47812e1623bea5942dc827e8fd6')
-await check(18,'c25aaff60c6d727960d0ff69d212f189e3a6c6ed')
-await check(19,'b09e2376b6bb332e24719af31b85345a46b0b928')
-await check(20,'c6002441d6c0c68178a8ba85738b54a1cc76a169')
-await check(21,'cee215ac9273184eeebad20fd1f9310006deb433')
-await check(22,'91812f20e9c50c9196d5b8f84bcc8f171abf2000')
-await check(23,'2ef57b8aaf600b6ac9897db2b35a9c0f5e54a8e3')
-await check(24,'e9f93f95d5a4c34188adbc7f015f5675ebc3b8e7')
-await check(25,'a45954f9d6cc66db4ae60cccea3867f729556c95')
-await check(26,'3535a5436707e870594592b3ec12ebabd3cfbaba')
-await check(27,'0f5c7f162ff11f173f2ffb3eaf9e1001bfc4ec7a')
-await check(28,'5d5d7c5e5332381fd551f704fc40fc99a0454569')
-await check(29,'d19f342e75fc1d67acad94e4f2bdc9ea944ff440')
-await check(30,'616e840f07d4702ecd207f45749bcd1e22999fe5')
-await check(31,'a2f3a6a7be99bbfa9cfec3d4ac69a48624363313')
-async function check(version,previous){
-if(filter&&Number(filter)!==version)return
-function fromGit(path){
- return execFileSync('git',['-C',repo,'show',previous+':dist/'+(path==='index.html'?'':'assets/')+path],{windowsHide:true,maxBuffer:4*1024*1024})
-}
-const scripts={'game.js':fromGit('game.js'),'game.css':fromGit('game.css')}
-const server=await preview(resolve(process.env.TACTICS_SITE_DIR||repo,'dist'))
+const folder=resolve('.work/kanto/candidate/dist')
+if(!existsSync(resolve(folder,'index.html')))throw Error('Run npm run build:candidate before testing the hosted build.')
+const source=process.argv.find(s=>s.startsWith('--legacy='))?.slice(9)
+const old=resolve(source||'sites/legends-of-the-wild/dist')
+const oldIndex=resolve(old,'index.html')
+const legacyBuild=existsSync(oldIndex)&&readFileSync(oldIndex,'utf8').includes('Legends of the Wild')
+if(source)assert.ok(legacyBuild,'Supply a pre-Kanto build with --legacy')
+const fixture=readFileSync('tests/fixtures/v28-sunbrook.json','utf8')
+const server=await preview(folder)
 const url='http://127.0.0.1:'+server.address().port+'/'
-const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']})
 const page=await browser.newPage({viewport:{width:1440,height:900}})
 const errors=[]
+page.setDefaultTimeout(22000)
 page.on('pageerror',e=>errors.push(e.message))
-page.setDefaultTimeout(16000)
-const wait=(f)=>page.waitForFunction(f)
-const cmd=key=>page.locator('[data-act="'+key+'"]').last().click()
-const ready=async()=>{
- await wait(()=>window.game&&(game.ready||game.page==='title')&&document.querySelector('#boot.gone'))
- if(await page.locator('.opening-menu').count()){
-  if(await page.locator('[data-act="continueSlot:1"]').count())await cmd('continueSlot:1')
-  else{
-   assert.equal(await page.evaluate(()=>localStorage.getItem('pwt-story-v2-1')===null),true,'Existing test slot could not resume')
-   await cmd('firstGame');if(version>=12)await cmd('beginJourney');await cmd('storySkip');await cmd('skipLesson')
-  }
- }
- await wait(()=>game.ready&&!game.entering&&document.querySelector('#boot.gone'))
-}
-const snapshot=()=>page.evaluate(()=>{
- const {c:{moveEdition,...c},b,ctx,slot}=game
- const box=c.box.map(({role,mastery,inherit,iv,legacy,skills,...m})=>({...m,iv:iv.slice(0,3)}))
- return {c:{...c,box},ctx,slot,i:b.units[0].i,at:b.time,hp:b.units.map(a=>a.hp),moves:b.units.map(a=>a.moves),undo:b.units[0].undo,log:b.log}
-})
+page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+const wait=fn=>page.waitForFunction(fn,null,{timeout:40000})
+const tap=key=>page.locator('[data-act="'+key+'"]:visible').last().click()
+const slots=()=>page.evaluate(()=>[1,2,3].map(i=>localStorage.getItem('pwt-story-v2-'+i)))
+const kanto=()=>page.evaluate(()=>[1,2,3].map(i=>JSON.parse(localStorage.getItem('ptac-kanto-3-'+i))))
 try{
- let old=true
- await page.route(u=>u.pathname==='/',route=>old?route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:fromGit('index.html')}):route.continue())
- await page.route('**/assets/game.*',async route=>{
-  const path=new URL(route.request().url()).pathname.split('/').pop()
-  if(!old||!Object.hasOwn(scripts,path))return route.continue()
-  return route.fulfill({status:200,contentType:path.endsWith('.js')?'text/javascript':'text/css',body:scripts[path]})
- })
- await page.goto(url+'#test');await ready()
- assert.equal(await page.locator('[data-act="orders"]').count(),version===4?0:1)
- const pos=await page.evaluate(()=>game.stage.point(game.b.tiles[49],.04))
- await page.mouse.click(pos.x,pos.y)
- await wait(()=>game.player()&&game.b.units[0].i===49&&game.b.units[0].moved)
- await cmd('menu');await cmd('settings');await cmd('bind:move');await page.keyboard.press('o')
- await wait(()=>game.key('move')==='O')
- await cmd('back');await cmd('close')
- const before=await snapshot()
- const modern=version>=10&&await page.evaluate(()=>game.c.box)
- // The only expected differences in equipped moves are the eleven
- // renamed keys. Keep the raw localStorage check below byte-for-byte.
- updateMoveNames(before.c)
- before.moves=before.moves.map(names=>names.map(currentName))
- if(modern)updateMoveNames(modern)
- assert.equal(before.undo[0],47)
- const prior=await page.evaluate(()=>localStorage.getItem('pwt-story-v2-1'))
- old=false
+ if(legacyBuild){
+  await page.route(url,route=>route.fulfill({path:oldIndex,contentType:'text/html; charset=utf-8'}))
+  // A v1 client needs its own art, model bundles and sounds to reach the
+  // first battle. Never substitute a Kanto asset into this baseline.
+  await page.route(url+'assets/**',route=>{
+   const f=new URL(route.request().url()).pathname
+   if(!/^\/assets\/[\w./-]+$/.test(f))return route.abort()
+   return route.fulfill({path:resolve(old,f.slice(1))})
+  })
+  await page.goto(url+'#test')
+  await wait(()=>window.game?.page==='title'&&document.querySelector('#boot.gone')).catch(async error=>{
+   console.error('Legacy boot',errors,await page.locator('body').innerText({timeout:5000}).then(t=>t.slice(0,230)))
+   throw error
+  })
+  assert.match(await page.title(),/Legends of the Wild/)
+  await tap('firstGame');await tap('beginJourney');await tap('storySkip');await tap('skipLesson')
+  await wait(()=>game.ready&&!game.front&&!game.acting&&!game.page&&game.player())
+  await tap('menu');await tap('settings');await tap('bind:move');await page.keyboard.press('o')
+  await wait(()=>game.key('move')==='O')
+  await tap('back');await tap('close')
+  await page.evaluate(()=>{
+   Object.assign(game.settings,{music:.27,ui:.43,sound:false,reduced:true,quality:'Balanced'})
+   game.options();game.save()
+  })
+  const battle=JSON.parse((await slots())[0])
+  assert.ok(battle.b&&!battle.b.end&&battle.c.box.length>1)
+  await page.unrouteAll({behavior:'wait'})
+  console.log('Previous build created a suspended battle and custom control settings')
+ }else{
+  await page.goto(url+'robots.txt')
+  await page.evaluate(file=>{
+   localStorage.setItem('pwt-story-v2-1',file)
+   localStorage.setItem('pwt-options',JSON.stringify({music:.27,ui:.43,sound:false,reduced:true,quality:'Balanced'}))
+  },fixture)
+  console.log('No installed previous build. Exercising the checked-in collection fixture.')
+ }
+ await page.evaluate(file=>{
+  localStorage.setItem('pwt-story-v2-2',file)
+  localStorage.setItem('pwt-story-v2-3','{"version":2,"c":{"truncated":true}}')
+  localStorage.setItem('pwt-slot','2')
+ },fixture)
+ const oldSlots=await slots()
+ assert.ok(oldSlots.every(Boolean))
+ assert.equal(JSON.parse(oldSlots[1]).c.box.length,151)
+ const settings=await page.evaluate(()=>JSON.parse(localStorage.getItem('pwt-options')))
+ if(legacyBuild)await page.reload()
+ else await page.goto(url+'#test')
+ await wait(()=>window.game?.page==='newVersion')
+ assert.match(await page.title(),/The Kanto Journey/)
+ assert.deepEqual(await kanto(),[null,null,null])
+ assert.match(await page.locator('#modal').innerText(),/fresh|new game|start again/i)
+ await tap('ackReset');await wait(()=>game.page==='title')
+ assert.equal(await page.locator('[data-act^="continueSlot:"]').count(),0)
+ assert.deepEqual(await slots(),oldSlots)
  await page.reload()
- await page.locator('.opening-menu').waitFor()
- assert.equal(await page.evaluate(()=>localStorage.getItem('pwt-story-v2-1')),prior)
- await ready()
- await page.locator('[data-act="orders"]').waitFor()
- assert.deepEqual(await snapshot(),before)
- assert.equal(await page.evaluate(()=>game.c.moveEdition),1)
- assert.ok(await page.evaluate(()=>game.c.box.every(m=>m.iv.length===6&&!m.role&&m.moves.length===(m.id===132?1:4))&&game.b.units.every(u=>u.defense>0&&u.spAttack>0&&u.spDefense>0)))
- if(version<10)assert.ok(await page.evaluate(()=>game.c.box.every(m=>m.moves.every(k=>m.legacy.includes(k)))))
- else{
-  const upgraded=await page.evaluate(()=>game.c.box)
-  assert.equal(upgraded.length,modern.length)
-  for(const [index,m] of upgraded.entries()){
-   const {legacy,...prior}=modern[index],{legacy:kept,...current}=m
-   assert.deepEqual(current,prior,'All six IVs, moves, equipment and training should survive unchanged')
-   const known=getLearn(m),before=version>=13?getLearn(prior):v12Moves(prior)
-   if(version>=13)assert.deepEqual(m,modern[index])
-   for(const k of [...before,...legacy||[],...prior.moves])assert.ok(known.includes(k),prior.id+' lost '+k)
-   assert.ok((kept||[]).every(k=>[...before,...legacy||[],...prior.moves].includes(k)))
-  }
+ await wait(()=>game.page==='title')
+ assert.equal(await page.locator('[data-act="ackReset"]').count(),0)
+ const opts=await page.evaluate(()=>game.settings)
+ for(const k of ['sound','music','quality','ui','reduced'])assert.equal(opts[k],settings[k],k)
+ if(legacyBuild)assert.equal(await page.evaluate(()=>game.key('move')),'O')
+ await tap('saveMenu')
+ for(const raw of oldSlots.slice(0,2)){
+  await page.evaluate(()=>document.querySelector('#toast').textContent='')
+  await page.locator('#restore').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+  await wait(()=>document.querySelector('#toast').textContent.includes('cannot be imported'))
+  assert.deepEqual(await kanto(),[null,null,null])
  }
- assert.equal(await page.evaluate(()=>game.key('move')),'O')
- const orderKey=await page.evaluate(()=>game.key('orders'))
- assert.ok(orderKey&&orderKey!=='O')
- await page.keyboard.press(orderKey)
- await wait(()=>game.page==='orders')
- await cmd('close')
- await page.keyboard.press('o')
- await wait(()=>game.b.units[0].i===47&&!game.b.units[0].moved)
- await cmd('skills');await cmd('aim:Thunderbolt');await cmd('compare')
- await wait(()=>!!game.positions?.selected)
- await page.keyboard.press('Escape')
- await page.reload();await ready()
- assert.equal((await snapshot()).i,47)
- if(version>=30){
-  const session={page,wait,cmd,ready,loadVersion:async useOld=>{
-   old=useOld
-   // Each independent scenario starts from the same genuine prior slot.
-   // Downgrading an upgraded save can put new moves in the old reward log,
-   // reject the slot and silently create a different campaign in slot 2.
-   if(useOld)await page.evaluate(raw=>{
-    localStorage.setItem('pwt-story-v2-1',raw)
-    localStorage.setItem('pwt-slot','1')
-   },prior)
-   await page.reload()
-   await ready()
-   assert.equal(await page.evaluate(()=>game.slot),1)
-  }}
-  if(version===30){
-   const {checkExpeditionUpgrade}=await import('./expedition-upgrade.mjs')
-   const {checkTowerUpgrade}=await import('./tower-upgrade.mjs')
-   const {checkTimingUpgrade}=await import('./timing-upgrade.mjs')
-   await checkTimingUpgrade(session)
-   await checkExpeditionUpgrade(session)
-   await checkTowerUpgrade(session)
-  }else if(version===31){
-   const {checkTransformUpgrade}=await import('./transform-upgrade.mjs')
-   await checkTransformUpgrade(session)
-  }
- }
+ await tap('mainTitle');await tap('firstGame');await tap('storySkip')
+ await page.locator('#trainerName').fill('New Journey')
+ await tap('meetStarters');await tap('partnerPick:7');await tap('beginJourney')
+ await wait(()=>game.page==='scene'&&game.ready)
+ await tap('enterBattle');await wait(()=>document.querySelector('.oak-coach'))
+ const [s,t,u]=await kanto()
+ assert.ok(validSave(s)&&!t&&!u)
+ assert.deepEqual(s.c.caught,[7]);assert.deepEqual(s.c.box.map(m=>m.id),[7])
+ assert.equal(s.c.place,'pallet')
+ for(const key of ['badges','tms','done','side','techniques','keyItems'])assert.deepEqual(s.c[key],[])
+ for(const k of ['tower','expeditions','wins','losses','heat'])assert.equal(s.c[k],0)
+ assert.ok(!s.c.ending&&!s.c.league&&!s.c.run&&!s.c.hunt)
+ assert.equal(s.b.tutorial,'duel')
+ await page.reload()
+ await tap('continueSlot:1');await wait(()=>document.querySelector('.oak-coach'))
+ assert.equal(await page.evaluate(()=>game.c.trainer.name),'New Journey')
+ assert.deepEqual(await slots(),oldSlots)
  assert.deepEqual(errors,[])
- console.log('Site v'+version+' save resumed, party, HP, moves, log and undo matched. Remapped O retained. New order key',orderKey,'works. Undo, comparison and reload passed.')
+ console.log('Same-origin Kanto reset, legacy imports, untouched old slots, settings, first partner, and new saves passed.')
 }finally{await browser.close();server.close()}
-}

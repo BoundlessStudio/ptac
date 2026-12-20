@@ -83,7 +83,7 @@ test('Ailment-only treatments are valid. Refused or stale medicine choices leave
  for(const id of [1,2,7,8,0,undefined])fail(b,id,'Potion')
  for(const change of [{practice:true},{lesson:0},{end:'loss'},{cur:7},{fieldLimit:0},{replacement:1},{bag:{Potion:0}}])
   fail({...b,...change},3,'Potion')
- for(const change of [{wild:true},{npc:true},{wisp:true},{side:1},{left:true},{hp:0},{reserve:false},{index:null}]){
+ for(const change of [{wild:true},{npc:true},{escort:true},{side:1},{left:true},{hp:0},{reserve:false},{index:null}]){
   const copy=structuredClone(b)
   Object.assign(unit(copy,3),change)
   fail(copy,3,'Full Restore')

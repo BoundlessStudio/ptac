@@ -1,3 +1,6 @@
+import {fieldParty} from './kanto-fixtures.mjs'
+import {battle} from '../src/combat.js'
+import {party} from '../src/campaign.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {encounter,newCampaign} from '../src/campaign.js'
@@ -14,9 +17,11 @@ import {stepReading} from '../src/step-guide.js'
 import {battlefield} from './field-fixture.mjs'
 
 function story(main){
- const c=newCampaign(483)
- c.done=Array.from({length:main},(_,i)=>i)
- return encounter(c,{main})
+ const c=fieldParty(483)
+ const [objective,enemy,traveler,ally]=[
+  ['defeat',[19,16,133]],['escort',[10,13,21,43],113],['guard',[23,27,56,52],undefined,58]
+ ][main]
+ return battle({team:party(c),objective,enemy,map:main,traveler,ally,weather:main===2?'Rain':'Clear',level:4+main,fieldLimit:2,wild:main===0,seed:483})
 }
 function step(b,i){
  const path=movement(b,active(b)).get(i)
@@ -53,7 +58,7 @@ test('The four move readings match what the player can aim. Switching the subjec
 
 test('Offensive type advice accounts for resistance, immunities and energy. Support moves do not display false type advantages',()=>{
  const {b,a,v,w}=battlefield({enemy:[1,27]})
- a.moves=['Thunderbolt','Thunder Wave','Quick Attack','Fortify']
+ a.moves=['Thunderbolt','Thunder Wave','Quick Attack','Harden']
  let read=readMoves(b,v.uid)
  assert.match(comparisonLine(read,0),/Resisted ×0.5/)
  assert.doesNotMatch(comparisonLine(read,3),/Neutral|Immune|Super effective|Resisted/)
@@ -66,6 +71,29 @@ test('Offensive type advice accounts for resistance, immunities and energy. Supp
  read=readMoves(b,v.uid)
  assert.ok(read.rows[0].blocked)
  assert.equal(read.best,undefined)
+})
+
+test('A marked catch gets a safe False Swipe tip even if a different move hits harder. Other opponents still show damage tips',()=>{
+ const {b,a,v,w}=battlefield({team:[4,16],enemy:[16,19],objective:'capture'})
+ a.moves=['False Swipe','Flame Charge','Flamethrower','Tackle']
+ w.i=at(b,2,3).i
+ v.i=at(b,3,2).i
+ const read=readMoves(b)
+ const swipe=read.rows[0]
+ assert.equal(read.v,v)
+ assert.equal(read.best,swipe)
+ assert.ok(read.rows.some(e=>e.hit?.delta<swipe.hit.delta&&!e.risk))
+ assert.match(comparisonLine(read,0),/For catching/)
+ assert.ok(!betterHit(b,swipe.m,swipe.impact,v.uid))
+ const secondary=readMoves(b,w.uid)
+ assert.equal(secondary.v,w)
+ assert.equal(recommendation(secondary.rows,secondary.best),'Most damage')
+ v.hp=1
+ assert.equal(readMoves(b).best,undefined)
+ a.moves=['Tackle']
+ assert.equal(readMoves(b).best,undefined)
+ v.i=at(b,6,2).i
+ assert.equal(readMoves(b).v,v)
 })
 
 test('A water chain flags the ally even when a different target is selected. Stronger but hazardous and capture-risk hits are excluded',()=>{
@@ -112,7 +140,7 @@ test('The high ground readout explains the extra tile of reach and matches the h
  v.i=at(b,8,2).i;w.i=at(b,9,4).i
  a.jump=3
  // Use a single-target move here. An arc can reach this foe even from level ground.
- a.moves=['Ember','Quick Attack','Tackle','Fortify']
+ a.moves=['Ember','Quick Attack','Tackle','Harden']
  const t=at(b,3,2)
  assert.equal(step(b,t.i).strike,undefined)
  t.h=3
@@ -128,11 +156,11 @@ test('The high ground readout explains the extra tile of reach and matches the h
 test('Movement previews account for flying, damage immunity, lost HP, held items and fatal terrain without mutating the battle',()=>{
  const {b,a}=battlefield()
  const t=at(b,3,2)
- t.kind='water';a.held='Rain charm';a.hp-=10;a.status.burn=1
+ t.kind='water';a.held='Utility Umbrella';a.hp-=10;a.status.burn=1
  const before=structuredClone(b)
  let info=step(b,t.i)
  assert.ok(info.notes.includes('Clears burn'))
- assert.equal(info.route.change,5)
+ assert.equal(info.route.change,0)
  assert.deepEqual(b,before)
  a.types=['Ground']
  assert.doesNotMatch(step(b,t.i).notes.join(' '),/Electric damage/)
@@ -153,7 +181,7 @@ test('Guard links use the real escort and beacon protectors. Leaving only warns 
  assert.equal(roleOf(guest).title,'Escort')
  assert.equal(roleOf(u),undefined)
  assert.equal(roleOf({...guest,side:1}),undefined)
- assert.equal(roleOf({...guest,escort:false,wisp:true}).title,'Wisp')
+ assert.equal(roleOf({...guest,escort:false}).title,'Guest')
  const approach=step(b,46)
  assert.match(approach.route.escort,/Shields Chansey −35%/)
  const future=protectiveLinks(b,u,b.tiles[46])
@@ -176,17 +204,17 @@ test('Guard links use the real escort and beacon protectors. Leaving only warns 
  assert.equal(protectiveLinks(defense,active(defense),defense.tiles[33]).some(l=>l.target==='beacon'),false)
 })
 
-test('Synchrony connects to an adjacent teammate only when sleep immunity is relevant',()=>{
+test('Friend Guard visibly connects to adjacent teammates and reduces move damage by 20%',()=>{
  const {b,a,g,v}=battlefield()
- g.passive='Synchrony';g.i=a.i+1
- const m=moves['Sleep Powder']
+ g.passive='Friend Guard';g.i=a.i+1
+ const m=moves.Swift
  const links=()=>protectiveLinks(b).filter(l=>l.target===a.uid)
- assert.equal(links()[0].bonus,'Sleep immunity')
- assert.match(forecast(b,v,m,a).reason,/Synchrony/)
- a.passive='Clarity'
+ assert.equal(links()[0].bonus,'−20%')
+ const protectedHP=forecast(b,v,m,a).power
+ g.i++
  assert.equal(links().length,0)
- a.passive='Static';g.i++
- assert.equal(links().length,0)
+ const openHP=forecast(b,v,m,a).power
+ assert.ok(openHP>protectedHP&&Math.abs(.8*openHP-protectedHP)<=1)
 })
 
 test('Every river hint accompanies an actual preview. Displayed HP changes, wet and type bonuses are resolved by the original five actions',()=>{
@@ -228,7 +256,7 @@ test('Area preview distinguishes damaging landing moves, hostile effects and hel
  assert.equal(supportArea(moves['Vine Wall']),true)
  assert.equal(supportArea(moves['Sleep Powder']),false)
  assert.equal(supportArea(moves['Sunny Day']),true)
- assert.equal(resultMark({added:['stun']},false,true).kind,'hit')
+ assert.equal(resultMark({added:['flinch']},false,true).kind,'hit')
  assert.equal(resultMark({added:['haste']},false,false).kind,'help')
  assert.equal(resultMark({delta:-20},true).icon,'Clock')
  assert.equal(resultMark({delta:13}).text,'+13')
@@ -257,10 +285,10 @@ test('After a rescue battle clears, the gold path and auto battle take a bridge 
 })
 
 
-test('The preview uses the actual movement allowance, including Runaway and snare',()=>{
+test('The preview uses the actual movement allowance, including Run Away and snare',()=>{
  const {b,a}=battlefield()
  const t=at(b,3,2)
- a.passive='Runaway'
+ a.passive='Run Away'
  a.hp=Math.floor(a.max/3)
  assert.equal(step(b,t.i).route.budget,a.steps+2)
  a.status.snare=1

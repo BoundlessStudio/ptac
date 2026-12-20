@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{HEADING}} · {{KICKER}}</title>
+<link rel="icon" href="{{asset.crest.svg}}">
+<style>
+@font-face{font-family:Story;src:url('{{asset.lora600.woff2}}')}
+@font-face{font-family:Game;src:url('{{asset.nunito-sans600.woff2}}')}
+body{margin:0;background:radial-gradient(ellipse at 40% -20%,#295573,transparent 70%),#0a1b2a fixed;color:#fff1d7;font:16px/1.55 Game,sans-serif}
+main{margin:7vh auto;width:min(90%,650px)}header{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+strong{color:#ffda8a;text-transform:uppercase;font-size:12px;letter-spacing:1.7px}h1{font:clamp(24px,5.6vw,45px) Story,serif;letter-spacing:-1px;margin:0}
+a{display:block;border:1px solid #d8b16e66;background:#143349;color:#ffda8a;text-decoration:none;border-radius:10px;margin:10px 0;padding:16px 24px;font:20px Story,serif}a:hover,a:focus-visible{border-color:#ffda8a;background:#21516f}small{display:block;color:#d2e6f0;font:15px/1.42 Game,sans-serif;margin-top:7px}
+</style>
+<body><main><header><img width="52" alt="" src="{{asset.crest.svg}}"><div><strong>{{KICKER}}</strong><h1>{{HEADING}}</h1></div></header>
+{{LINKS}}
+</main></body>
+</html>

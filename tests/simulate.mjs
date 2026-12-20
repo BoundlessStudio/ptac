@@ -1,3 +1,6 @@
+import {postgame} from './kanto-fixtures.mjs'
+import {exercise} from './kanto-states.mjs'
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import {validSave,restoreSave} from '../src/saves.js'
 import {plan,auto} from '../src/ai.js'
@@ -18,7 +21,7 @@ let decisions=0,double=0,substituted=0
 const report=last?'sim-last':manual?'sim-choice':'sim'
 fs.mkdirSync('.work',{recursive:true})
 function run(b,k,c,ctx){
- const state={version:2,c,b,ctx,home:false}
+ const state={...saveTag,c,b,ctx,home:false}
  let n=0
  try{
   while(!b.end&&n<1000){
@@ -69,20 +72,18 @@ function run(b,k,c,ctx){
 }
 fs.writeFileSync('.work/'+report+'.log','')
 for(let [prefix,list] of [['A',S.storyline],['B',S.requests]]){
- const c=C.newCampaign(seed)
- for(let q of list){
-  c.region=q.region
-  const team=[25,4,7,1,16,133];if(q.level>=9)team.splice(0,6,26,5,8,2,17,134)
-  if(q.level>=18)team.splice(0,6,26,6,9,3,18,134)
-  c.box=team.slice(0,q.n===0?4:6).map((id,i)=>createMon(id,q.level+1,i*13+9))
-  c.order=c.box.map((_,i)=>i)
-  let b=C.encounter(c,prefix==='A'?{main:q.n}:{side:q.n})
-  run(b,prefix+q.n,c,prefix==='A'?{main:q.n}:{side:q.n})
+ for(const q of list){
+  const {c,ctx}=exercise(q,{seed})
+  run(C.encounter(c,ctx),prefix+q.n,c,ctx)
  }
+}
+for(let n=0;n<5;n++){
+ const {c,ctx}=exercise({key:'league'+n,league:n},{seed})
+ run(C.encounter(c,ctx),'league'+n,c,ctx)
 }
 for(const kind of ['tower','tournament']){
  for(let n=0;n<(kind==='tower'?12:4);n++){
-  const c=C.newCampaign(seed),r=kind==='tower'?reachFloor(c,n):newRun(c,kind,true)
+  const c=postgame(seed),r=kind==='tower'?reachFloor(c,n):newRun(c,kind,true)
   r.n=n;run(runBattle(r),kind+n,c,{kind,run:r})
  }
 }
@@ -91,5 +92,5 @@ if(manual){
  assert.ok(decisions>10)
 }
 console.log('Total',out.length,'Wins',out.filter(s=>s.includes('|win|')).length,'Stalled',stalls, 'Turns',out.reduce((n,s)=>n+Number(s.split('|')[5]),0),errors)
-if(stalls.length||errors.length||out.length!==S.storyline.length+S.requests.length+16)process.exitCode=1
+if(stalls.length||errors.length||out.length!==S.storyline.length+S.requests.length+21)process.exitCode=1
 

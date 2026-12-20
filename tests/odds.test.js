@@ -1,3 +1,9 @@
+import {habitats,huntParty,postgame} from './kanto-fixtures.mjs'
+import {save as fileFor,visit,clear} from './kanto-path.mjs'
+import {localPool} from '../src/kanto/atlas.js'
+import {contextOf} from '../src/story.js'
+import {missionSeed} from '../src/campaign.js'
+import {mixSeed} from '../src/wild-odds.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {newCampaign,encounter,expedition,openField,roamer,travel,advance,settle,healAtCentre,register} from '../src/campaign.js'
@@ -50,21 +56,21 @@ test('Every eligible Pokémon gets one draw and only the Charm grants a second d
 })
 
 test('Rare trails boost the leader only. An explicitly featured event species gets its own rate',()=>{
- for(const [seed,extra] of [[594,{rare:true}],[11,{eventSpecies:39}]]){
-  const c=newCampaign(seed),q=expedition(c)
+ for(const [seed,extra] of [[594,{rare:true}],[11,{eventSpecies:48}]]){
+  const c=huntParty(seed),q=expedition(c)
   assert.equal(q.rare,false);assert.ok(!('shiny' in q))
   const a=encounterAt(c,q),b=encounterAt(c,{...q,...extra})
   assert.ok(!marked(a).luminous&&marked(b).luminous)
   assert.equal(a.seed,b.seed)
   assert.deepEqual(group(b),group(a).map((m,i)=>i?m:{...m,luminous:true}))
   if(extra.eventSpecies){
-   const file={version:2,c,b,ctx:{expedition:{...q,...extra}},home:false}
+   const file=fileFor(c,b,{expedition:{...q,...extra}})
    assert.ok(validSave(file))
    file.ctx.expedition.eventSpecies=133
    assert.equal(validSave(file),false)
   }
  }
- const c=newCampaign(87),q=expedition(c)
+ const c=huntParty(87),q=expedition(c)
  const base=encounterAt(c,q),charmed=encounterAt({...c,caught:ids,seen:ids},q)
  assert.ok(group(base).every(v=>!v.luminous))
  assert.ok(group(charmed).some(v=>v.uid!==charmed.mark&&v.luminous))
@@ -73,13 +79,13 @@ test('Rare trails boost the leader only. An explicitly featured event species ge
 })
 
 test('The five guardians roll their palette only on recruitment and retain their nature and IVs on reload',()=>{
- // These seeds exercise the rare branch without overriding a battle or reward palette.
- for(const [side,seed] of [[6,350],[13,341],[20,332],[34,378],[55,367]]){
-  const q=requests[side],c=newCampaign(seed),ctx={side}
-  c.region=q.region
-  const earlier=sanctuaries(q.enemy[0]).find(p=>p!==q)
-  if(storyline.includes(earlier)){c.done=storyline.map(p=>p.n);c.ending='Commons'}
-  else c.side.push(earlier.n)
+ const prepared=postgame()
+ for(const key of ['warden','notebook','casefile','pallet0','pallet1','pallet2','research','trace'])clear(prepared,key)
+ for(const id of [144,145,146,150,151]){
+  const [earlier,q]=sanctuaries(id),c=structuredClone(prepared),ctx=contextOf(q)
+  clear(c,earlier.key)
+  visit(c,q.place)
+  for(c.seed=0;c.seed<100000;c.seed++)if(rng(mixSeed(missionSeed(c,ctx,q)^0x27d4eb2f))()<1/4096)break
   const b=encounter(c,ctx),v=marked(b)
   assert.ok(v.boss&&!v.wild&&b.firstEdict===earlier.edict)
   assert.ok(b.units.every(m=>!m.luminous))
@@ -90,7 +96,7 @@ test('The five guardians roll their palette only on recruitment and retain their
   const reward=settle(c,b,ctx)
   assert.equal(reward.guardian,v.name)
   assert.equal(v.luminous,false)
-  const save=restoreSave(copy({version:2,c,b,ctx,home:false}))
+  const save=restoreSave(copy(fileFor(c,b,ctx)))
   assert.ok(save)
   const caught=save.c.box.at(-1)
   assert.ok(caught.luminous&&caught.met.guardian)
@@ -115,9 +121,8 @@ test('A wild nature can have every possible six-IV combination exactly once',()=
 })
 
 test('Time of day and missing entries affect species within a rarity band. Tracking still guarantees the target',()=>{
- const c=newCampaign(24680)
- for(const [region,list] of populations.entries()){
-  c.region=region
+ for(const p of habitats){
+  const c=huntParty(24680,p.id,true),list=localPool(p),region=p.region
   const locals=list.filter(id=>species[id].rarity===2)
   const wanderers=new Set()
   for(let t=0;t<locals.length;t++){
@@ -132,7 +137,7 @@ test('Time of day and missing entries affect species within a rarity band. Track
    const tiers=q=>q.enemy.map(id=>species[id].rarity===2)
    assert.deepEqual(tiers(first),tiers(complete))
    assert.equal(first.rare,complete.rare)
-   const id=locals.find(n=>!first.enemy.includes(n))
+   const id=locals.find(n=>!first.enemy.includes(n))||locals[0]
    const target=expedition({...c,trail:id,clues:{[id]:2}})
    assert.ok(target.enemy.includes(id))
    assert.equal(target.enemy.length,first.enemy.length)
@@ -142,36 +147,41 @@ test('Time of day and missing entries affect species within a rarity band. Track
 })
 
 test('Walking onto a rare trail and reopening the expedition show the same rare visitor',()=>{
- const c=newCampaign(1234)
- c.badges.push(0)
+ const c=huntParty(1234,'viridian')
  const result=new Set()
  for(let i=0;i<80;i++){
-  const ambush=travel(c,1-c.region),q=expedition(c)
+  const where=i%2?'viridian':'r1'
+  assert.ok(travel(c,where))
+  const q=expedition(c),ambush=q.rare
+  assert.equal(c.place,where)
   result.add(ambush)
-  assert.equal(q.rare,ambush)
   if(ambush)assert.equal(q.enemy[0],roamer(c))
   healAtCentre(c)
   assert.deepEqual(expedition(c),q)
  }
  assert.equal(result.size,2)
- c.box[0]=createMon(16)
- for(let i=0;i<80;i++)assert.equal(travel(c,1-c.region),false)
+ c.box.push(createMon(16))
+ assert.equal(travel(c,'r1','fly'),false,'A bird alone does not grant flight')
 })
 
 test('Campaign catch rolls are independent of the four level offsets and survive reloads and previews',()=>{
- const c=newCampaign(0)
+ const c=huntParty(0)
  const buckets=Array.from({length:4},()=>new Set())
  for(let i=0;i<128;i++){
-  const q=expedition(c,{level:10}),b=encounterAt(c,q),v=marked(b)
-  buckets[v.level-9].add(Math.floor(rng(b.seed)()*4))
+  const q=expedition(c,{level:8}),b=encounterAt(c,q),v=marked(b)
+  buckets[v.level-7].add(Math.floor(rng(b.seed)()*4))
   advance(c,2)
  }
  for(const bin of buckets)assert.equal(bin.size,4)
- const game=newCampaign(483)
+ const game=huntParty(483)
  const ctx={expedition:expedition(game)},b=encounter(game,ctx)
- const file={version:2,c:game,b,ctx,home:false},saved=copy(file)
+ const file=fileFor(game,b,ctx)
+ const target=marked(b)
+ target.i=b.units[0].i+1;target.hp=1
+ Object.assign(b.tiles[target.i],{prop:'',kind:'grass',h:b.tiles[b.units[0].i].h})
+ const saved=copy(file)
  const throwBall=({b})=>{
-  const u=unit(b,1),v=unit(b,7),m=itemMove('Ultra Ball')
+  const u=unit(b,1),v=marked(b),m=itemMove('Ultra Ball')
   const seed=b.seed,estimate=captureOdds(b,u,v,m)
   assert.equal(forecast(b,u,m,v).chance,estimate)
   assert.equal(catchGuide(b,u,v,m).chance,estimate)
@@ -183,17 +193,18 @@ test('Campaign catch rolls are independent of the four level offsets and survive
  assert.ok(file.b.captured.length)
 })
 
-test('Species with the same rarity can have different odds. Saved older battles retain their original odds and shiny partners',()=>{
- const c=newCampaign(401),ctx={expedition:expedition(c)},b=encounter(c,ctx)
+test('Species with the same rarity can have different odds. Kanto odds and shiny partners persist while older battles are rejected',()=>{
+ const c=huntParty(401),ctx={expedition:expedition(c)},b=encounter(c,ctx)
  const v=marked(b),u=b.units[0],m=itemMove('Poké Ball')
  assert.ok(v.luminous)
  c.box.push(createMon(10,9,15,true));register(c,10)
- const save={version:2,c,b,ctx,home:false}
+ const save=fileFor(c,b,ctx)
  const old=copy(save)
  delete old.b.catchEdition
  old.ctx.expedition.shiny=true
- const loaded=restoreSave(copy(old))
- assert.deepEqual(loaded,old)
+ assert.equal(restoreSave(copy(old)),null)
+ const loaded=restoreSave(copy(save))
+ assert.deepEqual(loaded,save)
  assert.ok(marked(loaded.b).luminous&&loaded.c.box.at(-1).luminous)
  const corrupt=copy(save);corrupt.b.catchEdition=2
  assert.ok(!validSave(corrupt))
@@ -203,7 +214,7 @@ test('Species with the same rarity can have different odds. Saved older battles 
  }
  const chance=(battle,id)=>captureOdds(battle,u,{...v,id,luminous:false},m)
  assert.equal(species[10].rarity,species[25].rarity)
- assert.deepEqual([10,25].map(id=>chance(loaded.b,id)),[19,19])
+ assert.deepEqual([10,25].map(id=>chance(loaded.b,id)),[22,16])
  assert.deepEqual([10,25].map(id=>chance(b,id)),[22,16])
  assert.equal(encounterAt(loaded.c).catchEdition,1)
 })
@@ -221,7 +232,8 @@ test('A numeric wild opponent uses the same shiny threshold. A configured palett
 })
 
 test('The 5% floor and 99% ceiling apply after all bonuses, including the one status bonus',()=>{
- const b=openField(newCampaign(483)),v=b.units.find(v=>v.id===133),u=b.units[0]
+ const b=battle({team:[25],enemy:[133],wild:true,map:0,seed:483,weather:'Clear'}),v=marked(b),u=b.units[0]
+ Object.assign(where(b,v),{kind:'grass',burn:0,cloud:0})
  const normal=itemMove('Poké Ball'),quick=itemMove('Quick Ball')
  assert.equal(captureOdds(b,u,v,normal),5)
  const g=catchGuide(b,u,v,quick)
@@ -229,9 +241,13 @@ test('The 5% floor and 99% ceiling apply after all bonuses, including the one st
  assert.equal(g.chance,36)
  assert.equal(g.species,22*species[133].catchRate/255)
  assert.equal(g.points,g.species+32)
- v.status.sleep=1;v.status.slow=2
+ v.stages={speed:-1}
  assert.equal(captureOdds(b,u,v,quick),52)
- v.hp=1;u.held='Wild whistle';b.weather='Rain'
+ v.stages.speed=-6
+ assert.equal(captureOdds(b,u,v,quick),52)
+ v.status.sleep=1
+ assert.equal(captureOdds(b,u,v,quick),52)
+ v.hp=1;u.held='Catching Charm';b.weather='Rain'
  assert.equal(captureOdds(b,u,v,quick),99)
 })
 

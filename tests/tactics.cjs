@@ -43,12 +43,23 @@ require('./launch.cjs')(async({cmd,page,assert,wait,cell,snap,ready})=>{
  for(const [id,hp] of hit)assert.equal(await page.evaluate(id=>game.b.units.find(v=>v.uid===id).hp,id),hp)
  await page.setViewportSize({width:1366,height:768})
  await cmd('lessonEnd')
- await page.evaluate(()=>{
-  const b=game.b
-  b.casts=[{uid:b.units[4].uid,name:'Starfall',at:b.time+45,i:b.units[0].i}]
-  game.select('move')
- })
- assert.match(await page.locator('.incoming').innerText(),/Starfall.*45/i)
+ // Cast with a compatible attacker. Pikachu acts one tick later, so the
+ // warning must show the remaining delay rather than the full duration.
+ const {field}=await import('./combat-fixture.mjs')
+ const {act}=await import('../src/combat.js')
+ const {moves}=await import('../src/rules.js')
+ const {getLearn}=await import('../src/roster.js')
+ const {b,u,v}=field({team:[25],enemy:[65],level:50})
+ assert.ok(getLearn(v).includes('Future Sight'))
+ Object.assign(v,{moves:['Future Sight'],i:51,at:0,turns:1})
+ Object.assign(u,{at:1,turns:0})
+ b.cur=v.uid
+ assert.ok(act(b,moves['Future Sight'],u.i))
+ assert.deepEqual([b.cur,b.time,b.casts[0].at],[u.uid,1,46])
+ await page.evaluate(b=>game.start(b,{kind:'sandbox'}),b)
+ await wait(()=>game.player()&&game.ready&&!game.page)
+ assert.match(await page.locator('.incoming').innerText(),/Future Sight · 45 ticks/i)
+ assert.deepEqual(await page.evaluate(()=>game.b.casts.map(c=>[c.name,c.at-game.b.time])),[['Future Sight',45]])
  await snap('incoming')
  console.log('Enemy reach, target portraits, hover purity, predicted Surf and Shock, incoming charge and six forecast layouts passed.')
-})
+},1500,920,null,false,'route')

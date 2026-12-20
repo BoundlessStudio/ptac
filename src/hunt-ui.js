@@ -1,3 +1,4 @@
+import {blockedCatch,freeSpaces,boxFull} from './capacity.js'
 import {artFace,btn,esc,ico} from './icons.js'
 import {canRun} from './campaign.js'
 import {unit} from './combat.js'
@@ -16,7 +17,7 @@ const named=v=>(v.luminous?'Shiny ':'')+esc(v.name)
 export function catchLoss(b){
  if(b.end!=='loss'||!b.captured.length)return ''
  return '<div class="rare-warning lost-catches"><div><b>Left behind · '+catches(b).map(named).join(', ')+
-  '</b><p>Defeat returns your supplies and releases this hunt’s catches. Choose Retry to face the same group. Win or use Run on your turn to bring a catch home.</p></div></div>'
+  '</b><p>A blackout releases this hunt’s catches and changes the trail. Win or use Run on your turn to bring a catch home.</p></div></div>'
 }
 
 // A shiny can still be lost after its throw succeeds. Preserve the live
@@ -30,7 +31,7 @@ export function warnBeforeAuto(app){
  if(app.acting){app.toast('Review the hunt before switching to Auto.');return true}
  const title=risk.length?'Keep hunting '+named(risk[0])+'?':'Protect your shiny catch?'
  const enabled=ctx?.expedition&&app.settings.autoCatch!=='Off'
- const danger=risk.length?(enabled?'Auto Catch will try for ':'Auto battle may knock out ')+risk.map(named).join(' and ')+'. '+
+ const danger=blockedCatch(b)?'PC Storage is full. You cannot catch any more Pokémon on this hunt.':risk.length?(enabled?'Auto Catch will try for ':'Auto battle may knock out ')+risk.map(named).join(' and ')+'. '+
   (ballCount(b.bag)?enabled?'Uses your balls. Auto pauses after three misses per Pokémon.':'Stay in control to weaken wild Pokémon and use Catch.':'You have no Poké Balls left.'):''
  const reminder=pending.length?'A defeat would cost you '+pending.map(named).join(' and ')+'. Win or use Run to bring your catches home.':''
  const run=pending.length&&app.player()&&canRun(b,ctx)
@@ -83,8 +84,16 @@ export function huntAdvice(c,q,limit){
  return [note,locked].filter(Boolean).map(s=>'<p class="hunt-tip">'+esc(s)+'</p>').join('')
 }
 export function emptyBag(c,q,home){
- if(!q.wild||ballCount(c.bag,q.supplies))return ''
- return '<div class="out-of-balls" role="status"><div><b>No Poké Balls left</b><small>You can battle, but you cannot catch a Pokémon without a ball.</small></div>'+
+ if(!q.wild||q.tutorial)return ''
+ let notice=''
+ if(freeSpaces(c)<q.enemy.length){
+  const left=freeSpaces(c)
+  const label=left?'Space for '+left+' more '+(left===1?'catch':'catches'):boxFull
+  notice='<div class="out-of-balls" role="status"><div><b>'+label+'</b><small>Party and PC share one limit.</small></div>'+
+   (home?btn('team:box',ico('Users',16)+'PC Storage','mini'):'')+'</div>'
+ }
+ if(ballCount(c.bag,q.supplies||q.netLoan||q.emergency))return notice
+ return notice+'<div class="out-of-balls" role="status"><div><b>No Poké Balls left</b><small>You can battle, but you cannot catch a Pokémon without a ball.</small></div>'+
   (home?btn('shop:Supplies',ico('ShoppingBag',16)+'Poké Mart','mini'):'')+'</div>'
 }
 export function trackingNote(app){

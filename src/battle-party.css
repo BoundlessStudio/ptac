@@ -5,8 +5,11 @@
 .party-strip>span{position:relative;display:grid;place-items:center}
 .party-strip .out .ball-art{filter:drop-shadow(0 0 3px #6bf4fb)}
 .party-strip .out:after,.party-strip .low:after,.party-strip .status:after{position:absolute;bottom:-2px;right:-2px;width:7px;height:7px;content:'';border-radius:50%;background:#81fbf1;border:1px solid #0e2640}
-.party-strip .low:after{background:#ff615b}
-.party-strip .status:after{background:#e4a3ff}
+.party-strip .low:after{background:#ff746b;border-radius:1px;rotate:45deg}
+.party-strip .status:after{background:#e4a3ff;border-radius:1px}
+.live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#81fbf1;vertical-align:1px;margin-right:5px}
+.live-dot.low{border-radius:1px;rotate:45deg;background:#ff746b}
+.live-dot.status{border-radius:1px;background:#e4a3ff}
 .party-strip .down{filter:grayscale(1);opacity:.5}
 .party-strip .down:after{content:'';position:absolute;width:100%;height:2px;background:#192237;transform:rotate(-45deg)}
 .party-strip .is-turn{border-radius:50%;box-shadow:0 0 0 1.4px var(--gold)}

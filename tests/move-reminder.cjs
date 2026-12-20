@@ -1,3 +1,5 @@
+const checkStats=require('./kanto-stat-check.cjs')
+const checkPortraitLayout=require('./portrait-layout.cjs')
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  fs.mkdirSync('.work/learn',{recursive:true})
@@ -9,13 +11,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   for(const [width,height] of [[1512,960],[1290,760],[960,620],[768,1024],[684,448],[568,320],[390,844],[320,568]]){
    await page.setViewportSize({width,height})
    await page.waitForTimeout(100)
-   const issues=await page.evaluate(()=>{
-    const bad=[]
-    for(const node of document.querySelectorAll('.dialog,.dialog-head,.dialog-body,.foot,.reminder-link,.remember-option,.remember-option>span,.remember-pending,.move-duel,.choose-slot,.pending-note')){
-     if(node.offsetWidth&&node.scrollWidth>node.clientWidth+1)bad.push([node.className,node.clientWidth,node.scrollWidth])
-    }
-    return bad
-   })
+   const issues=await page.evaluate(checkPortraitLayout,{selector:'.dialog,.dialog-head,.dialog-body,.foot,.reminder-link,.remember-option,.remember-option>span,.remember-pending,.move-duel,.choose-slot,.pending-note',tolerance:1})
    if(issues.length||[1512,568,390].includes(width))await snap('learn/'+label+'-'+width)
    assert.deepEqual(issues,[],label+' '+width)
   }
@@ -26,19 +22,33 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  assert.ok(evolve(eevee,species[133].evolutions[0],{bag:{'Water Stone':1}}))
  assert.equal(eevee.id,134)
  eevee.nickname='River & Moon'
- await page.evaluate(m=>{
-  const c=game.c
-  c.box.push(m)
-  c.order.push(4)
-  c.caught.push(133,134);c.seen.push(133,134)
-  for(const a of c.box)a.level=25
-  c.done=Array.from({length:19},(_,i)=>i);c.badges=[0,1,2,3];c.region=4
-  game.world()
- },eevee)
- await cmd('brief:main:19');await cmd('matchups')
+ const {atBlaine}=await import('./browser-state.mjs')
+ const {verify}=await import('./kanto-path.mjs')
+ const c=atBlaine()
+ c.box.push(eevee);c.order.push(4)
+ c.caught.push(133,134);c.seen.push(133,134)
+ for(const a of c.box)a.level=25
+ verify(c)
+ await page.evaluate(c=>{game.c=c;game.world();game.save()},c)
+ await cmd('mission:gym6');await cmd('matchups')
  const original=await state()
  await check('reminder-offer')
  await cmd('reminders');await is('reminders')
+ const lesson=page.locator('[data-act^="comparePlan:"]')
+ assert.equal(await lesson.count(),1)
+ assert.match(await lesson.innerText(),/Rain Dance/)
+ assert.match(await lesson.innerText(),/Water \+25%/)
+ assert.doesNotMatch(await lesson.innerText(),/0 power/)
+ const plan=await lesson.getAttribute('data-act')
+ await cmd(plan);await is('remindCompare')
+ assert.equal(await page.evaluate(()=>game.lineupPreview.tip.move.name),'Rain Dance')
+ await checkStats(page,Number(plan.split(':')[1]),true)
+ await cmd('stageMove');await is('matchups')
+ assert.deepEqual(await state(),original)
+ await cmd('reminders')
+ assert.equal(await lesson.count(),0)
+ await cmd('unstageMove:'+plan.split(':')[1])
+ assert.equal(await lesson.count(),1)
  const suggest=page.locator('[data-act="compareKnown:4"]')
  assert.match(await suggest.innerText(),/River & Moon/)
  await check('reminder-list')
@@ -47,6 +57,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  for(let i=0;i<4;i++){
   await cmd('compareSlot:'+i)
   assert.equal(await page.evaluate(()=>game.lineupPreview.slot),i)
+  await checkStats(page,4)
   assert.ok((await page.locator('.move-duel').innerText()).includes(original.box[4].moves[i]))
  }
  await check('reminder-compare')
@@ -70,15 +81,15 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  await cmd('matchups');await consent()
  await page.reload();await ready();await is('world')
  assert.deepEqual(await state(),original)
- await cmd('brief:main:19');await cmd('matchups');await consent()
+ await cmd('mission:gym6');await cmd('matchups');await consent()
  await cmd('orderPick:0');await cmd('orderPick:4')
  await cmd('orderSave');await is('brief')
  const expected=structuredClone(original)
- expected.order=[4,1,2,3,0];expected.box[4].moves[1]=move
+ expected.order=[4,1,2,0,3];expected.box[4].moves[1]=move
  assert.deepEqual(await state(),expected)
  await page.reload();await ready();await is('world')
  assert.deepEqual(await state(),expected)
- await cmd('brief:main:19');await cmd('deploy')
+ await cmd('mission:gym6');await cmd('deploy')
  await wait(()=>game.b.units.some(v=>v.id===134&&!v.side&&!v.reserve))
  assert.deepEqual(await page.evaluate(()=>game.b.units.find(v=>v.id===134&&!v.side).moves),expected.box[4].moves)
  console.log('Vaporeon remembered',move,'after evolution. Four slots, eight layouts, undo, cancel, refresh, saving, lead swap, deployment and reload passed.')

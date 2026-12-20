@@ -1,33 +1,23 @@
-import {btn,esc,ib,ico,artFace,pad} from '../icons.js'
-import {atlasFocus} from '../story.js'
+import {artPath} from '../art-path.js'
+import {textButton,esc,ib,ico,artFace,pad} from '../icons.js'
+import {coverArt} from './covers.js'
 import {piece,songs} from './catalog.js'
 
-// Only existing field art and the standard portrait sheet are used.
-const covers={
- route209:['valley',25],
- opening:['valley',133],story:['atlas',7],lesson:['coast',9],prep:['valley',133],
- wild:['valley',19],battle:['canyon',6],gym:['fen',65],boss:['cave',150],
- danger:['cinder',94],victory:['skyreach',149],defeat:['cave',104],
- vale:['valley',1],strand:['coast',131],range:['canyon',95],fen:['fen',49],
- isles:['cinder',59],winter:['winter',87],reach:['skyreach',18],crown:['crown',148],
- centre:['valley',113],finale:['crown',150],ending:['skyreach',151]
-}
 const album=(id,night=false)=>piece(id,night,true)
 const time=s=>Math.floor(s/60)+':'+pad(Math.floor(s%60))
 const meter=Array.from({length:14},()=>'<i></i>').join('')
-const cover=({id,region},night)=>{
- const [scene,no]=covers[id],loc=night&&atlasFocus[region]
- const art=night?'atlas-night':scene
+const cover=key=>{
+ const {art,no,x,y,night}=coverArt(key)
  const anchor=n=>Math.max(0,Math.min(100,(n-17)/.66))
- const pos=loc?'background-size:290%;background-position:'+anchor(loc[0])+'% '+anchor(loc[1])+'%':''
- return `<div class="score-art" aria-hidden="true" style="background-image:url(assets/${art}.webp);${pos}">
+ const pos=night?'background-size:290%;background-position:'+anchor(x)+'% '+anchor(y)+'%':''
+ return `<div class="score-art" data-time="${night?'night':'day'}" aria-hidden="true" style="background-image:url(${artPath(art+'.webp')});${pos}">
   <div class="peak-left">${meter}</div>
   <div class="record">${artFace(no,128)}</div>
   <div class="peak-right">${meter}</div>
  </div>`
 }
 function layout(){
- const rows=songs.map(({title,label,id},i)=>btn('listen:'+i,
+ const rows=songs.map(({title,label,id},i)=>textButton('listen:'+i,
   '<span class="seq">'+pad(i+1)+'</span><span class="track-words"><b>'+esc(title)+'</b><small>'+esc(label)+'</small></span><span class="track-duration">'+time(album(id).duration)+'</span>',
   'track-row',title+' · '+label)).join('')
  return `<div class="music-desk">
@@ -48,8 +38,8 @@ function layout(){
     ${ico('Volume2',17)}
     <input type="range" data-opt="listenVolume" min="0" max="1" step=".01" aria-label="Preview volume">
    </div>
-   ${btn('listen:night','','room-night','Night arrangement','hidden')}
-   ${btn('listen:lift',ico('SkipForward',15)+'Final phase','room-night','Play the key change and final phase','hidden')}
+   ${textButton('listen:night','','room-night','Night arrangement','hidden')}
+   ${textButton('listen:lift',ico('SkipForward',15)+'Final phase','room-night','Play the key change and final phase','hidden')}
   </div>
   <nav class="repertoire" aria-label="Tracks">${rows}</nav>
  </div>`
@@ -90,7 +80,7 @@ function paint(g,focusRow=false){
  const el=q=>root.querySelector(q)
  const picture=el('.album-art')
  if(picture.dataset.cover!==song.key){
-  picture.innerHTML=cover(entry,room.night);picture.dataset.cover=song.key
+  picture.innerHTML=cover(song.key);picture.dataset.cover=song.key
   room.bars=picture.querySelectorAll('i')
  }
  picture.classList.toggle('is-playing',room.playing&&!g.settings.reduced)
@@ -108,7 +98,7 @@ function paint(g,focusRow=false){
  night.hidden=!entry.alternate
  if(entry.alternate){
   const label='Switch to '+album(room.id,!room.night).title
-  night.title=label;night.setAttribute('aria-label',label)
+  night.title=label;night.setAttribute('aria-description',label)
  }
  el('[data-act="listen:lift"]').hidden=entry.id!=='finale'
  night.setAttribute('aria-pressed',String(room.night))
@@ -122,7 +112,7 @@ function paint(g,focusRow=false){
   row.querySelector('.track-duration').textContent=time(take.duration)
   row.querySelector('.track-words b').textContent=take.title
   row.title=take.title+' · '+songs[i].label
-  row.setAttribute('aria-label',row.title)
+  row.setAttribute('aria-description',row.title)
   if(selected&&focusRow)row.scrollIntoView({block:'nearest'})
  }
  progress(g)
@@ -143,7 +133,7 @@ export function musicRoom(g,action,selected){
  const sound=g.audio
  if(!action){
   if(!window.AudioContext){g.toast('To play music, open the game in a Web Audio browser.');return}
-  g.dialog('musicRoom','Music room',layout(),{width:808,cls:'listening',label:'Legends of the Wild'})
+  g.dialog('musicRoom','Music room',layout(),{width:808,cls:'listening',label:'The Kanto Journey'})
   sound.enterRoom(()=>musicRoom(g,'next'),selected,()=>paint(g))
   paint(g,!!selected)
   // Rotating the device can shrink the list below the selected row.

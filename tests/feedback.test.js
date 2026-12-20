@@ -1,3 +1,6 @@
+import {fieldParty,huntParty,postgame} from './kanto-fixtures.mjs'
+import {save,helper} from './kanto-path.mjs'
+import {expedition} from '../src/campaign.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {moves,types,typeItems,items} from '../src/rules.js'
@@ -19,14 +22,14 @@ function trial(replacement=7){
  return {b,a,g,v,w,t}
 }
 test('Training never changes the four equipped moves or Ditto’s single Transform',()=>{
- assert.equal(Object.keys(moves).length,257)
+ assert.equal(Object.keys(moves).length,192)
  for(const id of ids){
   const m=createMon(id,55)
   assert.deepEqual(getLearn(m),species[id].learn)
   for(const skills of [[0,2,4,6],[1,3,5,7],[1,2,5,6]]){
    const trained={...m,skills}
    assert.deepEqual(getLearn(trained),getLearn(m))
-   assert.equal(trained.moves.length,id===132?1:4)
+   assert.equal(trained.moves.length,Math.min(4,getLearn(m).length))
   }
  }
 })
@@ -48,7 +51,7 @@ test('A switch forecasts type, immunity and HP on the actual tile, including bef
  for(const [id,expected] of [[7,2],[1,.5],[27,0]]){
   const {b,a,v,t}=trial(id)
   const time=projectSwitch(b,v.uid).units[2].at
-  b.casts=[{uid:t.uid,i:a.i,name:'Storm Bolt',at:time}]
+  b.casts=[{uid:t.uid,i:a.i,name:'Thunderbolt',at:time}]
   const snap=structuredClone(b),preview=switchOutlook(b,v.uid)
   assert.equal(preview.delay,time)
   assert.equal(preview.impacts.length,1)
@@ -59,7 +62,7 @@ test('A switch forecasts type, immunity and HP on the actual tile, including bef
   assert.ok(switchPokemon(b,v.uid))
   assert.equal(v.i,snap.units[0].i)
   assert.equal(v.hp,snap.units[2].hp-hit.damage)
-  if(!expected)assert.ok(!hit.damage&&!v.status.stun)
+  if(!expected)assert.ok(!hit.damage&&!v.status.paralysis)
   assert.equal(b.casts.length,0)
  }
 })
@@ -83,7 +86,7 @@ test('Move categories apply consistently to current moves. Levitate and status i
  t.passive='Levitate'
  const air=forecast(b,a,moves.Earthquake,t)
  assert.equal(air.power,0);assert.equal(air.reason,'Levitate')
- t.passive='Static'
+ t.passive='Limber'
  const wave=forecast(b,a,moves['Thunder Wave'],t)
  assert.equal(wave.power,0);assert.equal(wave.mult,0)
 })
@@ -128,30 +131,32 @@ test('Medicine works between battles, with exact HP and no wasted items',()=>{
  assert.equal(health(p),max)
 })
 test('Giving gear returns the previous item. Choosing an evolution never spends it until confirmed',()=>{
- const c=newCampaign(),m=c.box[0],stone='Thunder Stone'
+ const c=fieldParty(),m=c.box[1],stone='Thunder Stone'
  c.bag[stone]=1
- assert.equal(itemPlan(c,1,stone,'use').reason,'No effect')
- assert.equal(applyItemPlan(c,1,stone,'use'),false)
- assert.ok(applyItemPlan(c,0,'Amber bell','give'))
+ assert.equal(itemPlan(c,2,stone,'use').reason,'No effect')
+ assert.equal(applyItemPlan(c,2,stone,'use'),false)
+ assert.ok(applyItemPlan(c,1,'Leftovers','give'))
  const snap=structuredClone(c)
- assert.equal(itemPlan(c,0,stone,'use').path,0)
- assert.equal(applyItemPlan(c,0,stone,'use'),false)
+ assert.equal(itemPlan(c,1,stone,'use').path,0)
+ assert.equal(applyItemPlan(c,1,stone,'use'),false)
  assert.deepEqual(c,snap)
- assert.ok(applyItemPlan(c,0,stone,'give'))
+ assert.ok(applyItemPlan(c,1,stone,'give'))
  assert.equal(c.bag[stone],0)
- assert.equal(c.bag['Amber bell'],1)
+ assert.equal(c.bag['Leftovers'],1)
  assert.equal(m.held,stone)
- assert.equal(applyItemPlan(c,0,stone,'give'),false)
+ assert.equal(applyItemPlan(c,1,stone,'give'),false)
  assert.ok(evolve(m,species[m.id].evolutions[0],c))
  assert.equal(m.id,26)
  assert.equal(m.held,'')
  assert.equal(c.bag[stone],0)
 })
 test('A ball, place, first catch and individual EXP survive the result screen and are earned once',()=>{
- const c=newCampaign(),ctx={main:0},b=encounter(c,ctx),v=b.units.at(-1)
- const d={version:2,c,b,ctx,home:false}
+ const c=huntParty(),ctx={expedition:expedition(c)},b=encounter(c,ctx),v=b.units.at(-1)
+ c.box[1].xp=costForLevel(5)-10
+ const d=save(c,b,ctx)
  const before=structuredClone(c)
- v.i=49;v.hp=1;b.seed=100
+ v.i=48;v.hp=1;b.seed=0
+ Object.assign(b.tiles[48],{h:b.tiles[47].h,kind:'grass',prop:''})
  assert.ok(act(b,itemMove('Ultra Ball'),v.i))
  assert.equal(v.caughtIn,'Ultra Ball')
  assert.deepEqual(b.captured,[v.uid])
@@ -162,10 +167,10 @@ test('A ball, place, first catch and individual EXP survive the result screen an
  assert.equal(c.bag['Ultra Ball'],0)
  assert.equal(c.coins,before.coins+r.coins)
  assert.equal(r.growth.length,4)
- assert.deepEqual(r.growth[0],{index:0,from:5,xp:60,choices:0,moves:['Storm Bolt']})
- assert.deepEqual(c.box[0].moves,before.box[0].moves)
+ assert.deepEqual(r.growth[0],{index:1,from:5,xp:33,choices:0,moves:['Trailblaze']})
+ assert.deepEqual(c.box[1].moves,before.box[1].moves)
  assert.deepEqual(r.arrivals,[{index:4,first:true}])
- assert.deepEqual(c.box[4].met,{day:1,map:0,level:v.level,ball:'Ultra Ball'})
+ assert.deepEqual(c.box[4].met,{day:1,place:'forest',map:3,level:v.level,ball:'Ultra Ball'})
  const restored=restoreSave(JSON.parse(JSON.stringify(d)))
  assert.ok(restored)
  assert.deepEqual(settle(restored.c,restored.b,restored.ctx),r)
@@ -177,17 +182,18 @@ test('A ball, place, first catch and individual EXP survive the result screen an
   const x=structuredClone(d);edit(x);assert.equal(validSave(x),false)
  }
  delete c.box[4].met;delete v.caughtIn;delete r.arrivals;delete r.growth
- assert.ok(restoreSave(d),'Old victory saves have no individual report or capture history')
+ assert.equal(restoreSave({...d,version:2}),null,'Earlier releases have no Kanto progress')
 })
 test('Full party sends a duplicate to storage, preserving the lead order and capping EXP at 55',()=>{
- const c=newCampaign(),ctx={main:0}
- c.box.push(createMon(133),createMon(18))
- c.caught.push(133,18)
+ const c=postgame(483)
+ helper(c,16);helper(c,18)
+ const ctx={expedition:expedition(c)}
+ ctx.expedition.enemy=[16,19]
  c.order=[1,3,2,0,5,4]
  c.box[1].level=55
  c.box[3].level=54;c.box[3].xp=costForLevel(54)-4
  const b=encounter(c,ctx)
- const v=b.units.find(v=>v.side&&v.id===133)
+ const v=b.units.find(v=>v.side&&v.id===16)
  b.captured=[v.uid];b.end='win'
  const r=settle(c,b,ctx)
  assert.equal(c.box.length,7)
@@ -197,7 +203,7 @@ test('Full party sends a duplicate to storage, preserving the lead order and cap
  assert.equal(r.growth[1].xp,4)
  assert.equal(c.box[3].level,55)
  assert.deepEqual(r.arrivals,[{index:6,first:false}])
- assert.ok(validSave({version:2,home:false,c,b,ctx}))
+ assert.ok(validSave(save(c,b,ctx)))
 })
 test('Dig uses physical stats, surfaces on an empty tile and leaves its user out of friendly fire',()=>{
  const {b,a,t}=trial()
@@ -216,7 +222,7 @@ test('Dig uses physical stats, surfaces on an empty tile and leaves its user out
  assert.equal(t.hp,Math.max(0,enemy-power))
 })
 test('Capture forecasts distinguish practice from a party catch or overflow to storage',()=>{
- const c=newCampaign(),ctx={main:0},b=encounter(c,ctx),v=b.units.at(-1)
+ const c=huntParty(),ctx={expedition:expedition(c)},b=encounter(c,ctx),v=b.units.at(-1)
  assert.match(captureMessage(c,b,{kind:'sandbox'},v.id),/Practice catch/)
  assert.match(captureMessage(c,b,{kind:'skirmish'},v.id),/Stays in this battle/)
  assert.match(captureMessage(c,b,ctx,v.id),/New Pokédex entry · Will join your party on victory/)
@@ -249,6 +255,6 @@ test('Every possible rest preview leaves the save intact and matches the exact d
   assert.equal(p.wakeDay,c.day)
   assert.equal(p.wakeHour,c.hour)
   assert.equal(c.box[0].condition,undefined)
-  assert.equal(c.bag['Poké Ball'],3)
+  assert.equal(c.bag['Poké Ball'],0)
  }
 })

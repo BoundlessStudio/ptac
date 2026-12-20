@@ -177,7 +177,7 @@ body.reduced *,body.reduced *:before,body.reduced *:after{animation-duration:.01
  .dialog-head,.dialog .foot{padding:11px 12px}.dialog-body{padding:14px 12px}
  .dialog .foot{gap:7px}.dialog .foot button{font-size:13px;padding:8px 11px}
  .dialog .overline{font-size:10px}.tabs{gap:3px}.tabs button{font-size:12px;padding:4px 7px;min-height:32px}
- .nav-grid{grid-template-columns:1fr;gap:7px}.nav-btn,.mode-list .nav-btn,.mode-list .nav-btn:first-child{min-height:0;padding:11px 13px}
+ .nav-grid{grid-template-columns:1fr;gap:7px}.nav-btn{min-height:0;padding:11px 13px}
  .settings-grid{gap:14px}.region-title{gap:13px}.region-title .person{width:69px}.region-title h3{font-size:16px}
  .dialog-body p{font-size:14px;line-height:1.4}
  .speech{align-items:start}.speech .person{width:76px}.speech h2{font-size:19px}.speech p{font-size:15px;line-height:1.5}

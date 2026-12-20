@@ -2,7 +2,7 @@
 // Only victory or a confirmed return can spend a campaign partner's item.
 export const berries={
  'Sitrus Berry':['If damage leaves half HP or less, restore ¼ of max HP. Single use.',36],
- 'Lum Berry':['Prevent the next status condition, including sleep or poison. Single use.',30],
+ 'Lum Berry':['Stop the next ailment, such as sleep or poison. Doesn’t block stat drops. Single use.',30],
  'Leppa Berry':['Recover 3 EP when a move spends the last EP. Single use.',28]
 }
 export const isBerry=k=>typeof k==='string'&&Object.hasOwn(berries,k)

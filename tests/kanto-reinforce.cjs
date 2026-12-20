@@ -1,0 +1,76 @@
+// Resume Volt’s actual four-member loss streak. Go through the same
+// deployment, Auto defeat, scout link and PC controls as the shipped game.
+const assert=require('node:assert/strict')
+const replay=require('./launch.cjs')
+const state=require('./kanto-quiet-floor-current.json')
+async function retry(stock){
+ const {restoreSave}=await import('../src/saves.js')
+ const {save,visit,verify,helper}=await import('./kanto-path.mjs')
+ const {c}=restoreSave(structuredClone(state))
+ visit(c,'tower')
+ if(stock){
+  const order=c.order.slice()
+  helper(c,67,35)
+  c.box.at(-1).moves=['Submission','Bulk Up']
+  c.order=order
+ }
+ verify(c)
+ return save(c)
+}
+const check=stock=>replay(async({page,cmd,ready,wait,snap})=>{
+ const at=p=>wait(p=>game.page===p,p,30000)
+ const btn=k=>page.locator('[data-act="'+k+'"]:visible').last()
+ await at('world')
+ await page.evaluate(()=>{game.settings.reduced=true;game.settings.speed=2.5})
+ await cmd('mission:farewell')
+ await at('brief')
+ await cmd('deploy')
+ await cmd('enterBattle')
+ await wait(()=>game.player()&&!game.acting&&!game.page)
+ await cmd('auto')
+ if(await btn('approveAuto').count())await cmd('approveAuto')
+ await wait(()=>game.page==='result',null,90000)
+ const summary=page.locator('.retry-party')
+ const text=await summary.innerText()
+ assert.match(text,/Add a partner · 4 vs 5/)
+ assert.match(text,stock?/Machoke from your PC.*Submission.*Rhydon/:/Track Machoke on Route 9.*Submission.*Rhydon/)
+ const before=await page.evaluate(()=>game.c)
+ assert.equal(before.order.length,4)
+ for(const [width,height] of [[390,844],[320,568],[1366,768],[844,390]]){
+  await page.setViewportSize({width,height})
+  await btn('findCounter').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(180)
+  const hidden=await page.locator('.retry-party,.retry-oak,.retry-actions,.dialog-body,.foot').evaluateAll(es=>es.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className))
+  assert.deepEqual(hidden,[])
+  const b=await btn('findCounter').boundingBox()
+  assert.ok(b.y>=0&&b.y+b.height<=height+1)
+  if(!stock)await snap('kanto/quiet-floor-'+width)
+ }
+ await btn('findCounter').tap()
+ if(stock){
+  await wait(()=>!!document.querySelector('[data-act="deployMember"]'))
+  await cmd('deployMember')
+  const after=await page.evaluate(()=>game.c)
+  assert.deepEqual(after.order,[...before.order,4])
+  assert.equal(after.box[4].id,67)
+  assert.equal(after.coins,before.coins)
+ }else{
+  await at('dexEntry')
+  assert.match(await page.locator('.dialog').innerText(),/Machoke/)
+  await cmd('pinTrail:67')
+  await cmd('result');await at('result')
+  assert.equal(await summary.innerText(),text)
+  await page.reload()
+  await ready()
+  await at('result')
+  const after=await page.evaluate(()=>game.c)
+  assert.equal(after.trail,67)
+  for(const key of ['order','box','seed','coins','badges','bag','day','losses'])assert.deepEqual(after[key],before[key])
+  assert.equal(await summary.innerText(),text)
+  await btn('regroup').focus()
+  await page.keyboard.press('Enter')
+  await at('matchups')
+ }
+ console.log('Quiet floor defeat, four layouts, '+(stock?'PC addition without replacing a starter':'Route 9 tracking, reload and regroup')+' passed')
+},844,390,null,true,()=>retry(stock))
+check(false).then(()=>check(true))

@@ -12,7 +12,7 @@ import {invariant} from './battle-invariants.mjs'
 test('Trainers value each weather move for the side with a real damage advantage',()=>{
  for(const [name,attack] of [
   ['Rain Dance','Water Gun'],['Sunny Day','Ember'],['Hail','Ice Beam'],
-  ['Storm Call','Thunder Shock'],['Dune wind','Rock Tomb'],['Dune wind','Bulldoze']
+  ['Storm Call','Thunder Shock'],['Sandstorm','Rock Tomb'],['Sandstorm','Bulldoze']
  ]){
   const {b,u,v}=plainFight(),m=moves[name],hit=moves[attack]
   u.moves=[name,attack,'Growl','Agility']
@@ -30,7 +30,7 @@ test('Trainers value each weather move for the side with a real damage advantage
 })
 
 test('A weather choice accounts for passives, weakened allies, fire on the tile and a queued Solar Beam',()=>{
- for(const [name,passive,weak] of [['Sunny Day','Chlorophyll','Water'],['Rain Dance','Swift swim','Fire'],['Hail','Frost coat']]){
+ for(const [name,passive,weak] of [['Sunny Day','Chlorophyll','Water'],['Rain Dance','Swift Swim','Fire'],['Sandstorm','Sand Veil']]){
   const {b,u,v}=plainFight(),m=moves[name]
   u.moves=[name,'Tackle','Swift','Agility']
   v.moves=['Tackle','Swift','Agility','Harden']
@@ -38,7 +38,7 @@ test('A weather choice accounts for passives, weakened allies, fire on the tile 
   const ordinary=rate()
   u.passive=passive
   assert.ok(rate()>ordinary,name)
-  u.passive='Runaway'
+  u.passive='Run Away'
   if(weak){
    u.types=[weak];assert.ok(rate()<ordinary,name)
    u.types=['Normal']
@@ -73,13 +73,13 @@ test('Trainer setup scores use recovery for Speed and evaluate Attack and Defens
   }
   assert.equal(value(v,'burn'),0)
   v.held='Lum Berry'
-  assert.equal(statChoices(b,u,smart)(v,'slow'),0)
-  v.held='';v.status.slow=2
+  assert.ok(statChoices(b,u,smart)(v,'slow')>0)
+  v.held='';v.stages={speed:-6}
   assert.equal(statChoices(b,u,smart)(v,'slow'),0)
   const normal=speedDelay(b,u),steps=movementBudget(u)
   b.weather='Sun';u.passive='Chlorophyll'
   assert.ok(speedDelay(b,u)<normal)
-  assert.equal(statChoices(b,u,smart)(u,'haste'),0,'weather already gives full Speed')
+  assert.ok(statChoices(b,u,smart)(u,'haste')>0,'Speed stages stack with weather')
   assert.equal(movementBudget(u),steps)
   b.casts=[{uid:v.uid,name:'Solar Beam',i:u.i,at:40,first:true,full:true}]
   const urgent=statChoices(b,u,smart)
@@ -100,7 +100,7 @@ test('All 151 wild leads make legal decisions with and without a pack, including
   styles.add(intent.style)
   assert.equal(intent.style,species[id].style,key)
   assert.ok(rivals.includes(intent.focus),key)
-  assert.equal(intent.ward,group?w:undefined,key)
+  assert.equal(intent.ward,group&&intent.style==='parent'?w:undefined,key)
   assert.equal(intent.retreat,group&&intent.style==='timid',key)
   for(const t of [where(b,v),b.tiles[1]]){
    assert.ok(Number.isFinite(wildPosition(b,v,t,intent)),key)

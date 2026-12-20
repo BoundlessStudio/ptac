@@ -1,8 +1,12 @@
 import {at} from '../src/boards.js'
-import {newCampaign,encounter} from '../src/campaign.js'
-export function rescueSetup({clear=false}={}){
- const c=newCampaign(),ctx={main:4}
- c.done=[0,1,2,3];c.region=1;c.flags[2]='Crown';c.badges=[0]
+import {encounter} from '../src/campaign.js'
+import {catalogByKey,contextOf} from '../src/story.js'
+import {fieldParty} from './kanto-fixtures.mjs'
+import {visit,save} from './kanto-path.mjs'
+export function rescueSetup({clear=false,guest=false}={}){
+ const c=fieldParty(483),ctx=contextOf(catalogByKey.fossils)
+ if(guest)c.bond.Rescue=15
+ visit(c,'moon')
  const b=encounter(c,ctx)
  for(const t of b.tiles)Object.assign(t,{kind:'grass',prop:'',h:1})
  const [first,second]=b.units
@@ -23,6 +27,6 @@ export function rescueSetup({clear=false}={}){
    if(clear){v.hp=0;delete v.reserve;delete v.restAt}
   }
  }
- return {c,ctx,b,version:2,home:false}
+ return save(c,b,ctx)
 }
 

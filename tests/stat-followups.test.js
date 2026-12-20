@@ -1,3 +1,4 @@
+import {saveTag} from '../src/saves.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {partnerSetup} from './partner-fixture.mjs'
@@ -6,7 +7,7 @@ import {moves} from '../src/rules.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {followThrough} from '../src/teamwork.js'
 import {statExample} from '../src/stat-preview.js'
-import {statSummary} from '../src/battle-stats.js'
+import {statSummary,stageApplies,changes} from '../src/battle-stats.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {plan} from '../src/ai.js'
 import {at} from '../src/boards.js'
@@ -21,12 +22,13 @@ function fixture([first,reply]){
  const team=partnerSetup('Helping Hand')
  const {b,u,v,w,x,y,z}=team
  y.i=at(b,3,3).i
- y.types=['Normal'];y.passive='Runaway';y.hp=y.max=250
+ y.types=['Normal'];y.passive='Run Away';y.hp=y.max=250
  x.i=at(b,9,6).i
  z.i=at(b,9,2).i
  w.moves=['Harden','Agility','Swords Dance','Nasty Plot']
  u.moves=[first,'Water Gun','Agility','Swords Dance']
  v.moves=[reply,'Agility','Harden','Calm Mind']
+ while(!stageApplies(b,u,y,moves[first]))b.seed++
  return {...team,m:moves[first],t:where(b,y)}
 }
 test('Defense openings recommend only a legal and stronger follow-up of the right category, including across a reload',()=>{
@@ -46,7 +48,7 @@ test('Defense openings recommend only a legal and stronger follow-up of the righ
   assert.deepEqual(v.assist.targets,[y.uid])
   assert.deepEqual(offer.targets,[y.uid])
   assert.ok(offer.damage>base,first)
-  const saved=JSON.parse(JSON.stringify({version:2,home:false,b,c,ctx}))
+  const saved=JSON.parse(JSON.stringify({...saveTag,home:false,b,c,ctx}))
   assert.ok(validSave(saved),first)
   const loaded=restoreSave(structuredClone(saved))
   assert.deepEqual(followThrough(loaded.b,active(loaded.b)),offer)
@@ -101,12 +103,12 @@ test('An alternate example must be affordable, immediate, effective and clear of
  }
 })
 
-test('Refreshing, cancelling or ending a stat change only promises damage when the numbers change',()=>{
- for(const mode of ['refresh','cancel','sleep','stun','lethal','none','already lethal']){
+test('Capping, cancelling or ending a stat change only promises damage when the numbers change',()=>{
+ for(const mode of ['cap','cancel','sleep','flinch','lethal','none','already lethal']){
   const {b,u,v,y,m,t}=fixture(['Tail Whip','Tackle'])
-  if(mode==='refresh')y.status.defenseDown=1
-  if(mode==='cancel')y.status.defenseUp=2
-  if(mode==='sleep'||mode==='stun')v.status[mode]=1
+  if(mode==='cap')y.stages={defense:-6}
+  if(mode==='cancel')y.stages={defense:1}
+  if(mode==='sleep'||mode==='flinch')v.status[mode]=1
   if(mode==='already lethal'||mode==='lethal')y.hp=1
   const choice=mode==='lethal'?moves['Rock Smash']:mode==='none'?moves['Water Gun']:m
   u.moves[0]=choice.name
@@ -117,11 +119,10 @@ test('Refreshing, cancelling or ending a stat change only promises damage when t
    assert.match(statSummary(row.stats[0]),/reset/)
    assert.ok(example.now>example.old)
    assert.ok(act(b,choice,t.i))
-   assert.equal(y.status.defenseUp,undefined)
-   assert.equal(y.status.defenseDown,undefined)
+   assert.equal(y.stages,undefined)
    assert.equal(forecast(b,v,moves.Tackle,y).power,example.now)
   }else{
-   if(mode==='refresh')assert.match(statSummary(row.stats[0]),/refreshed/)
+   if(mode==='cap')assert.match(statSummary(row.stats[0]),/limit/)
    if(mode==='lethal')assert.equal(row.ko,true)
    assert.equal(example,undefined,mode)
   }
@@ -163,7 +164,7 @@ test('A second move that would also hit the beacon is excluded from a single-tar
 })
 
 test('Partner damage includes falls and hot landings and a Berry may erase the opening',()=>{
- for(const mode of ['fall','hot landing','Berry','protected target','unsafe dash','reactive damage']){
+ for(const mode of ['fall','hot landing','Berry','protected target','unsafe dash','contact poison']){
   const reply=mode==='unsafe dash'?'Trailblaze':'Tackle'
   const {b,u,v,y,m,t}=fixture(['Tail Whip',reply])
   const landing=at(b,3,4)
@@ -172,7 +173,7 @@ test('Partner damage includes falls and hot landings and a Berry may erase the o
   if(mode==='protected target'){y.hp=48;y.wild=true;y.luminous=true}
   if(mode==='unsafe dash')at(b,4,3).kind='lava'
   if(mode==='Berry'){y.held='Sitrus Berry';y.hp=142}
-  if(mode==='reactive damage')y.passive='Spines'
+  if(mode==='contact poison')y.passive='Poison Point'
   const previous=structuredClone(b)
   const view=preview(b,u,m,t)
   const row=view.rows.find(r=>r.uid===y.uid)
@@ -207,7 +208,7 @@ test('Each opening is withdrawn when the partner, target, available energy or sa
   const initial=followThrough(b,v)
   assert.ok(initial)
   for(const edit of [
-   (a,z)=>{delete z.status[drop]},(a,z)=>z.hp=0,(a,z)=>z.reserve=true,
+   (a,z)=>{delete z.stages},(a,z)=>z.hp=0,(a,z)=>z.reserve=true,
    a=>a.moves=[other],a=>a.energy=0,a=>a.status.sleep=1,a=>a.reserve=true,
    (a,z)=>z.i=at(b,10,7).i,(a,z)=>z.types=['Ghost'],(a,z)=>z.hp=1
   ]){
@@ -216,9 +217,9 @@ test('Each opening is withdrawn when the partner, target, available energy or sa
    assert.equal(followThrough(field,a),undefined,first+' · '+edit)
   }
   const fresh=fixture(pair)
-  fresh.y.status[drop]=1
+  fresh.y.stages={[changes[drop].stat]:-6}
   assert.equal(preview(fresh.b,fresh.u,m,fresh.t).follow,null)
-  fresh.y.status=drop==='defenseDown'?{defenseUp:2}:{spDefenseUp:2}
+  fresh.y.stages={[changes[drop].stat]:m.stages}
   assert.equal(preview(fresh.b,fresh.u,m,fresh.t).follow,null)
  }
 })

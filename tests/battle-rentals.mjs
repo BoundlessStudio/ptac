@@ -1,8 +1,16 @@
+// Winning the first invitational also crosses the League rank at 25.
+function rankedBag(c){
+ const bag={...c.bag}
+ assert.ok(c.bond.League<25&&c.bond.League+3>=25)
+ for(const k of ['Expert Belt','Shell Bell'])bag[k]=(bag[k]||0)+1
+ return bag
+}
+import {saveTag} from '../src/saves.js'
+import {postgame as newCampaign} from './kanto-fixtures.mjs'
 // Exhaust the opening orders for both rental modes. Fainted Tower partners
 // are left in the squad, interleaved with the surviving lineup. Test each
 // distinct order of one through six survivors, including an empty bench.
 import assert from 'node:assert/strict'
-import {newCampaign} from '../src/campaign.js'
 import {newRun,runBattle,stageFor,prizeFor} from '../src/challenges.js'
 import {campHeal,recruitTower,takeSupply,claimTower,towerLevel} from '../src/tower.js'
 import {reachFloor} from './tower-fixture.mjs'
@@ -77,7 +85,7 @@ function campOptions(next){
 
 function finish(i,run,b){
  const {kind,n}=run,ctx={kind,run},guest=structuredClone(c)
- const isTower=kind==='tower',state={version:2,c:guest,b,ctx,home:false}
+ const isTower=kind==='tower',state={...saveTag,c:guest,b,ctx,home:false}
  if(isTower){
   if(n<4)guest.seed=483+i
   guest.tower=n;guest.towerEntry={id:run.attempt,cleared:n,closed:false}
@@ -88,7 +96,7 @@ function finish(i,run,b){
  const reward=prizeFor(guest,b,ctx),won=b.end==='win',final=won&&n+1===run.limit
  assert.equal(!!reward.next,won&&(!final||isTower))
  assert.deepEqual(guest.box,c.box)
- assert.deepEqual(guest.bag,c.bag)
+ assert.deepEqual(guest.bag,final&&!isTower?rankedBag(c):c.bag)
  assert.equal(guest.arenas,c.arenas+Number(final&&!isTower))
  assert.equal(guest.coins,c.coins+(final&&!isTower?200:0))
  assert.equal(guest.tower,isTower?n+Number(won):c.tower)

@@ -1,28 +1,32 @@
-import {btn,ico,artFace,label,esc,pad,dexno} from './icons.js'
+import {communityOpen} from './community/access.js'
+import {textButton,btn,ico,artFace,label,esc,pad,dexno} from './icons.js'
 import {badge} from './ui.js'
 import {medal} from './badges.js'
 import {person} from './portraits.js'
-import {regions} from './boards.js'
-import {crests,storyline} from './story.js'
+import {whereabouts,gymPlaces} from './kanto/atlas.js'
+import {unmet,missionAt,gyms,worldOpen} from './kanto/progress.js'
+import {crests,catalogByKey,complete} from './story.js'
 import {species} from './roster.js'
 import {color} from './rules.js'
 import {completeDex} from './collection.js'
 import {firstId,firstPartner,trainerName,numberForTrainer} from './trainer.js'
 
-const gyms=regions.map(r=>storyline.find(q=>q.gym&&q.region===r.id))
-const nextGym=c=>Math.min(7,c.badges.length)
+const nextGym=c=>{
+ const nearby=gymPlaces.indexOf(c.place)
+ return nearby>=0&&!c.badges.includes(nearby)&&(nearby<7||c.badges.length===7)?nearby:gyms.find(g=>!c.badges.includes(g.id))?.id??7
+}
 const nameOf=m=>(m.luminous?'✦ ':'')+(m.nickname||species[m.id].name)
 const value=(k,v,icon)=>`<div>${ico(icon,18)}<span>${k}<strong>${v}</strong></span></div>`
 function identity(c){
  const partner=firstPartner(c),id=partner?.id||firstId(c),trainer=esc(c.trainer?.name||'Trainer')
  const nick=partner&&partner.nickname?esc(nameOf(partner))+' · ':''
- const player=btn('trainerName',`<strong>${trainer}</strong>${ico('SquarePen',17)}`,'card-name','Edit trainer name')
+ const player=textButton('trainerName',`<strong>${trainer}</strong>${ico('SquarePen',17)}`,'card-name','Edit trainer name')
  const friend=`${artFace(partner||id,98)}<span>${label('First partner')}<b>${nick}${species[id].name}</b>
   ${partner?`<small>Lv. ${partner.level} &nbsp; ${ico('Heart',14)} Friendship ${partner.bond}</small>`:''}</span>`
  return `<div class="identity" style="--t:${color(species[id].types[0])}">
   <div class="identity-left">${label(c.trainer?'ID No. '+c.trainer.number:'Trainer ID · Set your name')+player}
-  <div>${ico('MapPin',15)} ${regions[c.region].town} · Day ${c.day}</div></div>
-  ${partner?btn('trainerPartner',friend,'identity-partner','View '+nameOf(partner)):''}
+  <div>${ico('MapPin',15)} ${whereabouts(c).name} · Day ${c.day}</div></div>
+  ${partner?textButton('trainerPartner',friend,'identity-partner','View '+nameOf(partner)):''}
  </div>`
 }
 function stats(c){
@@ -38,23 +42,25 @@ function stats(c){
  </div>`
 }
 function gymInfo(c,i,home){
- const gym=gyms[i],r=regions[i],won=c.badges.includes(i),here=c.region===i,locked=i>nextGym(c)
- const ready=!won&&!locked&&gym.n===c.done.length
- const path=won?(i===7?'All eight Gyms cleared.':'Opened the route to '+regions[i+1].town+'.'):
-  locked?'Earn the '+crests[i-1]+' Badge to reach '+r.town+'.':
-  ready?'Ready for your challenge.':'Complete Chapter '+pad(gym.n)+' to challenge '+r.leader+'.'
- const route=home&&!locked?btn(here?'gym':'region:'+i,(here?won?'Rematch':'View Gym':'View route')+ico('ChevronRight',16),'secondary'):''
- return `<div class="gym-info" aria-live="polite">${person(i,75)}
-  <div class="badge-details">${label(crests[i]+' Badge · '+(won?'Earned':ready?'Ready':'Chapter '+pad(gym.n+1)))}
-   <h3>${r.leader} <small>· ${r.town} Gym</small></h3>
-   <div>${badge(r.type)} <b>Lv. ${gym.level}</b> <span>${path}</span></div>
+ const g=gyms[i],won=c.badges.includes(i),here=c.place===gymPlaces[i],revealed=i!==7||complete(c,'takeover')
+ const key=won?(complete(c,'mentor'+i)?'rematch':'mentor')+i:(complete(c,'coach'+i)?'gym':'coach')+i
+ const task=catalogByKey[key],lock=unmet(c,task)
+ const done=complete(c,task),name=revealed?g.name:'Unknown Leader'
+ const path=done?'Mentor request and rematch complete.':lock||task.title+' available.'
+ const route=home&&!c.league&&worldOpen(c)?btn(here?'local:'+gymPlaces[i]:'locate:'+gymPlaces[i],(here?'Missions':'View route')+ico('ChevronRight',16),'secondary'):''
+ const level=missionAt(c,catalogByKey['gym'+i]).level+1
+ return `<div class="gym-info" aria-live="polite">${person(revealed?g.npc:0,75)}
+  <div class="badge-details">${label(g.badge+' Badge · '+(won?'Earned · #'+(c.badges.indexOf(i)+1):lock?'Pending':'Ready'))}
+   <h3>${name} <small>· ${g.venue}</small></h3>
+   <div>${revealed?badge(g.type):''}<b>${won?'TM · '+g.tm:revealed?'Ace · Lv. '+level:''}</b> <span>${esc(path)}</span></div>
   </div>${route}</div>`
 }
 function caseBody(c,current,home){
  const pins=crests.map((title,i)=>{
   const earned=c.badges.includes(i)
-  const desc=title+' Badge · '+(earned?'Earned':regions[i].town+' Gym')
-  return btn('viewBadge:'+i,medal(i)+'<span>'+title+'</span>','badge-pin'+(earned?' earned':''),desc,'aria-pressed="'+(i===current)+'"')
+  const rank=c.badges.indexOf(i)+1
+  const desc=(earned?rank+' ':'')+title+' Badge · '+(earned?'Earned #'+rank:gyms[i].venue)
+  return btn('viewBadge:'+i,medal(i)+(earned?'<small class="badge-order">'+rank+'</small> ':'')+'<span>'+title+'</span>','badge-pin'+(earned?' earned':''),desc,'aria-pressed="'+(i===current)+'"')
  }).join('')
  return `<div class="badge-heading">${label('Gym Badges')}<i></i><strong>${c.badges.length} / 8</strong></div>
  <div class="badge-case" role="group" aria-label="Gym Badges">${pins}</div>
@@ -62,8 +68,8 @@ function caseBody(c,current,home){
 }
 export function badgeReward(name){
  const i=crests.indexOf(name)
- return i<0?'':`<div class="badge-award">${medal(i,66,'won')}<div>${label(regions[i].town+' Gym')}<h3>${name} Badge earned</h3>
-  <small>${i===7?'All eight badges collected!':'The road to '+regions[i+1].town+' is open.'}</small></div></div>`
+ return i<0?'':`<div class="badge-award">${medal(i,66,'won')}<div>${label(gyms[i].venue)}<h3>${name} Badge earned</h3>
+  <small>${i===7?'All eight badges collected!':'TM unlocked · '+gyms[i].tm}</small></div></div>`
 }
 export const trainerScreens={
  trainerCard(index=this.badgeView??nextGym(this.c)){
@@ -71,7 +77,7 @@ export const trainerScreens={
   this.badgeView=index
   const more=(completeDex(c)?btn('diploma',ico('Sparkles',17)+' Diploma','secondary'):'')+
    (c.hall?btn('hall',ico('Trophy',18)+' Hall of Fame','gold'):'')
-  this.dialog('trainer','Trainer Card',identity(c)+stats(c)+caseBody(c,index,this.home),{
+  this.dialog('trainer','Trainer Card',identity(c)+(!this.acting&&communityOpen(c)?'<div class="cl-trainer-links">'+btn('club:enter:profile',ico('Pencil',16)+'Style & share','secondary')+btn('club:enter:new',ico('Trophy',16)+'Create Challenge','secondary')+'</div>':'')+stats(c)+caseBody(c,index,this.home),{
    back:this.trainerBack||'menu',width:786,cls:'trainer-card',foot:more||undefined})
  },
  hallOfFame(){
@@ -82,7 +88,7 @@ export const trainerScreens={
     <b>${esc(nameOf(m))}</b><small>${m.moves.map(esc).join(' · ')}</small></div></article>`).join('')
   const returnTo=this.page==='ending'?'ending':'trainerReturn'
   this.dialog('hall','Hall of Fame',`<div class="honour-roll">${ico('Trophy',37)}<div><h3>${esc(c.hall.name||'Trainer')}’s Hall of Fame team</h3>
-   <p>Day ${c.hall.day} · ${c.badges.length} Gym Badges</p></div></div><div class="champions">${list}</div>`,
+   <p>Day ${c.hall.day} · ${c.badges.length} Gym Badges · ${c.leagueRematches||0} title defenses</p></div></div><div class="champions">${list}</div>`,
    {back:returnTo,width:784,cls:'trainer-hall',foot:btn(returnTo,'Continue '+ico('ChevronRight',16),'gold')})
  },
  trainerAction(cmd,args){
@@ -91,7 +97,7 @@ export const trainerScreens={
    case 'trainer':{
     this.trainerBack=this.page==='world'?'world':'menu'
     const i=+args[0]
-    this.trainerCard(regions[i]?i:nextGym(c))
+    this.trainerCard(gyms[i]?i:nextGym(c))
     break
    }
    case 'trainerReturn':this.trainerCard();break
@@ -123,7 +129,7 @@ export const trainerScreens={
    }
    case 'viewBadge':{
     const i=+args[0]
-    if(this.page!=='trainer'||!regions[i])break
+    if(this.page!=='trainer'||!gyms[i])break
     this.badgeView=i
     for(const b of this.modal.querySelectorAll('.badge-pin'))b.setAttribute('aria-pressed',String(b.dataset.act==='viewBadge:'+i))
     this.modal.querySelector('#badge-details').innerHTML=gymInfo(c,i,this.home)

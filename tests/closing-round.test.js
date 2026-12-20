@@ -7,14 +7,14 @@ import {beaconGuard,act,move,wait,tooLate,validTarget} from '../src/combat.js'
 import {incoming,preview,orderImpact,switchOutlook} from '../src/planning.js'
 import {fieldOrder,pendingAim} from '../src/orders.js'
 import {finalTick,battleRounds} from '../src/objectives.js'
-import {newCampaign,encounter} from '../src/campaign.js'
+import {guardExercise,fieldParty} from './kanto-fixtures.mjs'
 import {plan,auto} from '../src/ai.js'
 
 test('A defender covers the hit that knocks it out, but the next attack does full damage',()=>{
  const {b,a,g,v}=battlefield({team:[25,7],enemy:[27],objective:'guard',options:{fieldLimit:2}})
  b.goal=at(b,3,4).i
  a.i=at(b,4,4).i;g.i=at(b,1,2).i;v.i=at(b,5,4).i
- a.hp=1;v.moves=['Fault line','Venom Jet']
+ a.hp=1;v.moves=['Fault line','Sludge Bomb']
  b.cur=v.uid;v.at=0;a.at=52;g.at=55
  const start=b.goalHP,m=moves['Fault line']
  const expected=Math.ceil((m.p+Math.round(v.attack*.5))/2)
@@ -27,7 +27,7 @@ test('A defender covers the hit that knocks it out, but the next attack does ful
  assert.equal(a.hp,0)
  assert.ok(!beaconGuard(b))
  assert.match(b.log.join(' '),/Pikachu halved the hit/)
- const extra=moves['Venom Jet']
+ const extra=moves['Sludge Bomb']
  b.cur=v.uid;v.at=b.time;v.energy=v.cap
  const full=extra.p+Math.round(v[extra.category==='Special'?'spAttack':'attack']*.5)
  assert.equal(preview(b,v,extra,b.tiles[b.goal]).goal,full)
@@ -95,7 +95,7 @@ test('Banner credit counts the three rounds held, while ordinary battles include
 })
 
 test('Auto spends the idle opening turn on a legal switch and preserves protection',()=>{
- const c=newCampaign(),b=encounter(c,{main:2})
+ const c=fieldParty(483),b=guardExercise(c)
  const first=b.units[0],partner=b.units[2]
  assert.equal(beaconGuard(b),first)
  const command=plan(b)
@@ -111,7 +111,7 @@ test('Auto spends the idle opening turn on a legal switch and preserves protecti
  assert.equal(b.actions,1)
  assert.equal(partner.turns,0)
  assert.deepEqual(b.bag,state.bag)
- const blocked=encounter(c,{main:2})
+ const blocked=guardExercise(c)
  blocked.units[2].status.sleep=2;blocked.units[3].status.sleep=2
  assert.ok(!plan(blocked).switch)
 })

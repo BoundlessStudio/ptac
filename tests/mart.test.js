@@ -1,3 +1,5 @@
+import {viridian,save} from './kanto-path.mjs'
+import {localFor} from '../src/kanto/requests.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {newCampaign,price} from '../src/campaign.js'
@@ -7,28 +9,35 @@ import {validSave,restoreSave} from '../src/saves.js'
 
 const key='Poké Ball'
 test('A bulk order and a sale change stock and wallet just as quoted, including a bonus for each ten balls',()=>{
- const c=newCampaign(),before=structuredClone(c)
+ const c=viridian(),before=structuredClone(c)
  const r=quote(c,key,true,10)
- assert.deepEqual(r,{k:key,buy:true,quantity:10,unit:12,total:120,bonus:1,after:40,count:20})
+ assert.deepEqual(r,{k:key,buy:true,quantity:10,unit:12,total:120,bonus:1,after:180,count:20})
  assert.deepEqual(c,before)
  assert.deepEqual(trade(c,key,true,10),r)
- assert.equal(c.coins,40);assert.equal(c.bag[souvenir],1);assert.equal(c.bag[key],20)
- assert.equal(capacity(c,key,true),3);assert.equal(capacity(c,key,false),20)
+ assert.equal(c.coins,180);assert.equal(c.bag[souvenir],1);assert.equal(c.bag[key],20)
+ assert.equal(capacity(c,key,true),15);assert.equal(capacity(c,key,false),20)
  assert.equal(capacity(c,souvenir,true),0);assert.equal(capacity(c,souvenir,false),1)
  assert.equal(trade(c,souvenir,true,1),undefined)
  assert.equal(trade(c,key,false,20).total,120)
- assert.equal(c.coins,160);assert.equal(c.bag[key],0);assert.equal(c.bag[souvenir],1)
- const data={version:2,c,home:true}
+ assert.equal(c.coins,300);assert.equal(c.bag[key],0);assert.equal(c.bag[souvenir],1)
+ const data=save(c)
  assert.ok(validSave(data))
  assert.equal(restoreSave(structuredClone(data)).c.bag[souvenir],1)
- assert.equal(trade(c,souvenir,false,1).after,166)
+ assert.equal(trade(c,souvenir,false,1).after,306)
  assert.equal(c.bag[souvenir],0)
 })
 test('All Mart items respect unit prices, discount, exact limits and sale values',()=>{
- for(const [k,[,base]] of Object.entries(items))for(const crown of [0,2,3,5]){
-  const c=newCampaign();c.bond.Crown=crown;c.coins=9000
-  if(k===souvenir){assert.ok(!forSale(k));continue}
-  const unit=crown>=3?Math.ceil(base*.8):base
+ for(const [k,[,base]] of Object.entries(items))for(const rank of [0,2,3,5])for(const market of ['viridian','celadon','']){
+  const c=viridian();c.bond.Rescue=c.bond.League=rank;c.coins=9000
+  if(market)c.side=localFor(market).map(q=>q.n)
+  if(k===souvenir||k==='Master Ball'){
+   assert.ok(!forSale(k))
+   assert.equal(trade(c,k,true,1),undefined)
+   if(k==='Master Ball'){c.bag[k]=1;assert.equal(trade(c,k,false,1),undefined)}
+   continue
+  }
+  const reduced=balls.includes(k)?market==='viridian':rank>=3
+  const unit=Math.ceil(base*(100-(reduced?20:0)-(market==='celadon'?10:0))/100)
   assert.ok(forSale(k));assert.equal(price(c,k),unit)
   assert.equal(sellPrice(k),Math.floor(base/2))
   const max=Math.floor(9000/unit)
@@ -54,7 +63,7 @@ test('Only ten matching balls in the same order qualify. One-tap, separate or mi
  }
 })
 test('Invalid quantities, stale orders, unknown items and save overflow never write a partial trade',()=>{
- const c=newCampaign()
+ const c=viridian();c.coins=160
  const reject=(...args)=>{
   const old=structuredClone(c)
   assert.equal(trade(c,...args),undefined)

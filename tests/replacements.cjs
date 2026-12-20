@@ -43,7 +43,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,snap,assert})=>{
  await sizes('list')
  await cmd('replacePick:4');await pick('replacePick')
  assert.match(await page.locator('.switch-price').innerText(),/No recall/)
- assert.match(await page.locator('.switch-forecast').innerText(),/Hydro Pump/)
+ assert.match(await page.locator('.switch-forecast').innerText(),/Solar Beam/)
  await sizes('incoming')
  await esc();await pick('replace')
  assert.equal(await field(),frozen)
@@ -74,6 +74,6 @@ require('./launch.cjs')(async({page,cmd,wait,ready,snap,assert})=>{
  await cmd('wait');await wait(()=>game.b.time>22&&!game.acting)
  assert.deepEqual(await front(),[2,3])
  assert.equal(await page.evaluate(()=>game.b.replacement),undefined)
- console.log('Bench choice, incoming Hydro Pump, reload, tied knockouts, two send-outs, seven layouts and party-order preference passed.')
+ console.log('Bench choice, incoming Solar Beam, reload, tied knockouts, two send-outs, seven layouts and party-order preference passed.')
 })
 

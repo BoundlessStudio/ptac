@@ -26,7 +26,7 @@ for(const [i,id] of ids.entries())for(const [j,weather] of skies.entries()){
  for(const ball of balls)b.bag[ball]=2
  species.add(a.id);opponents.add(v.id)
  const original=JSON.stringify(b),p=compareOpponent(b,v)
- assert.equal(p.rows.length,a.id===132?1:4)
+ assert.equal(p.rows.length,a.moves.length)
  if(a.id===132)assert.equal(p.rows[0].m.name,'Transform')
  assert.equal(JSON.stringify(b),original)
  assert.equal(p.ball.name,ballChoices(b,a,v)[0].name)
@@ -62,6 +62,6 @@ for(const [i,id] of ids.entries())for(const [j,weather] of skies.entries()){
 }
 assert.equal(species.size,151)
 assert.equal(opponents.size,151)
-assert.equal(totals.moves,(150*4+1)*skies.length)
+assert.equal(totals.moves,599*skies.length)
 console.log(totals)
 

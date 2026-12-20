@@ -1,3 +1,6 @@
+import {viridian} from './kanto-path.mjs'
+import {postgame} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {act,where,forecast,fieldSize,projectImpact,goalTitle,goalHelp} from '../src/combat.js'
@@ -19,7 +22,7 @@ const preview=c=>{
  pickRental(run,0);pickRental(run,1);run.phase='preview'
  return run
 }
-const saved=(c,run)=>({version:2,c,b:runBattle(run),home:false,ctx:{kind:'tower',run}})
+const saved=(c,run)=>({...saveTag,c,b:runBattle(run),home:false,ctx:{kind:'tower',run}})
 const check=d=>{
  const raw=json(d)
  assert.ok(validSave(raw))
@@ -34,7 +37,7 @@ const frozenOnFalse=(value,fn)=>{
 }
 
 test('The opening goal, log, objective help and victory describe battling trainers, while wild encounters still allow catches',()=>{
- const c=newCampaign(497),r=draftPair(c,[4,1]),b=runBattle(r)
+ const c=postgame(497),r=draftPair(c,[4,1]),b=runBattle(r)
  assert.equal(b.wild,false)
  assert.equal(goalTitle(b),'Defeat the opposing team')
  assert.match(goalHelp(b),/invite one rival/)
@@ -50,7 +53,7 @@ test('The opening goal, log, objective help and victory describe battling traine
 
 test('One Tower, six different rentals at one level, two distinct picks, no party shortcut',()=>{
  assert.equal(Object.values(modes).filter(([,title])=>title==='Battle Tower').length,1)
- const c=newCampaign(38)
+ const c=postgame(38)
  c.box.push(createMon(144,55),createMon(151,55))
  c.order=[5,4,3,2,1,0]
  const before=structuredClone(c)
@@ -87,7 +90,7 @@ test('One Tower, six different rentals at one level, two distinct picks, no part
 
 test('Every opening pair and lead order previews the same two foes, weather and field across reload',()=>{
  for(const seed of [0,1,23,483,4294967295]){
-  const c=newCampaign(seed),first=preview(c),stage=stageFor(first)
+  const c=postgame(seed),first=preview(c),stage=stageFor(first)
   for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b){
    const player=json(c),r=draftPair(player,[a,b])
    assert.deepEqual(stageFor(r),stage)
@@ -104,7 +107,7 @@ test('Every opening pair and lead order previews the same two foes, weather and 
 test('Twelve authored floors vary their rosters by run, preserving the themes and three guardian slots',()=>{
  const seen=towerFloors.map(()=>new Set())
  for(let seed=0;seed<96;seed++){
-  const c=newCampaign(seed),r=draftPair(c)
+  const c=postgame(seed),r=draftPair(c)
   for(const [n,floor] of towerFloors.entries()){
    const q=stageFor({...r,n}),team=opponentsAt(r,n)
    assert.deepEqual(team.map(m=>m.id),q.foes)
@@ -138,7 +141,7 @@ test('Twelve authored floors vary their rosters by run, preserving the themes an
 
 test('First attempt is free, a loss or withdrawal consumes it, and committing a new draft costs exactly 50 ₽',()=>{
  for(const outcome of ['loss','leave']){
-  const c=newCampaign(17)
+  const c=postgame(17)
   c.coins=0;c.tower=12
   assert.equal(towerFee(c),0)
   const r=preview(c),stale=json(r)
@@ -169,7 +172,7 @@ test('First attempt is free, a loss or withdrawal consumes it, and committing a 
 
 test('A paid run refunds once on clearing floor four, never on entry or a loss, even with duplicate results',()=>{
  for(const paid of [false,true]){
-  const c=newCampaign(77),balance=c.coins
+  const c=postgame(77),balance=c.coins
   if(paid)leaveTower(c,draftPair(c))
   const r=reachFloor(c,3)
   assert.equal(c.coins,balance-(paid?50:0))
@@ -194,7 +197,7 @@ test('A paid run refunds once on clearing floor four, never on entry or a loss, 
  }
 })
 test('Wins preserve exact HP for active, fainted and reserve slots. Only floor eight restores half to everyone',()=>{
- const c=newCampaign(12),before=sameTeam(c)
+ const c=postgame(12),before=sameTeam(c)
  let run=draftPair(c)
  while(run.n<12){
   const d=saved(c,run)
@@ -222,14 +225,14 @@ test('Wins preserve exact HP for active, fainted and reserve slots. Only floor e
  }
  assert.deepEqual(sameTeam(c),before)
 })
-test('A recruit is a rival from the actual roster. Bosses, summons, travelers and temporary move copies cannot join',()=>{
- const c=newCampaign(43)
+test('A recruit is a rival from the actual roster. Bosses, guest Pokémon, travelers and temporary move copies cannot join',()=>{
+ const c=postgame(43)
  for(let n=0;n<12;n++){
   const guest=json(c),run=reachFloor(guest,n),before=sameTeam(guest)
   const {next,state}=clearFloor(guest,run,b=>{
    const rival=b.units.find(v=>v.side&&!v.boss)
    rival.hp=0;rival.status.burn=2;rival.moves=['Transform'];rival.held='Expert Belt'
-   b.units.push({...rival,index:undefined,uid:++b.serial,id:19,wisp:true})
+   b.units.push({...rival,index:undefined,uid:++b.serial,id:19,npc:true})
   })
   const offers=offersFor(next)
   assert.deepEqual(offers.map(v=>v.id),stageFor(run).foes.filter(id=>!guardians.includes(id)))
@@ -253,7 +256,7 @@ test('A recruit is a rival from the actual roster. Bosses, summons, travelers an
  }
 })
 test('At six, every exact replacement is optional. HP, identity and equipment stay with the other five',()=>{
- const c=newCampaign(12),r=reachFloor(c,4)
+ const c=postgame(12),r=reachFloor(c,4)
  assert.equal(r.squad[1].id,r.squad[2].id)
  assert.notEqual(r.squad[1].floor,r.squad[2].floor)
  r.squad[1].condition=0;r.squad[3].condition=.29
@@ -275,7 +278,7 @@ test('At six, every exact replacement is optional. HP, identity and equipment st
  check(state)
 })
 test('Swaps target exact teammates even with duplicates and gaps. Entering battle skips only the fainted slots',()=>{
- const c=newCampaign(12),r=reachFloor(c,4),before=sameTeam(c)
+ const c=postgame(12),r=reachFloor(c,4),before=sameTeam(c)
  assert.equal(r.squad[1].id,r.squad[2].id)
  r.squad[0].condition=0;r.squad[1].condition=.2;r.squad[2].condition=.7;r.squad[4].condition=0
  towerEquip(r,1,0)
@@ -284,13 +287,14 @@ test('Swaps target exact teammates even with duplicates and gaps. Entering battl
  assert.ok(swapTower(r,1,5))
  assert.deepEqual(r.squad,[0,5,2,3,4,1].map(i=>original[i]))
  const {b}=check(saved(c,r))
- assert.match(b.log[0],/Butterfree recovered 4 HP · Renewal/)
+ assert.equal(b.units.find(v=>v.id===12).passive,'Tinted Lens')
+ assert.ok(!b.events.some(e=>e.type==='hp'&&e.source==='Renewal'))
  assert.deepEqual(b.units.filter(v=>!v.side).map(v=>[v.index,v.floor,v.slot,v.held,v.hp+(b.events.find(e=>e.type==='hp'&&e.uid===v.uid)?.amount||0),!!v.reserve]),
   [5,2,3,1].map((i,k)=>[k,original[i].floor,original[i].slot,original[i].held,health(original[i]),k>=fieldSize(b.level)]))
  assert.deepEqual(sameTeam(c),before)
 })
 test('Three distinct supply choices only on floors 3, 6 and 9. Held gear moves through the Tower locker and stays out of campaign',()=>{
- const c=newCampaign(390),before=sameTeam(c)
+ const c=postgame(390),before=sameTeam(c)
  let r=draftPair(c)
  for(let n=1;n<=12;n++){
   const {next,state}=clearFloor(c,r)
@@ -333,7 +337,7 @@ test('Three distinct supply choices only on floors 3, 6 and 9. Held gear moves t
  }
 })
 test('Focus Sash is a Tower-only, single-use held item. Forecast is pure and Sturdy takes precedence',()=>{
- const c=newCampaign(483),r=reachFloor(c,3,{supply:1})
+ const c=postgame(483),r=reachFloor(c,3,{supply:1})
  assert.deepEqual(r.locker,['Focus Sash'])
  assert.ok(!gear['Focus Sash']&&!items['Focus Sash'])
  assert.ok(towerEquip(r,0,0))
@@ -368,18 +372,19 @@ test('Focus Sash is a Tower-only, single-use held item. Forecast is pure and Stu
 })
 
 test('Every custom slot and campaign field rejects Tower gear, even with a misleading battle label',()=>{
- const c=newCampaign(483)
+ const c=postgame(483)
  for(const kind of ['sandbox','skirmish']){
   const rules=setup(kind)
   for(const [side,team] of rules.teams.entries())for(const [i,id] of team.entries())rules.custom[side+'-'+i]=createMon(id,25,i)
-  const data=check({version:2,c,b:customBattle(rules),ctx:{kind,rules},home:false})
+  const data=check({...saveTag,c,b:customBattle(rules),ctx:{kind,rules},home:false})
   for(const key of Object.keys(rules.custom)){
    const copy=json(data)
    copy.ctx.rules.custom[key].held='Focus Sash'
    assert.equal(restoreSave(copy),null,kind+' custom '+key)
   }
  }
- const story=check({version:2,c,b:openField(c),ctx:{main:0},home:false})
+ const ctx={expedition:expedition(c)}
+ const story=check({...saveTag,c,b:encounter(c,ctx),ctx,home:false})
  story.b.mode='Battle Tower'
  story.b.units[0].held='Focus Sash'
  assert.equal(restoreSave(story),null)
@@ -388,7 +393,7 @@ test('Every custom slot and campaign field rejects Tower gear, even with a misle
  assert.equal(restoreSave(json(tower)),null)
 })
 test('Only the equipped rental can hold its Sash on the field and battle supplies cannot exceed the pack',()=>{
- const c=newCampaign(483),r=reachFloor(c,3,{supply:1})
+ const c=postgame(483),r=reachFloor(c,3,{supply:1})
  assert.ok(towerEquip(r,0,0))
  const state=check(saved(c,r))
  const used=json(state)
@@ -404,9 +409,10 @@ test('Only the equipped rental can hold its Sash on the field and battle supplie
  }
 })
 test('An open entry requires its actual Tower battle, while a closed run allows a fresh draft',()=>{
- const c=newCampaign(483),r=draftPair(c)
- const home={version:2,c,home:true}
- const story={version:2,c,home:false,b:openField(c),ctx:{main:0}}
+ const c=postgame(483),r=draftPair(c)
+ const home={...saveTag,c,home:true}
+ const ctx={expedition:expedition(c)}
+ const story={...saveTag,c,home:false,b:encounter(c,ctx),ctx}
  const draft={...home,towerDraft:{picks:[],preview:false}}
  const hybrid=saved(c,r)
  check(hybrid)
@@ -416,7 +422,7 @@ test('An open entry requires its actual Tower battle, while a closed run allows 
  for(const d of [home,draft,story])check(d)
 })
 test('At the summit the same species can be an ineligible rental and an eligible recruit. A replacement withdraws eligibility',()=>{
- const c=newCampaign(12),r=reachFloor(c,11)
+ const c=postgame(12),r=reachFloor(c,11)
  const {next,state}=clearFloor(c,r)
  assert.equal(next.squad[1].id,next.squad[2].id)
  const removed=next.squad[2]
@@ -441,7 +447,7 @@ test('At the summit the same species can be an ineligible rental and an eligible
 
 test('The final reward is exclusive and one-time across reload, stale copies, double clicks and later runs',()=>{
  for(const index of [-1,2]){
-  const c=newCampaign(483),before=json(c)
+  const c=postgame(483),before=json(c)
   const {next,state}=clearFloor(c,reachFloor(c,11))
   assert.equal(c.coins,before.coins)
   assert.equal(c.tower,12)
@@ -460,16 +466,17 @@ test('The final reward is exclusive and one-time across reload, stale copies, do
   assert.ok(activeTower(c,newRun))
   frozenOnFalse(c,()=>claimTower(c,stale,index))
  }
- const c=newCampaign(900),r=reachFloor(c,12,{offer:-1})
+ const c=postgame(900),start=c.coins,r=reachFloor(c,12,{offer:-1})
  assert.equal(r.squad.length,2)
  for(let i=0;i<2;i++)assert.ok(!claimTower(c,r,i))
  assert.ok(claimTower(c,r,-1))
- assert.equal(c.coins,760)
+ assert.equal(c.coins,start+600)
 })
 test('A campaign recruit keeps its nature, IVs and color at a legal party level. All Tower-only state stays behind',()=>{
  for(const roster of [[1,4,8,9],[55,54,52,51,50,55]]){
-  const c=newCampaign(219)
+  const c=postgame(219)
   c.order=roster.map((_,i)=>i);c.box=roster.map((level,i)=>createMon(i+1,level))
+  for(const {id} of c.box){if(!c.caught.includes(id))c.caught.push(id);if(!c.seen.includes(id))c.seen.push(id)}
   const home=json(c),level=Math.round(roster.reduce((a,v)=>a+v,0)/roster.length)
   const r=reachFloor(c,11)
   const index=2
@@ -503,9 +510,9 @@ test('A campaign recruit keeps its nature, IVs and color at a legal party level.
   check(state)
  }
 })
-test('A lone player can use an old Tower save, keep their paid rewards, and start over for free without losing the suspended story',()=>{
+test('Old Tower saves are incompatible even with a suspended story or completed victory',()=>{
  for(const resume of [false,true])for(const finished of [false,true])for(const rental of [false,true]){
-  const c=newCampaign(483)
+  const c=postgame(483)
   c.tower=finished?12:6
   if(finished)c.coins+=600
   const run={kind:'tower',limit:12,n:finished?11:6,rental,record:0,recoveries:1,
@@ -515,22 +522,23 @@ test('A lone player can use an old Tower save, keep their paid rewards, and star
   if(finished){b.end='win';b.reward={text:'All floors cleared!  +600 ₽'}}
   const paused=resume?{b:openField(c),ctx:{main:0}}:null
   const d=json({version:2,c,home:false,b,ctx:{kind:'tower',run},resume:paused})
-  assert.ok(validSave(d))
-  const restored=restoreSave(d)
-  assert.equal(!!restored.towerReset,!finished)
-  assert.deepEqual(restored.c,json(c))
-  assert.equal(restored.home,!resume)
-  assert.deepEqual(restored.b,paused?json(paused.b):null)
-  assert.deepEqual(restored.ctx,paused?.ctx||null)
-  assert.equal(restored.resume,null)
-  check(restored)
-  assert.equal(towerFee(restored.c),0)
-  draftPair(restored.c)
-  assert.equal(restored.c.coins,c.coins)
+  for(const data of [d,{...d,...saveTag}]){
+   const old=structuredClone(data)
+   assert.equal(validSave(data),false)
+   assert.equal(restoreSave(data),null)
+   assert.deepEqual(data,old)
+  }
  }
 })
+test('Tower entry requires the championship and never consumes a fee or free attempt early',()=>{
+ const c=viridian()
+ const draft=preview(c)
+ frozenOnFalse(c,()=>beginTower(c,draft))
+ assert.equal(towerFee(c),0)
+ assert.equal(c.towerEntry,undefined)
+})
 test('A stale or parallel draft, result or copy from another campaign cannot charge, refund or redeem',()=>{
- const a=newCampaign(9),b=newCampaign(10)
+ const a=postgame(9),b=postgame(10),start=a.coins
  const live=draftPair(a)
  frozenOnFalse(a,()=>beginTower(a,preview(a)))
  const other=draftPair(b)
@@ -539,7 +547,7 @@ test('A stale or parallel draft, result or copy from another campaign cannot cha
  d.b.end='win'
  assert.ok(!prizeFor(a,d.b,d.ctx).next)
  assert.equal(a.tower,0)
- assert.equal(a.coins,160)
+ assert.equal(a.coins,start)
  for(const c of [a,b]){
   const d=preview(c)
   d.squad[1]=d.squad[0]
@@ -548,7 +556,7 @@ test('A stale or parallel draft, result or copy from another campaign cannot cha
  }
 })
 test('Reject corrupted sources, loadouts, equipment, ledger, pending actions and unsupported formats',()=>{
- const c=newCampaign(483),r=reachFloor(c,4)
+ const c=postgame(483),r=reachFloor(c,4)
  const {state,next}=clearFloor(c,r)
  next.choice=offersFor(next)[0].slot;next.comparing=true;next.replace=2
  check(state)
@@ -558,7 +566,7 @@ test('Reject corrupted sources, loadouts, equipment, ledger, pending actions and
   r=>r.squad[0].floor=-1,r=>r.squad[0].slot=6,r=>r.squad[0].id=144,
   r=>r.squad[0].iv[0]=8,r=>r.squad[0].moves.pop(),r=>r.squad[0].level=54,r=>r.squad[0].luminous=true,
   r=>r.squad.push(r.squad[1]),r=>r.squad[1]=r.squad[0],r=>r.squad[4]=r.squad[2],
-  r=>r.squad[0].held=r.locker[0],r=>r.gifts.push('Revive'),r=>r.locker.push('Iron band'),
+  r=>r.squad[0].held=r.locker[0],r=>r.gifts.push('Revive'),r=>r.locker.push('Eviolite'),
   r=>r.pack.Revive+=1,r=>r.pack['Great Ball']=18,r=>delete r.pack.Potion,r=>r.squad[2].condition=-1
  ]
  for(const corrupt of invalid){
@@ -574,13 +582,13 @@ test('Reject corrupted sources, loadouts, equipment, ledger, pending actions and
  ]){
   const copy=json(state);corrupt(copy);assert.ok(!validSave(copy),String(corrupt))
  }
- const home={version:2,c:newCampaign(32),home:true}
+ const home={...saveTag,c:postgame(32),home:true}
  for(const t of [{preview:true,picks:[0,1]},{preview:false,picks:[]},{preview:false,picks:[1]}])check({...home,towerDraft:t})
  for(const t of [{preview:true,picks:[1]},{preview:false,picks:[5,5]},{preview:true,picks:[-1,6]},{picks:[1]},true,null])assert.ok(!validSave({...home,towerDraft:t}))
 })
 
 test('A locked wild encounter, its exact Pokémon, the party and all trial records survive a Tower run for money',()=>{
- const c=newCampaign(204)
+ const c=postgame(204),done=c.done.slice(),side=c.side.slice()
  c.trail=13
  const q=prepareExpedition(c)
  revealExpedition(c,q)
@@ -595,12 +603,12 @@ test('A locked wild encounter, its exact Pokémon, the party and all trial recor
  assert.deepEqual(after.resume,frozen)
  assert.deepEqual(sameTeam(c),before)
  assert.deepEqual(expedition(c),group)
- assert.deepEqual(c.done,[]);assert.deepEqual(c.side,[])
+ assert.deepEqual(c.done,done);assert.deepEqual(c.side,side)
  assert.equal(c.expeditions,0)
 })
 test('The result uses the same rarity rules, with one saved Charm roll and no reroll for declining, hovering or previewing',()=>{
  assert.deepEqual(shinyRates,{wild:512,leader:256,event:64,legendary:4096})
- const c=newCampaign(219),shiny=reachFloor(c,11)
+ const c=postgame(219),shiny=reachFloor(c,11)
  assert.ok(shiny.squad[2].luminous)
  const {next}=clearFloor(c,shiny)
  recruitTower(next,-1)
@@ -610,7 +618,7 @@ test('The result uses the same rarity rules, with one saved Charm roll and no re
   if(candidate)assert.equal(candidate.luminous,color[i])
  }
  assert.deepEqual(next.squad.map(m=>m.luminous),color)
- const full=newCampaign(219);full.caught=ids.slice()
+ const full=postgame(219);full.caught=ids.slice()
  const bonus=draftPair(full)
  assert.ok(bonus.charm)
  assert.ok(opponentsAt(bonus,0)[0].luminous)

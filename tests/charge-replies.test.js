@@ -13,8 +13,8 @@ const check=({b,u,m,i})=>{
  assert.deepEqual(b,saved,'Reviewing an option cannot advance the queue or roll a new result')
  return replies
 }
-test('Counterplay warns about real push, pull, sleep, stun, interruption and knockout opportunities',()=>{
- for(const [name,reason] of [['Magnetic Tug','move'],['Flame Burst','move'],['Thunder Wave','stun'],['Sing','sleep'],['Feint','interrupt'],['Ember','KO']]){
+test('Counterplay warns about real push, pull, sleep, flinch, interruption and knockout opportunities',()=>{
+ for(const [name,reason] of [['Vine Whip','move'],['Flame Burst','move'],['Bite','flinch'],['Sing','sleep'],['Feint','interrupt'],['Ember','KO']]){
   const f=repliesSetup(9,name),{b,u,v,m,i}=f
   if(name==='Ember')u.hp=5
   const [reply]=check(f)
@@ -54,7 +54,7 @@ test('An enemy must have a real turn with energy and a clear legal target before
  for(const update of [
   ({v,m})=>v.at=m.delay,
   ({v,m})=>v.at=m.delay+1,
-  ({v})=>v.status.stun=1,
+  ({v})=>v.status.flinch=1,
   ({v})=>v.status.sleep=1,
   ({v})=>v.energy=0,
   ({v})=>{v.status.poison=1;v.hp=1},
@@ -125,22 +125,22 @@ test('A sleeping opponent can wake on damage. An ally gets the revised count dur
  assert.deepEqual(b,saved)
 })
 test('Real immunities and berry use remove false interruption warnings',()=>{
- for(const [id,item] of [[27,''],[7,'Lum Berry']]){
-  const f=repliesSetup(9,'Thunder Wave',id)
+ for(const [id,item] of [[41,''],[7,'Lum Berry']]){
+  const f=repliesSetup(9,'Bite',id)
   f.u.held=item
   assert.deepEqual(check(f),[])
  }
 })
 
 test('The player can walk to stop a charge and can decline without spending a turn',()=>{
- const {b,u,v}=repliesSetup(9,'Magnetic Tug',25)
- v.i=54;u.moves=['Thunder Wave','Harden','Sunny Day','Tailwind'];v.at=75
+ const {b,u,v}=repliesSetup(9,'Vine Whip',25)
+ v.i=54;u.moves=['Hypnosis','Harden','Sunny Day','Tailwind'];v.at=75
  b.casts.push({uid:v.uid,name:'Hydro Pump',at:30,i:u.i,first:true,full:true})
  const original=structuredClone(b)
  assert.equal(counter(b,v.uid),undefined)
  const answer=counterPlan(b,v.uid)
  assert.ok(answer.step)
- assert.equal(answer.m.name,'Thunder Wave')
+ assert.equal(answer.m.name,'Hypnosis')
  assert.equal(answer.from,51)
  assert.deepEqual(b,original)
  u.moved=true

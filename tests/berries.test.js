@@ -1,9 +1,12 @@
+import {fresh} from './kanto-path.mjs'
+import {fieldParty,postgame} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {moves,items,gear} from '../src/rules.js'
 import {act,wait,unit,battle,where,forecast,movement,move,undo,projectImpact} from '../src/combat.js'
 import {preview,routeInfo,orderImpact,incoming} from '../src/planning.js'
-import {newCampaign,openField,settle,expedition,encounter,returnPlan,leaveWild} from '../src/campaign.js'
+import {openField,settle,expedition,encounter,returnPlan,leaveWild} from '../src/campaign.js'
 import {template} from '../src/workshop.js'
 import {newRun,runBattle,prizeFor} from '../src/challenges.js'
 import {draftPair} from './tower-fixture.mjs'
@@ -22,7 +25,7 @@ function pair(id=19){
  return {b,a,v,t:where(b,v),g}
 }
 test('Berries come from the Mart, occupy a single held slot and return to the Bag when swapped unused',()=>{
- const c=newCampaign()
+ const c=fresh()
  assert.deepEqual(Object.keys(berries),[gold,green,red])
  assert.equal(new Set(Object.keys(berries).map(k=>berryIcon(k))).size,3)
  let previous
@@ -33,7 +36,7 @@ test('Berries come from the Mart, occupy a single held slot and return to the Ba
   assert.equal(c.box[0].held,k);assert.equal(c.bag[k],0)
   if(previous)assert.equal(c.bag[previous],1)
   previous=k
-  assert.ok(validSave({version:2,c,home:true}))
+  assert.ok(validSave({...saveTag,c,home:true}))
  }
 })
 test('Sitrus restores HP once at the inclusive halfway threshold. No reaction to lethal or non-damaging effects',()=>{
@@ -77,7 +80,7 @@ test('A Lum Berry prevents one ailment and preserves a pending charge. Immunity 
  const second=projectImpact(first,unit(first,a.uid),moves.Hypnosis,first.tiles[t.i])
  assert.ok(unit(second,v.uid).status.sleep)
  assert.equal(second.casts.length,0)
- v.passive='Clarity'
+ v.passive='Insomnia'
  const immune=projectImpact(b,a,moves.Hypnosis,t)
  assert.equal(unit(immune,v.uid).held,green)
  assert.equal(immune.casts.length,1)
@@ -98,8 +101,8 @@ test('Leppa restores 3 EP on payment, even before a charged move lands. Training
 })
 test('Both terrain Berries survive repeated route previews and Undo, including through a saved game',()=>{
  for(const k of [green,gold]){
-  const c=newCampaign();c.box[0].held=k
-  const b=openField(c),u=unit(b,b.cur)
+  const c=fieldParty(483),ctx={expedition:expedition(c)};c.box[c.order[0]].held=k
+  const b=encounter(c,ctx),u=b.units[0];b.cur=u.uid
   const [i,path]=[...movement(b,u)][0]
   const tile=b.tiles[i]
   if(k===green)tile.cloud=2
@@ -112,10 +115,10 @@ test('Both terrain Berries survive repeated route previews and Undo, including t
   assert.ok(move(b,i));assert.equal(u.held,'')
   assert.equal(u.berryUsed,k);assert.equal(u.hp,info.hp)
   assert.ok(!u.status.poison)
-  const data={version:2,c,b,ctx:{main:0},home:false}
+  const data={...saveTag,c,b,ctx,home:false}
   assert.ok(validSave(data))
   const corrupt=structuredClone(data)
-  unit(corrupt.b,u.uid).undo[5]='Dawn ribbon'
+  unit(corrupt.b,u.uid).undo[5]='Choice Scarf'
   assert.equal(validSave(corrupt),false)
   const resumed=restoreSave(structuredClone(data))
   assert.ok(undo(resumed.b))
@@ -126,23 +129,24 @@ test('Both terrain Berries survive repeated route previews and Undo, including t
   assert.ok(validSave(resumed))
  }
 })
-test('Winning or returning spends exactly the deployed berries. Losing keeps all campaign items',()=>{
+test('Winning, returning and blackouts spend exactly the deployed berries',()=>{
  for(const kind of ['win','loss','escape']){
-  const c=newCampaign(483);c.order=[0,3,1,2]
+  const c=fieldParty(483);c.order=[3,0,1,2]
   for(const m of c.box)m.held=gold
-  const ctx=kind==='escape'?{expedition:expedition(c)}:{main:0}
+  const ctx={expedition:expedition(c)}
   const b=encounter(c,ctx)
   for(const u of b.units.filter(v=>!v.side&&!v.reserve)){
    u.hp=1;assert.ok(takeBerry(u,'hp'))
   }
   if(kind==='escape'){
+   b.cur=b.units[0].uid
    const plan=returnPlan(c,b,ctx)
    assert.deepEqual(plan.spent,[[gold,2]])
    assert.ok(c.box.every(m=>m.held===gold))
    assert.ok(leaveWild(c,b,ctx));assert.ok(!leaveWild(c,b,ctx))
   }else{b.end=kind;b.reason=kind;settle(c,b,ctx)}
-  assert.deepEqual(c.box.slice(0,4).map(m=>m.held),kind==='loss'?[gold,gold,gold,gold]:['',gold,gold,''])
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.deepEqual(c.box.slice(0,4).map(m=>m.held),['',gold,gold,''])
+  assert.ok(validSave({...saveTag,c,b,ctx,home:false}))
   c.box[3].held=gold
   const saved=structuredClone(c)
   settle(c,b,ctx)
@@ -151,7 +155,7 @@ test('Winning or returning spends exactly the deployed berries. Losing keeps all
 })
 test('Challenge rounds spend berries only in their own lineup, even with a fainted partner off the field',()=>{
  for(const kind of ['tower','tournament']){
-  const c=newCampaign()
+  const c=postgame(483)
   const run=kind==='tower'?draftPair(c):newRun(c,kind,true)
   run.squad[0].condition=0;run.squad[1].held=gold
   const b=runBattle(run),u=b.units[0]

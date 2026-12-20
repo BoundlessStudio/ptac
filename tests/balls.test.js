@@ -1,8 +1,10 @@
+import {fieldParty} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {balls,ballBonus,ballIcon} from '../src/balls.js'
 import {active,act,battle,ballChoices,captureOdds,forecast,itemMove,move,unit,where} from '../src/combat.js'
-import {newCampaign,openField,settle} from '../src/campaign.js'
+import {expedition,encounter,settle} from '../src/campaign.js'
 import {ids,species} from '../src/roster.js'
 import {moves,items,clamp} from '../src/rules.js'
 import {plan} from '../src/ai.js'
@@ -34,14 +36,17 @@ test('All 151 species use their catch rates. Net, Quick, Timer and Dusk activate
   assert.equal(ballBonus(b,v,'Quick Ball'),i===1?32:0)
   assert.equal(ballBonus(b,v,'Timer Ball'),Math.min(35,(i-1)*7))
  }
- assert.equal(balls.length,8)
+ assert.equal(balls.length,9)
  assert.equal(new Set(balls.map(k=>ballIcon(k))).size,balls.length)
 })
 test('Previewing every ball never rolls the outcome. Each throw consumes only its own ball and stores its identity once',()=>{
  for(const k of balls){
-  const c=newCampaign(),ctx={main:0};Object.assign(c.bag,all)
-  const b=openField(c),v=unit(b,7)
-  assert.ok(move(b,49));b.seed=7311;v.hp=1;v.status.sleep=1
+  const c=fieldParty(483),ctx={expedition:expedition(c)};Object.assign(c.bag,all)
+  const b=encounter(c,ctx),v=b.units.find(u=>u.wild)
+  b.cur=b.units[0].uid
+  for(const t of b.tiles)Object.assign(t,{kind:'grass',prop:'',h:1})
+  v.i=at(b,6,4).i
+  assert.ok(move(b,at(b,4,4).i));b.seed=7311;v.hp=1;v.status.sleep=1
   const u=active(b),start=structuredClone(b),list=ballChoices(b,u,v)
   assert.equal(list.length,balls.length)
   for(const {name,chance,count} of list){
@@ -53,15 +58,14 @@ test('Previewing every ball never rolls the outcome. Each throw consumes only it
   assert.equal(v.caughtIn,k)
   assert.equal(b.bag[k],0);assert.equal(c.bag[k],1)
   for(const other of balls.filter(t=>t!==k))assert.equal(b.bag[other],1)
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.ok(validSave({...saveTag,c,b,ctx,home:false}))
   b.end='win';b.reason='Victory'
   const payout=settle(c,b,ctx)
   assert.equal(c.box[4].met.ball,k)
-  // The first chapter also awards two Great Balls.
-  assert.equal(c.bag[k],k==='Great Ball'?2:0)
+  assert.equal(c.bag[k],0)
   assert.equal(settle(c,b,ctx),payout)
   assert.equal(c.box.length,5)
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.ok(validSave({...saveTag,c,b,ctx,home:false}))
  }
 })
 test('Auto selects the highest actual catch chance and breaks capped ties with price',()=>{
@@ -76,8 +80,11 @@ test('Auto selects the highest actual catch chance and breaks capped ties with p
  b.round=2;assert.equal(choice(),'Ultra Ball')
  b.night=true;assert.equal(choice(),'Dusk Ball')
  b.round=6;assert.equal(choice(),'Timer Ball')
- v.hp=1;v.status.sleep=2;u.held='Wild whistle'
- const [top]=ballChoices(b,u,v)
+ v.hp=1;v.status.sleep=2;u.held='Catching Charm'
+ const [master,top]=ballChoices(b,u,v)
+ assert.equal(master.name,'Master Ball')
+ assert.equal(master.chance,100)
+ assert.notEqual(choice(),master.name)
  assert.equal(top.chance,99)
  assert.equal(items[choice()][1],items[top.name][1])
  v.wild=false

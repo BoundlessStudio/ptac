@@ -1,3 +1,4 @@
+import {postgame} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {battle,active,unit,where,gap,effectiveness} from '../src/combat.js'
@@ -89,7 +90,7 @@ function allRentals(kind){
 test('Every rental can damage every species and every opponent it encounters, even as the last survivor',()=>{
  let checked=0
  for(const kind of ['tower','tournament']){
-  const c=newCampaign(483),r=kind==='tower'?draftPair(c):newRun(c,kind,true),rentals=allRentals(kind)
+  const c=postgame(483),r=kind==='tower'?draftPair(c):newRun(c,kind,true),rentals=allRentals(kind)
   const foes=Array.from({length:r.limit},(_,n)=>runBattle({...r,n}).units.filter(v=>v.side)).flat()
   for(const partner of rentals){
    const attacks=partner.moves.map(k=>moves[k]).filter(m=>m.p>0)

@@ -1,25 +1,33 @@
 // Repeatable sweep of the map, pin, opponent generator and save boundaries.
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {newCampaign,prepareExpedition,expedition,revealExpedition,encounter,opponentsFor,canRun,leaveWild,healAtCentre} from '../src/campaign.js'
+import {prepareExpedition,expedition,revealExpedition,encounter,opponentsFor,canRun,leaveWild,healAtCentre} from '../src/campaign.js'
 import {auto} from '../src/ai.js'
 import {expeditionHints,trackable,progress,resolveTrail} from '../src/trails.js'
 import {rareTrail,mixSeed,shinyRates} from '../src/wild-odds.js'
-import {validSave,restoreSave} from '../src/saves.js'
+import {saveTag,validSave,restoreSave} from '../src/saves.js'
 import {ids,species} from '../src/roster.js'
-import {populations} from '../src/story.js'
+import {habitats,fieldParty,postgame,charmParty} from './kanto-fixtures.mjs'
+import {champion} from './kanto-path.mjs'
+import {localPool} from '../src/kanto/atlas.js'
+import {setPlace} from '../src/kanto/travel.js'
 
 const targets=ids.filter(trackable)
 const counts={plans:0,local:0,away:0,guaranteed:0,restored:0}
 const maps=new Set(),pairs=new Set()
+// Use real playthrough states for both clue speeds. A Research commitment
+// always completes a local trail, including a lead who is below 125 Speed.
+const rescue=champion(fieldParty(43),{check:false,group:'Rescue'})
+const clueCases={normal:0,receiver:0}
 let trial=0
-for(const [region,pool] of populations.entries())for(let hour=0;hour<24;hour++)
+for(const place of habitats)for(let hour=0;hour<24;hour++)
  for(const solo of [false,true])for(const rare of [false,true]){
-  const source=newCampaign(mixSeed(++trial))
-  Object.assign(source,{region,hour,day:trial+1,expeditions:trial})
-  source.badges=Array.from({length:region},(_,i)=>i)
+  const {region}=place,pool=localPool(place)
+  const seed=mixSeed(++trial)
+  const source=(hour+region)%2?charmParty(seed):{...structuredClone(rescue),seed}
+  setPlace(source,place.id)
+  Object.assign(source,{hour,day:trial+100,expeditions:trial})
   if(solo)source.order=[0]
-  if((hour+region)%2){source.caught=ids.slice();source.seen=ids.slice()}
   for(const m of source.box)m.level=1+trial%55
   while(rareTrail(source)!==rare)source.seed=(source.seed+1)>>>0
   const original=prepareExpedition(source)
@@ -39,7 +47,7 @@ for(const [region,pool] of populations.entries())for(let hour=0;hour<24;hour++)
     counts.away++
     continue
    }
-   pairs.add(region+':'+id)
+   pairs.add(place.id+':'+id)
    counts.local++
    const found=q.enemy.includes(id)
    assert.equal(hint.pin,found?'In this group':clues+' / 2 clues')
@@ -56,33 +64,43 @@ for(const [region,pool] of populations.entries())for(let hour=0;hour<24;hour++)
     for(const k of ['id','level','nature','luminous','iv','moves'])assert.deepEqual(v[k],before[i][k])
    }
    if(clues===2&&(hour===1||hour===22)){
-    const file={version:2,c,b,ctx,home:false}
-    assert.ok(validSave(file))
+    const file={...saveTag,c,b,ctx,home:false}
+    assert.ok(validSave(file),[place.id,region,hour,solo,rare,id,clues].join(' / '))
     const restored=restoreSave(JSON.parse(JSON.stringify(file)))
     assert.equal(restored.b.trailUid,b.trailUid)
     assert.deepEqual(expedition(restored.c),ctx.expedition)
     counts.restored++
    }
    resolveTrail(c,b,q,[])
-   assert.equal(progress(c),found?2:Math.min(clues+1,2))
+   const receiver=source.commitment==='Research'
+   const fast=b.units.some(v=>!v.side&&!v.npc&&v.deployed&&v.speed>=125)
+   if(!clues&&!found&&!fast)clueCases[receiver?'receiver':'normal']++
+   assert.equal(progress(c),found||fast||receiver?2:Math.min(clues+1,2))
   }
  }
-assert.deepEqual(counts,{plans:336384,local:54432,away:281952,guaranteed:18144,restored:1512})
-assert.equal(maps.size,40)
-assert.equal(pairs.size,189)
+assert.ok(clueCases.normal>0&&clueCases.receiver>0)
+console.log('Clues from a fresh trail below 125 Speed',clueCases)
+const pairsExpected=habitats.reduce((n,p)=>n+localPool(p).length,0)
+const plans=habitats.length*24*4*targets.length*3,local=pairsExpected*24*4*3
+assert.deepEqual(counts,{plans,local,away:plans-local,guaranteed:local/3,restored:pairsExpected*2*4})
+assert.equal(habitats.length,53)
+assert.equal(maps.size,31)
+assert.equal(pairs.size,634)
+assert.equal(pairs.size,pairsExpected)
 console.log('Tracking and deployment',counts,{maps:maps.size,pairs:pairs.size})
 
 // Recreate the four-to-one edit and the final-slot swap from the audit.
 // An occasional real shiny on both sides is legal. The original result
 // must never be copied, and the substitution must retain the normal rate.
-const n=100000,old=newCampaign(0),stats={rare:0,edits:0,priorShiny:0,both:0,sub:0,charm:0}
-// Captured from Update 30’s encounter() before the changes. Compare every
-// untouched natural slot, including both palettes, in a reproducible order.
-// Moves have their own checks and tracked substitutions get a fresh stream.
+const n=100000,old=postgame(0),stats={rare:0,edits:0,priorShiny:0,both:0,sub:0,charm:0}
+// Keep the previous edition’s seed schedule and natural color totals.
+// Local species, maps and levels now come from each Kanto habitat.
+const byRegion=Array.from({length:8},(_,r)=>habitats.filter(p=>p.region===r))
 const baseline=createHash('sha256'),natural={total:0,shiny:0,charm:0}
 for(let i=0;i<n;i++){
  const region=Math.floor(i/12500)
- const c={...old,region,day:1+i%92,hour:i%24,seed:mixSeed(0xb10fbab1^i),expeditions:i%749}
+ const local=byRegion[region],place=local[i%local.length]
+ const c={...old,place:place.id,region,day:1+i%92,hour:i%24,seed:mixSeed(0xb10fbab1^i),expeditions:i%749}
  const q=prepareExpedition(c),base=opponentsFor(c,{expedition:q})
  const colors=opponentsFor({...c,caught:ids},{expedition:q}).map(v=>v.luminous)
  const traits=base.map(v=>[v.id,v.level,v.nature,v.iv,v.luminous])
@@ -93,7 +111,7 @@ for(let i=0;i<n;i++){
  stats.rare+=+q.rare
  c.order=[0]
  assert.deepEqual(prepareExpedition(c),q)
- const id=populations[region].find(k=>!q.enemy.includes(k))
+ const id=localPool(place).find(k=>!q.enemy.includes(k))
  c.trail=id
  assert.deepEqual(expedition(c).enemy,q.enemy)
  delete c.trail
@@ -121,13 +139,16 @@ assert.equal(stats.priorShiny,172)
 assert.equal(stats.rare,9959)
 assert.ok(stats.both<5)
 assert.deepEqual(natural,{total:250219,shiny:498,charm:1008})
-assert.equal(baseline.digest('hex'),'39a6a6bbb3215b28b91042c7f59698357d44399eb6b6b2176a1e041dd18e055d','Update 30 natural encounter rolls changed')
-console.log('Exact Update 30 natural encounters',natural)
+const digest=baseline.digest('hex')
+// Vermilion’s harbor timetable changes 458 of these groups and no other town.
+assert.equal(digest,'e25b21a526f296b24c07e69eab125c3d8074508912bd56dd539c9849c82c5126','Kanto natural encounters changed')
+console.log('Natural encounter baseline',digest,natural)
 console.log('Stable party edits and independent substitutions',stats)
 
 // Repeated Runs are legal. Each spends an hour, keeps a completed trail
 // and produces a new seed. Visiting the Centre between hunts costs no time.
-let campaign={...newCampaign(446),trail:69,clues:{69:2}}
+let campaign={...fieldParty(446),trail:69,clues:{69:2}}
+setPlace(campaign,'pallet')
 const times=new Set(),start=24*campaign.day+campaign.hour
 for(let i=0;i<500;i++){
  const q=prepareExpedition(campaign)
@@ -144,7 +165,7 @@ for(let i=0;i<500;i++){
  assert.equal(progress(campaign),2)
  healAtCentre(campaign)
  assert.equal(campaign.day*24+campaign.hour,start+i+1)
- const save=restoreSave(JSON.parse(JSON.stringify({version:2,c:campaign,home:true})))
+ const save=restoreSave(JSON.parse(JSON.stringify({...saveTag,c:campaign,home:true})))
  assert.ok(save)
  campaign=save.c
 }

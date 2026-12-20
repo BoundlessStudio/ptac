@@ -1,28 +1,38 @@
-import {getLearn,species} from './roster.js'
-import {passes} from './story.js'
-
-// An unlocked or retained move works in the field without using a battle
-// slot. Climbing is the one terrain trait that has no corresponding move.
+import {species} from './roster.js'
+import {catalogByKey,passes} from './story.js'
+import {atEnd,landmarks} from './kanto/atlas.js'
+import {fieldCompatibility} from './kanto/field-data.js'
+export const teachers={cut:'ship',fly:'post',swim:'warden',strength:'boulder',flash:'beacon',burrow:'tunnel',phase:'network'}
 export function canTraverse(m,gate){
- const name=passes[gate]
- if(!name||!m)return false
- if(gate==='climb')return species[m.id].mode==='climb'
- return m.moves.includes(name)||getLearn(m).includes(name)
+ const s=m&&species[m.id]
+ if(!s||!Object.hasOwn(passes,gate))return false
+ if(fieldCompatibility[gate])return fieldCompatibility[gate].includes(m.id)
+ const technique=passes[gate]
+ if(s.learn.includes(technique))return true
+ // Evolution keeps learned moves. For example a Paras that remembers Dig
+ // can still guide the team as Parasect, even with Dig unequipped.
+ return !!m.legacy?.includes(technique)&&!!species[s.parent]?.learn.includes(technique)
 }
-export function fieldSkills(m){
- return Object.keys(passes).filter(gate=>canTraverse(m,gate)).map(gate=>passes[gate])
+export const fieldSkills=m=>Object.keys(passes).filter(k=>canTraverse(m,k)).map(k=>passes[k])
+export function compatible(c,gate){return c.order.map(i=>c.box[i]).find(m=>canTraverse(m,gate))||c.box.find(m=>canTraverse(m,gate))}
+export const guideFor=(c,gate)=>c.techniques?.includes(gate)?compatible(c,gate):undefined
+// Every suggested helper is available without a Badge at a reachable location.
+export const helperPlaces={cut:'r1',fly:'r1',swim:'cerulean',strength:'pewter',flash:'forest',burrow:'diglett',phase:'r5'}
+export const fieldExamples={cut:19,fly:16,swim:54,strength:74,flash:25,burrow:50,phase:63}
+export function findHelper(gate){
+ return 'Try '+species[fieldExamples[gate]].name+' '+atEnd(landmarks[helperPlaces[gate]])
 }
-export const guideFor=(c,gate)=>c.order.map(i=>c.box[i]).find(m=>canTraverse(m,gate))
 export function travelHint(c,gate){
- const name=passes[gate]
- const learned=c.box.find(m=>canTraverse(m,gate))
- if(learned)return 'Add '+species[learned.id].name+' from the PC for '+name+'.'
- if(gate==='climb')return 'Bring a natural climber.'
- const future=c.order.map(i=>species[c.box[i].id]).find(s=>s.learn.includes(name))
- return future?future.name+' learns '+name+' at Lv. '+future.levels[future.learn.indexOf(name)]+'.':'Bring a partner that knows '+name+'.'
+ const move=passes[gate]
+ if(!c.techniques?.includes(gate)){
+  const job=catalogByKey[teachers[gate]]
+  const start=gate==='cut'?'Unlock Cut through the S.S. Anne battle. Finish “'+job.title+'”.':
+   'Unlock '+move+'. Finish “'+job.title+'” '+atEnd(landmarks[job.place])
+  return start
+ }
+ return 'Find a partner for '+move+'. '+findHelper(gate)
 }
 export function travelNote(c,gate){
- const m=guideFor(c,gate),label=m&&(m.nickname||species[m.id].name)
- if(gate==='climb')return m?label+' can climb.':'Climb requires a natural climber.'
- return (m?label+' knows '+passes[gate]+'.':'Requires '+passes[gate]+'.')+' Learned moves count even when unequipped.'
+ const m=guideFor(c,gate)
+ return m?(m.nickname||species[m.id].name)+(c.order.some(i=>c.box[i]===m)?'':' (PC)')+' can help with '+passes[gate]+'. No battle slot needed.':travelHint(c,gate)
 }

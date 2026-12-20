@@ -1,3 +1,4 @@
+import {blockedCatch,freeSpaces} from './capacity.js'
 import {active,actions,affordable,ballChoices,exposure,itemMove,landingRoute,move,movement,unit,validTarget,where} from './combat.js'
 import {preview} from './planning.js'
 import {capsuleStyles} from './balls.js'
@@ -21,8 +22,9 @@ export function catchTurn(app){
  if(!v)return
  const {b}=app,u=active(b),t=where(b,v)
  if((app.autoThrows?.get(v.uid)||0)>=throwLimit)return {pause:'Auto paused after three misses. Take over to catch '+v.name+'.'}
- const options=ballChoices(b,u,v)
- if(!options.length)return {pause:'Auto paused. No Poké Balls left for '+v.name+'.'}
+ if(blockedCatch(b)||app.c.box&&app.c.box.length&&freeSpaces(app.c)<=b.captured.length)return {pause:'Auto paused. PC Storage is full. Win or use Run to keep existing catches.'}
+ const options=ballChoices(b,u,v).filter(o=>o.name!=='Master Ball')
+ if(!options.length)return {pause:b.bag['Master Ball']?'Auto paused. Use your Master Ball manually or choose another action.':'Auto paused. No Poké Balls left for '+v.name+'.'}
  // Save specialty balls when a cheaper throw is nearly as likely to work.
  const best=options[0]
  const pick=v.luminous?best:options.filter(o=>o.chance>=best.chance-15)
@@ -32,9 +34,9 @@ export function catchTurn(app){
  const inRange=(i,m)=>validTarget(b,u,m,t,b.tiles[i])
  // Preview on the actual landing tile. Never risk a shiny, splash damage,
  // a lethal hit or a knockout from the next tick of poison or terrain.
- if(!v.luminous&&v.hp===v.max&&!v.status.stun&&!app.autoThrows?.has(v.uid)&&pick.chance<65&&!b.casts.length){
+ if(!v.luminous&&v.hp===v.max&&!v.status.paralysis&&!v.status.flinch&&!v.status.sleep&&!app.autoThrows?.has(v.uid)&&pick.chance<65&&!b.casts.length){
   const moves=actions(u,b).filter(m=>affordable(u,m)&&!m.delay&&!m.recharge&&m.shape==='single'&&
-   (m.name==='False Swipe'||(!m.effect&&m.p>0)||m.effect==='stun'))
+   (m.name==='False Swipe'||(!m.effect&&m.p>0)||m.effect==='paralysis'))
    .sort((a,d)=>Number(d.name==='False Swipe')-Number(a.name==='False Swipe'))
   for(const m of moves){
    const i=steps.find(i=>inRange(i,m))

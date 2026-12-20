@@ -142,4 +142,7 @@
  .wild-intro{padding:6px;gap:5px;font-size:12px}
  .wild-intro small{font-size:11px}
 }
-
+.dex-places-link{display:flex;margin:0 0 10px;width:100%}
+.dex-marks{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center;font:700 12px var(--sans);margin:6px 0 0}
+.dex-marks .on{color:#8de7c1}
+.dex-marks .off{color:#9fb7c9}

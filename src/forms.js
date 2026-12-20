@@ -18,8 +18,3 @@ export function formName(n){
  return ({1:'Alternate form',11:'Alolan',31:'Galarian',41:'Hisuian',51:'Mega',61:'Alolan',81:'Gigantamax'})[n%100]||'Special form'
 }
 export const battleMotions=['idle','run','melee','cast','hit','faint','victory']
-export function legacyForm(id,key){
- const spec=Number.isInteger(key)&&variants[key]
- return !!spec&&spec[0]===id&&battleMotions.every(k=>spec[1].includes(k))
-}
-

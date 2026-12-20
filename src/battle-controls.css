@@ -1,0 +1,89 @@
+/* Keep the target picker and the list of affected partners distinct.
+   Damage links change the reading position, never the selected square. */
+.hit-links{
+ display:flex;flex:none;align-items:stretch;gap:5px;max-width:100%;min-width:0;
+ margin:3px 0 5px;padding:2px 1px 4px;overflow-x:auto;overflow-y:hidden;
+ touch-action:pan-x;scrollbar-width:thin;overscroll-behavior-x:contain
+}
+.hit-links .hit-link{
+ flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:4px;
+ min-height:40px;min-width:64px;border-radius:12px;padding:3px 7px;
+ background:linear-gradient(#24465e,#152f48);border:1px solid #73bad65c;
+ color:#ffcf97;font-size:14px;font-weight:900;line-height:1;box-shadow:0 2px 0 #08172d88
+}
+.hit-links .hit-link .face{width:25px;height:25px;flex:none}
+.hit-links .hit-link>span:last-child{display:flex;align-items:center;gap:3px;color:inherit}
+.hit-links .hit-link.danger{color:#ffd6ce;border-color:#ff8875;background:linear-gradient(#86383a,#592830)}
+.hit-links .hit-link.friend{color:#c3eaff}
+.hit-links .hit-link.gain{color:#89ffc8}
+.hit-links .hit-link[aria-pressed=true],.hit-links .hit-link:focus-visible{
+ border-color:#ffdd85;box-shadow:inset 0 0 0 1px #ffda7c,0 2px 0 #08172d88
+}
+.tactics-scroll .hit-row.reading{box-shadow:inset 3px 0 #ffd276;background-color:#355060}
+.tactics-scroll .hit-row.friendly.reading{background-color:#5a353f}
+#hud .turn-label>span>svg{display:none}
+.phone-field #float .aim-panel .hit-links{margin:1px 0 3px;padding-top:0;gap:4px}
+.phone-field #float .aim-panel .hit-links .hit-link{height:40px!important;margin:0;padding:2px 5px!important}
+.phone-field #float .aim-panel:has(.hit-links) .panel-head{flex:none}
+@media(orientation:portrait) and (max-height:620px){
+ .phone-field #float .aim-panel:has(.hit-links){max-height:min(45dvh,272px)!important}
+}
+
+/* Compact mode keeps incoming threats, the action dock and actionable
+   terrain information visible. The normal turn ribbon becomes a button. */
+body.compact-field.phone-field{--rowh:46px;--quick:38px}
+.compact-field.phone-field #hud .dock .command{gap:1px!important;padding:2px!important}
+.compact-field.phone-field #hud .dock .command>svg{width:19px!important;height:19px!important}
+.compact-field.phone-field #hud .vitals .unit-card{height:50px!important;padding:2px 5px!important;gap:4px!important}
+.compact-field.phone-field #hud .vitals :is(.portrait-btn,.portrait,.portrait>img,.portrait>.face){width:36px!important;height:36px!important}
+.compact-field.phone-field #hud .vitals .party-strip{height:48px!important;padding-block:1px!important}
+.compact-field.phone-field #hud .vitals .meter{height:13px!important;margin:0!important}
+.compact-field.phone-field #hud .vitals .namebar b{font-size:12px!important}
+.compact-field.phone-field #hud .hud-foot{row-gap:3px!important}
+.compact-field.phone-field #hud .end-panel{gap:0!important}
+.compact-field.phone-field #hud .end-panel .tile-info{height:14px!important}
+.compact-field.phone-field #hud .end-buttons :is(.end-turn,.auto-button){height:38px!important;min-height:38px!important}
+@media(orientation:portrait){
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)){
+  position:relative!important;inset:auto!important;flex:0 0 39px;align-self:center;
+  width:39px!important;height:40px!important
+ }
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)) .order-strip{display:none!important}
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)) .turn-label{
+  width:39px;height:39px!important;padding:0!important;border-radius:14px
+ }
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)) .turn-label:before,
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)) .turn-label>svg{display:none}
+ .compact-field.phone-field #hud .order:not(:has(.impact-token,.incoming,.relay-ready)) .turn-label span{
+  display:grid;place-items:center;background:none;transform:none;width:24px;height:24px
+ }
+ .compact-field.phone-field #hud .turn-label>span>svg{display:block;width:20px;height:20px}
+ .compact-field.phone-field #float .aim-panel:not(.aiming-ball):not(:has(.hit-links)){max-height:min(32dvh,247px)!important}
+ .compact-field.phone-field #float .aim-panel:has(.hit-links){max-height:clamp(223px,35dvh,282px)!important}
+ .compact-field.phone-field #hud .mission-block{padding-inline:5px!important}
+}
+@media(orientation:landscape){
+ body.compact-field.phone-field{
+  --sidew:clamp(227px,29vw,279px);
+  --ft:max(4px,env(safe-area-inset-top,0px));--fb:max(4px,env(safe-area-inset-bottom,0px))
+ }
+ .compact-field.phone-field #hud .hud-foot{height:46px!important}
+ .compact-field.phone-field #hud .end-panel{justify-content:flex-end;height:46px!important}
+ .compact-field.phone-field #hud .end-panel .tile-info{flex:none}
+ .compact-field.phone-field #hud .vitals .unit-card{height:46px!important;padding-block:0!important}
+ .compact-field.phone-field #hud .vitals .party-strip{height:46px!important}
+ .compact-field.phone-field #hud .vitals .namebar{height:16px;line-height:16px}
+ .compact-field.phone-field #hud .mission-block{height:38px!important;padding-block:0}
+ .compact-field.phone-field #hud .mission-block .mission-title{height:19px!important}
+ .compact-field.phone-field #hud .mission-block .field-order{top:42px}
+ .compact-field.phone-field #hud .hud-top{height:38px!important}
+}
+@media(min-width:1024px) and (min-height:561px){
+ body.compact-field:not(.phone-field) #hud .order{--diam:39px}
+ body.compact-field:not(.phone-field) #hud .order-strip{gap:5px}
+ body.compact-field:not(.phone-field) #hud .turn-label{margin-top:5px;letter-spacing:.08em}
+ body.compact-field:not(.phone-field) #hud .dock .command{height:60px;min-width:54px;padding:5px 8px}
+ body.compact-field:not(.phone-field) #hud .dock .command>svg{height:21px;width:21px}
+ body.compact-field:not(.phone-field) #hud .unit-card .classrow{display:none}
+ body.compact-field:not(.phone-field) #hud .unit-card .portrait{width:58px;height:58px}
+}

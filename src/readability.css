@@ -256,3 +256,19 @@ body.dialogue .guard-links{display:none}
 .beacon-result.risk{background:#ac243d;color:#fff}
 .beacon-result svg{color:currentColor}
 
+
+.field-tags .charge-clock{font:800 11px/1.2 var(--sans);padding:2px 5px;border:1px solid #ffe795;background:#312434f7;box-shadow:0 2px 5px #13081799;color:#ffe699;display:flex;align-items:center;gap:3px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.unit-hp.can-reach .health{box-shadow:0 0 0 2px #ffaf82,0 0 6px 3px #962222c9}
+.palette.skills .read-line .stop-charge{padding:2px 5px;display:inline-flex;align-items:center;gap:2px;color:#fff0a7;background:#6c462a;border-radius:5px}
+.palette.skills .skill-choice:has(.stop-charge){background:linear-gradient(90deg,#d38b392a,#fab96b08);border-color:#ffc66e7d}
+.palette.skills [data-unavailable]{cursor:help}
+#hud .palette.skills [data-unavailable] .move-row:disabled{pointer-events:none;opacity:.77}
+#hud .palette.skills [data-unavailable] .move-row:disabled *{pointer-events:none}
+.palette.skills [data-unavailable] .read-line b{color:#ffd2a1}
+.switch-queue{display:block;color:#ffe3b2;font-size:13px;line-height:1.5}
+@media(max-height:510px),(max-width:460px){.field-tags .charge-clock{font-size:10px;padding:1px 4px}}
+
+.battle-note.weather-change{color:#b8e6ff}
+.battle-note.weather-change.danger{color:#ffcd98;background:#632c1e55;padding:4px 6px;border-radius:5px}
+.tools button.weather.danger{border-color:#ffaf74;color:#ffe1ba;background:#422721;position:relative}
+.weather.danger::after{content:'!';position:absolute;top:-4px;right:-3px;border:1px solid #ffc889;border-radius:50%;font:bold 12px/14px var(--sans);width:14px;height:14px;background:#af381a;color:white;text-align:center}

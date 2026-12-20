@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {newCampaign} from '../src/campaign.js'
+import {postgame} from './kanto-fixtures.mjs'
 import {newRun,leadPartner,stageFor,runBattle} from '../src/challenges.js'
 import {campHeal,swapTower} from '../src/tower.js'
 import {reachFloor} from './tower-fixture.mjs'
@@ -8,7 +8,7 @@ import {derive} from '../src/roster.js'
 import {alive,fieldSize} from '../src/combat.js'
 
 test('Every pair across all surviving rental subsets respects the camp order, HP, moves and gear',()=>{
- const c=newCampaign(483),base=reachFloor(c,4)
+ const c=postgame(483),base=reachFloor(c,4)
  const party=structuredClone(c)
  let allowed=0,rejected=0
  for(let mask=1;mask<64;mask++)for(let start=0;start<6;start++)for(const i of [-1,0,1,2,3,4,5,6,2.5,null,'1']){
@@ -35,7 +35,7 @@ test('Every pair across all surviving rental subsets respects the camp order, HP
 
 test('All four medicines respect camp availability, health, stock and spending rules',()=>{
  for(const kind of ['tower','tournament'])for(const n of [0,1,2])for(const hp of [0,.2,.75,1]){
-  const c=newCampaign(483),base=kind==='tower'?reachFloor(c,4):newRun(c,kind,true)
+  const c=postgame(483),base=kind==='tower'?reachFloor(c,4):newRun(c,kind,true)
   base.n=n
   for(const m of base.squad)m.condition=hp
   const camp=kind==='tower'&&n>0
@@ -55,7 +55,7 @@ test('All four medicines respect camp availability, health, stock and spending r
  }
 })
 test('The tournament keeps its own six-partner lead control, including fallback and invalid choices',()=>{
- const c=newCampaign(483),before=structuredClone(c)
+ const c=postgame(483),before=structuredClone(c)
  for(const rentals of [true,false]){
   const base=newRun(c,'tournament',rentals)
   for(let i=-1;i<=base.squad.length;i++){

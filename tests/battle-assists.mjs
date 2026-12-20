@@ -13,11 +13,11 @@ import {statExample} from '../src/stat-preview.js'
 
 const trials=[]
 const attacks=Object.values(moves).filter(m=>m.p>0)
-const conditions=['plain','fall','lava','berry','guardian','shiny','marked','poison','water','spines','beacon','hazard']
+const conditions=['plain','fall','lava','berry','guardian','shiny','marked','poison','water','contact','beacon','hazard']
 for(const sky of skies)for(const m of attacks)for(const setup of ['Helping Hand','Tail Whip','Metal Sound']){
  for(const mode of conditions)trials.push({sky,m,setup,mode})
 }
-assert.equal(trials.length,41904)
+assert.equal(trials.length,28944)
 const totals={attempted:0,offered:0,withdrawn:0,blocked:0,examples:0,risks:0,immune:0}
 const offers={}
 function exercise({sky,m:base,setup,mode}){
@@ -36,7 +36,7 @@ function exercise({sky,m:base,setup,mode}){
  if(mode==='marked'){b.objective='capture';v.wild=true;b.mark=v.uid;v.hp=51}
  if(mode==='poison'){b.trailUid=v.uid;v.wild=true;v.status.poison=2;v.hp=48}
  if(mode==='water')for(const k of [48,49,59,60])b.tiles[k].kind='water'
- if(mode==='spines')v.passive='Spines'
+ if(mode==='contact')v.passive='Poison Point'
  if(mode==='beacon'){b.goalSide=0;b.goal=60;b.goalHP=100;b.goalMax=100}
  if(mode==='hazard')for(const k of [50,60])b.tiles[k].kind='lava'
  const initial=JSON.stringify(b)
@@ -63,14 +63,15 @@ function exercise({sky,m:base,setup,mode}){
  const outcome=check.rows.find(r=>r.uid===v.uid)
  const wrong=setup!=='Helping Hand'&&m.category!==(setup==='Tail Whip'?'Physical':'Special')
  if(outcome?.immune)totals.immune++
- const unsafe=needsWarning(check)
+ const unsafe=needsWarning(check)||check.rows.some(r=>r.uid===g.uid&&r.delta<0)
  if(unsafe)totals.risks++
  const friendly=affected(b,g,m,aim).some(q=>q.side===g.side)
  if(wrong||!outcome||outcome.delta>=0||unsafe||friendly)assert.equal(offer,undefined,'unhelpful or dangerous suggestion')
  else if(setup==='Helping Hand')assert.ok(offer,'a safe single attack was overlooked')
  else{
   const baseline=JSON.parse(before)
-  delete unit(baseline,v.uid).status[first.effect]
+  assert.deepEqual(unit(baseline,v.uid).stages,setup==='Tail Whip'?{defense:-1}:{spDefense:-2})
+  delete unit(baseline,v.uid).stages
   const unchanged=preview(baseline,unit(baseline,g.uid),m,baseline.tiles[aim.i]).rows.find(r=>r.uid===v.uid)
   assert.equal(!!offer,outcome.delta<unchanged.delta,'setup must actually improve damage')
   if(sample?.linked){

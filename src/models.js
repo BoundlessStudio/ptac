@@ -1,3 +1,6 @@
+import {clearMotions,fieldMotions} from './motion-library.js'
+import {availablePose} from './action-motion.js'
+import {plantBlend} from './pose-contact.js'
 import * as T from 'three'
 import {embeddedImages} from './model-images.js'
 import {fireMaterial} from './fire.js'
@@ -26,11 +29,29 @@ if(typeof __HOSTED__==='undefined'||!__HOSTED__)window.__fieldModel=async(id,pay
  catch(e){job.reject(e)}
  finally{pending.delete(id)}
 }
-async function hostedModel(id){
- const path='assets/models/'+String(id).padStart(3,'0')+'.bin'
+function scriptModel(id,path,attempt){
+ return new Promise((resolve,reject)=>{
+  const job={resolve,reject}
+  pending.set(id,job)
+  const script=document.createElement('script')
+  const fail=reason=>{
+   script.remove()
+   if(pending.get(id)!==job||job.started)return
+   pending.delete(id)
+   reject(Error(reason+' model '+id))
+  }
+  script.src=path+'.js'+(attempt?'?retry=1':'')
+  script.onerror=()=>fail('Missing')
+  script.onload=()=>fail('Invalid')
+  document.head.appendChild(script)
+ })
+}
+async function readModel(id){
+ const path='assets/models/'+String(id).padStart(3,'0')
  for(let attempt=0;attempt<2;attempt++){
   try{
-   const reply=await fetch(path,{cache:attempt?'reload':'default'})
+   if(typeof __HOSTED__==='undefined'||!__HOSTED__)return await scriptModel(id,path,attempt)
+   const reply=await fetch(path+'.bin',{cache:attempt?'reload':'default'})
    if(!reply.ok)throw Error('Model '+id+' returned '+reply.status)
    const bytes=new Uint8Array(await reply.arrayBuffer())
    if(bytes[0]!==31||bytes[1]!==139)throw Error('The model download was incomplete. Refresh to retry.')
@@ -44,22 +65,7 @@ async function hostedModel(id){
 export function loadModel(id){
  if((typeof __MODEL_AUDIT__==='undefined'||!__MODEL_AUDIT__)&&!isBaseId(id))return Promise.reject(Error('Variants are locked.'))
  if(cache.has(id))return cache.get(id)
- const p=new Promise((resolve,reject)=>{
-  pending.set(id,{resolve,reject})
-  if(typeof __HOSTED__!=='undefined'&&__HOSTED__){
-   hostedModel(id).then(g=>{pending.delete(id);resolve(g)},e=>{pending.delete(id);reject(e)})
-   return
-  }
-  const script=document.createElement('script')
-  script.src='assets/models/'+String(id).padStart(3,'0')+'.js'
-  script.onerror=()=>{script.remove();pending.delete(id);reject(Error('Missing model '+id))}
-  script.onload=()=>{
-   script.remove()
-   const job=pending.get(id)
-   if(job&&!job.started){pending.delete(id);reject(Error('Invalid model '+id))}
-  }
-  document.head.appendChild(script)
- }).catch(e=>{cache.delete(id);throw e})
+ const p=readModel(id).catch(e=>{cache.delete(id);throw e})
  cache.set(id,p)
  return p
 }
@@ -129,23 +135,80 @@ export function createActor(g,opts={}){
  if(field)show.position.set(field.x,field.y,field.z)
  else show.position.set(-center.x*factor,-box.min.y*factor,-center.z*factor*(opts.center??.48))
  root.add(show)
- let disposed=false,current=idle
+ let disposed=false,current=idle,resting='idle',settled=true,blend=0
  const height=field?.height??dim.y*factor
- function play(name,seconds,loop=false,fade=.095){
+ const surfaces=[]
+ if(field)body.traverse(o=>{if(o.isSkinnedMesh&&o.material.visible&&o.material.opacity>.04&&!/Yuka|clearEye/i.test(o.material.name))surfaces.push(o)})
+ const plant=field&&plantBlend(body,surfaces,field)
+ const neutral=body.rotation.clone()
+ let fallback=''
+ function play(name,seconds,loop=false,fade=.095,base=false){
   if(disposed)return
-  if(!actions[name]){name='idle';seconds=null;loop=true}
-  const a=actions[name]||idle
+  const key=availablePose(actions,name)
+  if(key==='idle'){seconds=null;loop=true;base=true}
+  const a=actions[key]||idle
+  settled=base
   if(a===current&&loop&&a.isRunning())return a
-  current.fadeOut(fade)
+  const previous=current
+  fade=Math.max(.001,Math.min(fade,seconds?seconds*.34:.2))
   a.reset()
   a.enabled=true;a.clampWhenFinished=!loop
   a.setLoop(loop?T.LoopRepeat:T.LoopOnce,loop?Infinity:1)
   a.timeScale=seconds?a.getClip().duration/seconds:1
-  a.fadeIn(fade).play()
+  if(previous!==a){
+   previous.fadeOut(fade)
+   a.fadeIn(fade)
+   blend=Math.max(blend,fade)
+  }
+  a.play()
   current=a
   return a
  }
- function update(dt){clock.value+=dt;mixer.update(dt);if(current!==idle&&current.paused&&!root.userData.fainted)play('idle',null,true,.14)}
+ function settle(name=resting){
+  resting=name
+  const key=availablePose(actions,name)
+  // Some base exports have a rest action that ends in a sleeping or
+  // knocked-down pose. Use the real rest loop only when it exists.
+  const pose=key==='rest'?(actions.nap?'nap':'idle'):key
+  fallback=pose!==name?name:''
+  return play(pose,null,true,.14,true)
+ }
+ function rest(name){
+  if(resting!==name){
+   resting=name
+   if(settled&&!root.userData.fainted)settle()
+  }
+ }
+ function update(dt){
+  clock.value+=dt;mixer.update(dt)
+  if(plant){
+   // Older rigs without a dedicated condition clip keep an anchored,
+   // quieter posture. This is a visual layer and has no turn timer.
+   const low=settled&&fallback
+   const lean=low==='doze'?.12:low==='windup'?-.047:low==='nap'||low==='rest'?.07:0
+   const tilt=low==='daze'?.118:low==='doze'?-.056:0
+   const rate=Math.min(1,dt*14)
+   body.rotation.x+=(neutral.x+lean-body.rotation.x)*rate
+   body.rotation.z+=(neutral.z+tilt-body.rotation.z)*rate
+   plant(blend>0,dt)
+   blend=Math.max(0,blend-dt)
+  }
+  if(!settled&&current.paused&&!root.userData.fainted)settle()
+ }
+ // Optional tracks arrive after the full-detail model. Never interrupt
+ // a paid action, and do not retain a replacement or a disposed rig.
+ const ready=field?fieldMotions(opts.dex).then(clips=>{
+  if(disposed||!clips.length)return false
+  const bones=new Set()
+  body.traverse(o=>{if(o.isBone)bones.add(o.name)})
+  if(clips.some(c=>c.tracks.some(t=>!bones.has(t.name.split('.')[0]))))return false
+  for(const clip of clips){
+   let cached
+   Object.defineProperty(actions,clip.name,{enumerable:true,get:()=>cached??=mixer.clipAction(clip)})
+  }
+  if(settled&&resting!=='idle'&&!root.userData.fainted)settle()
+  return true
+ }).catch(()=>false):Promise.resolve(false)
  const outline=[]
  let selected=false
  function select(active,width=.02,tint=0xffe249){
@@ -175,11 +238,42 @@ export function createActor(g,opts={}){
   for(const s of skins)s.dispose()
   root.removeFromParent()
  }
- return {root,body,mixer,box,dim,fit,actions,tuck,play,update,select,get motion(){return current.getClip().name},height,radius:field?.radius,foot:field?.foot,reach:field?.reach,scale:factor,stride:(g.stride||0)*factor,dispose,show}
+ return {root,body,mixer,box,dim,fit,actions,tuck,play,update,select,ready,rest,settle,get settled(){return settled},get resting(){return resting},get fallback(){return settled?fallback:''},get motion(){return current.getClip().name},height,radius:field?.radius,foot:field?.foot,reach:field?.reach,scale:factor,stride:(g.stride||0)*factor,dispose,show}
 }
 export const modelFor=async(id,options)=>createActor(await loadModel(id),{dex:id,...options})
+// A restored WebGL context cannot delete objects allocated before the loss.
+// Dispatch Three's dispose events while the old context is still lost. They
+// detach the old renderer callbacks but keep the CPU meshes, pixels and pose
+// available for the next frame, including models shared with the Pokédex.
+export function releaseGraphics(...scenes){
+ const resources=new Set()
+ function collect(scene){
+  scene.traverse(o=>{
+   if(o.isInstancedMesh)resources.add(o)
+   if(o.geometry)resources.add(o.geometry)
+   if(o.skeleton?.boneTexture)resources.add(o.skeleton.boneTexture)
+   if(o.shadow?.map)resources.add(o.shadow.map)
+   if(!o.material)return
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){
+    if(resources.has(m))continue
+    resources.add(m)
+    for(const v of Object.values(m))if(v?.isTexture)resources.add(v)
+    for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture&&!u.value.isRenderTargetTexture)resources.add(u.value)
+   }
+  })
+ }
+ for(const scene of scenes)collect(scene)
+ for(const res of resources)res.dispose()
+ // An inactive model can be evicted from the cache after a later battle.
+ for(const task of cache.values())task.then(g=>g.scene.traverse(o=>{
+  if(!o.isMesh)return
+  if(!resources.has(o.geometry))o.geometry.dispose()
+  if(o.material.map&&!resources.has(o.material.map))o.material.map.dispose()
+ }),()=>{})
+}
 export function releaseModels(keep=[]){
  if(cache.size<20)return
+ clearMotions(keep)
  for(const [key,p] of cache)if(!pending.has(key)&&!keep.includes(key)){
   cache.delete(key)
   p.then(g=>g.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})).catch(()=>{})

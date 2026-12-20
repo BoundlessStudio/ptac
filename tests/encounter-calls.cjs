@@ -67,6 +67,15 @@ require('./launch.cjs')(async({page,cmd,wait,ready,snap,assert})=>{
   await game.start(b,game.ctx,true)
  })
  assert.deepEqual(await page.evaluate(()=>heard),[await page.evaluate(()=>game.b.units.filter(u=>u.wild)[0].id)])
+ // A faded attack label should not reappear as the last item during
+ // screen reader navigation of an unrelated command or dialogue.
+ const notice=page.locator('#toast')
+ await page.evaluate(()=>game.toast('Squirtle · False Swipe',4000))
+ assert.match(await notice.ariaSnapshot(),/Squirtle · False Swipe/)
+ await page.evaluate(()=>game.toast('Pidgey · Gust',120))
+ await page.waitForFunction(()=>!document.querySelector('#toast.on'))
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('#toast>span')).visibility==='hidden')
+ assert.doesNotMatch(await notice.ariaSnapshot(),/Squirtle|Pidgey/)
  await cmd('menu');await cmd('settings')
  for(const [width,height] of [[320,568],[390,844],[480,320],[568,320],[844,390],[1280,800]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(125)

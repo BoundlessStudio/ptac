@@ -23,7 +23,7 @@ assert.equal(compare.length,151)
 const embedded=p=>readFileSync(p).toString('base64')
 const notes={
  3:'The roar keeps the flower and body visible during victory.',
- 4:'The tail clears the bank on Sunbrook Bridge. The movement grid now appears behind the flame, so the tip stays bright.',
+ 4:'The tail flame remains visible with the selection outline on Route 1.',
  5:'The flame follows the animated tip of the tail.',
  6:'The tail flame and wing tips stay visible while turning.',
  16:'The run and resting poses now stay inside the viewer.',
@@ -61,16 +61,11 @@ const models=list.map((m,i)=>{
  const samples=Object.values(m.clips).reduce((n,c)=>n+c.poses.length,0)
  const keys=['idle','reverse','field','selected','shiny','run','melee','cast','hit','faint','victory']
  const frames=Object.fromEntries(keys.map(k=>[k,embedded(base+id+'/'+k+'.png')]))
- const old='.work/review/baseline/'+id+'/idle.png'
+ assert.ok(m.fieldSpan>=2&&m.occupancy===1&&m.full.edge>0&&m.selected.edge>0)
  const fallback=record.clips.faint===record.clips.hit
- const cropped=existsSync(old)&&read('.work/review/baseline/'+id+'/stats.json').clips.idle.frame.edge<1
- const note=notes[id]||(fallback?'Fainting uses the supplied hit reaction and the in-game fade.':cropped?'The full idle silhouette now fits inside the viewer.':'')
- const bank='preview/comparisons/charmander-'
- const bridge=id===4&&existsSync(bank+'before.png')&&existsSync(bank+'after.png')
- const before=bridge?embedded(bank+'before.png'):note&&existsSync(old)?embedded(old):null
- const after=bridge?embedded(bank+'after.png'):null
- return {id,after,name:s.name,types:s.types,color:color(s.types[0]),mode:s.mode,wide:m.wide,frames,samples,motionCount,
-  orbit:m.orbit.length,hp:m.clearance.length,note,before,source:record.source,triangles:record.triangles}
+ const note=notes[id]||(fallback?'Fainting uses the supplied hit reaction and the in-game fade.':'')
+ return {id,name:s.name,types:s.types,color:color(s.types[0]),mode:s.mode,span:m.fieldSpan,height:m.height,frames,samples,motionCount,
+  orbit:m.orbit.length,hp:m.clearance.length,note,source:record.source,triangles:record.triangles}
 })
 const stamp=new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeZone:'America/Toronto'}).format(statSync(base+'report.json').mtime)
 const page=readFileSync('tools/review-gallery.html','utf8')
@@ -79,8 +74,8 @@ const page=readFileSync('tools/review-gallery.html','utf8')
  .replaceAll('%TITLE%',embedded('assets/lora600.woff2'))
  .replaceAll('%DATE%',stamp)
  .replace('%MODELS%',()=>JSON.stringify(models))
-const file='preview/model-review.html'
-mkdirSync('preview',{recursive:true})
+const file='preview/kanto/model-review.html'
+mkdirSync('preview/kanto',{recursive:true})
 writeFileSync(file,page)
 console.log(file,models.length+' base models',models.filter(m=>m.note).length+' notes',models.reduce((n,m)=>n+Object.keys(m.frames).length,0)+' images',Math.round(page.length/1048576)+' MiB')
 

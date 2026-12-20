@@ -1,9 +1,11 @@
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
- const {newCampaign,expedition,encounter}=await import('../src/campaign.js')
+ const {expedition,encounter}=await import('../src/campaign.js')
+ const {huntParty}=await import('./kanto-fixtures.mjs')
+ const {save}=await import('./kanto-path.mjs')
  const {validSave}=await import('../src/saves.js')
- const c=newCampaign(401),q=expedition(c,{map:0})
- q.enemy=[10,4];q.weather='Clear'
+ const c=huntParty(5573),q=expedition(c)
+ assert.deepEqual(q.enemy,[10,14])
  const ctx={expedition:q},b=encounter(c,ctx)
  const [u,v]=[b.units[0],b.units.find(a=>a.wild)]
  assert.equal(v.luminous,true)
@@ -12,7 +14,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  u.i=47;v.i=49;v.hp=1;b.seed=1972;b.events=[]
  for(const w of b.units)if(w!==u&&!w.reserve)w.at=b.time+(w.side?64:10)
  for(const i of [47,48,49])Object.assign(b.tiles[i],{kind:'road',h:1,prop:''})
- const d={version:2,c,ctx,b,home:false}
+ const d=save(c,b,ctx)
  assert.ok(validSave(d))
  fs.mkdirSync('.work/collection/shiny',{recursive:true})
  const load=async()=>{
@@ -33,7 +35,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  await wait(()=>[...game.stage.models.values()].every(a=>!a.root.getObjectByName('Shiny entrance')?.visible))
  assert.match(await page.locator('.obj').innerText(),/Shiny ×2/)
  await cmd('runWild')
- assert.match(await page.locator('.rare-warning').innerText(),/Shiny Caterpie and Shiny Charmander/)
+ assert.match(await page.locator('.rare-warning').innerText(),/Shiny Caterpie and Shiny Kakuna/)
  await cmd('back')
  extra.luminous=false
  await load()
@@ -76,8 +78,14 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  assert.match(await page.locator('#float').innerText(),/Shiny · Catch chance/)
  await cmd('confirm');await wait(()=>game.player()&&!game.acting&&game.b.captured.length===1)
  assert.equal(await page.locator('.rare-wild:visible').count(),0)
+ // The first manual catch also explains how Run protects it. Dismiss
+ // that one-time lesson before checking the separate Auto warning.
+ await wait(()=>game.page==='firstReturn')
+ assert.match(await page.locator('.dialog').innerText(),/Caterpie home now with Run/)
+ await cmd('back')
+ await wait(()=>game.player()&&!game.acting&&!game.page)
  // A live shiny moves from field warnings to the pending catch list.
- // Losing the fight must explain the loss and preserve it for a retry.
+ // A blackout forfeits the encounter, spends used items and advances the clock.
  const caught=await page.evaluate(()=>JSON.parse(JSON.stringify(game.snapshot())))
  assert.ok(validSave(caught))
  await cmd('auto');await wait(()=>game.page==='autoTrail')
@@ -94,17 +102,19 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  })
  await cmd('wait')
  await wait(()=>game.page==='result')
- assert.match(await page.locator('.result').innerText(),/Night fell/)
+ assert.match(await page.locator('.result').innerText(),/The battle ended after 48 rounds/)
  assert.ok(validSave(await page.evaluate(()=>JSON.parse(JSON.stringify(game.snapshot())))))
  assert.match(await page.locator('.lost-catches').innerText(),/Left behind · Shiny Caterpie/)
  await page.reload();await ready();await wait(()=>game.page==='result')
- assert.match(await page.locator('.lost-catches').innerText(),/Retry to face the same group/)
- await cmd('retry');await wait(()=>game.ready&&game.player()&&!game.acting&&!game.page)
- const again=await page.evaluate(()=>({wild:game.b.units.filter(v=>v.wild),bag:game.b.bag,caught:game.c.caught}))
- assert.equal(again.caught.includes(10),false)
- assert.equal(again.bag['Ultra Ball'],1)
- assert.deepEqual(again.wild.map(x=>x.id),[10,4])
- for(const key of ['luminous','iv','nature','level','moves'])assert.deepEqual(again.wild[0][key],v[key])
+ assert.match(await page.locator('.lost-catches').innerText(),/blackout releases/)
+ assert.equal(await page.locator('[data-act=retry]').count(),0)
+ const after=await page.evaluate(()=>game.c)
+ assert.ok(!after.caught.includes(10)&&!after.hunt)
+ assert.equal(after.bag['Ultra Ball'],0)
+ assert.equal(after.coins,c.coins-Math.floor(c.coins/10))
+ assert.equal(after.place,c.lastCenter)
+ assert.deepEqual([after.day,after.hour],[c.day+1,7])
+ await cmd('world');await wait(()=>game.page==='world')
  await page.evaluate(async state=>{await game.load(state);game.save()},caught)
  await wait(()=>game.ready&&game.player()&&!game.acting&&!game.page)
  await cmd('auto');await wait(()=>game.page==='autoTrail')
@@ -122,6 +132,6 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  await cmd('entry:10');await wait(()=>game.viewer?.actor&&game.previewShiny)
  await cmd('myPartners')
  assert.match(await page.locator('.dex-owner').innerText(),/Ultra Ball/)
- console.log('Shiny star, Auto and Enter safeguards, pending catch, defeat, identical retry, Run, save and Pokédex passed at five sizes.')
+ console.log('Shiny star, Auto and Enter safeguards, pending catch, blackout, lost supplies, Run, save and Pokédex passed at five sizes.')
 },1512,900)
 

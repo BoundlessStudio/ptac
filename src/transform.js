@@ -3,9 +3,9 @@ import {derive,species} from './roster.js'
 // A form is a snapshot, never a reference to another member or an alternate
 // cosmetic. IDs, HP, EP, conditions, equipment and battle roles stay put.
 export const formStats=['attack','defense','spAttack','spDefense','speed','steps','jump']
-export const transformGuide='Ditto knows only Transform. Choose an ally or opponent in range to copy its form, moves, types, Ability, movement and non-HP stats. Ditto keeps its HP, remaining energy, held item and status. Recall Ditto to choose a new form.'
+export const transformGuide='Ditto knows only Transform. Choose an ally or opponent in range to copy its form, moves, types, Ability, movement and non-HP stats. Ditto keeps its HP, remaining energy, held item, conditions and its own stat stages. Recall Ditto to choose a new form.'
 export function canCopy(u,v){
- return !!(v&&v!==u&&v.uid!==u.uid&&v.hp&&!v.reserve&&!v.left&&!v.wisp&&v.id!==132&&
+ return !!(v&&v!==u&&v.uid!==u.uid&&v.hp&&!v.reserve&&!v.left&&v.id!==132&&
   !v.original&&!u.original&&v.moves.some(k=>k!=='Transform'))
 }
 export function needsStruggle(b,u){
@@ -22,7 +22,6 @@ function characteristics(v,held){
 }
 export function transform(u,v){
  if(!canCopy(u,v))return false
- delete u.copy
  u.original=characteristics(u,u.held)
  u.transformed=v.id
  Object.assign(u,characteristics(v,u.held))
@@ -30,7 +29,6 @@ export function transform(u,v){
 }
 export function revert(u){
  if(!u.original)return
- // Saves from before the form update only stored types and moves.
  const {moves,types,mode,passive}=u.original
  u.moves=moves
  u.types=types
@@ -39,8 +37,10 @@ export function revert(u){
   u.passive=passive
   for(const k of formStats)u[k]=u.original[k]
  }
+ // A lock on a move copied from the field ends with the form. This
+ // also covers capture, which never goes through a normal recall.
+ delete u.locked
  delete u.original
  delete u.transformed
- delete u.copy
 }
 export const formNameOf=u=>u.transformed?species[u.transformed].name:''

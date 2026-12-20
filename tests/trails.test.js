@@ -1,6 +1,9 @@
+import {habitats,huntParty} from './kanto-fixtures.mjs'
+import {save as file,visit} from './kanto-path.mjs'
+import {localPool} from '../src/kanto/atlas.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {newCampaign,encounter,expedition,settle,roamer,heal,night} from '../src/campaign.js'
+import {newCampaign,encounter,expedition,settle,roamer,heal,night,advance} from '../src/campaign.js'
 import {pinTrail,trackable,inHabitat,progress,trailGoal,expeditionHints} from '../src/trails.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {populations} from '../src/story.js'
@@ -16,8 +19,9 @@ function outing(c,end='win',catchId=0){
  return result
 }
 test('The atlas names the actual wild lead across all regions, times and trail types without spending a roll',()=>{
- for(const region of populations.keys()){
-  const c={...newCampaign(34),region}
+ assert.equal(habitats.length,53)
+ for(const p of habitats){
+  const c=huntParty(34,p.id)
   const kinds=new Set(),maps=new Set()
   for(let i=0;i<96;i++){
    c.seed=i;c.hour=i%24;c.expeditions=i;c.day=1+Math.floor(i/24)
@@ -32,15 +36,15 @@ test('The atlas names the actual wild lead across all regions, times and trail t
    if(q.rare)assert.equal(group[0].id,roamer(c))
    kinds.add(q.rare);maps.add(q.map)
   }
-  assert.equal(kinds.size,2);assert.equal(maps.size,5)
+  assert.equal(kinds.size,2);assert.deepEqual([...maps],[p.map])
  }
 })
 test('A Pokédex search distinguishes clues, nonlocal pins and real sightings without replacing the tracks',()=>{
- const c=newCampaign(0)
+ const c=huntParty()
  const first=expedition(c),hint=expeditionHints(c,first)
- assert.equal(species[roamer(c)].name,'Squirtle')
+ assert.equal(species[roamer(c)].name,'Tangela')
  assert.equal(hint.tracks,'Tracks of Weedle')
- for(const [id,n,pin] of [[131,2,'Find habitat'],[10,0,'0 / 2 clues'],[10,1,'1 / 2 clues'],[10,2,'In this group'],[14,0,'In this group']]){
+ for(const [id,n,pin] of [[131,2,'5 Badges'],[54,2,'Find habitat'],[10,0,'0 / 2 clues'],[10,1,'1 / 2 clues'],[10,2,'In this group'],[14,0,'In this group']]){
   const state={...c,trail:id,clues:{[id]:n}},q=expedition(state)
   assert.deepEqual(expeditionHints(state,q),{tracks:hint.tracks,pin})
   assert.equal(q.enemy.includes(id),pin==='In this group')
@@ -48,12 +52,13 @@ test('A Pokédex search distinguishes clues, nonlocal pins and real sightings wi
  }
 })
 test('Each natural habitat can produce its full population. A ready trail keeps the original roamer and group size.',()=>{
- assert.deepEqual(ids.filter(id=>!trackable(id)),[144,145,146,150,151])
- for(const [region,src] of populations.entries()){
-  for(const id of src){
-   const c={...newCampaign(),region}
+ assert.deepEqual(ids.filter(id=>!trackable(id)),[1,2,3,4,5,6,7,8,9,40,106,107,133,134,135,136,137,138,139,140,141,142,144,145,146,150,151])
+ for(const p of habitats){
+  const {region}=p
+  for(const id of localPool(p)){
+   const c=huntParty(101,p.id,true)
    const original=expedition(c,{rare:true})
-   assert.ok(pinTrail(c,id)&&inHabitat(id,region))
+   assert.ok(pinTrail(c,id)&&inHabitat(id,region,p.id))
    c.clues={[id]:trailGoal}
    const q=expedition(c,{rare:true})
    assert.equal(q.enemy[0],roamer(c));assert.equal(q.enemy.length,original.enemy.length)
@@ -65,33 +70,36 @@ test('Each natural habitat can produce its full population. A ready trail keeps 
    const initial=encounter(c,{expedition:original})
    assert.equal(b.units.find(v=>v.wild).luminous,initial.units.find(v=>v.wild).luminous)
    assert.ok(b.units.some(u=>u.side&&u.id===id&&u.wild&&u.uid===b.trailUid),id)
-   assert.equal(validSave({version:2,c,home:false,b:{...b,trailUid:1},ctx:{expedition:q}}),false)
-   assert.equal(validSave({version:2,c,home:false,b,ctx:{expedition:q}}),true)
+   assert.equal(validSave(file(c,{...b,trailUid:1},{expedition:q})),false)
+   assert.equal(validSave(file(c,b,{expedition:q})),true)
   }
  }
 })
 test('Local clues survive travel, a loss and changing the pin. Catching the tracked species ends the trail.',()=>{
  // A natural Caterpie sighting would award both clues on the first win.
- const c=newCampaign(483)
+ const c=huntParty(483)
  assert.equal(pinTrail(c,150),false)
  pinTrail(c,10)
- outing(c,'lose');assert.equal(progress(c),0)
+ outing(c,'loss');assert.equal(progress(c),0)
+ assert.equal(c.place,'viridian');visit(c,'forest')
+ for(let step=0;step<12&&expedition(c).enemy.includes(10);step++)advance(c,1)
+ assert.ok(!expedition(c).enemy.includes(10))
  outing(c);assert.equal(progress(c),1)
  pinTrail(c,10);assert.equal(c.trail,undefined)
  pinTrail(c,131);outing(c);assert.equal(progress(c),0)
  pinTrail(c,10);assert.equal(progress(c),1)
- c.region=1;outing(c);assert.equal(progress(c),1)
- c.region=0;outing(c);assert.equal(progress(c),trailGoal)
- assert.equal(restoreSave({version:2,c,home:true}).c.trail,10)
+ visit(c,'cerulean');outing(c);assert.equal(progress(c),1)
+ visit(c,'forest');outing(c);assert.equal(progress(c),trailGoal)
+ assert.equal(restoreSave(file(c)).c.trail,10)
  assert.ok(expedition(c).enemy.includes(10))
  outing(c,'win',10);assert.ok(c.caught.includes(10))
  assert.equal(c.trail,undefined);assert.equal(progress(c,10),0)
 })
 test('A deployed Pokémon with 125 Speed earns both clues. Imported clues and pins are validated.',()=>{
- const c=newCampaign()
- pinTrail(c,10);c.box[0].nature='Curious';c.box[0].held='Dawn ribbon'
+ const c=huntParty()
+ pinTrail(c,10);c.box[1].nature='Curious';c.box[1].held='Choice Scarf'
  outing(c);assert.equal(progress(c),trailGoal)
- const save={version:2,c,home:true}
+ const save=file(c)
  assert.ok(validSave(save))
  for(const extra of [{trail:144},{trail:2511},{trail:'10'},{clues:{10:3}},{clues:{150:1}},{clues:{10:-1}},{clues:{'010':1}}]){
   assert.equal(validSave({...save,c:{...c,...extra}}),false)

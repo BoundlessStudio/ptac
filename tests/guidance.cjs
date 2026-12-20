@@ -3,7 +3,8 @@
 const fs=require('node:fs')
 fs.mkdirSync('.work/guidance',{recursive:true})
 require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
- const {newCampaign,encounter}=await import('../src/campaign.js')
+ const {browserState}=await import('./browser-state.mjs')
+ const {party}=await import('../src/campaign.js')
  const {battle}=await import('../src/combat.js')
  const {template}=await import('../src/workshop.js')
  const read=()=>page.evaluate(()=>JSON.stringify(game.b))
@@ -29,16 +30,24 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
    }
    return hits
   },selector)
+  if(overlaps.length){
+   await snap('guidance/blocked')
+   console.error(await page.evaluate(selector=>{
+    const f=game.stage,r=sel=>document.querySelector(sel).getBoundingClientRect().toJSON()
+    return {box:r(selector),translation:document.querySelector(selector).style.translate,offset:document.querySelector(selector).style.getPropertyValue('--free-spot'),area:f.phone.area,bar:r('.hud-foot'),spots:[...f.models.values()].map(a=>[a.u.name,f.point(game.b.tiles[a.u.i],.26)])}
+   },selector))
+  }
   assert.deepEqual(overlaps,[],selector+' at '+page.viewportSize().width+' covers '+overlaps)
  }
  const chapter=async main=>{
-  const c=newCampaign(483)
-  c.done=Array.from({length:main},(_,i)=>i)
-  const b=encounter(c,{main})
-  await page.evaluate(async({b,c,main})=>{
+  const {c,b:river,ctx}=browserState('route')
+  const options=main===1?{map:1,level:5,objective:'escort',traveler:113,enemy:[10,13,21,43]}:
+   {map:2,level:6,objective:'guard',ally:58,enemy:[23,27,56,52],weather:'Rain'}
+  const b=main===0?river:battle({team:party(c),fieldLimit:2,campaign:true,wild:false,...options})
+  await page.evaluate(async({b,c,ctx})=>{
    game.settings.reduced=true;game.settings.speed=2.5;game.settings.sound=false
-   game.c=c;await game.start(b,{main,read:true},true)
-  },{b,c,main})
+   game.c=c;await game.start(b,ctx,true)
+  },{b,c,ctx:main===0?ctx:{kind:'sandbox'}})
   await wait(()=>game.player())
   return b
  }
@@ -71,7 +80,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  }
  await cmd('skills')
  assert.equal(await page.locator('.read-line').count(),4)
- assert.match(await body('.read-match'),/Eevee/)
+ assert.match(await body('.read-match'),/Rattata/)
  assert.match(await body('.top-choice'),/Thunderbolt[\s\S]*Most damage/)
  await select('Quick Attack')
  await cmd('aimAt:7')

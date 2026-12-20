@@ -1,0 +1,26 @@
+**Pokémon Tactics • Update 41 — The Combat Update**
+https://ptac.rgbknights.com/
+
+**Start a new game in Pallet Town.** Older saves stay on your device. Your Pokémon, campaign, Tower runs and Community League records won’t transfer. Sound, graphics and accessibility settings carry over. You’ll need new Challenge Cards.
+
+**43 new moves, 190 in total**
+• Strike and switch with U-turn or Volt Switch. Baton Pass hands a reserve your stat boosts AND drops.
+• Wish heals whoever stands on the chosen tile after 50 ticks. Beat your opponent to it!
+• Bite can interrupt a charge. Thunder Wave halves Speed without cutting movement distance.
+• Vault and the Wisp summons are gone. All 151 species now have Pokémon Abilities. Ground moves hit Magnemite for 4× damage.
+
+**Raising your team**
+• Each Lv. 5 starter has four moves equipped and one spare. From Lv. 6 onward, Pokémon learn at most one move per level. Review extras for free at the Move Reminder in Viridian City.
+• Bulbasaur, Charmander and Squirtle first evolve at Lv. 16. Magikarp evolves at Lv. 20. Pikachu needs a Thunder Stone.
+• Use Previous and Next, the arrow keys or a swipe to compare Party and PC profiles.
+
+**Out in Kanto**
+• Wild Pokémon take detours, seek cover and react to failed throws. Watch for Berry bites, grass moving and wakes in water.
+• Open Wild expedition → Local habitat to see what you’re missing and when it unlocks. Catch, rarity and Shiny odds are unchanged.
+• Go to Settings → Pokégear calls for Important, Balanced (default) and All updates. Call back for more dialogue and quests. Thanking someone leaves their invitation open in History.
+
+**Fixes**
+• Switching previews now work even when one side has no attack ready. You can send out a replacement after a knockout without getting stuck.
+• Joy and Jenny no longer call about the same Silph Co. rescue.
+
+Which starter did you pick, and which battle gave you the most trouble?

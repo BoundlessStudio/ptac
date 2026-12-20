@@ -1,3 +1,4 @@
+import {withParty} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {field} from './combat-fixture.mjs'
@@ -19,7 +20,7 @@ test('Mewtwo can cross a phase threshold on its walk. Recheck range before spend
   const {b,u,v}=field({team:[149],enemy:[150],level:27,objective:'boss',edict:'quake',fieldLimit:3})
   b.cur=v.uid
   Object.assign(u,{at:70,i:44})
-  Object.assign(v,{steps:1,at:0,hp:Math.floor(v.max*.66)+1,moves:['Ice Beam','Pulse','Bulk Up','Mind Burst'],turns:1,status:{spAttackUp:2}})
+  Object.assign(v,{steps:1,at:0,hp:Math.floor(v.max*.66)+1,moves:['Ice Beam','Shadow Ball','Bulk Up','Psychic'],turns:1,stages:{spAttack:1}})
   if(burning)b.tiles[48].burn=2
   const snapshot=structuredClone(b)
   const a=plan(b)
@@ -119,7 +120,7 @@ test('The last ball can win or lose a capture mission. A stat drop is not a catc
   b.bag={'Poké Ball':1}
   const m=itemMove('Poké Ball')
   const odds=captureOdds(b,u,v,m)
-  v.status.defenseDown=2
+  v.stages={defense:-1}
   assert.equal(captureOdds(b,u,v,m),odds)
   const state=JSON.stringify(b)
   const p=preview(b,u,m,where(b,v))
@@ -143,10 +144,10 @@ test('The last ball can win or lose a capture mission. A stat drop is not a catc
 test('Rematch advice uses real prices and open item slots. It never spends the player’s money',()=>{
  const {c,b}=partnerSetup('Helping Hand')
  b.gym=true
- c.order=[0,1,3,4,5]
- const holder=c.box[1]
+ withParty(c,[133,25,28,97,135],7)
+ const holder=c.box[c.order[1]]
  for(const reputation of [0,3]){
-  c.bond.Crown=reputation
+  c.bond.League=reputation
   c.bag['Sitrus Berry']=0
   holder.held=''
   c.coins=price(c,'Sitrus Berry')-1
@@ -161,7 +162,7 @@ test('Rematch advice uses real prices and open item slots. It never spends the p
   assert.doesNotMatch(rematchTip(c,b),/Sitrus Berry/)
  }
  b.objective='capture'
- assert.match(rematchTip(c,b),/Sleep, stun or a Speed drop/)
+ assert.match(rematchTip(c,b),/Sleep, paralysis or a Speed drop/)
 })
 
 test('Teleport wins an escape from outside walking range but cannot displace a defender on the exit',()=>{
@@ -169,7 +170,7 @@ test('Teleport wins an escape from outside walking range but cannot displace a d
   const {b,u,v}=field({team:[63],enemy:[19],objective:'escape'})
   b.goal=52;v.i=guarded?b.goal:10
   u.steps=1
-  u.moves=['Teleport','Calm Mind','Pulse','Dazzling Gleam']
+  u.moves=['Teleport','Calm Mind','Shadow Ball','Dazzling Gleam']
   assert.ok(!movement(b,u).has(b.goal))
   const q=plan(b)
   assert.equal(q.m?.name,'Teleport')
@@ -212,7 +213,7 @@ test('A partner can move to block a reinforcement and warp onto an unclaimed ban
   const {b,u,v}=field({team:[63],enemy:[19],objective})
   if(objective==='control')b.goal=50
   v.i=10
-  u.moves=['Teleport','Calm Mind','Pulse','Dazzling Gleam']
+  u.moves=['Teleport','Calm Mind','Shadow Ball','Dazzling Gleam']
   u.steps=1
   b.wave={id:25,i:47,round:2,level:15}
   assert.ok(!waveBlocked(b))

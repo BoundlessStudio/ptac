@@ -1,8 +1,10 @@
+import {saveTag} from '../src/saves.js'
+import {postgame as newCampaign,charmParty} from './kanto-fixtures.mjs'
 // Cross the ordered draft pairs, fees, Shiny Charm, party capacity and all
 // 27 routes through the three supply stops. These are settlement probes.
 // ascent.mjs and battle-rentals.mjs play unmodified battles separately.
 import assert from 'node:assert/strict'
-import {newCampaign,prepareExpedition,revealExpedition,expedition} from '../src/campaign.js'
+import {register,prepareExpedition,revealExpedition,expedition} from '../src/campaign.js'
 import {guardians} from '../src/collection.js'
 import {createMon,ids,health} from '../src/roster.js'
 import {towerDraft,towerStage,opponentsAt,offersFor,leaveTower,takeSupply,towerEquip,recruitTower,
@@ -17,11 +19,11 @@ const report={runs:0,floors:0,skips:0,recruits:0,replaced:0,swaps:0,fainted:0,re
 const prizes=new Set(),origins=new Set()
 for(const paid of [false,true])for(const charm of [false,true])for(const full of [false,true])
 for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b)for(let gifts=0;gifts<27;gifts++){
- const j=report.runs++,c=newCampaign(j+1)
- if(charm)c.caught=c.seen=ids.slice()
+ const j=report.runs++,c=(charm?charmParty:newCampaign)(j+1)
  if(full){
   c.box.push(createMon(38,22),createMon(97,19))
-  c.order.push(5,4)
+  c.order.push(c.box.length-1,c.box.length-2)
+  register(c,38);register(c,97)
  }
  c.coins=50
  prepareExpedition(c);revealExpedition(c,expedition(c))
@@ -48,7 +50,7 @@ for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b)for(let gifts=0;gifts<27;gifts+
   assert.equal(c.coins,paid&&n<4?0:50)
   if(paid&&n===4)report.refunds++
   const offers=offersFor(next)
-  const list=state.b.units.filter(v=>v.side&&!v.boss&&!v.wisp)
+  const list=state.b.units.filter(v=>v.side&&!v.boss)
   assert.deepEqual(offers.map(m=>[m.id,m.luminous]),list.map(m=>[m.id,m.luminous]))
   if(n%4===0){
    assert.ok(!recruitTower(next,0,next.squad.length===6?0:undefined))
@@ -101,7 +103,7 @@ for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b)for(let gifts=0;gifts<27;gifts+
   assert.equal(p.id,m.id)
   assert.equal(p.luminous,m.luminous)
   assert.equal(p.held,'');assert.equal(p.skills.length,0)
-  assert.equal(p.level,full?10:5)
+  assert.equal(p.level,Math.round(home.order.reduce((n,i)=>n+home.box[i].level,0)/home.order.length))
   assert.equal(health(p),health({...p,condition:1}))
   assert.deepEqual(originalMember(r,m).iv,p.iv)
   assert.equal(p.met.tower,m.floor)
@@ -122,7 +124,7 @@ for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b)for(let gifts=0;gifts<27;gifts+
  }
  assert.deepEqual(c.bag,home.bag);assert.deepEqual(c.hunt,home.hunt)
  assert.equal(c.seed,home.seed);assert.equal(c.tower,12)
- assert.ok(validSave({version:2,c,home:true}))
+ assert.ok(validSave({...saveTag,c,home:true}))
  if(report.runs%1080===0)console.log(report.runs,'settlement paths checked')
 }
 assert.equal(report.runs,2*2*2*30*27);assert.equal(report.floors,report.runs*12)

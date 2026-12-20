@@ -9,6 +9,8 @@ import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import assert from 'node:assert/strict'
 
+import {releaseTitle} from './studio.mjs'
+
 const exec=promisify(execFile)
 const game=fileURLToPath(new URL('../',import.meta.url))
 const root=resolve(process.argv[2]||resolve(game,'../pokemon-music'))
@@ -79,7 +81,7 @@ async function encode({id,title,src,bpm,loopStart,loopEnd}){
  await exec('ffmpeg',['-v','error','-xerror','-i',src,'-map','0:a:0','-map_metadata','-1','-c:a','libmp3lame','-b:a','160k','-write_xing','1',target],{windowsHide:true})
  const bytes=readFileSync(target)
  const hash=createHash('sha256').update(bytes).digest('hex').slice(0,16)
- const data={title,bpm,frames,loopStart:loopStart??null,loopEnd:loopEnd??null,hash}
+ const data={title:releaseTitle(id,title),bpm,frames,loopStart:loopStart??null,loopEnd:loopEnd??null,hash}
  rows.set(id,data)
  console.log(id,title,(frames/rate).toFixed(3)+' s',bytes.length)
 }

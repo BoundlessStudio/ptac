@@ -1,17 +1,22 @@
-import {shortCondition,isStat,statSummary} from './battle-stats.js'
+import {shortCondition,statSummary,stageLabel} from './battle-stats.js'
 // Public information only. These labels are taken from the forecast that
 // Confirm uses, including recoil, landing damage, berries and phase limits.
 import {esc,ico,artFace,ib} from './icons.js'
-import {innateBlock} from './conditions.js'
 import {beaconGuard,travelerGuard,alive,statusGuard,where} from './combat.js'
 import {hudObstacles} from './objective-pin.js'
 import {travelPartner} from './objectives.js'
 import {species} from './roster.js'
 
+// The same harbor has two missions. The smugglers only bring a
+// Quick Attack user at higher Badge counts. Name a real threat.
+export function gateBriefing(foes){
+ const runner=foes.find(v=>v.moves.includes('Quick Attack'))
+ const hazard=runner?species[runner.id].name+' can leap past your line with Quick Attack. ':''
+ return hazard+'In Formation, place a partner on the blue gate. A foe needs that square to escape.'
+}
 export function roleOf(v){
  if(!v?.npc||v.side)return
  if(v.escort)return {title:'Escort',icon:'Footprints',action:'Follows the gold route on its own. Stand beside it to cut damage from moves by 35%.'}
- if(v.wisp)return {title:'Wisp',icon:'Sparkles',action:'This summoned helper takes its own turns and fights for you.'}
  return {title:'Guest',icon:'HandHeart',action:'Fights for you on its own turns. Uses no party slot and can’t claim objectives.'}
 }
 export function roleBadge(role){
@@ -30,14 +35,16 @@ export function resultMark(r,delayed=false,opponent=false){
  const kind=catching?'catch':r.friendly?'risk':recovery?'recharge':r.stopped&&!r.delta||r.immune?'immune':
   gain?'help':damage&&r.mult>1?'advantage':damage||r.interrupted||opponent&&r.added?.length?'hit':'help'
  const effect=recovery?'recharge':r.added?.[0]
- const word=effect?shortCondition(effect):r.stats?.length?'Reset':''
+ const step=r.stats?.[0]
+ const stage=step?(step.capped&&step.stage===step.prior?'Limit':!step.stage?'Reset':stageLabel(step.key,step.stage,true)):''
+ const word=r.passing?'Pass':stage|| (effect?shortCondition(effect):'')
  const text=catching?r.chance+'%':r.delta?(gain?'+':'−')+Math.abs(r.delta):
   r.stopped?'1 HP':r.blockedBy==='Alert'?'Alert':r.immune?'Immune':r.interrupted?'Break':recovery?word:r.landing!=null?'Move':
   r.energy>0?'+'+r.energy+' EP':word||(r.removed?.length?'Clear':r.copied?'Transform':r.source?'Form':'No change')
  const edge=damage&&r.mult!=null&&r.mult!==1&&r.mult>0?'×'+r.mult:''
- const note=r.ko?'KO':r.recoil?'Recoil':edge||(damage&&isStat(effect)?shortCondition(effect):'')
+ const note=r.ko?'KO':r.recoil?'Recoil':edge||(damage&&stage?stage:'')
  const icon=r.friendly?'TriangleAlert':recovery?'Hourglass':delayed?'Clock':catching?'Ball':r.immune?'Shield':gain?'Heart':''
- const label=(r.friendly?'Friendly fire · ':'')+(delayed?'At impact · ':'')+text+(r.delta?' HP':'')+(note?' · '+note:'')+(r.stats?.length?' · '+r.stats.map(statSummary).join(' · '):'')
+ const label=(r.friendly?(r.hazard||'Friendly fire')+' · ':'')+(delayed?'At impact · ':'')+text+(r.delta?' HP':'')+(note?' · '+note:'')+(r.stats?.length&&!r.passing?' · '+r.stats.map(statSummary).join(' · '):'')
  return {kind,text,note,icon,label}
 }
 
@@ -72,9 +79,8 @@ export function protectiveLinks(b,mover=null,tile=null){
  if(guard)add(guard,guest.i,guest.uid,'−35%',guest.name)
  if(beacon)add(beacon,b.goal,'beacon','−50%','the beacon')
  for(const v of alive(field)){
-  if(innateBlock(v,'sleep'))continue
-  const helper=statusGuard(field,v,where(field,v),'Synchrony')
-  if(helper&&!out.some(l=>l.uid===v.uid&&l.target===helper.uid&&l.bonus==='Sleep immunity'))add(helper,v.i,v.uid,'Sleep immunity',v.name)
+  const helper=statusGuard(field,v,where(field,v),'Friend Guard')
+  if(helper&&!out.some(l=>l.uid===v.uid&&l.target===helper.uid&&l.bonus==='−20%'))add(helper,v.i,v.uid,'−20%',v.name)
  }
  return out
 }
@@ -91,7 +97,7 @@ export function showLinks(stage,links,preview=null){
  layer.className='guard-links'+(links.some(proposed)?' possible':'')
  layer.innerHTML=links.map(l=>'<div class="guard-link'+(proposed(l)?' proposed':'')+'" role="img" aria-label="'+esc(l.label)+'">'+
   '<svg aria-hidden="true"><path/><path/></svg><b>'+ico('ShieldCheck',15)+
-  (l.bonus==='Sleep immunity'?ico('Moon',14)+'Sleep':l.bonus)+'</b></div>').join('')
+  l.bonus+'</b></div>').join('')
  stage.labels.prepend(layer)
  for(const [i,link] of links.entries()){
   const el=layer.children[i]

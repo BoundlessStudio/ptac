@@ -9,7 +9,7 @@ import {filament} from './fx-electric.js'
 
 function barrier(c){
  const {g,d,ground,height,cam,name,eye,illuminate}=c
- const pixie=name==='Pixie ring',grit=name==='Grit'
+ const pixie=name==='Light Screen'||name==='Detect',grit=name==='Reflect'||name==='Withdraw'
  const colors=pixie?[0x863f99,0xd766bb,0xff9cca,0xfff3ce]:grit?[0x65412f,0xb98641,0xf8cc66,0xfff1ba]:
   [0x3668a9,0x66bdde,0xaffff6,0xfffff9]
  const shell=mesh(g,new T.SphereGeometry(1,38,22),paint(colors,`
@@ -79,9 +79,9 @@ function song(c){
 
 function powder(c){
  const {g,s,d,pts,r,cam,name,illuminate}=c
- const hypnosis=name==='Hypnosis',pollen=name==='Sweet pollen',cold=name==='Winter hush',spore=name==='Spore'
- const color=hypnosis?[0x48339e,0xc272ed,0xefa7ff]:pollen?[0xc88631,0xffc342,0xffffaa]:
-  cold?[0x5474b7,0x77d1ff,0xf1ffff]:spore?[0xa44b25,0xff9950,0xffe88d]:[0x3567a2,0x50ded9,0xd0ff9d]
+ const hypnosis=name==='Hypnosis',spore=name==='Spore'
+ const color=hypnosis?[0x48339e,0xc272ed,0xefa7ff]:
+  spore?[0xa44b25,0xff9950,0xffe88d]:[0x3567a2,0x50ded9,0xd0ff9d]
  const seeds=Array.from({length:hypnosis?15:spore?38:54},(_,i)=>({
   end:pts[i%pts.length],k:r(),a:r()*TAU,delay:r()*.28,h:.23+r()*.64
  }))
@@ -93,7 +93,7 @@ function powder(c){
   o.quaternion.copy(cam);o.rotateZ(e.a+v)
   o.scale.setScalar(pulse(v)**.47*((spore?.047:.028)+.036*e.k))
  }
- const motes=batch(g,cold?slashShape(6,.52):new T.SphereGeometry(1,8,6),seeds,(e,i)=>color[1+i%2],pose)
+ const motes=batch(g,new T.SphereGeometry(1,8,6),seeds,(e,i)=>color[1+i%2],pose)
  const fog=pigment(g,brush.Fog001,seeds.slice(0,17),(_,i)=>color[1+i%2],(o,e,t)=>{
   pose(o,e,t);o.scale.multiplyScalar(16)
  },{edge:color[0],soft:.8,order:8})
@@ -158,7 +158,7 @@ function gift(c){
 function supportDetail(c){
  const {g,name,ground,d,s,cam,eye,right}=c
  if(name==='Soft-Boiled'||name==='Wish')return gift(c)
- if(name==='Ripple cure'){
+ if(name==='Aqua Ring'){
   const rings=[0,1].map(()=>ribbon(g,0x27accc,0xeafffe,43))
   const drops=batch(g,dropShape(),Array.from({length:14},(_,i)=>i),(_,i)=>i%2?0xbbffef:0x76e4fd,(o,i,t)=>{
    const u=span(t,.07*(i%4),.79+i%4*.07)
@@ -174,7 +174,7 @@ function supportDetail(c){
    drops(t)
   }
  }
- if(name==='Static Boost'){
+ if(name==='Agility'){
   const sparks=Array.from({length:5},(_,i)=>({i,line:filament(c,6,.099)}))
   return t=>{
    for(const {i,line} of sparks){
@@ -196,8 +196,8 @@ function supportDetail(c){
    })
   }
  }
- if(name==='Helping Hand'||name==='Antidote'){
-  const pairs=[-1,1].map(sign=>({sign,trail:ribbon(g,name==='Antidote'?0x48cb73:0xff9b52,0xfff7bc,24)}))
+ if(name==='Helping Hand'||name==='Baton Pass'){
+  const pairs=[-1,1].map(sign=>({sign,trail:ribbon(g,name==='Baton Pass'?0x48cb73:0xff9b52,0xfff7bc,24)}))
   return (t,x,j)=>{
    for(const {sign,trail} of pairs){
     const q=ease(x*3.2)*(1-span(j,.04,.55))
@@ -211,18 +211,18 @@ function supportDetail(c){
 }
 
 const supportColors={
- 'Ripple cure':[0x188caf,0x5de7f5,0xdcfffc],
- 'Static Boost':[0xca7f25,0xffd438,0xfffdb7],
- Temper:[0x4d6f98,0x77b4ef,0xd2f5ff],
+ 'Aqua Ring':[0x188caf,0x5de7f5,0xdcfffc],
+ 'Agility':[0xca7f25,0xffd438,0xfffdb7],
+ 'Baton Pass':[0x4d6f98,0x77b4ef,0xd2f5ff],
  Rest:[0x6059ae,0x9e98fd,0xe5ecff],
- Antidote:[0x36a278,0x8cda82,0xecffad]
+ Ingrain:[0x36a278,0x8cda82,0xecffad]
 }
 export function blessing(c){
  const {style,g,s,d,pts,r,cam,name,ground,illuminate}=c
  if(style==='shield')return barrier(c)
  if(style==='hymn'||name==='Sing'||name==='Charm')return song(c)
  if(style==='sleep')return powder(c)
- const bloom=name==='Synthesis',helper=['Helping Hand','Second wind','Temper'].includes(name)
+ const bloom=name==='Synthesis',helper=['Helping Hand','Baton Pass','Ingrain'].includes(name)
  const wish=name==='Wish'||name==='Soft-Boiled'||name==='Revive'||name==='Potion'
  const detail=supportDetail(c)
  const tones=supportColors[name]||(bloom?[0x6ec83b,0xc7fb57,0xffe363]:helper?[0xff8243,0xffc83e,0xfff2b1]:

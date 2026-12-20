@@ -2,22 +2,23 @@ const fs=require('node:fs')
 require('./launch.cjs')(async({page,wait,snap,assert,ready})=>{
  fs.mkdirSync('.work/recharge',{recursive:true})
  const {field}=await import('./combat-fixture.mjs')
- const {newCampaign}=await import('../src/campaign.js')
- const {createMon,getLearn}=await import('../src/roster.js')
+ const {postgame,withParty,fieldSave}=await import('./kanto-fixtures.mjs')
+ const {getLearn}=await import('../src/roster.js')
  const {validSave}=await import('../src/saves.js')
  const {speedDelay}=await import('../src/combat.js')
- const c=newCampaign(947)
- c.order=[0,1,2,3];c.caught=[143,6,9,7];c.seen=c.caught.slice()
- c.box=c.caught.map(id=>createMon(id,30))
- c.box[0].moves=['Hyper Beam','Giga Impact','Body Slam','Rest']
- c.box[1].moves=['Blast Burn','Flamethrower','Fire Fang','Fly']
+ // Use earned finishers. Blast Burn is the last of these three to unlock.
+ const level=39
+ const c=withParty(postgame(947),[143,6,9,7],level)
+ const team=c.order.map(i=>c.box[i])
+ team[0].moves=['Hyper Beam','Giga Impact','Body Slam','Rest']
+ team[1].moves=['Blast Burn','Flamethrower','Fire Fang','Fly']
  for(const m of c.box)for(const k of m.moves)assert.ok(getLearn(m).includes(k),k)
- const {b,u,g,v,w}=field({team:c.box,enemy:[130,84],fieldLimit:2,level:30})
- u.speed=95;u.status.haste=1;g.at=7
+ const {b,u,g,v,w}=field({team,enemy:[130,84],fieldLimit:2,level})
+ u.speed=95;u.stages={speed:1};g.at=7
  v.hp=v.max=500;v.at=120;w.at=150;w.i=30
  v.i=51
- const first=speedDelay(b,u),again=first+speedDelay(b,{...u,status:{}})
- const data={version:2,c,b,ctx:{main:0,read:true},home:false}
+ const first=speedDelay(b,u),again=first*2
+ const data=fieldSave(b,c)
  assert.ok(validSave(data))
  await page.evaluate(async d=>{
   game.settings.reduced=true;game.settings.sound=false;game.settings.speed=2.5

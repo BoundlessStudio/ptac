@@ -51,10 +51,10 @@ test('Storm forecasts resolve the terrain first and preserve the current reach o
  }
 })
 
-test('Lightning names immunities, Conduit, Berry healing, damage and KO using their actual net results',()=>{
+test('Lightning names immunities, Volt Absorb, Berry healing, damage and KO using their actual net results',()=>{
  for(const [setup,hp,energy,label] of [
-  [{types:['Ground']},320,8,'unharmed'],[{passive:'Conduit',energy:7},320,8,'+1 EP'],
-  [{passive:'Conduit',energy:1},320,3,'+2 EP'],[{held:'Sitrus Berry',hp:164},232,8,'+68 HP · Sitrus Berry'],
+  [{types:['Ground']},320,8,'unharmed'],[{passive:'Volt Absorb',energy:7,hp:319},320,7,'+1 HP'],
+  [{passive:'Volt Absorb',energy:1,hp:213},293,1,'+80 HP'],[{held:'Sitrus Berry',hp:164},232,8,'+68 HP · Sitrus Berry'],
   [{held:'Sitrus Berry',hp:12},0,8,'KO'],[{},308,8,'−12 HP']
  ]){
   const {b,v}=storm({kind:'ice',thaw:'water',ice:1})

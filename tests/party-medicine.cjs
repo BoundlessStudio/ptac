@@ -8,7 +8,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,snap,assert})=>{
   withReplacementChoice(b,()=>hold(b,false))
   sendReplacement(b,4)
   const v=b.units[2]
-  v.hp=5;v.energy=0;v.status={poison:3,slow:2}
+  v.hp=5;v.energy=0;v.status={poison:3,paralysis:2}
   b.events=[]
   await page.evaluate(async d=>{
    game.c=d.c;game.autosave=true;game.settings.reduced=true
@@ -45,7 +45,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,snap,assert})=>{
  assert.equal(await page.locator('.remedy-row').count(),3)
  assert.equal(await page.locator('[data-act="giveRemedy:3"]').isDisabled(),true)
  await cmd('remedy:3:Ether')
- assert.match(await page.locator('.remedy-row.current').innerText(),/0 → 5 EP · Cure poison, slow/)
+ assert.match(await page.locator('.remedy-row.current').innerText(),/0 → 5 EP · Cure poison, paralysis/)
  await sizes('medicine')
  await esc();await pick('battleParty')
  await cmd('remedy:1');await pick('medicine')

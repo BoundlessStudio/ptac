@@ -37,36 +37,34 @@ test('Each partner has a described ability. The three starter abilities reward t
  }
 })
 test('Physical and special damage explain the active bonuses and reductions once each',()=>{
- const {b,a,t}=trial(133,11)
+ const {b,a,t}=trial(52,149)
  const m=moves.Tackle
- assert.deepEqual(notes(b,a,t),['Adapt +15%','Shell −3 HP'])
- a.turns++
- assert.deepEqual(notes(b,a,t),['Shell −3 HP'])
- a.passive='Guts';a.status.poison=1;a.status.power=1
- t.status.guard=1;t.status.shell=1;t.status.marked=1
- const p=notes(b,a,t)
- assert.deepEqual(p,['Guts +25%','Guard −50%','Shell status −35%','Marked +20%','Shell −3 HP'])
- const old=forecast(b,a,m,t).power
- delete a.status.power
- assert.equal(forecast(b,a,m,t).power,old)
- delete a.status.poison
- a.passive='Hustle';t.hp=50;t.max=100
- assert.ok(notes(b,a,t).every(k=>!k.includes('Hustle')))
+ assert.deepEqual(notes(b,a,t),['Technician +30%','Multiscale −50%'])
  t.hp--
- assert.ok(notes(b,a,t).includes('Hustle +20%'))
- t.passive='Sand veil';b.weather='Sandstorm'
- assert.ok(notes(b,a,t).includes('Sand veil −20%'))
+ assert.deepEqual(notes(b,a,t),['Technician +30%'])
+ a.passive='Guts';a.status.poison=1
+ t.status.guard=1;t.status.reflect=1
+ assert.deepEqual(notes(b,a,t),['Guts +25%','Reflect −50%','Guard −50%'])
+ assert.deepEqual(notes(b,a,t,moves.Ember),['Guard −50%'])
+ const old=forecast(b,a,m,t).power
+ delete a.status.poison
+ assert.ok(forecast(b,a,m,t).power<=old)
+ t.status={};t.passive='Sand Veil';b.weather='Sandstorm'
+ assert.deepEqual(notes(b,a,t),['Sand Veil −20%'])
  t.passive='Intimidate'
- assert.ok(notes(b,a,t,moves.Ember).includes('Intimidate −13%'))
+ assert.ok(notes(b,a,t).includes('Intimidate −13%'))
+ assert.ok(!notes(b,a,t,moves.Ember).includes('Intimidate −13%'))
+ a.passive='Inner Focus'
+ assert.ok(!notes(b,a,t).includes('Intimidate −13%'))
 })
 test('Secondary effects show why a surviving target is protected and leave its Lum Berry alone',()=>{
- for(const [id,m,description] of [[4,'Ember','Fire type blocks burn'],[144,'Ice Beam','Frost coat blocks Speed drop'],[25,'Body Slam','Static blocks stun'],[148,'Winter hush','Clarity blocks sleep'],[63,'Wrap','Light feet blocks snare'],[1,'Poison Sting','Poison type blocks poison']]){
+ for(const [id,m,description] of [[4,'Ember','Fire type blocks Burn'],[72,'Ice Beam','Clear Body blocks Speed ↓'],[25,'Body Slam','Electric type blocks Paralysis · Speed −50%'],[41,'Bite','Inner Focus blocks Flinched'],[10,'Ember','Shield Dust blocks Burn'],[1,'Poison Sting','Poison type blocks Poison']]){
   const {b,a,t,cell}=trial(19,id),move=moves[m]
   t.held='Lum Berry';t.max=t.hp=240
   assert.ok(notes(b,a,t,move).includes(description),m)
   const after=projectImpact(b,a,move,cell)
   const v=unit(after,t.uid)
-  assert.ok(v.hp<t.hp);assert.ok(!v.status[move.effect]);assert.equal(v.held,'Lum Berry')
+  assert.ok(v.hp<t.hp);assert.ok(!v.status[move.effect]);assert.equal(v.stages,undefined);assert.equal(v.held,'Lum Berry')
  }
 })
 test('Switch previews distinguish first appearance, return, poison clouds and actual HP at the next start',()=>{

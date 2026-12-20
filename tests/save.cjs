@@ -9,7 +9,7 @@ require('./launch.cjs')(async({cmd,page,ready,wait,cell,assert})=>{
  assert.deepEqual(await page.evaluate(()=>[game.slot,game.b.units[0].i]),[3,47])
  await cmd('menu');await cmd('saveMenu')
  await page.locator('#restore').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":2,"invalid":true}')})
- await wait(()=>document.querySelector('#toast').textContent.includes('not a valid'))
+ await wait(()=>document.querySelector('#toast').textContent.includes('cannot be imported'))
  assert.equal(await page.evaluate(()=>game.slot),3)
  await page.locator('#restore').setInputFiles('.work/backup.json')
  await cmd('restoreSlot');await ready()

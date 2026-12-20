@@ -15,14 +15,15 @@ const actions=[...Object.values(moves),...['Potion','Full Restore','Revive','Eth
 for(const held of withBerries?['Sitrus Berry','Lum Berry']:[''])for(const weather of skies)for(const m of actions){
  const map=template(-1).map
  map.starts=[[48,47,59],[49,38,50]]
- const b=battle({map,team:[25,7,4],enemy:[9,1,6],wild:true,level:17,weather,seed:1782})
+ const relay=['pivot','baton'].includes(m.effect)
+ const b=battle({map,team:relay?[25,7,4,1]:[25,7,4],fieldLimit:relay?3:0,enemy:[9,1,6],wild:true,level:17,weather,seed:1782})
  const a=b.units[0],ally=b.units[1]
  b.cur=a.uid;b.time=0;a.at=0;a.turns=1;a.skills=[5];a.moved=true
  // Even a Quick Attack must be inspected before its user regains EP.
  a.speed=95
  // An unaffected observer gets the next turn, after all possible charges.
  const observer=b.units[2]
- observer.i=11;observer.at=56
+ observer.i=11;observer.at=(m.delay||0)+1
  for(const v of b.units)if(v!==a&&v!==observer)v.at=90
  if(!m.item)a.moves=[m.name]
  else b.bag[m.name]=1
@@ -89,7 +90,10 @@ for(const held of withBerries?['Sitrus Berry','Lum Berry']:[''])for(const weathe
     assert.equal(mark.icon,'Hourglass',stamp+' icon')
    }
    recharges++
-  }else assert.equal(a.at,p.turn.ticks,stamp+' next recovery')
+  }else if(p.turn.pivot){
+    assert.equal(unit(b,p.turn.pivot.uid).at,p.turn.pivot.delay)
+    assert.ok(a.reserve)
+   }else assert.equal(a.at,p.turn.ticks,stamp+' next recovery')
   assert.equal(a.energy,p.turn.ep,stamp+' remaining EP')
  }
  assert.equal(b.casts.length,0,stamp+' unresolved')
@@ -99,8 +103,8 @@ for(const held of withBerries?['Sitrus Berry','Lum Berry']:[''])for(const weathe
   const r=p.rows.find(r=>r.uid===v.uid)
   const label=stamp+' → '+v.name
   assert.equal(r?.hp??v.hp,actual.hp,label+' HP')
-  assert.equal(r?.landing??v.i,actual.i,label+' landing')
-  const reaction=used.find(e=>e.uid===v.uid)
+  assert.equal(p.turn.pivot?.uid===v.uid?p.turn.pivot.at:r?.landing??v.i,actual.i,label+' landing')
+  const reaction=used.find(e=>(e.takenFrom??e.uid)===v.uid)
   assert.equal(actual.held,reaction?'':v.held,label+' held item')
   assert.equal(actual.berryUsed,reaction?.name,label+' receipt')
   if(v.uid!==observer.uid&&actual.hp>0){
@@ -116,7 +120,7 @@ for(const held of withBerries?['Sitrus Berry','Lum Berry']:[''])for(const weathe
    assert.ok(Object.values(p.changes).some(a=>a.includes(q.i)),stamp+' unreported change at '+q.i)
  }
  assert.equal(p.weather||prior.weather,b.weather,stamp+' weather')
- const occupied=b.units.filter(v=>v.hp).flatMap(v=>footprint(b,v))
+ const occupied=b.units.filter(v=>v.hp&&!v.reserve).flatMap(v=>footprint(b,v))
  assert.equal(new Set(occupied).size,occupied.length,stamp+' overlap')
  assert.ok(occupied.every(valid),stamp+' invalid tile')
 }

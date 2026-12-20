@@ -5,18 +5,19 @@ const dir='.work/phone-maps'
 fs.mkdirSync(dir,{recursive:true})
 require('./launch.cjs')(async({page,cmd,assert,wait})=>{
  await cmd('menu');await cmd('modes');await cmd('gameMode:sandbox')
- const ids=process.argv.slice(2).length?process.argv.slice(2).map(Number):Array.from({length:40},(_,i)=>i)
+ const {battlefields,regions}=await import('../src/boards.js')
+ const ids=process.argv.slice(2).length?process.argv.slice(2).map(Number):battlefields.map(m=>m.id)
  const failures=[]
  let checks=0
  for(const id of ids){
-  const name=await page.evaluate(async id=>{
+  const name=await page.evaluate(async ({id,weather})=>{
    const o=game.setup
    o.map=id;o.teams=[[25,6,9],[143,94,95]];o.manual=true
-   o.weather=['Clear','Rain','Sandstorm','Thunder','Sun','Snow','Clear','Thunder'][Math.floor(id/5)]
-   o.night=[8,16,18,29,39].includes(id)
+   o.weather=weather
+   o.night=[8,16,18,29,39,43,45,47].includes(id)
    await game.launchCustom()
    return game.b.name
-  },id)
+  },{id,weather:regions[battlefields[id].region].weather})
   for(const [width,height] of [[390,844],[844,390]]){
    await page.setViewportSize({width,height})
    await wait(([w,h])=>game.stage.w===w&&game.stage.h===h&&game.stage.phone.enabled&&game.player(),[width,height])

@@ -24,7 +24,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert})=>{
  await level('effects',0);await level('music',.64)
  await level('ui',0);await level('cries',0)
  await cmd('switch:sound')
- await wait(()=>game.audio.player?.current?.song.id==='wild'&&game.audio.position>.25)
+ await wait(()=>game.audio.player?.current?.song.id==='battle'&&game.audio.position>.25)
  await page.evaluate(()=>{
   const a=game.audio
   const meters=[a.music,a.effects,a.cries,a.ui,a.master].map(node=>{
@@ -118,7 +118,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert})=>{
  assert.match(await page.locator('#toast').innerText(),/Pokémon volume/)
  await level('effects',.62)
  await level('music',.18)
- await wait(()=>game.audio.player?.current?.song.id==='wild')
+ await wait(()=>game.audio.player?.current?.song.id==='battle')
  await cue('evolve')
  const mix=[]
  for(const [music,effects] of [[.18,.72],[.72,.18]]){
@@ -130,7 +130,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert})=>{
  }
  console.log('Measured slider gains for 18% / 72% and the reverse',JSON.stringify(mix))
  await level('effects',.04);await level('music',.78)
- await wait(()=>game.audio.player?.current?.song.id==='wild')
+ await wait(()=>game.audio.player?.current?.song.id==='battle')
  await cue('catch')
  await page.evaluate(()=>game.audio.setScene('victory'))
  await wait(()=>game.audio.player.current?.song.id==='victory')

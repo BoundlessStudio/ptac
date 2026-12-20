@@ -17,7 +17,7 @@ const teams=[
 const series={}
 let runs=0,wins=0,saves=0,turns=0
 for(const ctx of forts)for(const difficulty of difficulties)for(const [n,team] of teams.entries())for(const weather of skies){
- const squad=team[ctx.side===9?0:1]
+ const squad=team[n%2===0?0:1]
  const d=fortSetup({ctx,squad,clear:false,difficulty,seed:n*169})
  let {b}=d
  const type=b.barrier,site=series[type]??={name:b.label,wins:0,difficulty:{},breaks:0,longest:0}
@@ -54,6 +54,8 @@ for(const ctx of forts)for(const difficulty of difficulties)for(const [n,team] o
  turns+=count;runs++
 }
 for(const s of Object.values(series))for(const difficulty of difficulties)assert.ok(s.difficulty[difficulty],s.name+' '+difficulty)
-assert.equal(runs,360)
+assert.equal(forts.length,5)
+assert.deepEqual(Object.keys(series).sort(),Object.keys(barriers).sort())
+assert.equal(runs,forts.length*difficulties.length*teams.length*skies.length)
 console.log(JSON.stringify({runs,wins,turns,saves,series}))
 

@@ -7,6 +7,8 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,assert})=>{
   assert.equal(await page.evaluate(()=>document.activeElement.dataset.act),'cancelRest')
  }
  const fit=async()=>{
+  await page.locator('.rest-dialog').waitFor()
+  await page.waitForFunction(()=>!document.querySelector('[data-act=confirmRest]')?.disabled)
   assert.deepEqual(await page.locator('.rest-dialog,.rest-summary,.rest-dialog .foot,.rest-dialog .dialog-body').evaluateAll(els=>els.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)),[])
   assert.ok(await page.locator('.rest-dialog .foot button').evaluateAll(els=>els.length===2&&els.every(el=>{
    const r=el.getBoundingClientRect()
@@ -15,7 +17,9 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,assert})=>{
  }
  await cmd('menu');await cmd('retire');await cmd('leave');await at('world')
  const first=await read()
- const rest=page.locator('.rest-map')
+ const rest=page.locator('[data-act=rest]')
+ const reveal=()=>require('./kanto-open-group.cjs')(page,'rest')
+ await reveal()
  assert.match(await rest.innerText(),/End day/)
  await snap('growth/end-day-map')
  // Every click reopens at the same clock. Enter on the default button cancels.
@@ -35,7 +39,7 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,assert})=>{
  }
  // Even two rapid activations on different buttons do not confirm the rest.
  const ignored=await page.evaluate(()=>{
-  document.querySelector('.rest-map').click()
+  document.querySelector('[data-act=rest]').click()
   const button=document.querySelector('[data-act="confirmRest"]')
   button.click();button.click()
   return button.disabled&&game.page==='restCheck'
@@ -47,6 +51,7 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,assert})=>{
  for(const [width,height] of [[320,625],[390,844],[844,390],[768,1024],[1366,768]]){
   await page.setViewportSize({width,height})
   await page.waitForTimeout(130)
+  await reveal()
   await rest.dblclick({delay:18})
   const modal=await page.evaluate(()=>game.page)
   assert.ok(['restCheck','world'].includes(modal),modal)

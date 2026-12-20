@@ -24,16 +24,16 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   await page.setViewportSize({width:1460,height:900})
  }
  const saved=await party()
- const {newCampaign}=await import('../src/campaign.js')
+ const {postgame}=await import('./kanto-fixtures.mjs')
  const {reachFloor,clearFloor}=await import('./tower-fixture.mjs')
  const {recruitTower}=await import('../src/tower.js')
- const c=newCampaign(483)
+ const prior=await page.evaluate(()=>JSON.parse(JSON.stringify(game.snapshot())))
+ const c=postgame(prior.c.seed)
  const run=reachFloor(c,4)
  const {state,next}=clearFloor(c,run)
  assert.ok(recruitTower(next,-1))
  state.b.reward.atCamp=true
- const prior=await page.evaluate(()=>JSON.parse(JSON.stringify(game.snapshot())))
- // The test starts in chapter one. Keep that exact campaign and battle.
+ // The test starts in a Champion’s local request. Keep that exact campaign and battle.
  Object.assign(state.c,prior.c,{tower:c.tower,towerEntry:c.towerEntry})
  state.resume={ctx:prior.ctx,b:prior.b}
  await page.evaluate(async d=>game.load(d),state);await is('run')
@@ -43,7 +43,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  await cmd('orderPick:0');await cmd('orderPick:1');await page.keyboard.press('Escape');await is('run')
  assert.deepEqual(await roster(),original)
  await cmd('startRound');await ready()
- // The two Grass leads are in the same instant Fire attack. Use both
+ // Charizard can hit both Grass leads with a single Fire Blast. Use both
  // real replacement prompts, including the suspended second send-out.
  await is('replace')
  assert.deepEqual(await page.evaluate(()=>game.b.units.filter(v=>!v.side&&!v.hp).map(v=>v.uid)),[1,3])
@@ -79,5 +79,5 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  await cmd('orderPick:0');await cmd('orderPick:5');await cmd('orderSave')
  assert.deepEqual((await roster())[0],draft[5]);assert.equal(await party(),saved)
  console.log('Rental party previews, skipping fainted leads, reorder, cancel, reload, real starting slots and independent campaign order passed.')
-},1460,900,require('./seeded.cjs')(483))
+},1460,900,null,false,async()=>(await import('./browser-state.mjs')).browserState('champion',36))
 

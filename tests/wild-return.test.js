@@ -1,3 +1,5 @@
+import {huntParty} from './kanto-fixtures.mjs'
+import {helper,save} from './kanto-path.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {active,unit,act,itemMove} from '../src/combat.js'
@@ -7,8 +9,10 @@ import {validSave,restoreSave} from '../src/saves.js'
 import {pinTrail} from '../src/trails.js'
 
 function outing(){
- const c=newCampaign(483),ctx={expedition:expedition(c)},b=encounter(c,ctx)
- return {version:2,c,b,ctx,home:false}
+ const c=huntParty(484,'pallet')
+ helper(c,15);helper(c,23)
+ const ctx={expedition:expedition(c)},b=encounter(c,ctx)
+ return save(c,b,ctx)
 }
 test('Only a player turn on an actual wild expedition enables Run',()=>{
  const file=outing(),{b,c,ctx}=file
@@ -40,17 +44,18 @@ test('Returning costs one game hour even at midnight and never pays cash, experi
   assert.equal(c.trail,43);assert.deepEqual(c.clues,{43:1})
   for(const key of ['wins','losses','coins','rank','done','badges','side','bond','bag'])assert.deepEqual(c[key],before[key])
   assert.deepEqual(c.box.map(m=>[m.xp,m.bond]),before.box.map(m=>[m.xp,m.bond]))
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.ok(validSave(save(c,b,ctx)))
  }
 })
 test('Run returns loaned balls, closes a completed trail and preserves a shiny catch in the PC across reload',()=>{
  const file=outing(),{c,b,ctx}=file
- c.box.push(createMon(15),createMon(23));c.order.push(4,5)
- const lead=active(b),target=unit(b,7),guest=unit(b,2)
+ const lead=active(b),target=unit(b,b.mark),guest=unit(b,2)
  target.luminous=true
  pinTrail(c,target.id);c.clues={[target.id]:2}
  ctx.expedition.trail=target.id;b.trailUid=target.uid
  lead.hp=13;guest.hp=0
+ target.i=lead.i+1;target.hp=1;b.seed=0
+ Object.assign(b.tiles[target.i],{kind:'grass',prop:'',h:b.tiles[lead.i].h})
  assert.ok(act(b,itemMove('Ultra Ball'),target.i))
  // The next opponent may have the turn. Resume at the uninjured reserve.
  const partner=b.units.find(v=>!v.side&&v.hp&&!v.reserve)
@@ -63,7 +68,7 @@ test('Run returns loaned balls, closes a completed trail and preserves a shiny c
  assert.deepEqual(before,file)
  assert.ok(leaveWild(c,b,ctx))
  assert.equal(c.trail,undefined)
- assert.equal(c.clues[43],undefined)
+ assert.equal(c.clues[target.id],undefined)
  assert.equal(c.bag['Great Ball'],3)
  assert.equal(c.bag['Ultra Ball'],0)
  assert.equal(c.order.length,6);assert.equal(c.box.length,7)
@@ -71,8 +76,8 @@ test('Run returns loaned balls, closes a completed trail and preserves a shiny c
  assert.deepEqual(c.box[6].iv,target.iv)
  assert.equal(c.box[6].nature,target.nature)
  assert.equal(c.box[6].met.ball,'Ultra Ball')
- assert.equal(health(c.box[0]),Math.max(1,lead.hp))
- assert.equal(health(c.box[1]),1)
+ assert.equal(health(c.box[c.order[0]]),Math.max(1,lead.hp))
+ assert.equal(health(c.box[c.order[1]]),0)
  assert.ok(validSave(file))
  const saved=structuredClone(file)
  assert.equal(leaveWild(c,b,ctx),false)

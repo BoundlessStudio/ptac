@@ -32,12 +32,12 @@ for(const b of battlefields){
  maps.push({name:b.name,region:regions[b.region].name,id:b.id,shots})
 }
 const compare=process.argv.slice(2)
-assert.ok(!compare.length||compare.length===2,'Supply the original and updated Sunbrook captures together.')
-const pair=compare.map((p,i)=>`<figure><img alt="Sunbrook Bridge ${i?'after':'before'} the repair" src="data:image/png;base64,${readFileSync(p).toString('base64')}"><figcaption>${i?'After':'Before'}</figcaption></figure>`).join('')
+assert.ok(!compare.length||compare.length===2,'Supply the original and updated Route 1 captures together.')
+const pair=compare.map((p,i)=>`<figure><img alt="Route 1 Bridge ${i?'after':'before'} the repair" src="data:image/png;base64,${readFileSync(p).toString('base64')}"><figcaption>${i?'After':'Before'}</figcaption></figure>`).join('')
 
 const page=`<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Battlefield review · Pokémon Tactics</title>
+<title>Kanto battlefield review · Pokémon Tactics</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;background:#091823;color:#f9f5e6;font:16px/1.4 system-ui,sans-serif}
 body{margin:0;background:radial-gradient(ellipse 75% 900px at 50% 0,#174051,transparent);min-height:100vh}
@@ -63,12 +63,12 @@ dialog::backdrop{background:#040d17dc}dialog img{object-fit:contain;max-height:6
 dialog .row{justify-content:space-between}small{color:#acbfcb}footer{padding-top:16px;border-top:1px solid #325260}
 @media(max-width:680px){main{padding-top:22px}#pair{grid-template-columns:1fr;gap:8px}.checks{font-size:13px}.bar .row{width:100%}input,select{flex:1;min-width:0;width:50%;padding:9px}dialog{padding:10px}dialog button{padding:8px}.tabs button{font-size:13px;padding:7px 9px}.caption{padding:11px}}
 </style></head><body><main>
-<header><div><div class="label">Pokémon Tactics</div><h1>Battlefield review</h1></div>
+<header><div><div class="label">Pokémon Tactics</div><h1>Kanto battlefield review</h1></div>
 <div class="checks">✓ &nbsp;${maps.length} maps &nbsp;·&nbsp; ${total.toLocaleString('en-US')} camera checks passed</div></header>
-${pair?'<section id="pair" aria-label="Sunbrook Bridge comparison">'+pair+'</section>':''}
+${pair?'<section id="pair" aria-label="Route 1 Bridge comparison">'+pair+'</section>':''}
 <section class="bar"><h2 id="count"></h2><div class="row">
 <input type="search" aria-label="Find a battlefield" placeholder="Find a battlefield" id="find">
-<select id="region" aria-label="Region"><option value="">All regions</option>${regions.map(r=>'<option>'+r.name+'</option>').join('')}</select>
+<select id="region" aria-label="Region"><option value="">All areas</option>${regions.map(r=>'<option>'+r.name+'</option>').join('')}</select>
 </div></section>
 <nav class="tabs" id="views" aria-label="Camera view"></nav><section id="grid"></section>
 <footer><p>Frames from the game in Balanced mode. Terrain checks ran on Low, Balanced and High, including 1080p on High.</p>
@@ -116,6 +116,6 @@ el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1)
 dialog.onkeydown=e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)}
 draw()
 </script></body></html>`
-mkdirSync('preview',{recursive:true})
-writeFileSync('preview/terrain-review.html',page)
+mkdirSync('preview/kanto',{recursive:true})
+writeFileSync('preview/kanto/terrain-review.html',page)
 console.log('Saved',maps.length,'maps and',maps.reduce((s,m)=>s+Object.keys(m.shots).length,0),'local frames for',total,'checks.')

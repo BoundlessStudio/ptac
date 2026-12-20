@@ -1,3 +1,4 @@
+import {fieldSave} from './kanto-fixtures.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {battle,move,movement,routeAlarm,undo,wait,watched} from '../src/combat.js'
@@ -41,7 +42,7 @@ test('an alarm raised by travel can be undone safely, including after reloading 
  const {b,u,start,goal}=crossing()
  const log=b.log.slice()
  assert.ok(move(b,goal.i))
- const reload=JSON.parse(JSON.stringify({version:2,c:newCampaign(),b,ctx:{main:0},home:false}))
+ const reload=JSON.parse(JSON.stringify(fieldSave(b)))
  assert.ok(validSave(reload))
  assert.ok(undo(reload.b))
  assert.equal(reload.b.progress,0)
@@ -49,8 +50,8 @@ test('an alarm raised by travel can be undone safely, including after reloading 
  assert.deepEqual(reload.b.log,log)
  assert.ok(undo(b));assert.equal(u.spotted,undefined)
 })
-test('breaking sight with a wall, concealment, sleep or stun prevents an alarm',()=>{
- for(const protection of ['wall','veil','sleep','stun']){
+test('breaking sight with a wall, concealment, sleep or flinch prevents an alarm',()=>{
+ for(const protection of ['wall','veil','sleep','flinch']){
   const {b,u,v,goal}=crossing()
   if(protection==='wall')at(b,4,3).prop='wall'
   else if(protection==='veil')u.status.veil=2

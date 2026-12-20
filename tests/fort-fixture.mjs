@@ -1,15 +1,19 @@
-import {newCampaign,encounter} from '../src/campaign.js'
-import {createMon} from '../src/roster.js'
+import {encounter} from '../src/campaign.js'
+import {clear as finish,rocketRoute,visit,save} from './kanto-path.mjs'
+import {fieldParty,withParty,postgame} from './kanto-fixtures.mjs'
 import {at} from '../src/boards.js'
-import {storyline,requests} from '../src/story.js'
+import {storyline,requests,catalogByKey,contextOf,complete} from '../src/story.js'
 export const forts=[...storyline.filter(q=>q.barrier).map(q=>({main:q.n})),...requests.filter(q=>q.barrier).map(q=>({side:q.n}))]
-export function fortSetup({ctx={main:18},squad=[9,26,3,6,18,134],clear=true,difficulty='Standard',seed=0}={}){
- const c=newCampaign(483),q=ctx.main!=null?storyline[ctx.main]:requests[ctx.side]
- c.region=q.region;c.seed+=seed
- c.done=Array.from({length:ctx.main||0},(_,i)=>i)
- c.badges=Array.from({length:Math.floor(c.done.length/4)},(_,i)=>i)
- c.box=squad.map((id,i)=>createMon(id,q.level+1,i*13+9+seed))
- c.caught=[...squad];c.seen=[...squad];c.order=squad.map((_,i)=>i)
+export function fortSetup({ctx=contextOf(catalogByKey.notebook),squad=[9,26,3,6,18,134],clear=true,difficulty='Standard',seed=0}={}){
+ const q=ctx.main!=null?storyline[ctx.main]:requests[ctx.side]
+ const c=q.post?postgame(483+seed):fieldParty(483+seed)
+ // Use the cave only after the championship. Earn Blaine's
+ // Badge in the third slot to make his optional request available.
+ const keys=q.post?q.requires.filter(k=>!complete(c,k)):[0,1,q.mentor??2].flatMap(i=>['coach'+i,'gym'+i])
+ if(rocketRoute.includes(q.key))keys.push(...rocketRoute.slice(0,rocketRoute.indexOf(q.key)))
+ for(const k of keys)finish(c,k,{check:false})
+ visit(c,q.place)
+ withParty(c,squad,q.post?52:23)
  const b=encounter(c,ctx,difficulty)
  if(clear){
   for(const t of b.tiles)Object.assign(t,{kind:'grass',prop:'',h:1})
@@ -23,6 +27,6 @@ export function fortSetup({ctx={main:18},squad=[9,26,3,6,18,134],clear=true,diff
    v.i=at(b,4,4+v.uid-1).i
   }
  }
- return {c,b,ctx,home:false,version:2}
+ return save(c,b,ctx)
 }
 

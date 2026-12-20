@@ -1,4 +1,4 @@
-import {active,actions,affordable,affected,ballChoices,effectiveness,footprint,itemMove,targets,tooLate,where} from './combat.js'
+import {actionRestriction,active,actions,affordable,affected,ballChoices,effectiveness,footprint,itemMove,targets,tooLate,where} from './combat.js'
 import {preview,needsWarning} from './planning.js'
 import {canCompare,planPositions,steppingFields} from './positions.js'
 import {dist} from './boards.js'
@@ -21,7 +21,7 @@ function aim(b,u,v,m,preferred){
  }
  // A straight shot at the selected tile is familiar. Prefer a different
  // aim when it would spare an ally, the beacon, or a special wild target.
- options.sort((a,c)=>Number(a.risk)-Number(c.risk)||Number(c.direct)-Number(a.direct)||
+ options.sort((a,c)=>Number(a.risk)-Number(c.risk)||Number(!!c.hit.interrupted)-Number(!!a.hit.interrupted)||Number(c.direct)-Number(a.direct)||
    Number(c.aim===preferred)-Number(a.aim===preferred)||a.d-c.d||a.aim-c.aim)
  return options[0]
 }
@@ -31,12 +31,17 @@ export function compareOpponent(b,v,preferred=v?.i,includeWalk=true){
  if(!u?.hp||!v?.hp||v.side===u.side||v.reserve||b.end||b.lesson!=null)return
  let steps
  function row(m){
-  const base={m,mult:effectiveness(m,v)}
-  if(m.effect==='copy'&&!canCopy(u,v))return {...base,blocked:u.original?'Already transformed':'Can’t copy this form'}
+  const base={m,mult:effectiveness(m,v),catchTarget:!u.side&&b.objective==='capture'&&v.uid===b.mark}
+  const reason=actionRestriction(b,u,m)
+  if(reason)return {...base,blocked:reason}
+  if(m.effect==='copy'&&!canCopy(u,v))return {...base,blocked:'Can’t copy this form'}
   if(tooLate(b,m))return {...base,blocked:'Too late this battle'}
   if(!affordable(u,m))return {...base,blocked:'Need '+(m.c-u.energy)+' more EP'}
+  if(m.effect==='haze')return {...base,support:'Reset both teams'}
+  if(m.effect==='wish')return {...base,support:'Choose a tile'}
   if(m.target==='ally'||m.target==='empty'&&!m.p||m.effect==='weather'){
-   const support=m.effect==='weather'?'Change weather':m.target==='empty'?'Choose a tile':m.r?'Choose an ally':'Use on self'
+   const support=m.effect==='weather'?'Change weather':m.effect==='baton'?'Choose a reserve':
+    m.target==='empty'?'Choose a tile':m.r?'Choose an ally':m.shape==='cross'?'Self and adjacent allies':'Use on self'
    return {...base,support}
   }
   const current=aim(b,u,v,m,preferred)
@@ -49,7 +54,7 @@ export function compareOpponent(b,v,preferred=v?.i,includeWalk=true){
   return {...base,blocked:'Out of reach'}
  }
  const rows=actions(u,b).map(row)
- const wild=!u.side&&v.wild&&!v.wisp
+ const wild=!u.side&&v.wild
  const ball=wild&&includeWalk?ballChoices(b,u,v)[0]:null
  return {actor:u.uid,subject:v.uid,preferred,rows,wild,ball:ball&&{...ball,...row(itemMove(ball.name))}}
 }

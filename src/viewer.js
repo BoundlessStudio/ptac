@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {modelFor,releaseModels} from './models.js'
+import {RenderSurface} from './render-surface.js'
+import {modelFor,releaseModels,releaseGraphics} from './models.js'
 import {clamp} from './rules.js'
 import {evolutionScene} from './evolution-fx.js'
 import {viewerSetup,viewerFrame,viewerLens} from './framing.js'
@@ -8,7 +9,7 @@ import {viewerSetup,viewerFrame,viewerLens} from './framing.js'
 export class Viewer{
  constructor(){
   const g=this.gfx=new T.WebGLRenderer({alpha:true,antialias:true})
-  g.setPixelRatio(Math.min(devicePixelRatio,2))
+  this.surface=new RenderSurface(g)
   const scene=this.scene=new T.Scene()
   const camera=this.camera=new T.OrthographicCamera(-1,1,1,-1,.04,32)
   camera.position.set(0,.92,6);camera.lookAt(0,0,0)
@@ -17,6 +18,8 @@ export class Viewer{
   light(0xfff0db,2.46,2,4,4);light(0xffdb92,3.4,-4,3,-3);light(0x93caff,2.27,4,2,-4)
 
   const touches=new Map(),canvas=g.domElement
+  canvas.addEventListener('webglcontextlost',()=>{this.lost=true;releaseGraphics(scene)})
+  canvas.addEventListener('webglcontextrestored',()=>{this.lost=false;this.resize()})
   const span=()=>{const [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)}
   canvas.setAttribute('aria-label','3D model. Drag to rotate and tilt, scroll or pinch to zoom.')
   canvas.addEventListener('pointerdown',e=>{
@@ -53,7 +56,7 @@ export class Viewer{
   const w=this.panel?.clientWidth,h=this.panel?.clientHeight
   if(!w||!h)return
   this.aspect=w/h;this.lens=null
-  this.gfx.setSize(w,h,false)
+  this.surface.size(w,h,Math.min(devicePixelRatio,2))
  }
  stop(){
   this.stage++;this.resizeObserver.disconnect();this.clearTouches()
@@ -81,6 +84,7 @@ export class Viewer{
   const draw=t=>{
    if(token!==this.stage)return
    this.frame=requestAnimationFrame(draw)
+   if(this.lost)return
    const dt=Math.min(.1,(t-last)*.001);last=t
    if(this.auto)this.angle+=dt*.7
    const frame=this.reveal?.tick(dt)||a
@@ -93,6 +97,7 @@ export class Viewer{
    this.lens=viewerLens(this.camera,view,aspect,this.zoom,this.lens,dt)
    this.reveal?.frame(this.lens,this.pitch,aspect)
    this.gfx.render(this.scene,this.camera)
+   this.surface.present()
   }
   this.frame=requestAnimationFrame(draw)
   releaseModels([...keep,id,former])

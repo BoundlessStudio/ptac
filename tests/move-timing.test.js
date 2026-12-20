@@ -1,3 +1,6 @@
+import {fieldSave,postgame} from './kanto-fixtures.mjs'
+import {missionAt,leagueEncounter} from '../src/kanto/progress.js'
+import {catalogByKey,contextOf} from '../src/story.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {field,plainFight} from './combat-fixture.mjs'
@@ -16,7 +19,7 @@ import {initiativeQueue} from '../src/ui.js'
 import {conditionMarks,conditionDetails} from '../src/status-ui.js'
 import {guideText} from '../src/battle-moves.js'
 
-const charged=['Astral storm','Meteor','Skull Bash','Sky Attack','Solar Beam','Starfall']
+const charged=['Future Sight','Skull Bash','Sky Attack','Solar Beam']
 const recharge=['Blast Burn','Giga Impact','Hyper Beam']
 const json=o=>JSON.parse(JSON.stringify(o))
 const gearUp=(u,name)=>{u.moves=[name,'Quick Attack','Harden','Tackle'];u.energy=u.cap=6}
@@ -29,18 +32,18 @@ const party=()=>{
  const {b,u,g,v}=f
  gearUp(u,'Hyper Beam')
  g.at=7;v.hp=v.max=500
- return {...f,data:{version:2,c,b,ctx:{main:0},home:false}}
+ return {...f,data:fieldSave(b)}
 }
-test('All 257 moves have exactly one timing, with only six charges and three recharge attacks',()=>{
+test('All 192 moves have exactly one timing, with only four charges and three recharge attacks',()=>{
  for(const sky of skies){
   const list=Object.values(moves).map(m=>moveInWeather(m,sky))
-  assert.equal(list.length,257)
+  assert.equal(list.length,192)
   assert.deepEqual(list.filter(m=>moveTiming(m)==='Charge').map(m=>m.name).sort(),charged.filter(n=>sky!=='Sun'||n!=='Solar Beam'))
   assert.deepEqual(list.filter(m=>moveTiming(m)==='Recharge').map(m=>m.name).sort(),recharge)
-  assert.equal(list.filter(m=>moveTiming(m)==='Instant').length,sky==='Sun'?249:248)
+  assert.equal(list.filter(m=>moveTiming(m)==='Instant').length,sky==='Sun'?186:185)
   assert.ok(list.every(m=>!m.delay||!m.recharge))
  }
- for(const name of ['Thunderbolt','Hydro Pump','Earthquake','Thunder','Blizzard','Storm Bolt','Rock Slide','Fly','Dig']){
+ for(const name of ['Thunderbolt','Hydro Pump','Earthquake','Thunder','Blizzard','Thunder Wave','Rock Slide','Fly','Dig']){
   const m=moves[name]
   assert.equal(moveTiming(m),'Instant')
   const {b,u,v,g}=plainFight()
@@ -55,66 +58,72 @@ test('All 257 moves have exactly one timing, with only six charges and three rec
   assert.ok(!u.status.recharge)
  }
 })
-test('Fast flocks and the bakery beacon avoid stacked instant bursts without changing encounter rolls',()=>{
- const c=newCampaign(73)
- for(const q of storyline.filter(q=>q.openingMoves)){
-  const ctx={main:q.n}
-  const team=opponentsFor(c,ctx,q)
-  const original=opponentsFor(c,ctx,{...q,openingMoves:null})
-  assert.deepEqual(team.map(({moves,...m})=>m),original.map(({moves,...m})=>m))
-  const choices=q.n===17?[[77,'Flame Wheel','Falling sun'],[136,'Mystical Fire','Falling sun']]:
-   [[142,'Ancient Power','Rock Slide'],[18,'Fly','Skyfall']]
-  for(const [id,fast,prior] of choices){
-   const m=team.find(v=>v.id===id)
-   assert.equal(new Set(m.moves).size,4)
-   assert.ok(m.moves.includes(fast)&&getLearn(m).includes(fast))
-   assert.ok(!m.moves.includes(prior))
-   assert.ok(original.find(v=>v.id===id).moves.includes(prior))
-  }
+test('Fast flocks and Fire teams avoid overlapping bursts without changing natural rolls',()=>{
+ const c=postgame(73)
+ const members=[[77,'Flame Wheel','Fire Blast'],[136,'Mystical Fire','Fire Blast'],[142,'Ancient Power','Rock Slide'],[18,'Fly','Hyper Beam']]
+ const q={enemy:members.map(a=>a[0]),level:44,n:15}
+ const ctx={main:q.n}
+ const team=opponentsFor(c,ctx,q)
+ const original=opponentsFor(c,ctx,{...q,openingMoves:Object.fromEntries(members.map(([id,,k])=>[id,[0,k]]))})
+ assert.deepEqual(team.map(({moves,...m})=>m),original.map(({moves,...m})=>m))
+ for(const [id,fast,prior] of members){
+  const m=team.find(v=>v.id===id)
+  assert.equal(new Set(m.moves).size,4)
+  assert.ok(m.moves.includes(fast)&&getLearn(m).includes(fast))
+  assert.ok(!m.moves.includes(prior))
+  assert.ok(original.find(v=>v.id===id).moves.includes(prior))
  }
- assert.deepEqual(storyline.filter(q=>q.openingMoves).map(q=>q.n),[17,24,26,27])
- assert.deepEqual(storyline[27].enemy,[18,130,123,142,6,149])
 })
-test('The last Gym separates its two immediate finishers and still fields all six opponents',()=>{
- const q=storyline[30],team=opponentsFor(newCampaign(73),{main:q.n},q)
+test('Lance separates his immediate finishers and the Last Gym keeps Giovanni’s six',()=>{
+ const c=postgame(73)
+ const q=leagueEncounter({...c,league:{n:3}})
+ const team=opponentsFor(c,{league:3},q)
  const attacks=list=>list.flatMap(v=>v.moves.filter(k=>moves[k].recharge))
- assert.deepEqual(team.map(v=>v.id),[6,9,3,149,130,65])
- assert.deepEqual(attacks(team.slice(0,3)),['Blast Burn'])
- assert.deepEqual(attacks(team.slice(3)),['Hyper Beam'])
+ assert.deepEqual(team.map(v=>v.id),[130,148,142,149])
+ assert.deepEqual(attacks(team.slice(0,3)),['Hyper Beam'])
+ assert.deepEqual(attacks(team.slice(3)),[])
+ const rematch=opponentsFor(c,{league:3,rematch:true})
+ assert.deepEqual(rematch.map(v=>v.id),[130,148,142,6,149])
+ assert.deepEqual(attacks(rematch.slice(0,3)),['Hyper Beam'])
+ assert.deepEqual(attacks(rematch.slice(3)),['Blast Burn'])
+ const last=catalogByKey.gym7
+ assert.deepEqual(opponentsFor(c,contextOf(last)).map(m=>m.id),[51,53,31,34,112,105])
 })
-test('Only Zapdos opens with Thunder at Lightning Rod in either guardian order',()=>{
- const q=requests.find(q=>q.edict==='current'),first=requests.find(q=>q.edict==='storm')
- for(const second of [false,true]){
-  const c=newCampaign(817),ctx={side:q.n}
-  if(second)c.side.push(first.n)
+test('Only Zapdos opens with Thunder on either visit to the Power Plant',()=>{
+ const [first,second]=['legend145a','legend145b'].map(k=>catalogByKey[k])
+ for(const q of [first,second]){
+  const c=postgame(817),ctx=contextOf(q)
+  if(q===second)c.side.push(first.n)
   const team=opponentsFor(c,ctx)
-  assert.deepEqual(team.map(m=>m.id),[145,101,82])
-  assert.equal(team[0].level,second?first.level+2:q.level)
+  assert.deepEqual(team.map(m=>m.id),q===second?[145,125,82]:[145,82])
+  assert.equal(team[0].level,q.level)
   assert.deepEqual(team.filter(m=>m.moves.includes('Thunder')).map(m=>m.id),[145])
-  assert.ok(team[1].moves.includes('Hyper Beam')&&team[2].moves.includes('Metal Sound'))
+  assert.ok(team.at(-1).moves.includes('Metal Sound'))
+  if(q===second)assert.ok(team[1].moves.includes('Thunder Wave'))
   for(const m of team){
    assert.equal(new Set(m.moves).size,4)
    assert.ok(m.moves.every(k=>getLearn(m).includes(k)))
    assert.ok(m.moves.some(k=>moves[k].p>0&&moves[k].c===1))
   }
-  // This matchup is specific to the sanctuary. The same two Pokémon
-  // still know Thunder in ordinary encounters.
-  const other=opponentsFor(c,ctx,{...q,level:team[0].level,edict:'storm'})
+  const other=opponentsFor(c,ctx,{...q,edict:'echo'})
   assert.ok(other.slice(1).every(m=>m.moves.includes('Thunder')))
   assert.deepEqual(team.slice(1).map(({moves,...v})=>v),other.slice(1).map(({moves,...v})=>v))
  }
 })
-test('Campaign trainer examples have exactly four learned moves and retain a cheap attack',()=>{
- const c=newCampaign(73),shown=new Set()
- for(const q of [...requests,...storyline]){
-  if(q.wild||q.edict)continue
-  const ctx=storyline.includes(q)?{main:q.n}:{side:q.n}
-  for(const m of opponentsFor(c,ctx,q)){
-   const picked=m.moves.filter(k=>recharge.includes(k)||['Skull Bash','Sky Attack'].includes(k))
-   if(!picked.length)continue
-   assert.equal(new Set(m.moves).size,4)
-   assert.ok(m.moves.some(k=>moves[k].c===1&&moves[k].p>0),'missing cheap attack for #'+m.id)
-   for(const k of picked){assert.ok(getLearn(m).includes(k));shown.add(k)}
+test('Each special timing is demonstrated on a learned four-move set with a cheap attack',()=>{
+ const c=postgame(73),shown=new Set()
+ for(const first of [1,4,7,25]){
+  c.trainer.first=first
+  for(const job of [...requests,...storyline]){
+   if(job.wild&&!job.openingMoves||job.edict)continue
+   const q=missionAt(c,job)
+   for(const m of opponentsFor(c,contextOf(job),q)){
+    const picked=m.moves.filter(k=>recharge.includes(k)||['Skull Bash','Sky Attack'].includes(k))
+    if(!picked.length)continue
+    assert.equal(new Set(m.moves).size,4,'duplicate move for #'+m.id)
+    assert.ok(m.moves.some(k=>moves[k].c===1&&moves[k].p>0),'missing cheap attack for #'+m.id)
+    for(const k of picked){assert.ok(getLearn(m).includes(k));shown.add(k)}
+   }
   }
  }
  assert.deepEqual([...shown].sort(),[...recharge,'Sky Attack','Skull Bash'].sort())
@@ -122,7 +131,7 @@ test('Campaign trainer examples have exactly four learned moves and retain a che
 test('A charged move telegraphs the correct tiles before impact. Walking away or interrupting protects the target',()=>{
  for(const k of charged)for(const reply of ['dodge','interrupt','stay']){
   const {b,u,v,g,observer,w,y}=plainFight()
-  gearUp(u,k);gearUp(v,'Thunder Wave')
+  gearUp(u,k);gearUp(v,'Bite')
   const m=moves[k],t=where(b,v),hp=v.hp
   // Keep the rest of the board clear for long line and burst moves.
   g.i=8;w.i=10;y.i=87;v.at=4;observer.at=60
@@ -138,7 +147,7 @@ test('A charged move telegraphs the correct tiles before impact. Walking away or
   assert.ok(fieldOrder(b).some(e=>e.kind==='impact'&&e.tick===order.tick))
   assert.equal(switchPlan(b,u,g),undefined)
   if(reply==='dodge')assert.ok(move(b,52))
-  if(reply==='interrupt')assert.ok(act(b,moves['Thunder Wave'],u.i))
+  if(reply==='interrupt')assert.ok(act(b,moves.Bite,u.i))
   else assert.ok(wait(b,false))
   assert.equal(b.casts.length,0,k)
   assert.equal(v.hp,reply==='stay'?p.rows.find(r=>r.uid===v.uid).hp:hp,k+' '+reply)
@@ -233,11 +242,11 @@ test('Immediate heavy attacks pay EP once and lose exactly the next scheduled tu
  }
 })
 test('Interrupts and displacement cannot cancel recharge. Weather can change the interval after it',()=>{
- for(const reply of ['Thunder Wave','Sing','Gust','Sunny Day','Rain Dance']){
+ for(const reply of ['Thunder Wave','Bite','Sing','Gust','Sunny Day','Rain Dance']){
   const {b,u,g,v}=plainFight({fieldLimit:3})
   const m=moves[reply],sky=m.effect==='weather',tile=u.i
   g.i=27;v.at=8
-  if(sky)u.passive=reply==='Sunny Day'?'Chlorophyll':'Swift swim'
+  if(sky)u.passive=reply==='Sunny Day'?'Chlorophyll':'Swift Swim'
   gearUp(u,'Hyper Beam');gearUp(v,reply)
   assert.ok(act(b,moves['Hyper Beam'],v.i))
   assert.equal(active(b),v)
@@ -248,13 +257,14 @@ test('Interrupts and displacement cannot cancel recharge. Weather can change the
   assert.equal(u.status.recharge,1,reply)
   assert.equal(u.i!==tile,reply==='Gust')
   if(sky)assert.equal(b.weather,m.arg)
-  const disabled=reply==='Thunder Wave'||reply==='Sing'
+  const disabled=reply==='Bite'||reply==='Sing'
+  if(reply==='Thunder Wave')assert.equal(u.status.paralysis,3)
   if(disabled)assert.equal(u.status[m.effect],1)
   const skips=[]
   const next=timeline(b,32,u.uid,{skips}).at(-1)
   assert.deepEqual(skips.filter(s=>s.uid===u.uid),[{uid:u.uid,tick:due-b.time,reason:'Recharging'}])
   const ready=b.time+next.tick
-  assert.equal(ready,sky?174:200,reply)
+  assert.equal(ready,sky?174:reply==='Thunder Wave'?300:200,reply)
   for(let i=0;i<40&&active(b)!==u;i++)assert.ok(wait(b,false))
   assert.equal(active(b),u)
   assert.equal(b.time,ready,reply)
@@ -334,86 +344,44 @@ test('A forced ally replacement can interrupt the queue without removing the cas
  assert.equal(resume.time,expected)
  assert.ok(!caster.status.recharge)
 })
-test('An old Hyper Beam already in the queue resolves once at its paid power',()=>{
- const {b,u,g,v,data}=party()
- u.at=90;b.cur=g.uid;g.at=0;u.energy=1
- b.casts=[{uid:u.uid,name:'Hyper Beam',at:40,i:v.i,full:true}]
- const old=restoreSave(json(data)).b,cast=old.casts[0],caster=unit(old,u.uid),target=unit(old,v.uid)
- assert.equal(queuedMove(cast).p,38)
- const hit=orderImpact(old,incoming(old)[0]).hits.find(r=>r.uid===v.uid)
- const hp=target.hp
- assert.ok(wait(old,false))
- assert.equal(old.casts.length,0)
- assert.equal(hp-target.hp,hit.damage)
- assert.equal(caster.energy,1)
- assert.ok(!caster.status.recharge)
- assert.equal(old.log.filter(s=>s.includes('used Hyper Beam')).length,1)
-})
-test('All 29 pre-overhaul charges keep the paid cost, impact tick, damage and self effects on reload',()=>{
- // Recorded on the prior clock at tick 7. Each row gives the name, impact
- // tick, paid EP, damage to target and user, then the user's effect and turns.
- const original=[
-  ['Echo burst',25,3,47,47],
-  ['Comet tackle',35,4,67,0],
-  ['Falling sun',44,4,61,61],
-  ['Hydro Pump',24,3,46,0],
-  ['Seaquake',48,4,55,55,'slow',2],
-  ['Storm Bolt',32,3,53,0],
-  ['Thunder',48,4,56,56],
-  ['Elder grove',54,4,55,-28],
-  ['Winter hush',25,3,40,0],
-  ['Blizzard',45,4,58,58,'slow',3],
-  ['Seismic drop',25,4,140,0],
-  ['Toxic rain',32,3,33,33,'poison',3],
-  ['Black bloom',42,4,53,53],
-  ['Fault line',30,3,46,0],
-  ['Earthquake',44,4,59,59],
-  ['Cyclone',20,3,46,46],
-  ['Skyfall',50,4,55,55],
-  ['Mind bend',28,3,46,0],
-  ['Starfall',50,4,61,61],
-  ['Swarm',48,4,58,58,'poison',2],
-  ['Rock Slide',34,3,47,47,'snare',2],
-  ['Monolith',42,4,64,64],
-  ['Afterworld',55,4,0,0],
-  ['Astral storm',55,5,66,66,'marked',2],
-  ['Abyss',35,4,69,117],
-  ['Meteor',55,4,67,67],
-  ['Dawn chorus',40,4,0,-66,'regen',3],
-  ['Hyper Beam',50,5,82,0],
-  ['Solar Beam',42,4,59,0]
- ]
- const c=newCampaign(483)
- c.caught=[143,6,9];c.seen=c.caught.slice();c.order=[0,1,2]
- c.box=c.caught.map(id=>createMon(id,30))
- for(const [name,at,cost,hit,self,effect,turns] of original){
-  const {b,u,g,v}=plainFight({team:c.box,level:30})
-  u.hp=231;u.moves=[name,'Quick Attack','Harden','Tackle']
-  u.at=100;u.energy-=cost;g.at=7;g.turns=1
-  b.time=7;b.cur=g.uid;b.actions=1
-  b.casts=[{uid:u.uid,name,at,i:name==='Dawn chorus'?u.i:v.i,full:true,momentum:false,first:true}]
-  const saved=json({version:2,c,b,ctx:{main:0},home:false})
-  assert.ok(validSave(saved),name)
-  const resumed=restoreSave(saved).b
+test('Every current charge retains its remaining time, energy, area and damage across a reload',()=>{
+ for(const name of charged){
+  const {b,u,g,v,data}=party()
+  const m=moves[name]
+  u.moves[0]=name
+  u.energy=u.cap=6
+  b.time=0;g.at=1
+  assert.ok(act(b,m,v.i),name)
+  const cast=b.casts[0]
+  assert.ok(cast,name)
+  const energy=u.energy
+  const resumed=restoreSave(json(data))?.b
+  assert.ok(resumed,name)
   const [order]=incoming(resumed)
-  assert.equal(order.tick,at-7,name)
-  const projected=orderImpact(resumed,order).hits
-  assert.equal(projected.find(r=>r.uid===v.uid)?.damage??0,hit,name)
-  assert.equal(projected.find(r=>r.uid===u.uid)?.damage??0,self,name)
-  assert.ok(wait(resumed,false),name)
-  const user=unit(resumed,u.uid)
-  assert.equal(resumed.casts.length,0,name)
-  assert.equal(resumed.log.filter(s=>s.includes('used '+name+'.')).length,1,name)
-  assert.equal(user.energy,u.energy,name)
-  assert.equal(320-unit(resumed,v.uid).hp,hit,name)
-  assert.equal(231-user.hp,self,name)
-  assert.deepEqual(user.status,effect?{[effect]:turns}:{},name)
+  assert.equal(order.tick,cast.at-b.time,name)
+  assert.deepEqual(orderImpact(resumed,order),orderImpact(b,incoming(b)[0]))
+  assert.equal(queuedMove(cast),m)
+  for(const state of [b,resumed]){
+   assert.ok(wait(state,false))
+   assert.equal(state.log.filter(s=>s.includes('used '+name+'.')).length,1,name)
+   assert.equal(unit(state,u.uid).energy,energy)
+   assert.equal(state.casts.length,0)
+  }
+  assert.deepEqual(json(resumed),json(b))
+ }
+})
+test('Instant and recharge moves cannot be smuggled into a Kanto save as paid charges',()=>{
+ const {b,u,v,data}=party()
+ for(const name of Object.keys(moves)){
+  b.casts=[{uid:u.uid,name,at:42,i:v.i,full:true}]
+  assert.equal(validSave(json(data)),charged.includes(name),name)
+  assert.equal(restoreSave({...json(data),version:2}),null)
  }
 })
 test('A wild Skirmish stalemate can use a practice ball, without spending supplies in other modes or overlooking coverage',()=>{
  const {b,u,v}=field({mode:'Skirmish',objective:'duel',team:[27],enemy:[145],wild:true})
  b.round=8
- u.moves=['Mudball','Bulldoze','Dig','Dust devil']
+ u.moves=['Mud Shot','Bulldoze','Dig','Sand Tomb']
  v.moves=['Thunder Shock','Thunder','Agility','Thunder Wave']
  const pick=plan(b)
  assert.equal(pick.m.target,'wild')
@@ -423,7 +391,7 @@ test('A wild Skirmish stalemate can use a practice ball, without spending suppli
  b.mode='Skirmish';assert.equal(plan(b).m.target,'wild')
  u.energy=0
  u.moves[0]='Slash';noThrow()
- u.moves[0]='Mudball'
+ u.moves[0]='Mud Shot'
  v.moves[0]='Drill Peck';noThrow()
  v.moves[0]='Thunder Shock'
  v.wild=false;noThrow();v.wild=true

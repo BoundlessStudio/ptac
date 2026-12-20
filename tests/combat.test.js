@@ -26,11 +26,11 @@ test('All 151 roster records reference usable types, abilities, rig IDs and lear
   assert.equal(s.classes,undefined);assert.equal(s.base.length,6)
   assert.ok(s.evolutions.every(([k])=>species[k]))
   const m=createMon(id)
-  assert.equal(m.moves.length,id===132?1:4,s.name)
+  assert.equal(m.moves.length,Math.min(4,getLearn(m).length),s.name)
   assert.ok(m.moves.every(k=>moves[k].c>0),s.name)
   assert.deepEqual(E.actions(m).map(k=>k.name),m.moves,s.name)
   if(id===132)assert.deepEqual(getLearn(m),['Transform'])
-  else assert.ok(getLearn(m).length>=5)
+  else assert.ok(getLearn(m).length>=3&&m.moves.some(k=>moves[k].p>0&&moves[k].c===1&&k!=='False Swipe'),s.name)
   for(const k of s.learn){assert.ok(moves[k],s.name+' · '+k);covered.add(k)}
  }
  for(const m of Object.values(moves)){
@@ -41,9 +41,9 @@ test('All 151 roster records reference usable types, abilities, rig IDs and lear
  }
 })
 test('A hit from any former Silence move leaves all four replies usable at full energy',()=>{
- for(const name of ['Venom Jet','Mind Burst','Shadow Ball','Eclipse','Stardust']){
-  // Muk is immune to the poison cloud left on the field by Venom Jet.
-  const b=fixture([94],[89],[[46],[49]],{level:20}),[u,v]=b.units
+ for(const name of ['Sludge Bomb','Psychic','Shadow Ball','Dark Pulse','Dazzling Gleam']){
+  // Muk is immune to the poison cloud left on the field by Sludge Bomb.
+  const b=fixture([94],[89],[[46],[48]],{level:20}),[u,v]=b.units
   v.at=b.time+1;v.held='Lum Berry'
   const hp=v.hp,deck=v.moves.slice(),m=moves[name]
   assert.doesNotMatch(moveInfo(m),/silence/i)
@@ -147,11 +147,11 @@ test('Fire, ice, poison, trenches and barriers change the same tiles',()=>{
  use(b,fire,'Ember',48);assert.ok(b.tiles[48].burn)
  b.tiles[48].h=0
  use(b,tide,'Water Gun',48);assert.ok(!b.tiles[48].burn);assert.ok(wet(b.tiles[48]))
- use(b,frost,'Frost shard',48);assert.equal(b.tiles[48].kind,'ice')
- use(b,toxic,'Acid pool',49);assert.ok(b.tiles[49].cloud)
+ use(b,frost,'Ice Beam',48);assert.equal(b.tiles[48].kind,'ice')
+ use(b,toxic,'Sludge Bomb',49);assert.ok(b.tiles[49].cloud)
  use(b,plant,'Vine Wall',50);assert.equal(b.tiles[50].prop,'vines')
- use(b,fighter,'Palm strike',50);assert.equal(b.tiles[50].prop,'')
- use(b,mole,'Furrow',58);assert.equal(b.tiles[58].h,0)
+ use(b,fighter,'Rock Smash',50);assert.equal(b.tiles[50].prop,'')
+ use(b,mole,'Fault line',58);assert.equal(b.tiles[58].h,0)
 })
 test('Barriers, movement modes, elevation, LOS, radiant sneaking and immunity',()=>{
  const b=fixture([25],[19]),[u,v]=b.units
@@ -173,13 +173,13 @@ test('Barriers, movement modes, elevation, LOS, radiant sneaking and immunity',(
  assert.ok(!E.validTarget(b,u,moves.Thunderbolt,b.tiles[49]))
 })
 test('Speed sets initiative, disrupting a charge cancels it before impact',()=>{
- const b=fixture([9],[25]),[slow,fast]=b.units
+ const b=fixture([9],[25],[[46],[48]]),[slow,fast]=b.units
  assert.equal(E.active(b),fast)
  fast.at=5;slow.at=0
  use(b,slow,'Skull Bash',fast.i)
  assert.equal(b.casts.length,1);assert.equal(E.active(b),fast)
  const hp=fast.hp
- use(b,fast,'Thunderbolt',slow.i)
+ use(b,fast,'Feint',slow.i)
  assert.equal(b.casts.length,0);assert.equal(fast.hp,hp)
  assert.ok(b.log.some(r=>r.includes('lost its charge')))
 })
@@ -219,7 +219,7 @@ test('Editor validates an exported field and preserves relative tiles and spawn 
  copy.map.tiles[49].h=-9;assert.throws(()=>validateMap(copy))
 })
 test('Every authored map has legal deployment, a valid turn and a deterministic first decision',()=>{
- assert.equal(battlefields.length,40)
+ assert.equal(battlefields.length,48)
  for(const map of battlefields){
   const b=E.battle({map,team:[25,6,9],enemy:[94,95,143],weather:skies[map.id%skies.length]})
   assert.equal(b.units.length,6,map.name)

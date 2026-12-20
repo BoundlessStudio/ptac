@@ -60,7 +60,7 @@ export function filament(c,n,width){
 
 export function lightning(c){
  const {s,d,g,ground,r,actor,pts,up,right,eye,ahead,name,cam,illuminate}=c
- const sky=['Thunder','Storm Bolt','Lightning'].includes(name),small=name==='Thunder Shock'
+ const sky=['Thunder','Shock Wave','Lightning'].includes(name),small=name==='Thunder Shock'
  const n=sky?17:Math.max(8,Math.ceil(s.distanceTo(d)*5.1))
  const root=filament(c,n,sky?.314:small?.15:.206)
  const start=V(),end=V(),top=d.clone().add(V(.21,3.17,-.1))

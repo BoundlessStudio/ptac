@@ -1,7 +1,7 @@
 require('./launch.cjs')(async({cmd,page,wait,ready,snap,cell,assert})=>{
  const waitForm=()=>wait(()=>game.ready&&game.formation&&game.formation.choices?.size&&!game.acting)
  const state=()=>page.evaluate(()=>[game.b.cur,game.b.time,game.b.seed,...game.b.units.flatMap(v=>[v.i,v.dir,v.hp])])
- const save=()=>page.evaluate(()=>localStorage.getItem('pwt-story-v2-1'))
+ const save=()=>page.evaluate(()=>localStorage.getItem('ptac-kanto-3-1'))
  const initial=await state(),original=await save()
  await cmd('menu');await cmd('formation');await waitForm()
  await snap('formation')
@@ -16,7 +16,7 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,cell,assert})=>{
  await wait(()=>game.ready&&!game.formation&&game.mode==='move')
  assert.deepEqual(await state(),initial)
  await cmd('menu');await cmd('retire');await cmd('leave')
- await cmd('brief:main:0');await cmd('formation');await waitForm()
+ await cmd('mission:viridian0');await cmd('formation');await waitForm()
  await cmd('formCancel');await wait(()=>game.page==='brief')
  await cmd('formation');await waitForm()
  await cell(46);await waitForm()
@@ -34,7 +34,7 @@ require('./launch.cjs')(async({cmd,page,wait,ready,snap,cell,assert})=>{
   assert.deepEqual(problems,[],'Controls '+width+' × '+height+' '+problems)
   if([390,844].includes(width))await snap('formation'+width)
  }
- await cmd('formStart');await ready()
+ await cmd('formStart');await cmd('enterBattle');await ready()
  assert.equal(await page.evaluate(()=>game.b.units[0].dir),1)
  assert.deepEqual(await state(),next)
  await page.reload();await ready();assert.deepEqual(await state(),next)

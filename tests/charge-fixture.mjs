@@ -2,7 +2,7 @@ import {battle} from '../src/combat.js'
 import {template} from '../src/workshop.js'
 import {moves} from '../src/rules.js'
 
-export function repliesSetup(enemy=9,action='Magnetic Tug',caster=1){
+export function repliesSetup(enemy=9,action='Vine Whip',caster=1){
  const map=template(-1).map
  map.starts=[[48,25],[50,76]]
  const b=battle({map,team:[caster,38],enemy:[enemy,4],fieldLimit:2,wild:false,level:20,seed:910})

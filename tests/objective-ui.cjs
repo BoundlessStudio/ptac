@@ -60,10 +60,26 @@ require('./launch.cjs')(async({page,cmd,cell,wait,snap,assert})=>{
   await wait(()=>game.projection?.alarmLoss)
   assert.match(await page.locator('[data-act="confirm"]').innerText(),/Confirm risk/)
   await page.keyboard.press('Escape');await cmd('aim:Thunder Wave');await cell(g.i)
-  await wait(()=>game.target!=null&&!game.projection?.alarmLoss)
+  // Paralysis reduces Speed but the guard can still see Pikachu.
+  await wait(()=>game.projection?.alarmLoss)
+  assert.match(await page.locator('[data-act="confirm"]').innerText(),/Confirm risk/)
+  assert.match(await page.locator('.aim-panel').innerText(),/Paralysis/)
+  assert.equal(await page.evaluate(()=>game.b.progress),2)
+ }
+ {
+  const {b,a,g}=battlefield({team:[19],enemy:[20],objective:'sneak'})
+  b.progress=2;b.goal=at(b,3,5).i
+  a.i=at(b,4,3).i;a.moves=['Tackle','Bite'];g.i=at(b,5,3).i;g.dir=2
+  await start(b)
+  await cmd('skills');await cmd('aim:Tackle');await cell(g.i)
+  await wait(()=>game.projection?.alarmLoss)
+  await page.keyboard.press('Escape');await cmd('aim:Bite');await cell(g.i)
+  await wait(()=>game.target!=null&&game.projection&&!game.projection.alarmLoss)
+  assert.match(await page.locator('.aim-panel').innerText(),/Flinch/i)
+  assert.doesNotMatch(await page.locator('[data-act="confirm"]').innerText(),/risk/i)
   await cmd('confirm')
   await wait(()=>!game.acting&&game.b.actions>0)
-  assert.ok(await page.evaluate(()=>game.b.progress===2&&!game.b.end))
+  assert.ok(await page.evaluate(()=>game.b.progress===2&&!game.b.end&&game.b.log.some(s=>s.includes('used Bite'))))
  }
- console.log('Rallied with open and denied entries, escorted to gate and checked final-alarm warnings and a stun escape.')
+ console.log('Rallied with open and denied entries, escorted to gate and checked final-alarm warnings and a flinch escape.')
 },1392,872)

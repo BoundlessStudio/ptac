@@ -1,39 +1,30 @@
-import {speedRate,battleStat,statGroups,changeStat,clearStats,shortCondition,conditionName} from './battle-stats.js'
+import {taskRules,taskText} from './task-rules.js'
+import {blocksType,empowers,dampens,contactStatus,ignoreIntimidate} from './abilities.js'
+import {noticeWild} from './kanto/wild-sense.js'
+import {noteFaint,noteProtection,recordImpact,noteStrike} from './battle-report.js'
+import {blockedCatch,catchAllowed} from './capacity.js'
+import {changes,statLabels,stageLabel,signedStage,currentStages,clearFieldStats,stageOf,stageToken,stageAmount,stageApplies,isStat,speedRate,battleStat,statGroups,changeStat,clearStats,shortCondition,conditionName} from './battle-stats.js'
 import {rollShiny,shinyDenominator} from './wild-odds.js'
 import {startAssist,finishAssist} from './assists.js'
-import {barriers,barrierUp,layerLabel,layerHP,barrierTip} from './barriers.js'
+import {barriers,barrierUp,layerLabel,layerHP} from './barriers.js'
 import {ailment,innateBlock} from './conditions.js'
-import {takeBerry} from './berries.js'
+import {isBerry,takeBerry} from './berries.js'
 import {ballBonus,capsuleStyles} from './balls.js'
-import {clamp,affinity,skies,balls,moves,typeItems,moveInWeather,struggle} from './rules.js'
+import {conducts,fixedDamage,sameTypeBonus,clamp,affinity,skies,balls,moves,typeItems,moveInWeather,struggle} from './rules.js'
 import {canCopy,transform,revert,needsStruggle,formNameOf} from './transform.js'
 import {board,at,closest,dist,near,dirs,valid,wet} from './boards.js'
-import {createMon,wildMon,derive,species,ids,health} from './roster.js'
-import {bosses,guardianPhase} from './story.js'
-import {finalTick,bannerState,missionUnit,canRally,timed,escorting,travelPartner,reinforcement,waveBlocked,waveFull} from './objectives.js'
+import {createMon,wildMon,derive,species,health} from './roster.js'
+import {bosses,phaseMessage,phaseTiles} from './kanto/legend-rules.js'
+import {roundLimit,finalTick,bannerState,missionUnit,canRally,timed,escorting,travelPartner,reinforcement,waveBlocked,waveFull} from './objectives.js'
 import {openingTeam,openingFoes} from './catalog.js'
 
 export const objectives={
  defeat:'Defeat or capture all foes',duel:'Defeat the opposing trainer',capture:'Catch the marked Pokémon',guard:'Protect the beacon for 5 rounds',
- escort:'Guide the traveler to the far gate',survive:'Hold out for 5 rounds',rescue:'Reach the prisoner and break the seal',
- control:'Hold the banner for 3 rounds',block:'Keep foes from your gate for 5 rounds',escape:'Reach the exit before round 6',
- boss:'Overcome the guardian',siege:'Break the enemy beacon',sneak:'Reach the seal before raising 3 alarms'
+ escort:'Guide the Pokémon to the exit',survive:'Hold out for 5 rounds',rescue:'Rescue the stranded Pokémon',
+ control:'Hold the banner for 3 rounds',block:'Keep foes from your gate for 5 rounds',escape:'Reach the exit by round 5',
+ boss:'Defeat the marked boss',siege:'Disable the enemy beacon',sneak:'Reach the flag before raising 3 alarms'
 }
-export const rulesHelp={
- guard:'Keep the blue beacon standing through five rounds. In campaign battles, put a Pokémon on a shield next to the beacon to halve the damage it takes. Cut off reinforcements and keep attacks away from the beacon, including your own.',
- escort:'The traveler must reach the far gate alive. Stay beside the traveler to reduce incoming move damage by 35%. Carry them across rivers with Ferry, or move a blocker with a shove.',
- capture:'Only a successful capture will do. Reduce HP without knocking out the marked target. Status ailments help.',
- control:'End three rounds with a Pokémon on or beside the flag and no enemies there. Contested rounds give no credit. Push defenders out before the clock ticks.',
- survive:'Keep a Pokémon standing through five full rounds. Watch both sides for reinforcements.',
- block:'Hold the blue gate for five rounds. Even one foe stepping onto it ends the battle. Block their paths with partners and barriers.',
- rescue:'Move onto the golden seal or beside it to rescue the captive. Fallen opponents leave the path clear.',
- escape:'Move a team member onto the golden tile by the end of round five. The edges collapse inward.',
- siege:'Destroy the red beacon. Aim a damaging move at its tile or include it in the area of an attack. Defeating its defenders leaves it exposed.',
- sneak:'Reach the seal before the third alarm. Your Pokémon ring one alarm per turn if they cross a striped tile or finish in sight. Switching before moving avoids it. Guest Pokémon do not set off alarms. Sentries watch three tiles ahead. Cover, sleep, stun and concealment break sight. A safe route is preferred if it fits your movement.',
- boss:'The guardian changes the terrain and summons help at two health thresholds. Concentrate on the marked guardian.',
- duel:'Outmaneuver the other trainer and defeat their team. Trained partners cannot be captured.',
- defeat:'Reduce the enemy team to zero HP, capture the wild creatures, or combine both tactics.'
-}
+export const rulesHelp=Object.fromEntries(Object.keys(objectives).map(objective=>[objective,taskText(taskRules({objective}))]))
 export const sideOf=(a,u)=>u.side===a.side
 export const alive=b=>b.units.filter(u=>u.hp>0&&!u.reserve)
 export const unit=(b,uid)=>b.units.find(u=>u.uid===uid)
@@ -43,10 +34,22 @@ export const facing=(a,t)=>Math.abs(t.x-a.x)>=Math.abs(t.z-a.z)?(t.x>=a.x?0:2):(
 export const flank=(t,d,src)=>['Front','Flank','Rear','Flank'][(4+facing(t,src)-d)%4]
 export const log=(b,msg)=>{b.log.unshift(msg);if(b.log.length>160)b.log.length=160}
 const event=(b,type,data)=>b.events.push({type,...data})
+// Snapshot feedback at resolution. Several turns can pass in one command,
+// so a later inspection of the unit would lose the reason or point to a
+// different square. The queue forecast never writes these to the real field.
+function signal(b,v,kind,text,detail){
+ event(b,'label',{uid:v.uid,i:v.i,kind,text,...detail})
+}
+function recovery(b,v,key,reason){
+ const label=key==='sleep'?'Woke up':shortCondition(key)+' ended'
+ const text=reason?label+' · '+reason:label
+ signal(b,v,'clear',text,{key,reason})
+ log(b,v.name+' · '+text+'.')
+}
 function triggerBerry(b,v,trigger){
  const use=takeBerry(v,trigger)
  if(!use)return false
- event(b,'berry',use)
+ event(b,'berry',{...use,hp:v.hp,asleep:!!v.status.sleep,flinched:!!v.status.flinch,paralyzed:!!v.status.paralysis})
  log(b,v.name+' ate its '+use.name+' · '+use.effect+'.')
  return true
 }
@@ -56,7 +59,7 @@ function spendEnergy(b,u,m){
  if(m.c&&!u.energy)triggerBerry(b,u,'ep')
 }
 export const where=(b,u)=>b.tiles[u.i]
-export const skyborn=u=>u.mode==='fly'||u.passive==='Levitate'
+export const skyborn=u=>!u.status?.grounded&&(u.mode==='fly'||u.passive==='Levitate')
 const ghost=u=>u.mode==='phase'
 const digs=u=>u.mode==='burrow'
 const swimming=u=>u.mode==='swim'
@@ -66,7 +69,11 @@ const sick=u=>Object.keys(u.status).some(ailment)
 // Multiplication by .07 rounds just above an integer at 100 or 200 HP.
 const burnDamage=u=>Math.ceil(u.max*7/100)
 const poisonDamage=u=>Math.ceil(u.max*.125)
+const toxicDamage=u=>Math.max(1,Math.ceil(u.max*clamp(5-u.status.toxic,1,4)/16))
+const drySkin=(b,u)=>u.passive==='Dry Skin'&&u.held!=='Utility Umbrella'
 export function startDamage(b,u){
+ if(u.passive==='Magic Guard')return 0
+ if(u.status.toxic||u.status.seed||u.status.bind||drySkin(b,u)||u.passive==='Shed Skin')return Math.max(0,u.hp-projectStart(b,u).hp)
  const damage=(u.status.burn?burnDamage(u):0)+(u.status.poison?poisonDamage(u):0)+(u.turns?exposure(b,u).scorch:0)
  // A Berry after the first hit can keep a catch alive through later hits.
  return damage&&u.held==='Sitrus Berry'?Math.max(0,u.hp-projectStart(b,u).hp):damage
@@ -81,7 +88,7 @@ export const groundedInWater=(b,v)=>!skyborn(v)&&wet(where(b,v))
 export const protectsBeacon=(b,v,t=where(b,v))=>{
  if(!b.fieldLimit||!b.goalHP)return false
  const ally=b.objective==='guard'&&missionUnit(v)
- const rival=b.barrier&&!barrierUp(b)&&v.side===b.goalSide&&v.hp&&!v.reserve&&!v.npc&&!v.wisp
+ const rival=b.barrier&&!barrierUp(b)&&v.side===b.goalSide&&v.hp&&!v.reserve&&!v.npc
  return !!(ally||rival)&&dist(t,b.tiles[b.goal])<=1
 }
 export function travelerGuard(b,traveler=travelPartner(b),actor=null,from=null){
@@ -114,7 +121,7 @@ function spawn(b,mon,side,x,z,extra={}){
   createMon(mon,b.level,Math.floor(roll(b)*9999))
  const s=species[m.id],d=derive(m)
  const u={...m,...d,name:m.nickname||s.name,types:s.types.slice(),mode:s.mode,passive:s.passive,side,dir:side?2:0,
-  uid:++b.serial,turns:0,at:0,status:{},wild:!!side&&b.wild,style:s.style,...extra}
+  uid:++b.serial,turns:0,at:0,status:{...(m.fieldAilments||{})},wild:!!side&&b.wild,style:s.style,...extra}
  if(extra.boss){
   u.max=Math.round(u.max*(b.fieldLimit?1.7+.3*Math.min(b.playerCount,b.fieldLimit):b.playerCount>=5?3.5:2.5));u.phase=1;u.wild=false;u.cap+=4
  }
@@ -131,31 +138,67 @@ function spawn(b,mon,side,x,z,extra={}){
 export const fieldSize=level=>level>=12?3:2
 export const restTicks=24
 export const recallTicks=18
-export const fieldCap=(b,side)=>!b.fieldLimit?Infinity:side&&(b.wild||b.objective==='boss')?3:b.fieldLimit
-const teamMember=u=>!u.npc&&!u.wisp&&!u.escort&&u.index!=null
+export const fieldCap=(b,side)=>!b.fieldLimit?Infinity:!b.community&&side&&(b.wild||b.objective==='boss')?3:b.fieldLimit
+const teamMember=u=>!u.npc&&!u.escort&&u.index!=null
 export const reserves=(b,u)=>b.units.filter(v=>v.side===u.side&&v.reserve&&v.hp>0&&!v.wild&&teamMember(v))
-const onField=(b,side)=>alive(b).filter(v=>v.side===side&&(teamMember(v)||side&&!v.wisp))
+const onField=(b,side)=>alive(b).filter(v=>v.side===side&&(teamMember(v)||side))
 const readyDelay=(b,u)=>Math.ceil(speedDelay(b,u)/2)
 function canLand(b,t,except){
  return valid(t)&&!occupant(b,t,except)&&!(b.goalHP&&t.i===b.goal)
 }
-export function switchPlan(b,u,v){
+export const switchingMove=m=>m?.effect==='pivot'||m?.effect==='baton'
+function pursuitCost(b,v,to,from=where(b,v)){
+ const trail=v.pursuit
+ if(!v.status.pursuit||!trail)return 0
+ const hunter=unit(b,trail.uid)
+ if(!hunter?.hp||hunter.reserve||to&&dist(to,where(b,hunter))<=dist(from,where(b,hunter)))return 0
+ return trail.hit
+}
+export function switchPlan(b,u,v,pivot=false){
  if(!u||!v||b.end||b.replacement||active(b)!==u||u.reserve||!u.hp||u.wild||u.boss||!teamMember(u)||!reserves(b,u).includes(v))return
  const delay=readyDelay(b,v)
- const reason=u.status.recharge?'Recharge before switching.':u.moved?'Undo movement before switching.':b.casts.some(c=>c.uid===u.uid)?'Wait for the charged move to land.':
+ const reason=u.status.recharge?'Recharge before switching.':u.status.bind?'Trapped. Wait for the binding move to end.':u.status.ingrain?'Ingrain keeps this Pokémon rooted.':!pivot&&u.moved?'Undo movement before switching.':b.casts.some(c=>c.uid===u.uid)?'Wait for the charged move to land.':
   !canLand(b,where(b,u),u)?'The landing tile is blocked.':''
- return {reason,recall:recallTicks,deploy:delay,ticks:recallTicks+delay,i:u.i}
+ const penalty=pursuitCost(b,u)
+ return {reason,recall:recallTicks,deploy:delay,ticks:recallTicks+delay,i:u.i,...(penalty?{pursuit:penalty}:{})}
+}
+// A pivot is a single paid action. The incoming partner still pays
+// recall and deployment time. Enemies use the same reserve ordering.
+export function pivotOptions(b,u,m){
+ if(!switchingMove(m))return []
+ return reserves(b,u).filter(v=>switchPlan(b,u,v,true)?.reason==='')
+}
+function pivotTarget(b,u,m,uid){
+ const options=pivotOptions(b,u,m)
+ return uid==null?options[0]:options.find(v=>v.uid===uid)
 }
 function sendOut(b,v,i,dir,ticks){
  v.i=i;v.dir=dir;v.at=b.time+ticks;v.deployed=true
  delete v.reserve;delete v.restAt
  event(b,'arrive',{uid:v.uid,i:v.i})
 }
-function exchange(b,u,v,plan){
- event(b,'recall',{uid:u.uid,i:u.i,to:v.uid})
- revert(u)
- clearStats(u)
- u.reserve=true;u.restAt=b.time
+function clearTransient(u){
+ for(const k of ['decoy','flash','repeat','healChain','locked','disabled','seededBy','pursuit','protectWait'])delete u[k]
+ for(const k of ['seed','pursuit','help','confusion','guard','protect','grounded','aquaRing','reflect','screen'])delete u.status[k]
+}
+function exchange(b,u,v,plan,pass=false){
+ if(plan.pursuit){
+  delete u.status.pursuit
+  harm(b,u,plan.pursuit,'Pursuit')
+ }
+ if(u.hp){
+  event(b,'recall',{uid:u.uid,i:u.i,to:v.uid})
+  if(u.passive==='Regenerator')harm(b,u,-Math.max(1,Math.floor(u.max/3)),'Regenerator')
+  if(u.passive==='Natural Cure')cleanse(u,b,'Natural Cure')
+  if(pass&&u.stages){
+   v.stages={...u.stages}
+   log(b,v.name+' received '+currentStages(v)+' through Baton Pass.')
+  }else if(u.stages)log(b,'Recall cleared '+u.name+'’s stat stages ('+currentStages(u)+').')
+  revert(u)
+  clearStats(u)
+  clearTransient(u)
+  u.reserve=true;u.restAt=b.time
+ }else u.replaced=true
  sendOut(b,v,u.i,u.dir,plan.ticks)
 }
 // Project only the exchange. The player must confirm before the queue advances.
@@ -164,14 +207,15 @@ export function projectSwitch(b,uid){
  if(!plan||plan.reason)return
  const copy=structuredClone({...b,events:[],log:[]}),u=active(copy)
  exchange(copy,u,unit(copy,uid),plan)
- endConditions(u);tickStatus(u)
+ tickStatus(u)
  return copy
 }
 export function switchPokemon(b,uid){
  const u=active(b),v=unit(b,uid),plan=switchPlan(b,u,v)
  if(!plan||plan.reason)return false
  exchange(b,u,v,plan)
- log(b,u.name+' returned to its Poké Ball. '+v.name+' enters and acts in '+plan.ticks+' ticks.')
+ if(b.tutorial==='relay'&&!u.side)(b.coach??={}).swapped=true
+ log(b,(u.hp?u.name+' returned to its Poké Ball. ':'')+v.name+' enters and acts in '+plan.ticks+' ticks.')
  finish(b,u)
  return true
 }
@@ -195,7 +239,7 @@ export function withReplacementChoice(b,fn){
  asking.add(b)
  try{return fn()}finally{asking.delete(b)}
 }
-const fallenMembers=(b,side)=>b.units.filter(v=>v.side===side&&!v.hp&&teamMember(v)&&!v.replaced)
+const fallenMembers=(b,side)=>b.units.filter(v=>v.side===side&&!v.hp&&!v.reserve&&teamMember(v)&&!v.replaced)
 function replacementCell(b,partner,down){
  const origin=where(b,!partner.wild&&down?down:partner)
  const available=t=>t.i!==b.goal&&canLand(b,t)
@@ -274,6 +318,9 @@ export function battle(opts={}){
   objective:opts.objective||'defeat',captured:[],progress:0,playerCount:player.length,lightning:null,practice:!!opts.practice,manual:!!opts.manual,night:!!opts.night,edict:opts.edict||'mirror',
   bag:{...(opts.bag||{'Poké Ball':8,'Great Ball':2,'Ultra Ball':1,Potion:4,'Full Restore':2,Revive:1,Ether:2})}, 
   label:opts.label||map.name,mode:opts.mode||'Story',desc:opts.desc||'',goalHP:0}
+ if(opts.community)b.community={...opts.community,stats:{}}
+ if(opts.tutorial)b.tutorial=opts.tutorial
+ if(opts.firstEdict)b.firstEdict=opts.firstEdict
  const left=['guard','block'].includes(b.objective)
  if(['guard','block','rescue','siege','escape','sneak','escort','control'].includes(b.objective)){
   const spot=b.objective==='control'?b.w>>1:left?1:b.w-2
@@ -281,16 +328,22 @@ export function battle(opts={}){
   if(b.objective==='guard'||b.objective==='siege'){b.goalHP=b.goalMax=70+b.level*3;b.goalSide=left?0:1}
   if(b.objective==='siege'&&Object.hasOwn(barriers,opts.barrier))b.barrier=opts.barrier
  }
- const place=(party,side)=>party.slice(0,side?8:6).forEach((m,k)=>{
-  const point=b.starts?.[side]?.[k]
-  const [x,z]=point!=null&&b.tiles[point]?[b.tiles[point].x,b.tiles[point].z]:(side?rivals:positions)[k]||[side?9:1,k]
+ const place=(party,side)=>{
+  let fit=0
+  party.slice(0,side?8:6).forEach((m,k)=>{
+  const down=!side&&opts.campaign&&m.condition===0
+  const rank=down?k:fit++
+  const point=side&&opts.wildStarts?opts.wildStarts[rank]:b.starts?.[side]?.[rank]
+  const [x,z]=point!=null&&b.tiles[point]?[b.tiles[point].x,b.tiles[point].z]:(side?rivals:positions)[rank]||[side?9:1,k]
   const u=spawn(b,m,side,x,z,{boss:b.objective==='boss'&&!!side&&k===0,index:k})
   if(u&&side&&k===0)b.mark=u.uid
-  if(u&&k>=fieldCap(b,side)){u.reserve=true;if(!u.wild)u.restAt=0}
+  if(u&&down){u.hp=0;u.reserve=true;u.restAt=0;return}
+  if(u&&rank>=fieldCap(b,side)){u.reserve=true;if(!u.wild)u.restAt=0}
   else if(u)u.deployed=true
- })
+  })
+ }
  place(player,0);place(enemy,1)
- if(b.objective==='escort'&&!spawn(b,createMon(opts.traveler||openingTeam[2],b.level),0,1,4,{npc:true,escort:true}))throw Error('Leave room for the traveler.')
+ if(b.objective==='escort'&&!spawn(b,createMon(opts.traveler||openingTeam[2],b.level),0,1,4,{npc:true,escort:true}))throw Error('Leave room for the Pokémon you’re escorting.')
  if(opts.ally)spawn(b,opts.ally,0,1,2,{npc:true})
  // Only the authored two-part rescues have a named partner. Previously
  // suspended missions and player-created seal puzzles keep their rules.
@@ -313,7 +366,10 @@ export function battle(opts={}){
   const lineup=side=>alive(b).filter(v=>v.side===side&&v.index!=null).map(v=>v.name)
   const call=names=>names.length<2?names[0]:names.slice(0,-1).join(', ')+' and '+names.at(-1)
   const opponents=lineup(1)
-  if(opponents.length)log(b,(b.wild?'Wild ':'The opposing Trainer sent out ')+call(opponents)+(b.wild?' appeared!':'!'))
+  if(opponents.length){
+   const names=call(opponents)
+   log(b,opponentIntro(b,names))
+  }
   log(b,'Go, '+call(lineup(0))+'!')
  }
  next(b)
@@ -322,21 +378,23 @@ export function battle(opts={}){
 export function speedDelay(b,u,wait=false){
  return Math.max(37,Math.round((wait?6600:9500)/speedRate(b,u)))
 }
+// At high Speed the Pokémon can recover before a pending impact.
+// The turn clock and the impact clock are intentionally independent.
 // The skipped activation and the following action can be different lengths.
 // For example, Speed may return to normal at the end of this attack.
 export function recoveryClock(b,u){
  const skip=speedDelay(b,u)
  const after={...u,status:{...u.status}}
- tickStatus(after)
+ tickStatus(after);after.turns++;shedSkin(after)
  return {skip,ticks:skip+speedDelay(b,after)}
 }
-export const missedTurn=u=>u.status.recharge?'Recharging':u.status.sleep?'Asleep':u.status.stun?'Stunned':''
-function skipActivation(b,u){
- const disabled=u.status.stun||u.status.sleep
+export const missedTurn=u=>u.status.recharge?'Recharging':u.status.sleep?'Asleep':u.status.flinch?'Flinched':''
+function skipActivation(b,u,announce=false){
+ const disabled=u.status.sleep||u.status.flinch
  u.at+=speedDelay(b,u)
  delete u.status.recharge
- tickStatus(u)
- // Recharge isn't a disability. Only actual sleep/stun earns Alert.
+ tickStatus(u,announce?b:null)
+ // Recharge isn't a disability. Only actual sleep or flinching earns Alert.
  if(disabled)u.status.alert=1
 }
 // For an instant move, keep the current turn visible but show the clock
@@ -350,7 +408,6 @@ export function projectedTurn(b,move,aim,passenger){
  const field=projectImpact(b,caster,move,aim,passenger,turn)
  if(!field)return
  const user=active(field)
- endConditions(user)
  if(user.hp)user.at=b.time+(turn.skip??turn.ticks)
  tickStatus(user)
  return field
@@ -366,36 +423,52 @@ export function timeline(b,count=8,throughUid=null,{skips,move,aim,passenger,pro
  const original=b
  if(projected)b=projected
  else if(move?.effect==='weather'&&!aim)b={...b,weather:move.arg}
- // Newly summoned Pokémon are shown by the arrival preview. They
+ // New phase reinforcements are shown by the arrival preview. They
  // have no inspection target on the real field until confirmation.
- const queue=alive(b).filter(v=>!projected||unit(original,v.uid)).map(state=>{
-  const u={...state,status:{...state.status}}
-  while(missedTurn(u)){
-   // Burn, poison and an active fire wake a sleeper before the skip check.
-   // The first appearance has no ground damage. Fire may expire first.
-   if(u.status.sleep&&(u.status.burn||u.status.poison||u.turns&&
-      exposure(b,u,where(b,u),u.at).scorch))delete u.status.sleep
-   const reason=missedTurn(u)
-   if(!reason)break
-   skips?.push({uid:u.uid,tick:Math.max(0,u.at-b.time),reason})
-   skipActivation(b,u);u.turns++
-  }
-  return u
+ const scheduled=alive(b).filter(v=>!projected||unit(original,v.uid))
+ // Run known residuals in clock order. Keep a single isolated field so a
+ // Leech Seed can heal its source, Wishes land once, and a Berry can't
+ // save the same Pokémon twice. Harmless fields only need the Speed clock.
+ const risk=scheduled.some(u=>{
+  const s=u.status
+  if(s.sleep||s.burn||s.poison||s.toxic||s.seed||s.bind||drySkin(b,u))return true
+  const e=exposure(b,u,where(b,u),u.at)
+  return e.scorch||e.poison
  })
+ const copy=risk&&structuredClone({...b,log:[],events:[]})
+ const queue=scheduled.map(state=>copy?unit(copy,state.uid):{...state,status:{...state.status}})
  while(queue.length&&list.length<count){
   queue.sort((v,w)=>v.at-w.at||v.uid-w.uid)
-  const u=queue[0];list.push({uid:u.uid,tick:Math.max(0,u.at-b.time)})
-  if(u.uid===throughUid)break
-  const first=list.length===1&&u.uid===b.cur
-  u.at+=speedDelay(b,u,first&&move?.name==='Quick Attack');tickStatus(u)
-  if(first&&move?.recharge){
-   skips?.push({uid:u.uid,tick:u.at-b.time,reason:'Recharging'})
-   u.at+=speedDelay(b,u);tickStatus(u)
+  const u=queue[0],tick=Math.max(0,u.at-b.time)
+  const first=!list.length&&u.uid===b.cur&&!tick&&!missedTurn(u)
+  if(!first){
+   if(copy){
+    forecastClock(copy,b.time+tick)
+    startTurn(copy,u)
+    if(!u.hp){
+     queue.shift()
+     // A knocked-out combatant can also end the encounter outright.
+     check(copy)
+     if(copy.end)break
+     continue
+    }
+   }else{u.turns++;shedSkin(u)}
+   const reason=missedTurn(u)
+   if(reason){
+    skips?.push({uid:u.uid,tick,reason})
+    skipActivation(b,u)
+    continue
+   }
   }
+  list.push({uid:u.uid,tick})
+  if(u.uid===throughUid)break
+  u.at+=speedDelay(b,u,first&&move?.name==='Quick Attack')
+  tickStatus(u)
+  if(first&&move?.recharge)u.status.recharge=1
  }
  return list
 }
-const naturalSteps=u=>u.steps+(u.passive==='Runaway'&&u.hp<u.max/2?2:0)
+const naturalSteps=u=>u.steps+(u.passive==='Run Away'&&u.hp<u.max/2?2:0)
 export function terrainCost(b,u,t){
  if(skyborn(u)||ghost(u)||digs(u))return 1
  const cost=1+Number(wet(t)&&!swimming(u))+Number(t.kind==='lava'&&!u.types.includes('Fire'))
@@ -416,7 +489,7 @@ export function movement(b,u,journey=false){
  return paths
 }
 export function movementBudget(u){
- return u.status.snare?1:naturalSteps(u)
+ return u.status.ingrain?0:u.status.snare||u.status.bind?1:naturalSteps(u)
 }
 function walkable(b,u,journey,avoid,origin=where(b,u)){
  const max=journey?Infinity:movementBudget(u)
@@ -453,15 +526,19 @@ function routePenalty(b,u,t){
 }
 // A continuous path over a gap can be impossible in separate turns. Route
 // between legal stopping points instead, keeping the exact walk for this turn.
-export function landingRoute(b,u,paths,end,avoid=null){
+// Avoid blocks a whole path, including intermediate tiles. A landing
+// restriction only applies when a Pokémon has to finish its move there.
+export function landingRoute(b,u,paths,end,avoid=null,stops=null){
+ const arrivals=end instanceof Set?end:new Set([end.i])
  const origin={i:u.i,cost:0,route:[]},best=new Map([[u.i,0]]),open=[origin]
  while(open.length){
   open.sort((x,y)=>y.cost-x.cost)
   const step=open.pop()
   if(step.cost>best.get(step.i))continue
-  if(step.i===end.i)return {i:step.first,path:paths.get(step.first),remaining:step.route,blocked:end.i!==b.goal}
+  if(arrivals.has(step.i))return {i:step.first,path:paths.get(step.first),remaining:step.route,blocked:step.i!==b.goal}
   const choices=step===origin?paths:walkable(b,u,false,avoid,b.tiles[step.i])
   for(const [i,path] of choices){
+   if(stops&&!stops.has(i))continue
    const t=b.tiles[i]
    if(exposure(b,u,t).scorch>=u.hp)continue
    const cost=step.cost+6+path.length+routePenalty(b,u,t)
@@ -524,7 +601,9 @@ export function move(b,i){
   soundAlarm(b)
  }
  const held=u.held
- hazard(b,u)
+ const penalty=pursuitCost(b,u,b.tiles[i],b.tiles[u.undo[0]])
+ if(penalty){delete u.status.pursuit;harm(b,u,penalty,'Pursuit')}
+ if(u.hp)hazard(b,u)
  if(held&&u.berryUsed===held)u.undo[5]=held
  if(phase!==u.phase)delete u.undo
  if(u.hp<=0){delete u.undo;delete u.spotted;check(b);if(!b.end&&!b.replacement)next(b)}
@@ -544,7 +623,7 @@ export function undo(b){
 }
 export function los(b,src,t,u,m){
  // Sunlight shortens Solar Beam’s charge, preserving its path over cover.
- if(dist(src,t)<=1||['burst'].includes(m.shape)||m.delay||m.name==='Solar Beam'||['warp','ferry','summon'].includes(m.effect)||m.type==='Ghost')return true
+ if(dist(src,t)<=1||['burst'].includes(m.shape)||m.delay||m.name==='Solar Beam'||['warp','ferry'].includes(m.effect)||m.type==='Ghost')return true
  let n=Math.max(Math.abs(t.x-src.x),Math.abs(t.z-src.z))
  const eye=src.h+(skyborn(u)?3:1.6)
  for(let k=1;k<n;k++){
@@ -555,10 +634,10 @@ export function los(b,src,t,u,m){
 }
 export function range(b,u,m,src=where(b,u)){
  let r=m.r
- if(u.passive!=='Keen eye')r=Math.min(r,b.weather==='Sandstorm'?3:b.weather==='Snow'?4:10)
+ if(u.passive!=='Keen Eye')r=Math.min(r,b.weather==='Sandstorm'?3:b.weather==='Snow'?4:10)
  return r
 }
-export const passengers=(b,u,src=where(b,u))=>friends(b,u).filter(v=>!v.boss&&gap(b,u,v,src)===1)
+export const passengers=(b,u,src=where(b,u))=>friends(b,u).filter(v=>!v.boss&&!v.status.ingrain&&gap(b,u,v,src)===1)
 export function ferryPlan(b,u,dest,uid,src=where(b,u)){
  const partners=passengers(b,u,src)
  const ally=uid==null?partners[0]:partners.find(v=>v.uid===uid)
@@ -570,7 +649,7 @@ export function ferryPlan(b,u,dest,uid,src=where(b,u)){
 }
 export function reviveTarget(b,u,t){
  if(!canLand(b,t))return
- return b.units.find(v=>!v.hp&&!v.reserve&&!v.left&&!v.wisp&&v.side===u.side&&v.i===t.i)
+ return b.units.find(v=>!v.hp&&!v.reserve&&!v.left&&v.side===u.side&&v.i===t.i)
 }
 function reaches(b,u,m,t,p,r){
  const d=dist(p,t)
@@ -585,22 +664,26 @@ export function attackFrom(b,u,m,t,src=where(b,u)){
 // Trees stay rooted. Keep occupied tiles and mission markers clear.
 export const shiftsCover=m=>m?.effect==='swap'&&m.p===0
 export const movableCover=t=>['wall','vines','rock'].includes(t?.prop)
-const immovable=v=>v.boss||v.passive==='Clear scales'
+const immovable=v=>v.boss||!!v.status?.ingrain
 function shiftSpace(b,u,src){return near(b,src).find(c=>valid(c)&&!(b.goalHP&&c.i===b.goal)&&!occupant(b,c,u)&&!footprint(b,u,src).includes(c))}
 export const tooLate=(b,m)=>!!m?.delay&&b.time+(moveInWeather(m,b.weather).delay||0)>=finalTick(b)
 export function validTarget(b,u,m,t,src=where(b,u),checkUnit=true){
- if(tooLate(b,m))return false
+ if(tooLate(b,m)||m.target==='wild'&&blockedCatch(b))return false
  const p=attackFrom(b,u,m,t,src)
  if(!p)return false
  const d=dist(p,t),self=t.i===src.i
  if(self&&m.r>0&&['tile','enemy','empty','wild','pokemon'].includes(m.target))return false
- if(m.effect==='struggle'&&!needsStruggle(b,u))return false
+ if(m.effect==='struggle'&&!actions(u,b).includes(struggle))return false
+ if(m.effect==='wish')return !blockedMove(u,m)&&valid(t)&&!(b.goalHP&&t.i===b.goal)&&!b.wishes?.some(w=>w.i===t.i)
+ if(blockedMove(u,m)&&m.effect!=='copy')return false
+ if(m.effect==='baton'&&!pivotOptions(b,u,m).length)return false
+ if(m.target==='field')return self
  if(!checkUnit)return true
  const v=self?u:occupant(b,t,u)
  if(m.effect==='copy')return canCopy(u,v)&&(v.side===u.side||!v.status.veil||d<=2)
  if(m.target==='tile')return !v?.status.veil||v.side===u.side||d<=2
  if(m.target==='ally'){
-  if(v?.side!==u.side)return false
+  if(v?.side!==u.side||m.effect==='help'&&v===u)return false
   if(m.effect==='shift')return v!==u&&!immovable(v)&&!!shiftSpace(b,u,src)
   if(m.item)return canTreat(v,m.name)
   return true
@@ -612,19 +695,70 @@ export function validTarget(b,u,m,t,src=where(b,u),checkUnit=true){
  // inventing a Pokémon on its tile or displacing the structure.
  if(m.target==='enemy'&&m.p>0&&b.goalHP&&t.i===b.goal&&b.goalSide!==u.side)return true
  if(m.target==='enemy')return !!v&&v.side!==u.side&&(!v.status.veil||d<=2)&&!(m.effect==='swap'&&!m.p&&(immovable(v)||u.boss))
- if(m.target==='wild')return !!v&&v.side!==u.side&&v.wild
+ if(m.target==='wild')return v?.side!==u.side&&catchAllowed(b,v)
  if(m.target==='fallen')return !!reviveTarget(b,u,t)
- if(m.effect==='summon'&&(t.i===b.goal||t.kind==='lava'||alive(b).filter(a=>a.side===u.side&&a.wisp).length>=2))return false
+
  if(m.target==='empty')return (m.effect!=='ferry'||!!ferryPlan(b,u,t,null,src))&&!v&&valid(t)&&!(b.goalHP>0&&t.i===b.goal)&&(!u.boss||!['warp','ferry'].includes(m.effect))&&!(['vines','wall'].includes(m.effect)&&t.i===b.goal)
  return false
 }
 export function targets(b,u,m,src=where(b,u),strict=true){return b.tiles.filter(t=>validTarget(b,u,m,t,src,strict))}
+// A whole group can share Flash Fire, Levitate or another immunity.
+// Only offer a temporary way out once *every* surviving matchup is
+// locked. A partner in storage with coverage, an imminent cast or
+// ongoing damage may still break the tie without changing an action.
+function mutualImmunity(b,u){
+ if(!(b.round>=10)||!['duel','defeat','boss'].includes(b.objective)||b.casts?.length||b.wave)return false
+ const left=b.units.filter(v=>v.hp&&!v.left)
+ if(!left.some(v=>v.uid===u.uid)||!left.some(v=>!v.reserve&&v.side!==u.side))return false
+ for(const v of left){
+  if(v.npc||v.status.burn||v.status.poison||v.status.toxic||v.status.seed||v.status.bind)return false
+  let attack=false
+  for(const k of v.moves){
+   const m=moves[k]
+   if(!m||m.effect==='copy'&&left.some(w=>canCopy(v,w)))return false
+   if(!(m.p>0))continue
+   if(left.some(w=>w.side!==v.side&&effectiveness(m,w)))return false
+   attack=true
+  }
+  if(!attack)return false
+ }
+ return true
+}
 export function actions(u,b){
  if(b&&needsStruggle(b,u))return [struggle]
- return u.moves.map(k=>b?moveInWeather(moves[k],b.weather):moves[k])
+ if(b&&u.locked&&u.moves.includes(u.locked)&&(u.disabled?.name===u.locked||b.round>=10&&foes(b,u).every(v=>!effectiveness(moves[u.locked],v))))return [struggle]
+ if(b&&u.disabled&&u.moves.length===1&&u.moves[0]===u.disabled.name)return [struggle]
+ const list=u.moves.map(k=>b?moveInWeather(moves[k],b.weather):moves[k])
+ // Temporarily substitute one unusable attack, preserving status moves,
+ // party data and the four-slot limit. Re-evaluate after every change.
+ if(b&&mutualImmunity(b,u))list[list.findIndex(m=>m.p>0)]=struggle
+ return list
 }
 export const itemMove=name=>({name,type:'Normal',r:balls.includes(name)?5:3,c:0,p:0,item:true,target:balls.includes(name)?'wild':name==='Revive'?'fallen':'ally',shape:'single'})
-export const affordable=(u,m)=>m&&u.energy>=m.c&&!(m.effect==='copy'&&u.original)
+export function blockedMove(u,m){
+ if(!m||m.item||m.effect==='struggle')return ''
+ if(u.locked&&u.locked!==m.name)return 'Choice Scarf locks '+u.name+' into '+u.locked+' until recalled.'
+ if(u.disabled?.name===m.name)return 'Cursed Body disabled this move for one turn.'
+ if(m.effect==='protect'&&u.protectWait)return 'Protect and Detect need one turn to recover.'
+ if(m.effect==='substitute'&&(u.decoy||u.hp<=Math.max(1,Math.floor(u.max/4))))return u.decoy?'Already behind a Substitute.':'Needs more than ¼ HP.'
+ if(m.effect==='rest'&&innateBlock(u,'sleep'))return u.passive+' prevents sleep.'
+ if(m.effect==='rest'&&u.hp===u.max&&!sick(u))return 'Already at full health.'
+ if(u.status.ingrain&&['warp','dash','ferry','swap'].includes(m.effect))return 'Ingrain prevents movement.'
+ return ''
+}
+// The tray, move guide and opponent comparison share the rule that blocks
+// an action. Only show a missing energy count when all these checks pass.
+export function actionRestriction(b,u,m){
+ if(u.original&&m.effect==='copy')return 'Already transformed. Recall this Pokémon before choosing a different form.'
+ const reason=blockedMove(u,m)
+ if(reason)return reason
+ if(m.effect==='baton'&&!pivotOptions(b,u,m).length){
+  const partner=reserves(b,u)[0]
+  return partner&&switchPlan(b,u,partner,true)?.reason||'You need a partner in reserve who hasn’t fainted.'
+ }
+ return ''
+}
+export const affordable=(u,m)=>m&&u.energy>=m.c&&!(m.effect==='copy'&&u.original)&&!blockedMove(u,m)
 
 export function connected(b,t,conducts=wet){
  const set=new Set([t])
@@ -632,6 +766,7 @@ export function connected(b,t,conducts=wet){
  return set
 }
 export function area(b,u,m,t,src=where(b,u)){
+ if(m.effect==='haze')return alive(b).map(v=>v===u?src:where(b,v))
  let set=new Set([t])
  if(m.shape==='line'){
   const n=Math.max(Math.abs(src.x-t.x),Math.abs(src.z-t.z))
@@ -658,12 +793,15 @@ export function area(b,u,m,t,src=where(b,u)){
   const other=foes(b,u).map(v=>where(b,v)).filter(p=>p!==t&&dist(p,t)<=2).sort((p,q)=>dist(p,t)-dist(q,t))
   for(const p of other.slice(0,2))set.add(p)
  }
- if(m.type==='Electric'&&!m.item&&m.p>0)for(const k of [...set])if(wet(k))for(const c of connected(b,k))set.add(c)
+ if(conducts(m))for(const k of [...set])if(wet(k))for(const c of connected(b,k))set.add(c)
  return [...set]
 }
+// Keep the entire burst for terrain and overlays. Immunity follows the
+// caster, including simulated positions and Transform, not the origin tile.
+const quakeUser=(u,m,v)=>m.name==='Earthquake'&&(v===u||u.uid!=null&&v.uid===u.uid)
 export function affected(b,u,m,t,src=where(b,u)){
  const cells=area(b,u,m,t,src)
- return alive(b).filter(v=>(m.shape!=='ring'&&m.name!=='Dig'||v!==u)&&(m.target!=='ally'||v.side===u.side)&&footprint(b,v,v===u?src:where(b,v)).some(c=>cells.includes(c)))
+ return alive(b).filter(v=>!quakeUser(u,m,v)&&(m.shape!=='ring'&&m.name!=='Dig'||v!==u)&&(m.target!=='ally'||v.side===u.side)&&footprint(b,v,v===u?src:where(b,v)).some(c=>cells.includes(c)))
 }
 function captureField(b,v){
  if(['Rain','Snow'].includes(b.weather))return b.weather
@@ -679,34 +817,28 @@ const healthPoints=(v,hp)=>62*(1-hp/v.max)
 const catchPercent=points=>clamp(Math.round(points),5,99)
 function capturePoints(b,u,v,m,hp,ailment,field){
  const bonus=ballBonus(b,v,m.name)
- if(b.catchEdition===1){
-  return speciesPoints(v)+healthPoints(v,hp)+(ailment?16:0)+bonus+
-   (u.held==='Wild whistle'?12:0)+(field?5:0)-(v.luminous?6:0)
- }
- // Preserve the original order and half-point rounding in suspended battles.
- let chance=.19+.62*(1-hp/v.max)+(ailment?.16:0)-species[v.id].rarity*.085+bonus/100
- if(u.held==='Wild whistle')chance+=.12
- if(field)chance+=.05
- if(v.luminous)chance-=.06
- return 100*chance
+ return speciesPoints(v)+healthPoints(v,hp)+(ailment?16:0)+bonus+
+  (u.held==='Catching Charm'?12:0)+(field?5:0)-(v.luminous?6:0)
 }
 export function captureOdds(b,u,v,m){
- return v.wild?catchPercent(capturePoints(b,u,v,m,v.hp,sick(v),captureField(b,v))):0
+ if(!catchAllowed(b,v))return 0
+ return m.name==='Master Ball'?100:catchPercent(capturePoints(b,u,v,m,v.hp,sick(v)||stageOf(v,'speed')<0,captureField(b,v)))
 }
 export function catchGuide(b,u,v,m){
- if(!v?.wild||v.hp<1||v.reserve||!balls.includes(m?.name))return
+ if(!catchAllowed(b,v)||v.hp<1||v.reserve||!balls.includes(m?.name))return
  const ailments=Object.keys(v.status).filter(ailment),field=captureField(b,v)
- const calc=(hp,status=ailments.length>0)=>catchPercent(capturePoints(b,u,v,m,hp,status,field))
+ const speedDrop=stageOf(v,'speed')<0,assisted=ailments.length>0||speedDrop
+ const calc=(hp,status=assisted)=>m.name==='Master Ball'?100:catchPercent(capturePoints(b,u,v,m,hp,status,field))
  const half=Math.max(1,Math.floor(v.max/2))
- const points=capturePoints(b,u,v,m,v.hp,ailments.length>0,field)
+ const points=capturePoints(b,u,v,m,v.hp,assisted,field)
  const base=catchPercent(capturePoints(b,{},v,{name:'Poké Ball'},v.max,false,''))
- return {chance:catchPercent(points),points,base,field,ailments,bonus:ballBonus(b,v,m.name),whistle:u.held==='Wild whistle',
-  species:b.catchEdition===1?speciesPoints(v):null,health:healthPoints(v,v.hp),
+ return {chance:captureOdds(b,u,v,m),points,base,field,ailments,speedDrop,bonus:ballBonus(b,v,m.name),whistle:u.held==='Catching Charm',
+  species:speciesPoints(v),health:healthPoints(v,v.hp),
   half:v.hp>half&&half>1?{hp:half,chance:calc(half)}:null,last:v.hp>1?calc(1):null,
-  withAilment:ailments.length?null:calc(v.hp,true)}
+  withAilment:assisted?null:calc(v.hp,true)}
 }
 export function ballChoices(b,u,v){
- if(!v?.wild||v.hp<=0||v.reserve)return []
+ if(!catchAllowed(b,v)||v.hp<=0||v.reserve)return []
  return balls.filter(k=>b.bag[k]>0).map(name=>({
   name,chance:captureOdds(b,u,v,itemMove(name)),bonus:ballBonus(b,v,name),count:b.bag[name]
  })).sort((a,c)=>c.chance-a.chance||capsuleStyles[a.name].price-capsuleStyles[c.name].price)
@@ -717,12 +849,15 @@ export function statusGuard(b,v,src,passive){
 function synergy(b,u,src){
  return friends(b,u).some(w=>w.bond>=35&&u.bond>=35&&gap(b,u,w,src)<=1)
 }
+const breaksScreens=m=>m.name==='Brick Break'||m.name==='Psychic Fangs'
 export function effectiveness(m,v){
  if(m.effect==='struggle')return 1
  if(m.item||m.target==='ally'||m.target==='empty'&&!m.p)return 1
- if(v.passive==='Levitate'&&m.type==='Ground'||v.passive==='Conduit'&&m.type==='Electric')return 0
+ if(blocksType(v,m))return 0
+ if(m.type==='Ground'&&v.status?.grounded&&m.p>0)return affinity(m.type,v.types.filter(k=>k!=='Flying'))
  if(m.p<=0)return m.type==='Electric'&&v.types.includes('Ground')?0:1
- return affinity(m.type,v.types)
+ const mult=affinity(m.type,v.types)
+ return fixedDamage(m)&&mult?1:mult
 }
 export function weatherPower(weather,type){
  if(type==='Fire')return weather==='Rain'?.7:weather==='Sun'?1.25:1
@@ -738,44 +873,76 @@ export function weatherPower(weather,type){
 const roundPower=n=>Math.round(n+Math.abs(n)*Number.EPSILON*8)
 // Only an inspection supplies a notes array. Keep each explanation next
 // to the actual multiplier so a weather change or charge cannot drift.
-export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null){
+export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=null){
+ if(quakeUser(u,m,v))return {power:0,mult:0,reason:'Earthquake spares its user'}
  const dest=v===u?src:where(b,v)
+ if(m.effect==='haze')return {power:0,mult:1}
  if(m.target==='wild')return {chance:captureOdds(b,u,v,m),power:0,mult:1}
  if(m.item)return {power:m.name==='Potion'?-Math.min(32,v.max-v.hp):m.name==='Full Restore'?v.hp-v.max:m.name==='Revive'?-Math.ceil(v.max/2):0,mult:1}
  const mult=effectiveness(m,v)
- if(!mult)return {power:0,mult:0,reason:(v.passive==='Levitate'&&m.type==='Ground'||v.passive==='Conduit'&&m.type==='Electric')?v.passive:'No effect'}
- if(!m.p&&ailment(m.effect)){
+ if(v!==u&&m.target!=='ally'&&v.status.protect&&m.name!=='Feint')return {power:0,mult:0,reason:'Protected'}
+ if(!mult)return {power:0,mult:0,reason:blocksType(v,m)||'No effect'}
+ if(v!==u&&v.decoy&&m.target!=='ally'&&!m.p)return {power:0,mult:0,reason:'Substitute'}
+ if(m.effect==='wish')return {power:0,mult:1,wish:Math.ceil(u.max/2)}
+ if(m.effect==='rest')return {power:v.hp-v.max,mult:1}
+ if(m.effect==='synthesis'){
+  const clear=b.weather==='Clear'||u.held==='Utility Umbrella'&&['Sun','Rain'].includes(b.weather)
+  const ratio=clear?.5:b.weather==='Sun'?2/3:.25
+  return {power:Math.max(v.hp-v.max,-Math.max(1,Math.floor(v.max*ratio))),mult:1}
+ }
+ if(!m.p&&(ailment(m.effect)||statGroups[m.effect])){
   const source=immune(b,v,m.effect)
-  if(source)return {power:0,mult:0,blockedBy:source,reason:source+' blocks '+(m.effect==='slow'?'Speed drop':m.effect)}
+  if(source)return {power:0,mult:0,blockedBy:source,reason:source+' blocks '+(m.effect==='slow'?'Speed drop':isStat(m.effect)?conditionName(m.effect):m.effect)}
  }
  if(m.p<=0)return {power:Math.max(v.hp-v.max,m.p-(m.p?u.level:0)),mult:1}
+ if(fixedDamage(m)){
+  notes?.push('Fixed damage · Lv. '+u.level)
+  return finishDamage(u,v,m,{power:u.level,mult,category:m.category},cover)
+ }
  const origin=src
  const facingSide=v===u?'Front':flank(dest,v.dir,origin)
- const angle=v.passive==='Shadow'?'Front':facingSide
- if(facingSide!==angle)notes?.push('Shadow blocks '+facingSide.toLowerCase()+' bonus')
+ const angle=v.passive==='Shell Armor'?'Front':facingSide
+ if(facingSide!==angle)notes?.push(v.passive+' blocks '+facingSide.toLowerCase()+' bonus')
  const high=clamp(origin.h-dest.h,-2,3)
  let factor=(1+high*.07)*(angle==='Rear'?1.35:angle==='Flank'?1.15:1)
- const same=m.effect!=='struggle'&&u.types.includes(m.type)
- if(same){
-  const adapt=u.passive==='Adapt'&&(charge?.first??u.turns<=1)
-  factor*=1.18*(adapt?1.15:1)
-  if(adapt)notes?.push('Adapt +15%')
- }
- if(u.hp<=u.max/2&&({Blaze:'Fire',Torrent:'Water',Overgrow:'Grass'})[u.passive]===m.type){
+ const same=sameTypeBonus(u,m)
+ if(same)factor*=1.18
+ if(u.hp<=u.max/2&&({Blaze:'Fire',Torrent:'Water',Overgrow:'Grass',Swarm:'Bug'})[u.passive]===m.type){
   factor*=1.4;notes?.push(u.passive+' +40%')
  }
+ const boost=empowers(u,m,mult,v)
+ if(boost!==1){factor*=boost;notes?.push(u.passive+' +'+Math.round((boost-1)*100)+'%')}
+ if(u.status.help){factor*=1.5;notes?.push('Helping Hand +50%')}
+ if(u.held==='Metronome'&&u.repeat?.name===m.name){
+  const bonus=Math.min(.4,.2*u.repeat.count)
+  factor*=1+bonus;notes?.push('Metronome +'+Math.round(100*bonus)+'%')
+ }
  if(m.name==='Flail')factor*=1+1.5*(1-u.hp/u.max)
- const guts=u.passive==='Guts'&&sick(u)
- if(guts||u.status.power){factor*=1.25;notes?.push((guts?'Guts':'Power')+' +25%')}
- if(u.passive==='Hustle'&&v.hp<v.max/2){factor*=1.2;notes?.push('Hustle +20%')}
- const weather=weatherPower(b.weather,m.type)
+ const guts=u.passive==='Guts'&&m.category==='Physical'&&sick(u)
+ if(guts){factor*=1.25;notes?.push('Guts +25%')}
+ const weather=(u.held==='Utility Umbrella'||v.held==='Utility Umbrella')&&['Sun','Rain'].includes(b.weather)?1:weatherPower(b.weather,m.type)
  factor*=weather
- if(b.weather==='Sandstorm'&&v.passive==='Sand veil'){factor*=.8;notes?.push('Sand veil −20%')}
- if(v.status.guard){factor*=.5;notes?.push('Guard −50%')}
- if(v.status.shell){factor*=.65;notes?.push('Shell status −35%')}
- if(v.escort&&travelerGuard(b,v,u,src)){factor*=.65;notes?.push('Protected by a partner −35%')}
- if(v.status.marked){factor*=1.2;notes?.push('Marked +20%')}
- if(foes(b,u).some(w=>w.passive==='Intimidate'&&gap(b,u,w,src)<=1)){factor*=.87;notes?.push('Intimidate −13%')}
+ let defenseFactor=1
+ const protection=dampens(v,m,mult)
+ if(protection!==1){
+  factor*=protection
+  if(protection<1)defenseFactor*=protection
+  notes?.push(v.passive+(protection>1?' +':' −')+Math.round(100*Math.abs(1-protection))+'%')
+ }
+ if((m.category==='Physical'?v.status.reflect:v.status.screen)&&!breaksScreens(m)){
+  factor*=.5;defenseFactor*=.5;notes?.push((m.category==='Physical'?'Reflect':'Light Screen')+' −50%')
+ }
+ if(statusGuard(b,v,dest,'Friend Guard')){
+  factor*=.8;defenseFactor*=.8;notes?.push('Friend Guard −20%')
+ }
+ if(b.weather==='Sandstorm'&&v.passive==='Sand Veil'){factor*=.8;defenseFactor*=.8;notes?.push('Sand Veil −20%')}
+ if(v.status.guard){factor*=.5;defenseFactor*=.5;notes?.push('Guard −50%')}
+ if(v.escort&&travelerGuard(b,v,u,src)){factor*=.65;defenseFactor*=.65;if(cover)cover.escort=true;notes?.push('Protected by a partner −35%')}
+ const intimidating=m.category==='Physical'&&!ignoreIntimidate(u)&&foes(b,u).find(w=>w.passive==='Intimidate'&&gap(b,u,w,src)<=1)
+ if(intimidating){
+  factor*=.87;defenseFactor*=.87;notes?.push('Intimidate −13%')
+  if(cover)cover.intimidator=intimidating.uid
+ }
  const friendship=synergy(b,u,src)
  if(friendship)factor*=1.10
  if(m.type==='Electric'&&!skyborn(v)&&(v===u?footprint(b,v,src).some(wet):groundedInWater(b,v))){factor*=1.15;notes?.push('Wet +15%')}
@@ -784,61 +951,77 @@ export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null){
  const gearBoost=!!(typeItems[u.held]===m.type||u.held==='Expert Belt'&&mult>1)
  if(gearBoost)factor*=1.15
  const base=(m.p*(1+u.level*.021)+offense*.46-defense*.5)*factor
- const rolled=roundPower(base*mult)
- let power=Math.max(1,rolled-(v.passive==='Shell'?3:0))
- if(notes&&ailment(m.effect)&&power<v.hp){
+ const power=Math.max(1,roundPower(base*mult))
+ if(notes&&(ailment(m.effect)||statGroups[m.effect])&&power<v.hp){
   const source=immune(b,v,m.effect)
-  if(source)notes.push(source+' blocks '+(m.effect==='slow'?'Speed drop':m.effect))
+  if(source||v.passive==='Shield Dust')notes.push((source||'Shield Dust')+' blocks '+conditionName(m.effect))
  }
- if(rolled>power)notes?.push('Shell −'+(rolled-power)+' HP')
+ return finishDamage(u,v,m,{power,mult,angle,high,same,gearBoost,weather,friendship,offense,defense,category:m.category},cover,base,defenseFactor)
+}
+function finishDamage(u,v,m,result,cover,base=result.power,defenseFactor=1){
+ let {power,mult}=result
+ if(v.decoy&&u!==v){
+  const decoy=Math.min(power,v.decoy)
+  if(cover)cover.prevented=Math.min(power,v.hp)
+  return {power:0,mult,decoy,reason:'Substitute',category:m.category}
+ }
  const stopped=power<v.hp?'':m.name==='False Swipe'?m.name:v.hp!==v.max?'':v.passive==='Sturdy'?'Sturdy':v.held==='Focus Sash'?'Focus Sash':''
  if(stopped)power=v.hp-1
- return {power,mult,angle,high,same,gearBoost,weather,friendship,offense,defense,category:m.category,stopped}
+ if(cover&&(defenseFactor<1||stopped)){
+  // A counterfactual direct hit. Credit only HP that could actually be
+  // lost, applying False Swipe and legendary phase limits to both cases.
+  const cap=v.boss&&v.phase<3?v.hp-Math.floor(v.max*(v.phase===1?.66:.33)):v.hp-(m.name==='False Swipe'?1:0)
+  const raw=Math.max(1,roundPower(base*mult/defenseFactor))
+  cover.prevented=Math.max(0,Math.min(raw,cap)-Math.min(power,cap))
+ }
+ result.stopped=stopped
+ result.power=power
+ return result
 }
 function cancelCharge(b,v){
  if(!b.casts.some(c=>c.uid===v.uid))return
  b.casts=b.casts.filter(c=>c.uid!==v.uid)
- log(b,v.name+' lost its charge.');event(b,'label',{i:v.i,text:'Interrupted'})
+ log(b,v.name+' lost its charge.');signal(b,v,'interrupt','Interrupted')
 }
-function harm(b,v,dmg,source=''){
+function harm(b,v,dmg,source='',impact){
  if(!v.hp||!dmg)return 0
+ if(dmg<0&&v.held==='Big Root'&&['Drain','Leech Seed','Ingrain','Aqua Ring'].includes(source))dmg-=Math.ceil(-dmg*.3)
  const old=v.hp
  v.hp=clamp(v.hp-dmg,0,v.max)
  if(v.boss&&v.phase<3&&dmg>0&&source!=='Collapse')v.hp=Math.max(v.hp,Math.floor(v.max*(v.phase===1?.66:.33)))
  const lost=old-v.hp
+ if(!v.hp)noteFaint(b,v)
  if(!v.hp&&v.assist)delete v.assist
+ const awakened=dmg>0&&v.status.sleep
  if(dmg>0)delete v.status.sleep
  if(v.hp!==old){
   const amount=lost
-  event(b,'hp',{uid:v.uid,i:v.i,amount})
+  event(b,'hp',{uid:v.uid,i:v.i,amount,source,hp:v.hp,max:v.max,...impact})
   log(b,v.name+(dmg>0?' lost ':' recovered ')+Math.abs(amount)+' HP'+(source?' · '+source:'')+(/[.!?…]$/.test(source)?'':'.'))
  }
- if(!v.hp){revert(v);clearStats(v);delete v.status.recharge;cancelCharge(b,v);log(b,v.name+' fainted.');event(b,'faint',{uid:v.uid,i:v.i})}
+ if(awakened&&v.hp)recovery(b,v,'sleep',impact?.move||source||'Damage')
+ if(!v.hp){clearTransient(v);revert(v);clearStats(v);delete v.status.recharge;cancelCharge(b,v);log(b,v.name+' fainted.');event(b,'faint',{uid:v.uid,i:v.i})}
  else if(v.boss&&v.phase<3&&v.hp<=v.max*(v.phase===1?.66:.33)){
   v.phase++
   const late=v.phase===3,k=!late&&b.firstEdict||b.edict,rule=bosses[k]||bosses.mirror
   const weather=k==='tide'&&late?'Snow':k==='mirror'&&late?'Sun':k==='seed'&&late?'Sun':rule[3]
-  v.status.power=2
+  // Each threshold adds one stage, even if the last surge is still active.
+  stageChange(b,v,'attackUp',1);stageChange(b,v,'spAttackUp',1)
   if(k==='echo'){b.night=!b.night;v.status.veil=2;v.energy=v.cap}
-  if(k==='storm')changeStat(v,'haste',2)
-  if(k==='seed'||k==='frost')v.status.shell=2
-  log(b,'Phase '+v.phase+' · '+(b.firstEdict?guardianPhase(k,late):rule[1]+' · '+rule[2]))
+  if(k==='storm')stageChange(b,v,'haste',1)
+  if(k==='seed'||k==='frost'){stageChange(b,v,'defenseUp',1);stageChange(b,v,'spDefenseUp',1)}
+  const zone=phaseTiles(b,v,k,late),cells=zone.map(t=>t.i),hit=new Set()
+  const warning=phaseMessage(b,v.phase,cells.length)
+  log(b,warning)
   event(b,'label',{i:v.i,text:rule[1]+' · '+v.phase})
-  const cells=[],hit=new Set()
-  for(const t of b.tiles){
-   if(t.kind==='void'||t.i===b.goal||['bridge','wood'].includes(t.kind))continue
-   const d=Math.min(...footprint(b,v).map(p=>dist(t,p)))
-   const band=d===v.phase-1||late&&d===3
-   const chosen=k==='storm'?Math.min(t.x,t.z,b.w-1-t.x,b.h-1-t.z)===v.phase-2:
-    k==='current'?t.h<=(late?1:0):k==='tide'&&late?wet(t):band
-   if(!chosen)continue
-   cells.push(t.i)
+  for(const t of zone){
    if(k==='seed'){
-    if(valid(t)&&!occupant(b,t)&&(t.i+(late?1:0))%3===0){t.prop='vines';t.duration=3}
+    t.prop='vines';t.duration=3
    }else if(k==='frost'||k==='tide'&&late){
-    if(!t.prop&&t.kind!=='ice'){t.thaw=t.kind;t.kind='ice';t.ice=3;delete t.burn}
+    t.thaw=t.kind;t.kind='ice';t.ice=3;delete t.burn
    }else if(k==='flare'||k==='ash'||k==='mirror'&&late){
-    if(!wet(t)){removeCover(t);t.burn=3;if(k==='ash'){t.h=Math.max(t.h-1,0);if(late&&t.i%3===1)t.kind='lava'}}
+    removeCover(t);t.burn=3
+    if(k==='ash'){t.h=Math.max(t.h-1,0);if(late&&t.i%3===1)t.kind='lava'}
    }else if(k==='quake'){
     removeCover(t);t.h=Math.max(0,t.h-1);if(!t.h)flood(t)
    }else if(k==='storm'){
@@ -846,25 +1029,28 @@ function harm(b,v,dmg,source=''){
     if(rival&&!rival.side&&!hit.has(rival.uid)){hit.add(rival.uid);harm(b,rival,10,'Crosswind')}
    }else if(k!=='echo')flood(t)
   }
-  event(b,'cast',{uid:v.uid,i:v.i,to:v.i,name:rule[1],element:v.types[0],cells,phase:v.phase})
+  event(b,'cast',{uid:v.uid,i:v.i,to:v.i,name:rule[1],element:v.types[0],cells,phase:v.phase,warning,edict:k})
   const m=onField(b,v.side).length<fieldCap(b,v.side)&&spawn(b,rule[4],v.side,where(b,v).x-1,where(b,v).z,{npc:true,wild:false})
-  if(m)event(b,'arrive',{uid:m.uid,i:m.i})
+  if(m){
+   log(b,m.name+' came to help '+v.name+'!')
+   event(b,'arrive',{uid:m.uid,i:m.i})
+  }
   changeWeather(b,weather)
  }
  if(lost>0&&v.hp)triggerBerry(b,v,'hp')
  return lost
 }
-function chooseAid(u){return ids.filter(i=>species[i].rarity<3&&species[i].types.some(t=>u.types.includes(t)))[0]||openingFoes[0]}
+
 // Terrain applies once per unit, regardless of the number of covered squares.
 export function exposure(b,v,src=where(b,v),time=b.time){
  const body=footprint(b,v,src)
- if(skyborn(v)||v.passive==='Magic guard')return {scorch:0,poison:false,wet:false,heal:0}
- const soaked=body.some(wet)
+ const soaked=!skyborn(v)&&body.some(wet)
+ if(skyborn(v)||v.passive==='Magic Guard'||v.held==='Heavy-Duty Boots')return {scorch:0,poison:false,wet:soaked,heal:0}
  const rounds=time>=b.nextRound?1+Math.floor((time-b.nextRound)/105):0
  return {
   scorch:body.some(p=>p.burn>rounds&&(!rounds||b.weather!=='Rain')||p.kind==='lava')&&!v.types.includes('Fire')?Math.ceil(v.max*.12):0,
   poison:body.some(p=>p.cloud>rounds)&&!v.types.includes('Poison')&&!v.types.includes('Steel'),
-  wet:soaked,heal:soaked&&v.held==='Rain charm'?5:0
+  wet:soaked,heal:0
  }
 }
 function hazard(b,v){
@@ -872,16 +1058,25 @@ function hazard(b,v){
  const e=exposure(b,v)
  if(e.scorch)harm(b,v,e.scorch,'Scorch')
  if(!v.hp)return
- if(e.poison&&!triggerBerry(b,v,{status:'poison'}))v.status.poison=Math.max(v.status.poison||0,2)
- if(e.wet)delete v.status.burn
- if(e.heal)harm(b,v,-e.heal,'Rain charm')
+ if(e.poison&&!v.status.toxic&&!triggerBerry(b,v,{status:'poison'})){
+  const fresh=!v.status.poison
+  v.status.poison=Math.max(v.status.poison||0,2)
+  signal(b,v,'expose',fresh?'Poisoned · Cloud':'Poison cloud',{key:'poison'})
+  if(fresh)log(b,v.name+' was poisoned by a cloud.')
+ }
+ if(e.wet&&v.status.burn){
+  delete v.status.burn
+  recovery(b,v,'burn','Water')
+ }
 }
 // Use the same hazard handling for a movement forecast. Work on a copy so
 // checking a destination cannot consume a held item, roll or turn.
 export function projectLanding(b,u,t){
  const field=structuredClone({...b,log:[],events:[]}),arriving=unit(field,u.uid)
+ const penalty=pursuitCost(field,arriving,t)
  arriving.i=t.i;arriving.reserve=false
- hazard(field,arriving)
+ if(penalty){delete arriving.status.pursuit;harm(field,arriving,penalty,'Pursuit')}
+ if(arriving.hp)hazard(field,arriving)
  return {arriving,berry:field.events.find(ev=>ev.type==='berry'&&ev.uid===u.uid)}
 }
 function displace(b,u,v,m,src){
@@ -950,29 +1145,92 @@ function alter(b,u,m,t,focus){
    if(['vines','tree'].includes(t.prop))removeCover(t)
   }
  }
- if((m.type==='Poison'&&m.p)||e==='cloud')t.cloud=3
+ if((m.type==='Poison'&&m.p&&e!=='smog')||e==='cloud')t.cloud=3
 }
-function cleanse(v){for(const s of Object.keys(v.status))if(ailment(s))delete v.status[s]}
-function immune(b,v,s){
- return innateBlock(v,s)||(v.status.alert&&(s==='sleep'||s==='stun')?'Alert':
-  s==='burn'&&groundedInWater(b,v)?'Water':
-  s==='sleep'&&statusGuard(b,v,where(b,v),'Synchrony')?'Synchrony':'')
+function clearCondition(v,key){
+ delete v.status[key]
+ if(key==='seed')delete v.seededBy
+ if(key==='pursuit')delete v.pursuit
 }
-// Counters count the recipient's turns. The user's current action will
-// tick immediately, so a self boost gets one extra tick at resolution.
-function applyStats(b,u,v,effect,count,immediate=true){
- for(const key of statGroups[effect]){
-  if(immune(b,v,key)||ailment(key)&&triggerBerry(b,v,{status:key}))continue
-  const applied=changeStat(v,key,count+Number(immediate&&v===u))
-  event(b,'label',{i:v.i,text:applied?shortCondition(key):'Reset'})
-  log(b,v.name+' · '+(applied?conditionName(key):'Stat change cancelled')+'.')
+function cleanse(v,b,reason){
+ for(const key of Object.keys(v.status))if(ailment(key)){
+  clearCondition(v,key)
+  if(b)recovery(b,v,key,reason)
  }
 }
-function status(b,u,v,m,immediate){
+function immune(b,v,s){
+ return innateBlock(v,s)||(v.status.alert&&(s==='sleep'||s==='flinch')?'Alert':
+  s==='burn'&&groundedInWater(b,v)?'Water':'')
+}
+function stageChange(b,v,key,count){
+ const {stat,up}=changes[key],before=stageOf(v,stat)
+ const applied=changeStat(v,key,count),now=stageOf(v,stat)
+ const capped=before+(up?count:-count)!==now
+ const short=stageLabel(stat,now,true)+(capped?' limit':'')
+ signal(b,v,now?'status':'clear',short,{key:stageToken(stat,now)||key,stage:now,...(capped?{capped:stat}:{})})
+ log(b,v.name+' · '+statLabels[stat]+' '+signedStage(before)+' → '+signedStage(now)+(capped?' (limit)':'')+'.')
+ return applied
+}
+function applyStats(b,u,v,effect,count){
+ for(const key of statGroups[effect]){
+  const blocked=u!==v&&immune(b,v,key)
+  if(blocked){signal(b,v,'ability',blocked);continue}
+  if(stageChange(b,v,key,count)&&!changes[key].up&&v.passive==='Competitive'&&v.side!==u.side){
+   signal(b,v,'ability','Competitive')
+   stageChange(b,v,'spAttackUp',2)
+  }
+ }
+}
+function resetStages(b,v,name){
+ if(!v.stages)return false
+ log(b,name+' cleared '+v.name+'’s stat stages ('+currentStages(v)+').')
+ clearStats(v)
+ signal(b,v,'clear','Stats reset')
+ return true
+}
+function condition(b,u,v,e,duration,immediate=true,mirror=true){
+ if(!v.hp||immune(b,v,e)||e==='poison'&&v.status.toxic)return false
+ if(ailment(e)&&triggerBerry(b,v,{status:e}))return false
+ if(e==='toxic')delete v.status.poison
+ v.status[e]=Math.max(v.status[e]||0,duration+Number(v===u&&immediate))
+ if(e==='flinch'||e==='sleep')cancelCharge(b,v)
+ if(e==='seed')v.seededBy=u.uid
+ signal(b,v,'status',shortCondition(e),{key:e})
+ if(mirror&&v!==u&&v.passive==='Synchronize'&&['burn','paralysis','poison','toxic'].includes(e)&&u.hp&&!u.decoy){
+  if(condition(b,u,u,e,duration,immediate,false))signal(b,v,'ability','Synchronize')
+ }
+ return true
+}
+function contactEffects(b,u,v,m,close,immediate){
+ if(!u.hp||u===v||m.category!=='Physical'||!close)return
+ const react=contactStatus(v.passive)
+ if(react&&!u.decoy&&u.passive!=='Shield Dust'&&condition(b,u,u,react,2,immediate))signal(b,v,'ability',v.passive)
+ if(v.passive==='Cursed Body'&&u.moves.includes(m.name)){
+  u.disabled={name:m.name,duration:immediate?2:1}
+  signal(b,u,'ability','Disabled · '+m.name)
+ }
+ if(u.passive==='Poison Touch'&&v.passive!=='Shield Dust'&&condition(b,u,v,'poison',2,immediate))signal(b,u,'ability',u.passive)
+}
+function status(b,u,v,m,immediate,lost=0){
  if(!v.hp)return
- const e=m.effect==='mist'?'veil':m.effect
- if(e==='cleanse')cleanse(v)
- if(e==='energy')v.energy=Math.min(v.cap,v.energy+m.arg)
+ const e=m.effect
+ if(e==='rest'){
+  cleanse(v,b,m.name)
+  delete v.status.alert
+  if(triggerBerry(b,v,{status:'sleep'}))return
+  v.status.sleep=3
+  signal(b,v,'status','Rest · Asleep',{key:'sleep'})
+  return
+ }
+ if(e==='substitute'){
+  const hp=Math.max(1,Math.floor(v.max/4))
+  harm(b,v,hp,'Substitute')
+  v.decoy=hp
+  signal(b,v,'guard','Substitute · '+hp+' HP')
+  return
+ }
+ if(e==='protect')u.protectWait=2
+ if(e==='cleanse')cleanse(v,b,m.name)
  if(e==='copy'&&transform(u,v)){
   log(b,u.name+' transformed into '+formNameOf(u)+' until recalled.')
   event(b,'transform',{uid:u.uid,i:u.i,id:u.transformed})
@@ -983,26 +1241,36 @@ function status(b,u,v,m,immediate){
   cancelCharge(b,v);hazard(b,v);hazard(b,u)
  }
  if(['push','pull','throw','shift'].includes(e))displace(b,u,v,m,where(b,u))
- if(m.target!=='ally'&&m.target!=='empty'&&m.effect!=='weather'&&(e==='interrupt'||u.passive==='Static'&&m.type==='Electric'))cancelCharge(b,v)
- if(statGroups[e])return applyStats(b,u,v,e,m.arg,immediate)
- if((ailment(e)||['shell','power','regen','veil'].includes(e))&&!immune(b,v,e)){
-  if(ailment(e)&&triggerBerry(b,v,{status:e}))return
-  v.status[e]=Math.max(v.status[e]||0,m.arg+(v===u&&immediate?1:0))
-  if(e==='stun'||e==='sleep')cancelCharge(b,v)
-  event(b,'label',{i:v.i,text:shortCondition(e)})
+ if(m.target!=='ally'&&m.target!=='empty'&&e==='interrupt')cancelCharge(b,v)
+ if(m.p>0&&v!==u&&v.passive==='Shield Dust'&&(ailment(e)||statGroups[e]||['Fire Spin','Whirlpool'].includes(m.name))){
+  signal(b,v,'ability','Shield Dust')
+  return
+ }
+ if(e==='smog'&&lost>0)return resetStages(b,v,m.name)
+ if(statGroups[e]){
+  if(stageApplies(b,u,v,m))applyStats(b,u,v,e,stageAmount(m,b.weather))
+  return
+ }
+ if(m.name==='Fire Spin'||m.name==='Whirlpool')condition(b,u,v,'bind',2,immediate)
+ if(e==='help'){
+  v.status.help=1
+  signal(b,v,'status','Next attack +50%',{key:e})
+ }else if(ailment(e)||['reflect','screen','aquaRing','ingrain','protect'].includes(e)){
+  if(condition(b,u,v,e,m.arg,immediate)&&e==='pursuit')v.pursuit={uid:u.uid,hit:Math.max(1,Math.ceil(lost/2))}
  }
 }
 // A launch forecast advances only the user’s known end-of-turn changes.
 export function launchStats(u,m){
- if(!m.delay||(!u.copy&&!Object.values(u.status).includes(1)))return u
+ if(!m.delay||!Object.values(u.status).includes(1))return u
  const caster={...u,status:{...u.status}}
- endConditions(caster);tickStatus(caster)
+ tickStatus(caster)
  return caster
 }
 export function beaconHit(b,u,m,shield=beaconGuard(b)){
- const base=m.p+Math.round(battleStat(u,m.category==='Special'?'spAttack':'attack')*.5)
- const same=!!b.barrier&&u.types.includes(m.type)
- const type=barrierUp(b)?affinity(m.type,[b.barrier]):1
+ const base=fixedDamage(m)?u.level:m.p+Math.round(battleStat(u,m.category==='Special'?'spAttack':'attack')*.5)
+ const same=!!b.barrier&&sameTypeBonus(u,m)
+ const mult=barrierUp(b)?affinity(m.type,[b.barrier]):1
+ const type=fixedDamage(m)&&mult?1:mult
  const sky=b.barrier?weatherPower(b.weather,m.type):1
  const amount=roundPower(base*type*sky*(same?1.18:1))
  const power=m.p>0?Math.min(layerHP(b),shield?Math.ceil(amount*.5):amount):0
@@ -1011,6 +1279,7 @@ export function beaconHit(b,u,m,shield=beaconGuard(b)){
 function beacon(b,u,m,shield){
  if(!b.goalHP)return
  const {power,type,breaks}=beaconHit(b,u,m,shield)
+ if(shield)noteProtection(b,shield.side,beaconHit(b,u,m,null).power-power,true)
  const shell=barrierUp(b),name=layerLabel(b)
  b.goalHP-=power
  const note=type>1?' Super effective!':type<1?' Resisted.':''
@@ -1033,17 +1302,23 @@ function canTreat(v,name){
  if(name==='Ether')return v.energy<v.cap||sick(v)
  return false
 }
+function restoreEnergy(b,v,amount,name){
+ const before=v.energy
+ v.energy=Math.min(v.cap,v.energy+amount)
+ if(b&&v.energy>before)signal(b,v,'energy','+'+(v.energy-before)+' EP · '+name)
+}
 function treat(b,v,name,inBall){
+ if(inBall)v.treated=true
  if(name==='Revive'){
   v.hp=Math.ceil(v.max/2);v.at=b.time+65;v.status={};v.moved=false;delete v.undo;delete v.spotted;delete v.replaced
   if(inBall){v.reserve=true;v.restAt=b.time}
   else event(b,'arrive',{uid:v.uid,i:v.i})
- }else if(name==='Ether'){v.energy=Math.min(v.cap,v.energy+5);cleanse(v)}
+ }else if(name==='Ether'){restoreEnergy(inBall?null:b,v,5,name);cleanse(v,inBall?null:b,name)}
  else{
   const heal=name==='Full Restore'?v.max:32
   if(inBall)v.hp=Math.min(v.hp+heal,v.max)
   else harm(b,v,-heal,name)
-  if(name==='Full Restore')cleanse(v)
+  if(name==='Full Restore')cleanse(v,inBall?null:b,name)
  }
 }
 // A fainted partner whose place was taken can no longer be targeted by
@@ -1053,7 +1328,7 @@ export function medicinePlan(b,uid,name){
  const u=active(b),v=unit(b,uid)
  if(!b.fieldLimit||b.end||b.replacement||b.lesson!=null||b.practice||!u?.hp||u.status.recharge||u.reserve||u.side||!teamMember(u))return
  if(!v||v.left||v.wild||v.side||!teamMember(v)||!(b.bag[name]>0)||!canTreat(v,name))return
- if(name==='Revive'?(!v.replaced||onField(b,0).length<fieldCap(b,0)):!v.reserve)return
+ if(name==='Revive'?!v.reserve&&(!v.replaced||onField(b,0).length<fieldCap(b,0)):!v.reserve)return
  const after={...v,status:{...v.status}}
  treat(b,after,name,true)
  const cleared=Object.keys(v.status).filter(k=>!(k in after.status)&&ailment(k))
@@ -1080,11 +1355,14 @@ function applyItem(b,u,m,t){
  if(!b.practice)b.bag[m.name]--
  if(balls.includes(m.name)){
   const success=roll(b)*100<captureOdds(b,u,v,m)
-  event(b,'capture',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'toss',target:v.uid,success})
+  event(b,'capture',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'toss',target:v.uid,success,
+   asleep:!!v.status.sleep,flinched:!!v.status.flinch,paralyzed:!!v.status.paralysis,hurt:v.hp<=v.max*.35,style:v.style,shiny:!!v.luminous})
   if(success){
+   noticeWild(b,u,v,'caught')
+   v.caughtRound=b.round;v.caughtUnhurt=v.hp===v.max
    v.hp=0;revert(v);clearStats(v);delete v.status.recharge;v.left=true;v.captured=true;v.caughtIn=m.name;cancelCharge(b,v)
    b.captured.push(v.uid);log(b,'Caught '+v.name+' in '+(m.name==='Ultra Ball'?'an ':'a ')+m.name+'!');event(b,'label',{i:t.i,text:'Caught!'})
-  }else{log(b,v.name+' broke free.');event(b,'label',{i:t.i,text:'Broke free'})}
+  }else{noticeWild(b,u,v,'throw');log(b,v.name+' broke free.');event(b,'label',{i:t.i,text:'Broke free'})}
   return
  }
  log(b,u.name+' used '+m.name+' on '+v.name+'.')
@@ -1094,6 +1372,45 @@ function applyItem(b,u,m,t){
  if(returnsToBall)log(b,v.name+' recovers in its Poké Ball.')
 }
 
+function takeBite(b,u,v){
+ const berry=v.held
+ if(!isBerry(berry)||v===u||!u.hp)return
+ v.held='';v.berryUsed=berry
+ let effect=''
+ if(berry==='Sitrus Berry'){
+  const before=u.hp
+  harm(b,u,-Math.max(1,Math.floor(u.max/4)),berry)
+  effect='+'+(u.hp-before)+' HP'
+ }else if(berry==='Lum Berry'){
+  cleanse(u,b,berry)
+  effect='Cleansed'
+ }else{
+  const before=u.energy
+  restoreEnergy(b,u,3,berry)
+  effect='+'+(u.energy-before)+' EP'
+ }
+ event(b,'berry',{uid:u.uid,i:u.i,name:berry,effect,hp:u.hp,takenFrom:v.uid})
+ log(b,u.name+' ate '+v.name+'’s '+berry+'.')
+}
+function absorb(b,v,ability){
+ if(ability==='Volt Absorb'||ability==='Water Absorb'||ability==='Dry Skin'){
+  harm(b,v,-Math.max(1,Math.floor(v.max/4)),ability)
+ }else if(ability==='Lightning Rod'){
+  applyStats(b,v,v,'spAttackUp',1)
+ }else if(ability==='Flash Fire')v.flash=true
+ else return false
+ signal(b,v,'ability',ability)
+ log(b,v.name+' · '+ability+'.')
+ return true
+}
+function carryOutPivot(b,u,m,passenger){
+ if(!u.hp||!switchingMove(m))return
+ const incoming=pivotTarget(b,u,m,passenger)
+ if(!incoming)return
+ const plan=switchPlan(b,u,incoming,true)
+ exchange(b,u,incoming,plan,m.effect==='baton')
+ log(b,incoming.name+' takes over in '+plan.ticks+' ticks.')
+}
 function resolve(b,u,m,t,passenger,charge,reports){
  if(!u.hp||t.kind==='void')return
  const src=where(b,u)
@@ -1107,13 +1424,24 @@ function resolve(b,u,m,t,passenger,charge,reports){
  // this hit still shields the beacon. Later hits check the new position.
  const hitsBeacon=b.goalHP&&m.p>0&&cells.some(c=>c.i===b.goal)
  const shield=hitsBeacon&&beaconGuard(b)
- const struck=m.effect==='weather'?[]:affected(b,u,m,t).map(v=>{
-  const notes=reports?[]:null,hit=forecast(b,u,m,v,src,charge,notes)
+ const struck=m.effect==='weather'||m.effect==='wish'||m.effect==='haze'?[]:affected(b,u,m,t).map(v=>{
+  const cover={},notes=[],hit=forecast(b,u,m,v,src,charge,notes,cover)
+  recordImpact(b,u,m,v,hit,cover,connected)
   if(reports)reports.set(v.uid,{hit,notes})
-  return [v,hit]
+  return [v,hit,cover,notes]
  })
- event(b,'cast',{uid:u.uid,i:src.i,to:t.i,name:m.name,element:m.type,cells:cells.map(t=>t.i)})
+ event(b,'cast',{uid:u.uid,i:src.i,to:t.i,name:m.name,element:m.type,cells:cells.map(t=>t.i),delayed:!immediate})
+ if(!immediate&&m.p>0&&!struck.length&&!hitsBeacon){
+  event(b,'label',{i:t.i,kind:'evade',text:'Missed · Clear tile'})
+  log(b,m.name+' missed. The target area was clear.')
+ }
  log(b,u.name+' used '+m.name+'.')
+ if(m.effect==='haze'){
+  let cleared=false
+  for(const v of alive(b))if(resetStages(b,v,m.name))cleared=true
+  if(!cleared)log(b,'No stat stages to clear.')
+  return
+ }
  if(shiftsCover(m)&&movableCover(t)){
   // Exchange the physical cover. Water, frost, poison, fire and height
   // belong to the ground and apply at the new landing as usual.
@@ -1128,12 +1456,14 @@ function resolve(b,u,m,t,passenger,charge,reports){
   hazard(b,u)
   return
  }
- if(m.effect==='weather')changeWeather(b,m.arg)
- if(m.effect==='sacrifice')harm(b,u,Math.min(u.hp-1,Math.ceil(u.max*.15)))
- if(m.effect==='summon'&&valid(t)&&!occupant(b,t)&&alive(b).filter(v=>v.side===u.side&&v.wisp).length<2){
-  const w=spawn(b,createMon(chooseAid(u),Math.max(1,u.level-2)),u.side,t.x,t.z,{npc:true,wisp:true,at:b.time+60,wild:false})
-  if(w){w.name='Wisp';w.hp=w.max=Math.round(w.max*.42);w.moves=['Wisp','Tackle'];event(b,'arrive',{uid:w.uid,i:w.i})}
+ if(m.effect==='wish'){
+  const wish={uid:u.uid,i:t.i,at:b.time+50,hp:Math.ceil(u.max/2)}
+  ;(b.wishes??=[]).push(wish)
+  event(b,'label',{i:t.i,kind:'heal',text:'Wish · +'+wish.hp+' in 50'})
+  log(b,'Wish will heal the occupant of this tile in 50 ticks.')
+  return
  }
+ if(m.effect==='weather')changeWeather(b,m.arg)
  if(['warp','ferry','dash'].includes(m.effect)&&!u.boss){
   const dest=m.effect==='dash'?near(b,t).filter(c=>valid(c)&&!occupant(b,c)&&!(b.goalHP&&c.i===b.goal)).sort((a,d)=>dist(a,src)-dist(d,src))[0]:t
   const trip=m.effect==='ferry'?ferryPlan(b,u,dest,passenger):null
@@ -1146,37 +1476,67 @@ function resolve(b,u,m,t,passenger,charge,reports){
    }
   }
  }
- let drained=0
- for(const [v,{power,mult,reason,stopped}] of struck){
+ let drained=0,pivotHit=false
+ for(const [v,{power,mult,reason,stopped,gearBoost,decoy},cover,notes] of struck){
+  if(cover.prevented&&u.side!==v.side)noteProtection(b,v.side,cover.prevented,cover.escort)
   if(v===u&&m.p>0&&m.shape==='ring')continue
-  if((m.p>0&&power===0)||!mult){
-   if(reason==='Conduit')v.energy=Math.min(v.cap,v.energy+2)
-   event(b,'label',{i:v.i,text:stopped?'1 HP left':reason||'No effect'});continue
+  if(decoy){
+   if(v.side!==u.side)pivotHit=true
+   v.decoy-=decoy
+   if(!v.decoy)delete v.decoy
+   signal(b,v,'block',v.decoy?'Substitute −'+decoy:'Substitute broke')
+   log(b,v.name+'’s Substitute took '+decoy+' damage.'+(v.decoy?'':' It broke.'))
+   continue
   }
+  if((m.p>0&&power===0)||!mult){
+   if(absorb(b,v,reason))continue
+   signal(b,v,'block',stopped?'1 HP left':reason||'No effect',{stopped,reason});continue
+  }
+  if(m.name==='Feint')delete v.status.protect
+  if(breaksScreens(m)&&(v.status.reflect||v.status.screen)){
+   delete v.status.reflect;delete v.status.screen
+   signal(b,v,'clear','Screen shattered')
+  }
+  if(m.effect==='berry')takeBite(b,u,v)
   if(stopped==='Focus Sash'){
    v.held=''
    log(b,v.name+' held on with its Focus Sash.')
-   event(b,'label',{i:v.i,text:'Focus Sash'})
+   signal(b,v,'item','Focus Sash')
   }
-  const lost=harm(b,v,power,mult>1?'Super effective!':mult<1?'Not very effective…':stopped||'')
+  const lost=harm(b,v,power,mult>1?'Super effective!':mult<1?'Not very effective…':stopped||'',{
+    move:m.name,by:u.uid,mult,stopped,notes,prevented:cover.prevented,assist:cover.assist,intimidator:cover.intimidator,gear:gearBoost?u.held:''
+   })
+  if(lost>0&&v.wild)noticeWild(b,u,v,m.type==='Electric'?'spark':'hit')
+  noteStrike(b,u,m,v,lost,cover)
   if(v.side!==u.side&&power>0)drained+=Math.max(0,lost)
-  if(!v.hp&&u.passive==='Last light'&&v.side!==u.side)harm(b,u,-8,'Last light')
-  if(v.passive==='Spines'&&v!==u&&power>0&&gap(b,u,v,src)<=1)harm(b,u,5,'Spines')
-  status(b,u,v,m,immediate)
+  if(b.pairDrill&&lost>0&&!u.side&&m.category==='Physical'&&stageOf(v,'defense')<0&&
+     u.assist?.move==='Tail Whip'&&u.assist.targets.includes(v.uid))b.pairHit=true
+  if(lost>0)contactEffects(b,u,v,m,gap(b,u,v)<=1,immediate)
+  status(b,u,v,m,immediate,lost)
  }
  if(hitsBeacon)beacon(b,u,m,shield)
+ if(m.p>0){
+  delete u.status.help
+  if(u.status.confusion&&u.passive!=='Magic Guard')harm(b,u,Math.ceil(u.max/8),'Confusion')
+ }
+ if(drained&&m.effect==='recoil'&&u.passive!=='Magic Guard')harm(b,u,Math.ceil(drained/4),'Recoil')
+ if(u.held==='Metronome'&&m.p>0)u.repeat={name:m.name,count:u.repeat?.name===m.name?Math.min(2,u.repeat.count+1):1}
+ else delete u.repeat
+ if(u.held==='Choice Scarf'&&u.hp&&m.p>0&&m.effect!=='struggle'&&u.moves.includes(m.name))u.locked=m.name
  if(m.effect==='struggle')harm(b,u,Math.ceil(u.max/4),'Recoil')
  if(m.p>0)for(const c of cells)alter(b,u,m,c,t)
  else if(m.target==='empty')alter(b,u,m,t,t)
  // Only one boost per move. Misses, allies, immunities and scenery give none.
- if(drained&&m.afterHit&&u.hp)applyStats(b,u,u,m.afterHit,2,immediate)
+ if(drained&&b.tutorial==='relay'&&!u.side&&b.coach?.swapped)b.relayHit=true
+ if(drained&&m.afterHit&&u.hp&&stageApplies(b,u,u,m))applyStats(b,u,u,m.afterHit,stageAmount(m,b.weather))
  if(drained&&u.held==='Shell Bell')harm(b,u,-Math.ceil(drained/8),'Shell Bell')
  if(drained&&m.effect==='drain')harm(b,u,-Math.ceil(drained*.5),'Drain')
  finishAssist(b,u,m,setup)
+ if(m.effect==='baton'||m.effect==='pivot'&&(drained||pivotHit))carryOutPivot(b,u,m,passenger)
  if(m.recharge&&u.hp){
   u.status.recharge=1
   log(b,u.name+' must recharge next turn.')
-  event(b,'label',{i:u.i,text:'Recharge next turn'})
+  signal(b,u,'recharge','Recharge next turn')
  }
 }
 // Project just the impact. Never run the turn queue or spend a capture roll
@@ -1184,6 +1544,7 @@ function resolve(b,u,m,t,passenger,charge,reports){
 export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
  m=moveInWeather(m,b.weather)
  if(!u?.hp||!validTarget(b,u,m,t)||m.target==='wild'||m.item&&!b.bag[m.name])return
+ if(switchingMove(m)&&passenger!=null&&!pivotTarget(b,u,m,passenger))return false
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return
  const copy=structuredClone({...b,log:[],events:[]})
  const actor=unit(copy,u.uid),aim=copy.tiles[t.i]
@@ -1193,7 +1554,18 @@ export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
  spendEnergy(copy,actor,m)
  // A delayed move pays now. A later impact can change the weather, energy
  // or status of the caster but cannot move this scheduled recovery.
- if(receipt&&actor.hp){
+ if(receipt&&switchingMove(m)){
+  const incoming=copy.units.find(v=>v.side===actor.side&&!v.reserve&&unit(b,v.uid)?.reserve)
+  if(incoming){
+   const before=unit(b,incoming.uid)
+   const delay=incoming.at-b.time
+   const ticks=timeline(copy,64,incoming.uid).find(e=>e.uid===incoming.uid)?.tick??delay
+   const start=projectStart(copy,incoming)
+   receipt.pivot={uid:incoming.uid,at:incoming.i,ticks,delay,hp:start.hp,energy:start.energy,prior:before.hp,pass:m.effect==='baton'&&!!actor.reserve}
+   receipt.ticks=ticks;receipt.ep=actor.energy
+  }
+ }
+ if(receipt&&actor.hp&&!receipt.pivot){
   receipt.ep=actor.energy
   if(m.recharge)Object.assign(receipt,recoveryClock(copy,actor))
   else receipt.ticks=speedDelay(copy,actor,m.name==='Quick Attack')
@@ -1207,7 +1579,7 @@ export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
   // interrupt it but cannot themselves be interrupted by the later hit.
   copy.casts=copy.casts.filter(c=>c.at>b.time+m.delay)
   // Launch spends a turn now. Only unexpired effects apply at impact.
-  endConditions(actor);tickStatus(actor)
+  tickStatus(actor)
   resolve(copy,actor,m,aim,passenger,charge,reports)
  }
  return copy
@@ -1217,25 +1589,42 @@ export function act(b,m,i,passenger){
  const u=active(b),t=b.tiles[i]
  if(!u||!u.hp||b.end||b.replacement||u.status.recharge||!affordable(u,m)||!validTarget(b,u,m,t)||m.item&&!b.bag[m.name])return false
  if(!m.item&&!actions(u,b).some(a=>a.name===m.name))return false
+ if(switchingMove(m)&&passenger!=null&&!pivotTarget(b,u,m,passenger))return false
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return false
  if(t.i!==u.i)u.dir=facing(where(b,u),t)
  if(m.delay){
   b.casts.push({uid:u.uid,name:m.name,i,at:b.time+m.delay,full:u.energy===u.cap,momentum:!!u.moved,first:u.turns<=1})
   log(b,u.name+' is charging '+m.name+' for '+m.delay+' ticks.')
-  event(b,'label',{i:u.i,text:'Charging'})
+  signal(b,u,'charge','Charging',{move:m.name,delay:m.delay})
  }else resolve(b,u,m,t,passenger)
  spendEnergy(b,u,m)
- finish(b,u,m.name==='Quick Attack')
+ finish(b,u,m.name==='Quick Attack',m)
  return true
 }
+export const feeding=(b,u)=>u.wild&&b.tutorial==='catch'&&u.hp===u.max&&b.bag['Poké Ball']===12
 export const waitGain=(b,u)=>foes(b,u).some(v=>v.passive==='Pressure'&&gap(b,u,v)===1)?1:2
-export function wait(b,guard=true,dir){
+export function wait(b,guard=true,dir,choice){
  if(b.end||b.replacement||active(b).status.recharge)return false
- const u=active(b)
+ const u=active(b),before=u.energy
  if(dir!=null)u.dir=dir
  if(guard)u.status.guard=1
  else u.energy=Math.min(u.cap,u.energy+waitGain(b,u))
- log(b,u.name+(guard?' guards the '+fronts[u.dir].toLowerCase()+'.':' waits.'))
+ if(!guard&&feeding(b,u)){
+  event(b,'forage',{uid:u.uid,i:u.i})
+  log(b,u.name+' pecks at one of Oak’s berries.')
+ }else if(u.side&&u.wild&&(b.mode==='Expedition'||b.tutorial==='catch'||b.tutorial==='catch2')){
+  const ward=choice?.intent==='protect'&&unit(b,choice.ward)
+  const intent=ward?'Covering '+ward.name:choice?.intent==='retreat'?'Retreat':choice?.intent==='defend'?'Defending home':''
+  const gain=u.energy-before
+  const action=guard?'Guard':gain?'+'+gain+' EP':'Wait'
+  event(b,'instinct',{uid:u.uid,i:u.i,guard,text:intent?intent+' · '+action:action})
+  const why=ward?' stays beside '+ward.name+' and':choice?.intent==='defend'?' holds its ground and':choice?.intent==='retreat'?' backs away and':''
+  log(b,u.name+why+(guard?' guards the '+fronts[u.dir].toLowerCase()+'.':gain?' recovers '+gain+' EP.':' waits.'))
+ }else{
+  const gain=u.energy-before
+  event(b,'posture',{uid:u.uid,i:u.i,guard,text:guard?'Guard':gain?'+'+gain+' EP':'Wait'})
+  log(b,u.name+(guard?' guards the '+fronts[u.dir].toLowerCase()+'.':gain?' recovers '+gain+' EP.':' waits.'))
+ }
  finish(b,u,!guard)
  return true
 }
@@ -1276,23 +1665,24 @@ export function watched(b,u,t){
   return !missedTurn(v)&&dist(p,t)<=3&&flank(p,v.dir,t)==='Front'&&los(b,p,t,v,moves.Tackle)
  })
 }
-function endConditions(u){
- // Only a pre-update suspended move copy has a countdown.
- if(u.copy&&--u.copy===0)revert(u)
-}
-function tickStatus(u){
+function tickStatus(u,b){
  if(u.assist)delete u.assist
- for(const key in u.status)if(key!=='guard'&&key!=='recharge'&&--u.status[key]<=0)delete u.status[key]
+ if(u.protectWait&&!--u.protectWait)delete u.protectWait
+ if(u.disabled){
+  if(u.disabled.duration===1)delete u.disabled
+  else u.disabled={...u.disabled,duration:u.disabled.duration-1}
+ }
+ for(const key in u.status)if(key!=='help'&&key!=='guard'&&key!=='recharge'&&--u.status[key]<=0){
+  clearCondition(u,key)
+  if(b&&u.hp&&key!=='alert')recovery(b,u,key,'')
+ }
  u.moved=false;delete u.undo;delete u.spotted
 }
-// A Hyper Beam queued in an earlier save already paid its charge time.
-// Resolve it once at the original power, with no extra recovery penalty.
-const priorBeam={...moves['Hyper Beam'],p:38,delay:50,recharge:false}
-export const queuedMove=c=>c.name==='Hyper Beam'?priorBeam:moves[c.name]
+export const queuedMove=c=>moves[c.name]
 // A charge has already spent EP, chosen a tile and saved its momentum.
 // Resolve only this impact. Other events and intervening turns stay unknown.
 export function projectCharge(b,charge,guard=null){
- if(!charge||!unit(b,charge.uid)?.hp||!moves[charge.name]||b.tiles[charge.i]?.kind==='void')return
+ if(!charge||!unit(b,charge.uid)?.hp||!queuedMove(charge)||b.tiles[charge.i]?.kind==='void')return
  const copy=structuredClone({...b,log:[],events:[],casts:b.casts.filter(c=>c!==charge)})
  const caster=unit(copy,charge.uid),move=queuedMove(charge)
  copy.time=charge.at
@@ -1300,7 +1690,7 @@ export function projectCharge(b,charge,guard=null){
  if(guard){
   const defender=unit(copy,guard.uid)
   defender.dir=guard.dir;defender.status.guard=1
-  endConditions(defender);tickStatus(defender)
+  tickStatus(defender)
   angle=forecast(copy,caster,move,defender,where(copy,caster),charge).angle
  }
  resolve(copy,caster,move,copy.tiles[charge.i],null,charge)
@@ -1313,7 +1703,7 @@ function chargeRisk(b,u,m,t){
  const at=b.time+m.delay
  let field=structuredClone({...b,events:[],log:[],casts:b.casts.filter(c=>c.at<=at)})
  const caster=unit(field,u.uid)
- endConditions(caster);tickStatus(caster)
+ tickStatus(caster)
  field.casts.sort((a,c)=>a.at-c.at)
  field.casts.push({uid:u.uid,name:m.name,i:t.i,at,prospective:true})
  while(field.casts.length&&!field.casts[0].prospective){
@@ -1324,7 +1714,7 @@ function chargeRisk(b,u,m,t){
   if(field.casts.some(o=>o.prospective))continue
   const hit=unit(field,u.uid)
   return {uid:c.uid,name:c.name,tick:c.at-b.time,
-   cause:!hit.hp?'knockout':hit.i!==u.i?'displacement':hit.status.sleep?'sleep':hit.status.stun?'stun':'interruption'}
+   cause:!hit.hp?'knockout':hit.i!==u.i?'displacement':hit.status.sleep?'sleep':hit.status.flinch?'flinch':'interruption'}
  }
 }
 export function projectGuard(b,u,dir,charge){
@@ -1332,11 +1722,14 @@ export function projectGuard(b,u,dir,charge){
  const berry=after.events.find(e=>e.type==='berry'&&e.uid===u.uid)?.name
  return {angle,damage:u.hp-unit(after,u.uid).hp,...(berry?{berry}:{})}
 }
-function finish(b,u,quick){
- endConditions(u)
+function finish(b,u,quick,move){
+ // A trainer can commit to healing for two turns before reconsidering
+ // a counterattack. Passive heals and items never limit player actions.
+ if(move?.p<0&&u.hp)u.healChain=Math.min(2,(u.healChain||0)+1)
+ else delete u.healChain
  if(routeAlarm(b,u,[u.i]))soundAlarm(b)
  u.at=b.time+speedDelay(b,u,quick)
- tickStatus(u)
+ tickStatus(u,b)
  b.actions=(b.actions||0)+1
  check(b);if(!b.end&&!b.replacement)next(b)
 }
@@ -1373,7 +1766,7 @@ export function changeWeather(b,weather){
   t.thaw=t.kind;t.kind='ice';t.ice=3;delete t.burn
  }
 }
-export const stormHit=u=>u.types.includes('Ground')?0:u.passive==='Conduit'?'charge':12
+export const stormHit=u=>['Lightning Rod','Volt Absorb'].includes(u.passive)?'charge':u.types.includes('Ground')||u.passive==='Magic Guard'?0:12
 function burnOut(t,weather){
  if(t.kind==='wood'&&weather!=='Rain'){t.kind='water';t.h=0}
  delete t.burn
@@ -1424,13 +1817,14 @@ function cycle(b){
    event(b,'cast',{i:t.i,to:t.i,name:'Lightning',element:'Electric',cells:cells.map(k=>k.i)})
    for(const u of alive(b))if(footprint(b,u).some(p=>cells.includes(p))){
     const hit=stormHit(u)
-    if(hit==='charge')u.energy=Math.min(u.cap,u.energy+2)
+    if(hit==='charge')absorb(b,u,u.passive)
     else if(hit)harm(b,u,hit,'Lightning')
+    else signal(b,u,'block','Lightning · Immune',{reason:u.passive==='Magic Guard'?'Magic Guard':'Ground'})
    }
   }
   announceLightning(b)
  }else b.lightning=null
- if(b.weather==='Sandstorm')for(const u of alive(b))if(!u.types.some(t=>['Steel','Rock','Ground'].includes(t))&&u.passive!=='Sand veil')harm(b,u,4,'Sandstorm')
+ if(b.weather==='Sandstorm')for(const u of alive(b))if(!u.types.some(t=>['Steel','Rock','Ground'].includes(t))&&!['Magic Guard','Sand Veil'].includes(u.passive))harm(b,u,4,'Sandstorm')
  if(b.objective==='control'){
   const flag=bannerState(b)
   if(flag.secure){b.progress++;log(b,'Banner held · '+b.progress+' of 3.')}
@@ -1467,24 +1861,47 @@ function cycle(b){
   if(wave)b.wave=wave
  }
 }
+// Rescue, research and escort fields can have opponents without a
+// Trainer. Keep those distinct from both duels and catchable Pokémon.
+export const missionField=b=>!b.wild&&b.objective!=='duel'&&['Request','Story'].includes(b.mode)
+export function opponentIntro(b,names){
+ if(b.wild)return 'Wild '+names+' appeared!'
+ if(legendaryName(b))return names+' appeared!'
+ if(missionField(b))return names+' took the field!'
+ return 'The opposing Trainer sent out '+names+'!'
+}
+function legendaryName(q){
+ if(q.objective==='boss'&&(q.mode==='Legendary'||q.trial)&&bosses[q.edict])return species[bosses[q.edict][0]].name
+}
+export function legendaryAdvice(q){
+ const name=legendaryName(q)
+ if(!name||q.trial?.done)return ''
+ return q.firstEdict||q.trial?.previous?'Win this battle and '+name+' will join you without a Poké Ball.':
+  'Poké Balls won’t work here. Defeat '+name+' in both encounters to earn its trust.'
+}
 export function goalTitle(q){
+ const name=legendaryName(q)
+ if(name){
+  return q.trial?.done?'Defeated '+name:'Earn '+name+'’s '+(q.firstEdict||q.trial?.previous?'trust':'respect')
+ }
+ if(q.objective==='escape')return 'Reach the exit by round '+roundLimit(q)
+ if(q.pairDrill)return 'Follow Tail Whip with a physical attack'
+ if(q.tutorial==='duel')return 'Bring your rival down to half HP'
+ if(q.tutorial==='relay')return q.coach?.swapped?'Land a hit after switching':'Switch, then land a hit'
  if(q.objective==='defeat'&&q.wild===false)return 'Defeat the opposing team'
  if(q.barrier)return barrierUp(q)?'Break the '+q.barrier+' barrier':beaconGuard(q)?'Hit the guarded beacon':'Destroy the exposed beacon'
  const id=q.rescue?.id||q.traveler||(q.objective==='escort'&&q.units?travelPartner(q)?.id:0)
- if(q.objective==='rescue'&&id)return q.rescue?.uid?'Guide '+species[id].name+' home':'Free '+species[id].name
- if(q.objective==='escort'&&id)return 'Guide '+species[id].name+' to the gate'
+ if(q.objective==='rescue'&&id)return q.rescue?.uid?'Protect '+species[id].name+' until it reaches the blue flag':'Free '+species[id].name
+ if(q.objective==='escort'&&id)return 'Guide '+species[id].name+' to the flag'
  return objectives[q.objective]
 }
 export function goalHelp(q){
- if(q.objective==='defeat'&&q.wild===false)return q.mode==='Battle Tower'?
-  'Knock out the opposing team. After the battle, you can invite one rival to join at full HP.':rulesHelp.duel
- if(q.barrier)return barrierTip(q)+(beaconGuard(q)?' '+beaconGuard(q).name+' is guarding the beacon. Move it away or knock it out to end the protection.':'')
- if(q.objective==='rescue'&&(q.rescue||q.traveler)){
-  const name=species[q.rescue?.id||q.traveler].name
-  return (q.rescue?.uid?name+' is free. ':'End a turn on or beside the gold seal to free '+name+'. It guards until its first turn. ')+
-   'Guide '+name+' back to the blue flag. Stand beside '+name+' to reduce incoming move damage by 35%.'
- }
- return rulesHelp[q.objective]
+ const plan=taskRules(q)
+ const intro=q.community&&q.objective==='boss'?'The first defender leads a three-phase battle.':
+  q.mode==='Legendary'&&legendaryName(q)?legendaryAdvice(q):''
+ const shield=q.barrier&&beaconGuard(q)
+ const guard=shield?shield.name+' is guarding the beacon. Move it away or knock it out to end the protection.':''
+ return [intro,taskText(plan),guard].filter(Boolean).join(' ')
 }
 export function atSeal(b,v,t=where(b,v)){
  return !!b.rescue&&!b.rescue.uid&&missionUnit(v)&&footprint(b,v,t).some(q=>dist(q,b.tiles[b.rescue.seal])<=1)
@@ -1510,17 +1927,20 @@ function check(b){
  if(b.end||b.replacement)return
  fillField(b)
  const players=alive(b).filter(missionUnit)
- const enemies=alive(b).filter(v=>v.side===1&&!v.wisp)
+ const enemies=alive(b).filter(v=>v.side===1)
  const goal=b.tiles[b.goal],obj=b.objective
  let win=false,loss=''
  if(!players.length&&!b.replacement)loss='All your Pokémon fainted.'
+ else if(b.pairDrill&&b.pairHit)win=true
+ else if(b.tutorial==='duel'&&players[0].hp*2<=players[0].max)loss='Your partner reached half HP first.'
+ else if(b.tutorial==='duel'&&(!enemies.length||enemies[0].hp*2<=enemies[0].max))win=true
  else if(obj==='capture'){
   if(b.captured.includes(b.mark))win=true
   else if(!unit(b,b.mark)?.hp)loss='The marked Pokémon fainted.'
   else if(!balls.some(k=>b.bag[k]>0))loss='There are no Poké Balls left.'
  }else if(escorting(b)){
   const v=travelPartner(b)
-  if(!v?.hp)loss=b.rescue?species[b.rescue.id].name+' fainted on the way home.':'The traveler fainted.'
+  if(!v?.hp)loss=b.rescue?species[b.rescue.id].name+' fainted on the way home.':'The Pokémon you were escorting fainted.'
   else if(v.i===b.goal)win=true
  }else if(b.rescue){
   // Walking onto the seal is reversible. Commit only after a turn ends
@@ -1532,43 +1952,90 @@ function check(b){
   else if(obj==='escape'&&b.round>5)loss='The way out collapsed.'
  }else if(obj==='guard'&&!b.goalHP)loss='The beacon was destroyed.'
  else if(obj==='block'&&enemies.some(v=>footprint(b,v).some(t=>t.i===b.goal)))loss='The gate was breached.'
- else if((obj==='defeat'||obj==='duel')&&!enemies.length)win=true
+ else if((obj==='defeat'||obj==='duel')&&!enemies.length||b.tutorial==='relay'&&b.relayHit)win=true
  else if(obj==='boss'&&!unit(b,b.mark)?.hp)win=true
  else if(obj==='control'&&b.progress>=3||obj==='siege'&&!b.goalHP)win=true
  else if(timed(b)&&b.round>5)win=true
- if(!win&&!loss&&b.round>48)loss='Night fell before you could finish the battle.'
+ if(!win&&!loss&&b.round>roundLimit(b))loss=b.community?'The challenge ran out of rounds.':'The battle ended after 48 rounds.'
  if(win||loss){
   delete b.replacement
+  clearFieldStats(b)
   b.end=win?'win':'loss'
-  b.reason=loss||(b.rescue?.uid?species[b.rescue.id].name+' brought home':obj==='defeat'?goalTitle(b):objectives[obj])
+  b.reason=loss||(b.pairHit?'Coordinated attack landed':b.tutorial==='duel'?'Your rival reached half HP first':b.tutorial==='relay'&&b.relayHit?'Switched and landed a hit':b.rescue?.uid?species[b.rescue.id].name+' brought home':obj==='defeat'?goalTitle(b):objectives[obj])
   log(b,win?'Victory!':loss)
  }
+}
+function shedSkin(u,b){
+ if(u.passive!=='Shed Skin'||u.turns%3!==0)return
+ const first=Object.keys(u.status).find(ailment)
+ if(!first)return
+ clearCondition(u,first)
+ if(b)recovery(b,u,first,'Shed Skin')
 }
 // The first appearance gets a grace turn on ground hazards. Returning
 // partners keep their turn count and any lingering status conditions.
 function startTurn(b,u){
  b.cur=u.uid;u.turns++
- delete u.status.guard
- if(u.status.burn)harm(b,u,burnDamage(u),'Burn')
- if(u.status.poison)harm(b,u,poisonDamage(u),'Poison')
+ delete u.status.guard;delete u.status.protect
+ shedSkin(u,b)
+ if(u.passive!=='Magic Guard'){
+  if(u.status.burn)harm(b,u,burnDamage(u),'Burn')
+  if(u.status.toxic)harm(b,u,toxicDamage(u),'Toxic')
+  else if(u.status.poison)harm(b,u,poisonDamage(u),'Poison')
+  if(u.status.bind)harm(b,u,Math.ceil(u.max/16),'Trapped')
+  if(u.status.seed){
+   const lost=harm(b,u,Math.ceil(u.max/8),'Leech Seed')
+   const source=unit(b,u.seededBy)
+   if(lost&&source?.hp&&!source.reserve)harm(b,source,-lost,'Leech Seed')
+  }
+  if(drySkin(b,u)&&b.weather==='Sun')harm(b,u,Math.ceil(u.max/8),'Dry Skin')
+ }
  if(u.turns>1)hazard(b,u)
  if(!u.hp)return
- const nearby=friends(b,u).filter(v=>gap(b,u,v)===1)
  const pressure=foes(b,u).some(v=>v.passive==='Pressure'&&gap(b,u,v)===1)
  if(u.held==='Leftovers')harm(b,u,-Math.max(1,Math.floor(u.max/16)),'Leftovers')
- if(u.passive==='Regrowth'||u.passive==='Frost coat'&&b.weather==='Snow')harm(b,u,-4,'Renewal')
- if(u.passive==='Mender')for(const v of nearby)harm(b,v,-4,'Mender')
- if(u.status.regen)harm(b,u,-9,'Regeneration')
+ if(u.status.aquaRing)harm(b,u,-Math.max(1,Math.floor(u.max/16)),'Aqua Ring')
+ if(u.status.ingrain)harm(b,u,-Math.max(1,Math.floor(u.max/8)),'Ingrain')
+ if(drySkin(b,u)&&b.weather==='Rain')harm(b,u,-Math.max(1,Math.floor(u.max/8)),'Dry Skin')
  const natural=b.fieldLimit&&teamMember(u)&&!u.wild&&!u.boss?0:2
- u.energy=Math.min(u.cap,u.energy+Math.max(0,natural+Number(u.passive==='Inner light')-Number(pressure)))
+ u.energy=Math.min(u.cap,u.energy+Math.max(0,natural-Number(pressure)))
 }
-// A conditional snapshot of the next turn start, before an action or
-// skipped turn. No other actor, weather cycle or charged attack advances.
+// Project only the known tile and clock, never other combatants' next
+// choices. A Wish is tied to a tile, even when a reserve enters it.
+// Call only on isolated forecast fields. Each heal can land just once.
+function forecastClock(copy,time){
+ copy.time=time
+ for(const wish of copy.wishes||[])if(wish.hp&&wish.at<=time){
+  const target=occupant(copy,copy.tiles[wish.i])
+  if(target)harm(copy,target,-wish.hp,'Wish')
+  wish.hp=0
+ }
+}
 export function projectStart(b,v){
  const field=structuredClone({...b,events:[],log:[]}),u=unit(field,v.uid)
+ forecastClock(field,Math.max(b.time,u.at))
+ const wish=u.hp-v.hp
  startTurn(field,u)
  const berry=field.events.find(e=>e.type==='berry'&&e.uid===v.uid)
- return {hp:u.hp,energy:u.energy,status:u.status,berry}
+ return {hp:u.hp,energy:u.energy,status:u.status,berry,...(wish?{wish}:{})}
+}
+// Conditional survival at the next activation. Movement hazards happen
+// immediately, but a status with only one turn left expires on commit.
+// Keep all HP, Berry, wake and terrain rules in the real turn-start code.
+export function afterRecovery(b,u,ticks,alreadyTicked=false,skip){
+ // A projected landing can have the same uid as the partner still
+ // standing at the origin, but different HP, status, tile and held item.
+ const units=b.units.map(v=>v.uid===u.uid?u:v)
+ const field=structuredClone({...b,units,events:[],log:[]}),v=unit(field,u.uid)
+ if(!alreadyTicked){tickStatus(v)}
+ if(skip){
+  forecastClock(field,b.time+skip)
+  startTurn(field,v)
+  if(v.hp)skipActivation(field,v)
+ }
+ forecastClock(field,b.time+ticks)
+ if(v.hp)startTurn(field,v)
+ return {hp:v.hp,status:v.status,held:v.held}
 }
 function next(b){
  for(let safe=0;safe<256;safe++){
@@ -1576,6 +2043,21 @@ function next(b){
   const u=queue[0]
   if(!u){check(b);return}
   const c=b.casts.sort((a,d)=>a.at-d.at)[0]
+  const wish=b.wishes?.[0]
+  if(wish&&wish.at<=u.at&&wish.at<=b.nextRound&&(!c||wish.at<=c.at)){
+   advance(b,wish.at);b.wishes.shift()
+   const target=occupant(b,b.tiles[wish.i])
+   if(target){
+    event(b,'cast',{uid:wish.uid,i:wish.i,to:wish.i,cells:[wish.i],name:'Wish',element:'Normal'})
+    harm(b,target,-wish.hp,'Wish')
+    signal(b,target,'heal','Wish')
+   }else{
+    log(b,'Wish landed on an empty tile.')
+    event(b,'label',{i:wish.i,text:'Wish · empty tile',kind:'evade'})
+   }
+   if(!b.wishes.length)delete b.wishes
+   continue
+  }
   if(b.nextRound<=u.at&&(!c||b.nextRound<=c.at)){
    advance(b,b.nextRound);cycle(b);check(b);if(b.end||b.replacement)return;continue
   }
@@ -1589,9 +2071,10 @@ function next(b){
   if(!u.hp){check(b);if(b.end||b.replacement)return;continue}
   const reason=missedTurn(u)
   if(reason){
-   if(u.status.recharge)event(b,'label',{i:u.i,text:'Recharging'})
+   const causes=['recharge','sleep','flinch'].filter(k=>u.status[k])
+   signal(b,u,'skip',reason,{causes})
    log(b,u.name+' is '+reason.toLowerCase()+'.')
-   skipActivation(b,u)
+   skipActivation(b,u,true)
    continue
   }
   return

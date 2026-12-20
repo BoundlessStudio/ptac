@@ -1,3 +1,4 @@
+const checkStats=require('./kanto-stat-check.cjs')
 require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  const escape=()=>page.keyboard.press('Escape')
  const is=key=>wait(k=>game.page===k,key)
@@ -10,6 +11,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  await cmd('dexTab:moves')
  await escape();await is('inspect')
  await escape()
+ await page.evaluate(()=>{for(const m of game.c.box)m.xp=55})
  const before=await state()
  await page.evaluate(()=>{game.b.units[0].moves[0]='Sky Attack';game.select('move')})
  await cmd('skills');await cmd('aim:Sky Attack')
@@ -17,23 +19,26 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  await cmd('chargeOrder');await is('orders')
  assert.match(await page.locator('.preview-order').innerText(),/Sky Attack/)
  await snap('growth/queue')
- await escape();await escape()
+ // Returning to the field can leave the pointer over a turn-order tip.
+ // Keep it on the board so Escape exits targeting, not the tooltip.
+ await page.mouse.move(1,1)
+ await escape();await is('');await escape()
  assert.equal(await page.locator('.impact-token.planned').count(),0)
  await page.evaluate(()=>{
   const b=game.b
   b.units[0].moves[0]='Thunderbolt'
-  b.casts=[{uid:5,name:'Storm Bolt',i:b.units[0].i,at:b.time+12}]
+  b.casts=[{uid:5,name:'Solar Beam',i:b.units[0].i,at:b.time+12}]
   game.select('move')
  })
  await cmd('switch');await cmd('switchPick:3')
  assert.match(await page.locator('.switch-impact').innerText(),/Super effective ×2/)
  await snap('growth/switch-charge')
  await escape();await cmd('switchPick:4')
- assert.match(await page.locator('.switch-impact').innerText(),/Resisted ×0.5/)
+ assert.match(await page.locator('.switch-impact').innerText(),/Resisted ×0\.25/)
  await escape();await escape()
  assert.equal(await state(),before)
  await page.evaluate(()=>{
-  const b=game.b,v=b.units.find(x=>x.id===133)
+  const b=game.b,v=b.units.find(x=>x.id===19)
   v.hp=0;v.caughtIn='Great Ball';v.captured=true;v.left=true
   b.casts=[];b.captured=[v.uid];b.reason='All wild Pokémon were caught or defeated.';b.end='win'
   game.begin()
@@ -47,9 +52,16 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
   const known=getLearn(m)
   return getLearn(won[i]).filter(k=>!known.includes(k)).map(k=>'newMove:'+i+':'+k)
  })
- assert.ok(unlocks.length>=4&&unlocks.includes('newMove:0:Storm Bolt'))
+ assert.deepEqual(unlocks,['newMove:0:Sleep Powder','newMove:1:Iron Tail','newMove:2:Rain Dance','newMove:3:Trailblaze'])
+ // Only newly learned moves are offered, even for the featured partner.
+ assert.ok(getLearn(JSON.parse(before).box[3]).includes('Iron Tail'))
+ assert.ok(!unlocks.includes('newMove:3:Iron Tail'))
+ assert.match(await page.locator('.move-moment').innerText(),/New move.+Pikachu[\s\S]*Trailblaze/i)
  const offers=await page.locator('.new-moves button').evaluateAll(buttons=>buttons.map(b=>b.dataset.act))
  assert.deepEqual(offers.sort(),unlocks.sort())
+ assert.equal(await page.locator('.new-moves button:visible').count(),1)
+ assert.equal(await page.locator('.move-library[open]').count(),0)
+ assert.match(await page.locator('.move-library summary').innerText(),new RegExp((unlocks.length-1)+' more'))
  assert.match(await page.locator('.new-partner').innerText(),/Joined your party/)
  for(const [width,height] of [[1440,900],[1366,768],[390,844],[320,640],[844,390]]){
   await page.setViewportSize({width,height})
@@ -67,17 +79,29 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  const named=JSON.parse(after)
  named.box[4].nickname='Brook'
  assert.deepEqual(JSON.parse(await state()),named)
- await cmd('newMove:0:Storm Bolt');await cmd('compareSlot:2');await escape();await is('result')
+ await page.locator('.move-library summary').focus();await page.keyboard.press('Enter')
+ assert.equal(await page.locator('.new-moves button:visible').count(),unlocks.length)
+ const firstExtra=page.locator('.move-batch button').first()
+ await firstExtra.click();await is('moveCompare')
+ await checkStats(page,undefined,true)
+ await escape();await is('result')
+ assert.equal(await page.locator('.move-library[open]').count(),1)
  assert.deepEqual(JSON.parse(await state()),named)
- await cmd('newMove:0:Storm Bolt');await cmd('compareSlot:2');await cmd('confirmTeach');await is('result')
- named.box[0].moves[2]='Storm Bolt'
+ await cmd('newMove:2:Rain Dance');await checkStats(page,2,true)
+ await cmd('compareSlot:2');await checkStats(page,2)
+ await escape();await is('result')
+ assert.equal(await page.locator('.move-library[open]').count(),1)
+ assert.deepEqual(JSON.parse(await state()),named)
+ await cmd('newMove:2:Rain Dance');await cmd('compareSlot:2');await cmd('confirmTeach');await is('result')
+ named.box[2].moves[2]='Rain Dance'
  assert.deepEqual(JSON.parse(await state()),named)
  assert.equal(await page.locator('.new-moves .equipped').count(),1)
  await page.reload();await ready();await is('result')
  assert.deepEqual(JSON.parse(await state()),named)
  assert.equal(await page.locator('.new-moves .equipped').count(),1)
- await cmd('review');await cmd('nextLine');await cmd('world');await is('world')
- await cmd('brief:main:1');await is('brief')
+ await cmd('review');await is('world')
+ await cmd('destinations');await cmd('locate:viridian');await cmd('go:viridian')
+ await cmd('mission:viridian0');await is('brief')
  await page.locator('.opponent-guide .small-face').first().click();await is('dexEntry')
  await escape();await is('brief')
  await cmd('world');await cmd('team');await cmd('detail:4')
@@ -91,4 +115,4 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  }
  assert.equal(await page.evaluate(()=>game.c.box.length),5)
  console.log('Inspection, charge preview, switching, capture, EXP, naming, four moves, cancel and resuming a victory passed.')
-})
+},1440,900,null,false,'route')

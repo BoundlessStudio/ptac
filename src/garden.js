@@ -3,10 +3,14 @@ import {capsule} from './capsule.js'
 import {fieldEffects} from './fx-ground.js'
 import {occluder,makeWindow} from './sightline.js'
 import {Pile,hue,tint,TAU,shade,foliageMaterial,waterMaterial,disposeGroup} from './sculpt.js'
+import {Meadow} from './grass.js'
 import {barrierUp} from './barriers.js'
 import {color,rng} from './rules.js'
-import {cottage,beaconTower,crystals,armillary,stair,shelf} from './landmarks.js'
+import {cottage,beaconTower,crystals,stair,shelf} from './landmarks.js'
 import {at,dirs,wet} from './boards.js'
+import {fieldSite} from './kanto/field-sites.js'
+import {fieldLandmark} from './kanto/scenery.js'
+import {fieldMaterials,siteBlock,floorPlate,fascia,deck,gallery} from './kanto/field-materials.js'
 import {rise,surfaceY,crossing,bed,stream,open,Falls,rim,waterSurface,waterStep,waterfall} from './shore.js'
 export {rise}
 export const yAt=t=>t?.kind==='void'?-.18:t.h*rise+(wet(t)||t.kind==='lava'?-.045:t.kind==='bridge'||t.kind==='road'||t.kind==='wood'?.024:0)
@@ -27,13 +31,6 @@ const road=['#dac090','#cbaf81','#e7cb96','#c7b381','#d4c093']
 const baseStone=['#68604d','#90846d','#aa977a','#baaa90','#7d7a68']
 const up=new T.Vector3(0,1,0)
 const sideColor=new T.Color(.68,.78,.91)
-function tuft(p,r,x,y,z,c,s=1){
- for(let j=0;j<5;j++){
-  const a=r()*TAU,dx=Math.cos(a)*s,dz=Math.sin(a)*s
-  const b=[x-dz*.026,y-.013,z+dx*.026],d=[x+dz*.026,y-.013,z-dx*.026],tip=[x+dx*.094,y+(.035+r()*.126)*s,z+dz*.094]
-  p.tri(b,tip,d,hue(c,.72),hue(c,1.65),hue(c,.73),up)
- }
-}
 function petals(p,x,y,z,cl,k,root){
  // Stem and blossom use the same wind material, including on cliff shrubs.
  p.rod('#538436',root,[x,y+.014*k,z],.011*k,.76,4)
@@ -119,14 +116,15 @@ function boulder(p,r,x,y,z,k,pal){
   p.add('rock',c,x+d*Math.sin(a),y+size*.48,z+d*Math.cos(a),size,size*1.12,size*.83,[r()*.6,a,r()*.7],.47)
  }
 }
-function stones(p,r,x,y,z,w,d,pattern,scale=1){
+function stones(p,r,x,y,z,w,d,pattern,scale=1,style){
  const nx=pattern?2:3,nz=pattern?3:2
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  let c=pick(r,pattern?stone:road)
+  let c=pick(r,pattern?(style?.tiles||stone):(style?.path||road))
   p.box(hue(c,scale*(.85+.22*r())),x-w/2+(i+.5)*w/nx,y-.031+r()*.009,z-d/2+(j+.5)*d/nz,w/nx-.012,.081,d/nz-.014,(r()-.5)*.023)
  }
 }
-function bridge(p,r,x,y,z,b,t){
+function bridge(p,r,x,y,z,b,t,style){
+ if(style.panel&&t.kind==='bridge')return deck(p,r,x,y,z,b,t,style)
  const wood=t.kind==='wood'
  const joined=(dx,dz)=>{
   const next=at(b,t.x+dx,t.z+dz)
@@ -137,7 +135,7 @@ function bridge(p,r,x,y,z,b,t){
   for(let s of [-1,1])p.box('#7f452b',x,y-.13,z+.355*s,1,.14,.1)
  }else{
   p.box('#a29278',x,y-.165,z,1,.27,1,0,false)
-  stones(p,r,x,y,z,1,.97,true)
+  stones(p,r,x,y,z,1,.97,true,1,style)
  }
  for(let s of [-1,1]){
   // No rail or pair of posts through the middle of a dock. Keep the
@@ -263,11 +261,11 @@ function facePoint(rows,u,v){
  const [,a,b]=rows[i],[,d,c]=rows[i+1]
  return a.map((x,k)=>u+f<=1?x*(1-u-f)+b[k]*u+d[k]*f:c[k]*(u+f-1)+d[k]*(1-u)+b[k]*(1-f))
 }
-function cliff(p,plants,r,x,y,z,dx,dz,bottom,pal,edge,kind,stairs){
+function cliff(p,plants,r,x,y,z,dx,dz,bottom,pal,edge,kind,stairs,style){
  const side=(a,d,h)=>[x+dx*(.5+d)-dz*a,h,z+dz*(.5+d)+dx*a]
  const h=y-bottom
  const cliffHue=tint(pal[4],pal[5],.32)
- const lip=groundTones[kind]||pal[0]
+ const lip=kind==='sand'?pal[0]:kind==='stone'&&style.base?style.base:kind==='road'&&style.lane?style.lane:groundTones[kind]||pal[0]
  if(h<.08){
   // Even the tiny step from grass to water or from ice to a stream
   // exposes the sky when the camera looks across the surface.
@@ -323,7 +321,7 @@ function cliff(p,plants,r,x,y,z,dx,dz,bottom,pal,edge,kind,stairs){
   if(!stairs)p.add('rock',hue(tone,light),a,b,c,size,height,size,[0,spin,0],.49)
   if(r()<.39&&kind==='grass'&&!stairs){
    const [tx,,tz]=side(along,-.048,y)
-   tuft(plants,r,tx,y,tz,pal[7],r()*.67+.53)
+   plants.tuft(r,tx,y,tz,pal[7],r()*.67+.53)
   }
  }
  if(edge){
@@ -347,12 +345,13 @@ function cliff(p,plants,r,x,y,z,dx,dz,bottom,pal,edge,kind,stairs){
  }
 }
 const groundTones={ice:'#a6f2ff',water:'#48ded1',wood:'#835c36',bridge:'#8c806e',marsh:'#5a967f',lava:'#ff5520',road:'#af996b',stone:'#a9a3a0',snow:'#d1e3ee',sand:'#d9ae72'}
-function ground(p,plants,water,fall,r,b,t,pal){
+function ground(p,plants,water,fall,r,b,t,pal,style){
  const {x,z}=coord(b,t),y=surfaceY(t)
  const kind=bed(b,t),lava=kind==='lava',ice=kind==='ice',stony=['road','stone'].includes(kind)
  let color=kind==='grass'?tint(pal[0],pal[1],r()*.27):groundTones[kind]||pal[0]
  if(kind==='sand')color=pal[0]
- if(crossing(t))bridge(p,r,x,yAt(t),z,b,t)
+ if(stony&&style.seam)color=style.seam
+ if(crossing(t))bridge(p,r,x,yAt(t),z,b,t,style)
  const brook=stream(b,t)
  if(brook)waterSurface(water,x,y,z,Array.from({length:4},()=>kind==='marsh'?new T.Color(.55,.69,.4):hue(sideColor,.7+r()*.48)))
  else{
@@ -379,7 +378,8 @@ function ground(p,plants,water,fall,r,b,t,pal){
    const c=[vv[i][j],vv[i][j+1],vv[i+1][j+1],vv[i+1][j]]
    p.quad(...c.map(n=>n[0]),...c.map(n=>n[1]),up)
   }
-  if(stony)stones(p,r,x,yAt(t),z,.993,.993,t.kind==='stone',t.kind==='road'?1:.87)
+  if(stony&&style.panel)floorPlate(p,r,x,yAt(t),z,style,t.kind==='road')
+  else if(stony)stones(p,r,x,yAt(t),z,.993,.993,t.kind==='stone',t.kind==='road'?1:.87,style)
   if(!stony&&!lava&&!ice){
    const isGrass=t.kind==='grass'
    for(let j=0;j<43;j++){
@@ -390,7 +390,7 @@ function ground(p,plants,water,fall,r,b,t,pal){
    }
    for(let j=0;j<(isGrass?7:3);j++){
     const a=r()*TAU,rr=.323+.127*r(),dx=Math.sin(a),dz=Math.cos(a)
-    if(isGrass)tuft(plants,r,x+dx*rr,y,z+dz*rr,pick(r,[pal[0],pal[1],pal[6]]),.39+r()*.52)
+    if(isGrass)plants.tuft(r,x+dx*rr,y,z+dz*rr,pick(r,[pal[0],pal[1],pal[6]]),.39+r()*.52)
     if(r()>.75){
      const tone=hue(pal[3],.7+r()*.6),s=.042+r()*.055,reach=Math.min(rr,.49-Math.max(s,.072))
      p.add('flat',tone,x+dx*reach,y+.013,z+dz*reach,s,.04,.072,[r()*.43,a,0],.28)
@@ -410,8 +410,11 @@ function ground(p,plants,water,fall,r,b,t,pal){
   const edge=open(adj)
   const bank=edge?-2.7-r()*.3:surfaceY(adj)
   const paved=stony&&!edge&&['road','stone'].includes(adj.kind)&&!t.prop&&!adj.prop
-  if(!brook&&y>bank)cliff(p,plants,r,x,y,z,dx,dz,bank,pal,edge,kind,paved&&t.h===adj.h+1)
-  if(paved&&adj.h===t.h+1)stair(p,r,x,yAt(t),z,dx,dz,yAt(adj)-yAt(t))
+  if(!brook&&y>bank){
+   if(stony&&style.panel)fascia(p,x,y,z,dx,dz,edge?-2.88:bank,edge,style)
+   else cliff(p,plants,r,x,y,z,dx,dz,bank,pal,edge,kind,paved&&t.h===adj.h+1,style)
+  }
+  if(paved&&adj.h===t.h+1)stair(p,r,x,yAt(t),z,dx,dz,yAt(adj)-yAt(t),style.path)
   if(brook){
    if(edge)waterfall(p,fall,r,b,t,x,y,z,dx,dz)
    else if(y>bank)waterStep(fall,x,y,z,dx,dz,bank)
@@ -425,7 +428,7 @@ function ground(p,plants,water,fall,r,b,t,pal){
   }
  }
 }
-function architecture(g,b,r,pal,register,mask){
+function architecture(g,b,r,pal,register,mask,site,style){
  const rocks=rng(33413+b.id),grove=new T.Group()
  // A pine in front of a partner can fade without hiding the entire island
  // or another tree next to it. Keep scenery out of the combat blockers.
@@ -439,7 +442,21 @@ function architecture(g,b,r,pal,register,mask){
   detail=new Pile()
   let {x,y,z}=coord(b,t)
   x+=dx;z+=dz
-  const support=(x,y,z,rx,rz)=>shelf(p,rocks,pal,b,x,y,z,rx,rz)
+  const support=(x,y,z,rx,rz)=>{
+   if(site&&style.panel)return gallery(p,x,y,z,style)
+   shelf(p,rocks,pal,b,x,y,z,rx,rz)
+   if(!site)return
+   // Low growth and broken stone tie the isolated shelves to the field.
+   // Keep an apron in front of doors and the center free of loose rocks.
+   for(let j=0;j<22;j++){
+    const a=(j+.28*rocks())*TAU/22,xx=x+rx*.863*Math.cos(a),zz=z+rz*.846*Math.sin(a)
+    const bush=site.surface==='outdoor'&&[0,1,3,6].includes(site.palette)
+    const tone=hue(pal[bush?(j%3?6:7):3],.65+rocks()*.63)
+    const size=.075+rocks()*(bush?.105:.084)
+    p.add('rock',tone,xx,y+.009,zz,size,(bush?1:.43)*size,size,[0,a,.12],.32)
+    if(bush&&j%4===1)petals(p,xx,y+size*.875,zz,j%3?'#fffda6':'#ff8980',.818,[xx,y+.009,zz])
+   }
+  }
   support(x,y,z,rx,rz)
   fn(x,y,z,size,support)
   p.mesh(g);detail.mesh(g)
@@ -454,11 +471,18 @@ function architecture(g,b,r,pal,register,mask){
   const right=b.tiles.filter(t=>t.kind!=='void'&&!wet(t)&&t.kind!=='lava'&&!t.prop)
     .sort((a,b)=>(b.x*4-Math.abs(b.z-3))-(a.x*4-Math.abs(a.z-3)))[0]||back.at(-1)
   const ledge=(t,side,fn)=>place(t,fn,1,side<0?-t.x-1.22:b.w-t.x+.22,0)
-  if(f==='lab'||f==='heart'){
-   ledge(right,1,(x,y,z)=>armillary(g,detail,x,y,z,f==='heart'?1.07:.86,f==='heart'))
-   ledge(left,-1,(x,y,z)=>crystals(detail,r,x,y,z,1.17,f==='heart'?'#d785f1':'#71dae6'))
-   place(back[Math.floor(back.length/2)],(x,y,z)=>arch(detail,r,x,y,z,.97),1,0,-1.14,1.14)
-  }else if(f==='port'||f==='village'){
+  if(site){
+   // All three shelves are outside the bounding rectangle, including
+   // the upper floors of the Earth Gym and the bends of Victory Road.
+   const north=back.reduce((a,t)=>Math.abs(t.x-(b.w-1)/2)<Math.abs(a.x-(b.w-1)/2)?t:a)
+   const build=slot=>(x,y,z)=>fieldLandmark(detail,r,site,slot,x,y,z)
+   place(left,build(0),1,-left.x-1.75,0,1.17,1.22)
+   place(north,build(1),1,0,-1.75,1.26,1.169)
+   place(right,build(2),1,b.w-right.x+.75,0,1.17,1.22)
+   return
+  }
+  // The workshop retains the scenery selected by the map's author.
+  if(f==='port'||f==='village'){
    ledge(left,-1,(x,y,z)=>{
     if(f==='port')beaconTower(detail,r,x,y,z,.82)
     else cottage(detail,r,x,y,z,1.08)
@@ -611,24 +635,26 @@ function canopyShadow(obj){
  }
  obj.material.addEventListener('dispose',()=>depth.dispose())
 }
-function buildPlot(b,plot,pal,mask){
- const group=new T.Group(),occluders=[],blockers=[],streams=[]
- const land=new Pile(),plants=new Pile(),water=new Pile(),fall=new Falls()
+function buildPlot(b,plot,pal,mask,style,site){
+ const group=new T.Group(),occluders=[],blockers=[],streams=[],grass=[]
+ const land=new Pile(),plants=new Meadow(),water=new Pile(),fall=new Falls()
  for(const {t,ledge} of plot.tiles){
   const r=rng(176523+t.i*19931+b.id*331)
   const {x,y,z}=coord(b,t)
   if(ledge){
-   const solid=new Pile(),flora=new Pile()
-   ground(solid,flora,water,fall,r,b,t,pal)
-   const surface=solid.mesh(group),leaves=flora.p.length?flora.mesh(group,{mat:foliageMaterial(),castShadow:false}):null
+   const solid=new Pile(),flora=new Meadow()
+   ground(solid,flora,water,fall,r,b,t,pal,style)
+   const surface=solid.mesh(group),leaves=flora.p.length?flora.leaves(group,{mat:foliageMaterial(),castShadow:false},grass):null
    occluders.push(occluder('ledge-'+t.i,[surface,leaves],{t,x,z,rx:.5,rz:.5,top:y+.04,ground:true,mask,min:.075}))
-  }else ground(land,plants,water,fall,r,b,t,pal)
+  }else ground(land,plants,water,fall,r,b,t,pal,style)
   if(t.prop){
    let block
-   if(t.prop==='tree')block=tree(group,r,x,y,z,.74+r()*.18,pal,(b.region===5||r()>.53)?'pine':'oak',t)
+   if(t.prop==='tree')block=tree(group,r,x,y,z,.74+r()*.18,pal,((site?.palette??b.region)===5||site?.surface==='memorial'||r()>.53)?'pine':'oak',t)
    else{
     const p=new Pile()
-    if(t.prop==='rock')boulder(p,r,x,y,z,1.08,pal)
+    if(t.prop==='rock'){
+     if(!siteBlock(p,r,x,y,z,site))boulder(p,r,x,y,z,1.08,pal)
+    }
     else barrier(p,t,r,x,y,z,pal)
     const shadow=shade(group,x,y,z,.62,.57,.54)
     const obj=p.mesh(group,t.prop==='vines'?{mat:foliageMaterial()}:{})
@@ -639,18 +665,18 @@ function buildPlot(b,plot,pal,mask){
   }
  }
  land.mesh(group)
- if(plants.p.length)plants.mesh(group,{mat:foliageMaterial(),castShadow:false})
+ if(plants.p.length)plants.leaves(group,{mat:foliageMaterial(),castShadow:false},grass)
  if(water.p.length)streams.push(water.mesh(group,{mat:waterMaterial(),castShadow:false}))
  if(fall.p.length)streams.push(fall.mesh(group,{mat:waterMaterial(true),castShadow:false}))
- return {group,occluders,blockers,streams}
+ return {group,occluders,blockers,streams,grass}
 }
 
 export function createGarden(scene,b,old){
  const group=new T.Group();scene.add(group)
- const pal=palettes[b.region]||palettes[0],plots=plotGarden(b)
- const board=[b.id,b.region,b.w,b.h].join('/')
+ const site=fieldSite(b),style=fieldMaterials(site,palettes,b.region),{pal}=style,plots=plotGarden(b)
+ const board=[b.id,b.region,b.w,b.h,site?.key||b.feature].join('/')
  const mask=old?.mask||makeWindow(),previous=new Map(old?.occluders.map(o=>[o.key,o.fade]))
- const blockers=[],winds=[],occluders=[],streams=[]
+ const blockers=[],winds=[],occluders=[],streams=[],grass=[]
  const register=o=>{
   if(!o)return
   o.fade=previous.get(o.key)||0
@@ -659,10 +685,11 @@ export function createGarden(scene,b,old){
  for(const plot of plots.values()){
   const cached=old?.board===board&&old.plots.get(plot.key)
   const reuse=cached&&cached.signature===plot.signature&&cached.tiles.every(({t},i)=>t===plot.tiles[i].t)
-  const part=plot.part=reuse?cached.part:buildPlot(b,plot,pal,mask)
+  const part=plot.part=reuse?cached.part:buildPlot(b,plot,pal,mask,style,site)
   group.add(part.group)
   blockers.push(...part.blockers)
   streams.push(...part.streams)
+  grass.push(...part.grass)
   part.occluders.forEach(register)
  }
  // Keep prop selection and sightline order independent of batching.
@@ -671,7 +698,7 @@ export function createGarden(scene,b,old){
  const effects=b.tiles.filter(t=>t.kind!=='void'&&(t.burn||t.cloud)).map(t=>({t,...coord(b,t)}))
  const paintEffects=fieldEffects(group,effects)
  const random=rng(8734+b.id)
- architecture(group,b,random,pal,register,mask)
+ architecture(group,b,random,pal,register,mask,site,style)
  if(b.rescue&&!b.rescue.uid){
   const {x,y,z}=coord(b,b.tiles[b.goal])
   sealedBall(group,register,b,x,y,z)
@@ -709,6 +736,6 @@ export function createGarden(scene,b,old){
   for(const o of spheres)o.rotation.set(.21*Math.sin(time*.53),time*.71,.3*Math.cos(time*.7))
   paintEffects?.(time)
  }
- return {group,blockers,back,occluders,mask,animate,board,plots,dispose(){disposeGroup(group)}}
+ return {group,site,blockers,back,occluders,mask,animate,board,plots,grass,dispose(){disposeGroup(group)}}
 }
 

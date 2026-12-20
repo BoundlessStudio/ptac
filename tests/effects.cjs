@@ -11,7 +11,7 @@ require('./launch.cjs')(async({page,snap,cmd,cell,wait,assert})=>{
   await page.evaluate(()=>game.testFX)
  }
  const base=await page.evaluate(()=>game.stage.gfx.info.memory.geometries)
- for(const [el,name] of [['Electric','Thunderbolt'],['Fire','Flamethrower'],['Water','Surf'],['Ice','Blizzard'],['Grass','Vine Wall'],['Rock','Rock Wall'],['Psychic','Mind bend']]){
+ for(const [el,name] of [['Electric','Thunderbolt'],['Fire','Flamethrower'],['Water','Surf'],['Ice','Blizzard'],['Grass','Vine Wall'],['Rock','Rock Wall'],['Psychic','Hypnosis']]){
   await draw(el,name,[51,50,39,28,52],['Electric','Fire','Ice'].includes(el))
  }
  const before=await page.evaluate(()=>game.stage.gfx.info.memory.geometries)
@@ -35,5 +35,5 @@ require('./launch.cjs')(async({page,snap,cmd,cell,wait,assert})=>{
  await page.waitForTimeout(590)
  assert.ok(await page.evaluate(()=>game.stage.gfx.getPixelRatio()<=.85&&!game.stage.gfx.shadowMap.enabled))
  await cmd('back');await snap('low')
-})
+},1500,920,null,false,'route')
 

@@ -20,23 +20,25 @@ for(const id of ids){
   assert.ok(native||mon.legacy.includes(k))
   const opening=getLearn(mon).filter(name=>name!==k).slice(0,4)
   if(id===132){assert.equal(k,'Transform');assert.deepEqual(opening,[]);continue}
-  assert.equal(opening.length,4)
+  assert.equal(opening.length,Math.min(4,getLearn(mon).length-1))
   users.push({k,native,mon:{...mon,moves:opening}})
  }
 }
-const size=users.length*4+1
-assert.equal(size,14893)
+const options=users.flatMap(user=>Array.from({length:Math.min(4,user.mon.moves.length+1)},(_,slot)=>({user,slot})))
+options.push({user:{mon:createMon(132,1),k:'Transform',native:true},slot:0})
+const size=options.length
+assert.equal(size,12419)
 const trials=selection(size)
 const count={native:0,inherited:0,queued:0,instant:0,recharge:0}
 function play(i,{mon,k,native},slot){
  const next=mon.id===132?mon:recallMove(mon,slot,k)
  assert.ok(next)
- assert.deepEqual(next.moves,mon.moves.with(slot,k))
- const {b,u,g,v,observer}=field({team:[next,7,25],enemy:[133,35,19],level:mon.level,weather:skies[(i+Math.floor(i/4))%6],seed:i+27932})
+ assert.deepEqual(next.moves,slot===mon.moves.length?[...mon.moves,k]:mon.moves.with(slot,k))
+ const {b,u,g,v,observer}=field({team:[next,7,25,1],fieldLimit:3,enemy:[133,35,19],level:mon.level,weather:skies[(i+Math.floor(i/4))%6],seed:i+27932})
  u.speed=derive(next).speed
  // The adjacent ally can be hit by a ring or splash. Keep a separate
  // observer out of the area so even a friendly knockout is testable.
- observer.at=2;g.hp=Math.ceil(g.max/2)
+ observer.at=2;u.hp-=Math.ceil(u.hp*.2);g.hp=Math.ceil(g.max/2)
  const allyHP=g.hp
  const m=actions(u,b)[slot]
  assert.equal(m.name,k)
@@ -49,11 +51,12 @@ function play(i,{mon,k,native},slot){
  assert.ok(act(b,m,aim.i))
  assert.equal(active(b),observer)
  if(u.hp){
-  assert.equal(u.at,p.turn.skip??p.turn.ticks)
+  if(p.turn.pivot){assert.ok(u.reserve);assert.equal(b.units[3].at,p.turn.pivot.delay)}
+  else assert.equal(u.at,p.turn.skip??p.turn.ticks)
   assert.equal(u.energy,p.turn.ep)
  }else{
   const own=p.rows.find(r=>r.uid===u.uid)
-  assert.ok(own?.ko&&own.friendly,'forecast self-KO')
+  assert.ok(own?.ko&&(own.friendly||own.recoil),'forecast self-KO')
   assert.equal(p.turn.ticks,undefined,'no next turn after self-KO')
   assert.equal(u.energy,u.cap+own.energy)
  }
@@ -87,15 +90,15 @@ function play(i,{mon,k,native},slot){
  count[native?'native':'inherited']++
 }
 for(const index of trials){
- const slot=index%4,user=index===size-1?{mon:createMon(132,1),k:'Transform',native:true}:users[Math.floor(index/4)]
+ const {slot,user}=options[index]
  try{play(index,user,slot)}catch(e){
   console.error('node tests/battle-unlocks.mjs --case='+index,species[user.mon.id].name,'Lv.',user.mon.level,user.k,slot+1)
   throw e
  }
 }
 if(trials.length===size){
- assert.equal(count.native,3559*4+1)
- assert.equal(count.inherited,164*4)
+ assert.equal(count.native,11919)
+ assert.equal(count.inherited,125*4)
  assert.equal(count.queued+count.instant+count.recharge,size)
  assert.ok(count.queued>0&&count.instant>0&&count.recharge>0)
 }

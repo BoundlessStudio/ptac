@@ -1,10 +1,14 @@
 // Optional preview server. No model sources, saves or project internals are served.
+import {fieldSkies} from '../src/kanto/field-sites.js'
 import {recordings} from '../src/music/recordings.js'
 import {createServer} from 'node:http'
 import {createReadStream,statSync,readFileSync} from 'node:fs'
 import {extname,resolve} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url))
+// Only generated distribution folders can contain these obsolete backdrops.
+// Source artwork and earlier packaged releases stay available for reference.
+export const retiredBackdrops=['valley.webp','canyon.webp','skyreach.webp','crown.webp']
 // Limit every distribution to the 151 base meshes. The full local manifest
 // stays available to the Blender pipeline and the stand-alone rig inspector.
 export function runtimeManifest(dir=root){
@@ -19,17 +23,21 @@ export function runtimeManifest(dir=root){
  return models
 }
 export const manifestBytes=dir=>Buffer.from(JSON.stringify(runtimeManifest(dir)))
-const mime={'.mp3':'audio/mpeg','.bin':'application/octet-stream','.html':'text/html; charset=utf-8','.txt':'text/plain; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml'}
+const mime={'.mp3':'audio/mpeg','.bin':'application/octet-stream','.html':'text/html; charset=utf-8','.txt':'text/plain; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.xml':'application/xml; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml'}
 export function staticFiles(dir=root,{offline=false}={}){
  const ok=new Set(['index.html','NOTICES.txt','assets/manifest.json','assets/game.js','assets/game.css',
- ...['coast','canyon','fen','cinder','winter','skyreach','crown','cave'].map(k=>'assets/'+k+'.webp'),
- 'assets/crest.svg','assets/cast.webp','assets/valley.webp','assets/atlas.webp','assets/atlas-night.webp','assets/faces.webp','assets/shiny.webp',
+ ...fieldSkies.map(k=>'assets/'+k+'.webp'),
+ ...['cast','faces','shiny'].map(k=>'assets/icons-'+k+'.webp'),
+ 'assets/crest.svg','assets/cast.webp','assets/atlas.webp','assets/atlas-night.webp','assets/faces.webp','assets/shiny.webp',
  ...['cinzel700','lora500','lora600','nunito-sans600','nunito-sans800'].map(s=>'assets/'+s+'.woff2')])
  const models=runtimeManifest(dir)
  const format=models[1].path.endsWith('.bin')?'mp3':'js'
  for(const key of Object.keys(recordings))ok.add('assets/music/'+key+'.'+format)
- if(!offline)for(const file of ['robots.txt','sitemap.xml','assets/pokemon-tactics.jpg'])ok.add(file)
- for(const entry of Object.values(models))if(/^assets\/models\/\d+\.(?:js|bin)$/.test(entry.path))ok.add(entry.path)
+ if(!offline)for(const file of ['robots.txt','sitemap.xml','assets/pokemon-tactics.jpg','assets/pokemon-tactics-community-league-21.jpg','preview/community/Riverbend-Gym.png'])ok.add(file)
+ for(const entry of Object.values(models))if(/^assets\/models\/\d+\.(?:js|bin)$/.test(entry.path)){
+  ok.add(entry.path)
+  ok.add(entry.path.replace('assets/models/','assets/motions/'))
+ }
  return ok
 }
 export function preview(dir=root,port=0){

@@ -58,7 +58,7 @@ export function brush(def,id,tool){
  return was!==JSON.stringify([t,map.starts,map.goal])
 }
 export function validateMap(data){
- const fail=()=>{throw Error('Choose a valid Legends of the Wild battlefield file.')}
+ const fail=()=>{throw Error('Choose a valid Pokémon Tactics battlefield file.')}
  if(!data||data.format!=='wild-field'||data.version!==1)fail()
  const {map,objective,weather,teams}=data
  if(!Object.hasOwn(objectives,objective)||!skies.includes(weather)||!map||map.w!==11||map.h!==8||!Array.isArray(map.tiles)||map.tiles.length!==88||!Number.isInteger(map.region)||!regions[map.region])fail()

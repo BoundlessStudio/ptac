@@ -16,7 +16,7 @@ import {yAt} from '../src/garden.js'
 import {groundPoint} from '../src/footing.js'
 const local=JSON.parse(readFileSync('assets/manifest.json'))
 const web=process.argv.includes('--hosted')
-const opening=openField(newCampaign()),guardians=[144,145,146,150,151]
+const openings=[1,4,7,25].map(id=>openField(newCampaign(483,id))),guardians=[144,145,146,150,151]
 const failures=[]
 const deep=process.argv.includes('--deep')
 const overshoot=[],samples=deep?79:19
@@ -149,8 +149,10 @@ for(const id of ids){
    const b=scenario(u,name)
    for(let dir=0;dir<4;dir++)check(a,b,{...u,dir},name)
   }
-  const actual=opening.units.find(o=>o.id===id)
-  if(actual&&!boss)check(a,opening,actual,'opening')
+  for(const opening of openings){
+   const actual=opening.units.find(o=>o.id===id)
+   if(actual&&!boss)check(a,opening,actual,'opening')
+  }
  }
  mixer.uncacheRoot(g.scene)
  for(const mesh of meshes){mesh.skeleton.dispose();mesh.material.dispose();mesh.geometry.dispose()}
@@ -165,6 +167,7 @@ if(deep){
 console.log('Extrema beyond the margin, in thousandths of a cell',overshoot)
 console.log(web?'Site':'Offline',stats,'intersections',failures.length,failures.slice(0,5))
 assert.equal(stats.models,151)
-assert.equal(stats.opening,7)
+assert.ok(openings.every(b=>b.tutorial==='duel'&&b.units.length===2))
+assert.equal(stats.opening,6)
 assert.equal(failures.length,0)
 assert.deepEqual(overshoot,[])

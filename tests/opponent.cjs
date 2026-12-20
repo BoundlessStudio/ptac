@@ -26,12 +26,12 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,cell})=>{
  }
  const initial=await field()
  await clickFoe(51)
- assert.match(await page.locator('.vs-dialog h2').innerText(),/Eevee/)
+ assert.match(await page.locator('.vs-dialog h2').innerText(),/Rattata/)
  assert.equal(await page.locator('.vs-option').count(),4)
  assert.match(await option(0).innerText(),/Thunderbolt.*HP.*Catch/s)
  assert.match(await option(1).innerText(),/Move first/)
  assert.match(await option('ball').innerText(),/Ultra Ball/)
- await layouts('eevee')
+ await layouts('rattata')
  await cmd('inspect:7:opponent');await dialog('inspect')
  await cmd('inspectDex:7');await dialog('dexEntry')
  await cmd('dexTab:moves');await back();await dialog('inspect');await back();await dialog('opponent')
@@ -75,18 +75,19 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,cell})=>{
  }
  {
   const {b,a,v}=battlefield({team:[7,25],enemy:[4,16],options:{wild:true}})
-  a.moves=['Water Gun','Surf','Ripple cure','Bubble']
+  a.moves=['Water Gun','Surf','Life Dew','Bubble']
   v.luminous=true;v.hp=1
   await start(b)
   await clickFoe(v.i)
   assert.match(await option(0).innerText(),/KO.*Check risk/s)
-  assert.match(await option(2).innerText(),/Choose an ally/)
+  assert.match(await option(2).innerText(),/Self and adjacent allies/)
   await cmd('tryMove:0');await wait(()=>game.projection)
   assert.match(await page.locator('.confirm').innerText(),/Confirm risk/)
   await back();await dialog('opponent')
-  await cmd('tryMove:2');await wait(()=>game.skill?.name==='Ripple cure')
-  assert.equal(await page.evaluate(()=>game.target),null)
+  await cmd('tryMove:2');await wait(()=>game.skill?.name==='Life Dew')
+  assert.equal(await page.evaluate(()=>game.target),a.i)
+  assert.ok(await page.evaluate(()=>game.projection.cells.includes(game.b.units[0].i)))
  }
- console.log('Eevee, Pokédex return, move-first option, aim, Undo, reach, Ground immunity, EP, Quick Attack, support and shiny warning verified.')
-})
+ console.log('Rattata, Pokédex return, move-first option, aim, Undo, reach, Ground immunity, EP, Quick Attack, support and shiny warning verified.')
+},1500,920,null,false,'route')
 

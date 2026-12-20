@@ -1,5 +1,6 @@
 import {species,costForLevel,canEvolve,skillPoints} from './roster.js'
-import {moves} from './rules.js'
+import {moveAwards} from './kanto/move-practice.js'
+import {moves,color} from './rules.js'
 import {esc,btn,ico,artFace,label,dexno} from './icons.js'
 import {badge,nameOf} from './ui.js'
 import {completeDex} from './collection.js'
@@ -12,12 +13,46 @@ export function joined(c,r){
   if(!m)return ''
   const s=species[m.id],inParty=c.order.includes(index)
   return `<div class="new-partner">${artFace(m,60)}
-   <div>${label(first?'New Pokédex entry':m.met?.guardian?'Guardian joined':'Caught')}
+   <div>${label(first?'New Pokédex entry':m.met?.guardian?'Legendary joined':'Caught')}
     <b>${m.luminous?'✦ ':''}${nameOf(m)} · Lv. ${m.level}</b>
     <small>${dexno(m.id)} ${s.name} · ${inParty?'Joined your party':'Sent to storage'}</small></div>
    <aside>${btn('newDex:'+index,'Pokédex','mini')+btn('newName:'+index,'Nickname','mini')}</aside></div>`
  }).join('')+'</div>'
 }
+function resultMoves(c,growth){
+ const groups=growth.flatMap(g=>{
+  const m=c.box[g.index]
+  if(!m)return []
+  const {lessons,options}=moveAwards(m,g)
+  return options.length?[{m,g,lessons,options}]:[]
+ })
+ if(!groups.length)return ''
+ const featured=groups.flatMap(group=>group.lessons.map(p=>({group,...p})))
+  .sort((a,b)=>b.level-a.level)[0]
+ const compare=(group,k,feature=false)=>{
+  const {m,g}=group
+  return m.moves.includes(k)?'<span class="equipped">'+ico('CircleCheck',16)+(feature?' Equipped':' '+esc(k)+' equipped')+'</span>':
+   btn('newMove:'+g.index+':'+k,feature?'Compare'+ico('ChevronRight',16):badge(moves[k].type,true)+esc(k),feature?'gold mini':'mini','Compare '+k+' for '+(m.nickname||species[m.id].name))
+ }
+ let banner=''
+ if(featured){
+  const {group,k,level}=featured,{m}=group,move=moves[k]
+  banner=`<div class="move-moment" style="--move:${color(move.type)}">
+   ${artFace(m,54)}<div><small>✦ New move · Lv. ${level} · ${nameOf(m)}</small>
+   <strong>${badge(move.type,true)} ${esc(k)}</strong><span>${move.type} · ${move.category}</span></div>
+   ${compare(group,k,true)}</div>`
+ }
+ let count=0
+ const rest=groups.map(group=>{
+  const {m,options}=group
+  const others=options.filter(k=>group!==featured?.group||k!==featured.k)
+  count+=others.length
+  return others.length?'<div class="move-batch"><b>'+nameOf(m)+'</b><div>'+others.map(k=>compare(group,k)).join('')+'</div></div>':''
+ }).join('')
+ const library=count?'<details class="move-library"><summary>Move Reminder · '+count+(banner?' more':' available')+'</summary>'+rest+'</details>':''
+ return '<div class="new-moves">'+banner+library+'<small>Try any move later for free in Party → Moves.</small></div>'
+}
+
 export function growth(c,r){
  if(!r.growth?.length)return (r.gained?.length?'<p>Level up · '+esc(r.gained.join(', '))+'</p>':'')+(r.learned?.length?'<p>New moves · '+esc(r.learned.join(', '))+'</p>':'')
  const rows=r.growth.map(g=>{
@@ -28,16 +63,13 @@ export function growth(c,r){
    artFace(e[0],27)+'Evolve into '+species[e[0]].name+ico('ChevronRight',14),'mini evolve-now'):'').join('')
   const train=skillPoints(m)&&(g.choices||r.badge)?btn('newTraining:'+g.index,ico('PlusCircle',14)+'Train stats · '+skillPoints(m),'mini train-now'):''
   const level=m.level>g.from?'Lv. '+g.from+' → '+m.level:'Lv. '+m.level
-  const learned=g.moves.map(k=>m.moves.includes(k)?
-   '<span class="equipped">'+ico('CircleCheck',15)+' '+esc(k)+' equipped</span>':
-   btn('newMove:'+g.index+':'+k,badge(moves[k].type,true)+esc(k)+ico('ChevronRight',15),'mini','Compare '+k)).join('')
   const percentage=m.level===55?100:Math.min(100,100*m.xp/costForLevel(m.level))
-  return `<div class="xp-row${learned?' learned':''}">${artFace(m,44)}<div>
+  return `<div class="xp-row">${artFace(m,44)}<div>
    <div class="between"><b>${nameOf(m)}</b><span class="${g.from<m.level?'gain':''}">${level}</span></div>
    <div class="gain-bar" role="meter" aria-label="${nameOf(m)} EXP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percentage)}" aria-valuetext="${m.level===55?'Maximum level':m.xp+' of '+costForLevel(m.level)+' EXP'}"><i style="width:${percentage}%"></i></div>
    ${train||evolve?'<div class="reward-options">'+evolve+train+'</div>':''}
    </div><b>${g.xp?'+'+g.xp+' EXP':'MAX'}</b>
-   ${learned?'<div class="new-moves">'+learned+'</div>':''}</div>`
+</div>`
  }).join('')
- return `<section class="party-growth">${r.growth.some(g=>g.moves.length)?'<p>Choose a new move to compare it with your four. You can also equip it later in Party.</p>':''}${rows}</section>`
+ return `<section class="party-growth">${resultMoves(c,r.growth)}${rows}</section>`
 }

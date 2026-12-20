@@ -1,0 +1,172 @@
+/* Oak’s field notes stay clear of the move bar. */
+.name-start .partner-text,.oak-speech,.story-caption.oak-caption{display:flex;gap:18px;align-items:center}
+.name-start .partner-text{justify-content:center}
+.name-start .partner-text h2{margin:3px 0 0}
+.story-caption.oak-caption{text-align:left;max-width:min(89vw,940px)}
+.story-caption.oak-caption small:before{display:none}
+.story-caption.oak-caption h2{font-size:clamp(29px,4.6vmin,61px)}
+.story-caption.oak-caption p{text-wrap:pretty}
+.oak-speech p{margin-top:6px;line-height:1.5}
+.oak-tour{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px auto 0}
+.oak-tour span{width:35px;height:35px;border:1px solid #badde24d;color:#bbccd7;border-radius:50%;display:grid;place-items:center}
+.oak-tour .active,.k-chip.selected{color:var(--gold);border-color:var(--gold);background:#7f632851}
+.oak-tour .past{color:var(--green)}
+.oak-topics,.k-decisions,.k-gifts{margin-top:18px}
+.choice-handoff{margin-bottom:.6em}
+.result .league-farewell{margin:0 0 12px;text-align:left;gap:14px;padding:12px;border-radius:14px;background:#142f43;border:1px solid #7999aa55}
+.result .league-farewell .person{flex:none}
+.result .league-farewell h3{font-size:1rem;color:var(--gold)}
+.result .league-farewell p{margin:0;font-size:.94rem;line-height:1.4}
+.oak-coach{display:flex;align-items:center;gap:11px;padding:10px 13px;color:var(--ivory);border:1px solid #efc474b0;box-shadow:0 3px 14px #0004;
+ background:linear-gradient(120deg,#173c53f5,#101f31f2);border-radius:14px;position:absolute;left:var(--edge);top:clamp(90px,12vh,154px);max-width:min(25vw,345px);z-index:3;font-size:14px;pointer-events:none}
+.oak-coach b{color:var(--gold);font-weight:800;display:block;padding-right:55px}
+.oak-coach p{color:#e4eff7;font-size:13px;line-height:1.35;margin:3px 0}
+.oak-coach .oak-walk{display:inline;vertical-align:baseline;padding:0;min-width:0;min-height:0;line-height:inherit;font:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;white-space:nowrap;pointer-events:auto}
+.oak-walk:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.oak-quick.gold{display:none}
+.phone-field .oak-quick.gold{pointer-events:auto;display:inline-flex;min-height:32px;font-size:12px;padding:4px 13px;margin:4px 0 2px}
+.oak-dismiss{position:absolute;right:9px;top:5px;min-height:27px;font-size:12px;font-weight:800;color:#d3e2ea;pointer-events:auto;gap:5px}
+@media(min-width:661px){.oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:var(--edge);top:clamp(76px,10vh,115px);bottom:auto}}
+@media(max-height:520px) and (orientation:landscape) and (min-width:661px){
+ .oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:8px;top:45px}
+}
+.oak-lit{outline:2px solid #ffe3a1!important;outline-offset:3px;animation:oak-light 1.9s ease-in-out infinite}
+@keyframes oak-light{50%{box-shadow:0 0 16px #ffe397b3}}
+body.reduced .oak-lit{animation:none}
+@media(max-width:1020px){.oak-coach{max-width:310px;font-size:13px}.oak-coach p{font-size:12px}.oak-coach .person{width:40px}}
+@media(max-width:660px){
+ .oak-coach,.oak-coach.skills,.oak-coach.preview{left:8px;right:8px;top:96px;bottom:auto;max-width:none;gap:8px;padding:6px 8px;font-size:12px;border-radius:9px}
+ .oak-coach .person{width:35px}.oak-coach p{margin:1px 0;font-size:11px}
+ .oak-dismiss{font-size:11px;top:0;right:5px}
+ .story-caption.oak-caption{display:block;text-align:center}
+ .story-caption.oak-caption p{text-wrap:balance}
+ .story-caption.oak-caption .person{width:77px}
+ .story-caption.oak-caption h2{font-size:25px}
+ .name-start .partner-text .person{width:58px}
+ .oak-speech{gap:12px;align-items:start}.oak-speech .person{width:60px}
+ .oak-tour{gap:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .story-caption.oak-caption h2{font-size:25px}.story-caption.oak-caption .person{width:80px}
+ #hud .oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:8px;top:51px;width:clamp(210px,36vw,282px)}
+ .oak-coach{width:202px;top:54px;bottom:auto;left:8px;padding:5px 7px;border-radius:8px;gap:7px}
+ .oak-coach .person{width:28px}.oak-coach b{font-size:11px}.oak-coach p{font-size:10px;line-height:1.24}
+ .oak-dismiss{top:0;right:4px;font-size:10px;min-height:24px}
+}
+.k-focus,.k-recognition,.k-heat,.k-kit{margin:16px 0;padding:14px 15px;border:1px solid var(--line);background:#0b2438bd;border-radius:12px}
+.k-focus .k-task{border:none;padding-bottom:0}
+.k-missions{margin-top:13px}
+.k-missions summary{font-weight:800;color:var(--gold);cursor:pointer;padding-block:8px}
+.k-missions .k-list{gap:0 18px}
+.k-gifts,.k-elite,.k-kit,.k-contender,.k-contender>div{display:flex;gap:10px;align-items:center}
+.k-gifts{justify-content:center}
+.k-gift{flex:1;max-width:240px;display:grid;justify-items:center;background:#17384f;border:1px solid #cce4f34d;border-radius:14px;padding:18px 10px}
+.k-gift:hover,.k-gift[aria-pressed=true]{border-color:var(--gold);background:#315269;box-shadow:inset 0 0 11px #ffdb7928}
+.k-gift span{display:grid;gap:3px}
+.k-journal-tabs{flex-wrap:wrap;margin-bottom:15px}
+.k-affiliation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.k-affiliation article{background:#0e283c;border:1px solid #8db5d83d;padding:13px;border-radius:14px;font-size:13px}
+.k-affiliation article h3{font-size:16px}
+.k-affiliation article p{font-size:13px;color:var(--dim);margin:12px 0}
+.k-score{height:5px;border-radius:5px;overflow:hidden;background:#203e55;margin-bottom:6px}
+.k-score i{display:block;height:100%;background:#f4cf85}
+.k-perk{display:flex;gap:9px;align-items:center;margin:13px 0}
+.k-perk i{border-radius:50%;width:24px;height:24px;background:#2f4d66;display:grid;place-items:center;flex:none;font-style:normal}
+.k-perk.earned,.k-perk.earned i{color:var(--green)}
+.k-perk small{font-size:12px;display:block;color:var(--dim)}
+.k-block{margin-top:16px}
+.k-elite{justify-content:space-between;margin:0 0 15px}
+.k-elite>div{display:grid;justify-items:center;gap:6px;opacity:.65}
+.k-elite .active{opacity:1;color:var(--gold)}
+.k-elite .active .person{outline:2px solid var(--gold);outline-offset:3px}
+.k-contender{border-bottom:1px solid #b1cee229;flex-wrap:wrap;padding:8px 0}
+.k-contender>span:not(.face){display:grid;flex:1;min-width:157px;gap:3px}
+.k-contender>div{margin-left:auto}
+.k-kit{font-size:13px;flex-wrap:wrap}
+@media(max-width:735px){
+ .k-affiliation{grid-template-columns:1fr}
+ .k-elite .person{width:clamp(33px,10vw,60px)}
+ .k-elite{font-size:12px;gap:5px}
+ .k-gift .face{--s:50px!important}
+ .k-journal-tabs button{flex:auto;min-height:34px;font-size:12px}
+}
+
+.oak-pin{position:absolute;z-index:4;display:grid;place-items:center;color:#372411;
+ background:radial-gradient(circle at 40% 32%,#fffac7,#ffc457 74%);border:2px solid #fff8cd;
+ box-shadow:0 2px 5px #17293788,0 0 0 2px #664721c2;width:clamp(23px,4vmin,34px);aspect-ratio:1;border-radius:50%;
+ transform:translate(-50%,-50%);pointer-events:none}
+.oak-pin svg{width:71%;height:71%;stroke-width:2.6}
+.oak-pin:after{position:absolute;inset:-5px;content:"";border:2px solid #ffe59d;border-radius:50%;animation:oak-ping 1.7s ease-out infinite}
+.oak-pin.aim{width:24px;color:#27232a}
+@keyframes oak-ping{0%{opacity:1;transform:scale(.82)}90%,100%{opacity:0;transform:scale(1.32)}}
+body.reduced .oak-pin:after{animation:none;opacity:.6}
+@media(prefers-reduced-motion:reduce){.oak-pin:after,.oak-lit{animation:none}}
+
+/* Leave the stage clear, even where a wide phone is shorter than a portrait card. */
+@media (orientation:landscape) and (max-height:600px){
+ .story-caption.oak-caption{display:flex;gap:12px;text-align:left;width:min(92vw,860px);max-width:none}
+ .story-caption.oak-caption .person{width:clamp(54px,18dvh,92px)}
+ .story-caption.oak-caption h2{font-size:clamp(18px,5.9dvh,28px)}
+ .story-caption.oak-caption p{text-wrap:pretty;font-size:clamp(13px,3.55dvh,18px);line-height:1.31}
+}
+@media (orientation:portrait) and (max-height:760px){
+ .story-caption.oak-caption{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;width:90vw;max-width:none}
+ .story-caption.oak-caption>div{display:contents}
+ .story-caption.oak-caption .person{width:clamp(48px,8.8dvh,64px);grid-row:1/3}
+ .story-caption.oak-caption small{font-size:10px;align-self:end}
+ .story-caption.oak-caption small:after{display:none}
+ .story-caption.oak-caption h2{font-size:clamp(18px,5.7vw,23px);margin:0;align-self:start;text-wrap:balance}
+ .story-caption.oak-caption p{grid-column:1/-1;text-wrap:pretty;line-height:1.36;font-size:clamp(14px,4.05vw,17px);margin-top:7px}
+ .opening-atlas.league-view>div{top:22%}
+ .league-view aside{top:39%}
+}
+
+.oak-topics .k-chip.selected{border-color:var(--gold);background:#4b4536;color:#ffe5a8}
+.dex-entry .oak-dex{color:var(--gold);gap:5px;min-height:35px}
+@media(max-width:500px){.dex-entry .oak-dex{order:-1;min-width:38px}.dex-entry .oak-dex span{display:none}}
+
+.k-league-plan{width:100%;min-height:42px;margin-bottom:6px;white-space:normal}
+.k-contender small{color:#a6dccd}
+.k-contender>div{flex-wrap:wrap;gap:6px}
+
+@media (orientation:landscape) and (min-width:540px) and (max-height:540px){
+ .k-league-desk .dialog-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:18px}
+ .k-league-desk .k-elite{gap:3px;font-size:12px;margin-bottom:10px}
+ .k-league-desk .k-elite .person{width:clamp(28px,6vw,46px)}
+ .k-league-desk .k-kit{padding:8px 10px;margin:9px 0;gap:5px}
+ .k-league-desk .k-contender:first-child{padding-top:0}
+ .k-league-desk .k-contender>span:not(.face){min-width:127px}
+ .k-league-desk .k-league-plan{font-size:13px}
+ .k-league-desk .k-run-info p{font-size:13px;line-height:1.34}
+}
+
+.k-elite>button{display:grid;place-items:center;min-width:0;flex:1;gap:6px;background:#183c51b5;border:1px solid #75c4c966;border-radius:13px;padding:8px 2px;color:#cbf3ef;font-size:14px;line-height:1.1}
+.k-elite>button:hover,.k-elite>button:focus-visible{border-color:var(--gold);color:var(--ivory);background:#2c4e62}
+.dialog-body p.k-study-hint{font-weight:750;color:#a3ebdf;margin:0 0 10px}
+@media(max-width:550px){
+ .k-elite>button{font-size:clamp(10px,2.9vw,13px);border-radius:9px;gap:5px}
+}
+
+.k-epilogue .k-victory{border-radius:16px;border:1px solid #d8b67266;background:radial-gradient(ellipse at 50% 20%,#3177806b,transparent 80%),#0b2235;padding:14px 10px 12px}
+.k-epilogue .k-victory h3{font:700 clamp(18px,2.5vw,24px) var(--serif);margin:4px 0;color:#ffdfa4;overflow-wrap:anywhere}
+.k-victory>span:last-child{font-size:13px;color:#d3e6f4}
+.k-epilogue .overline{display:block;margin:0 0 3px;color:var(--gold)}
+.k-last-team,.k-last-word{display:flex;align-items:center;justify-content:center;gap:10px}
+.k-last-team{margin:12px 0}
+.k-last-word{text-align:left;gap:16px}
+.dialog-body .k-epilogue p{font-size:clamp(15px,1.08vw,17px);margin:0;line-height:1.46;text-wrap:pretty}
+.k-epilogue>small{line-height:1.4;color:#bcdbdf}
+@media(max-width:530px){
+ .k-epilogue .k-victory{padding:10px 5px}
+ .k-last-team{gap:3px;margin:8px 0}
+ .k-last-team .face{--s:clamp(30px,11.4vw,50px)!important}
+ .k-last-word{gap:9px;align-items:start}
+ .k-last-word .person{width:clamp(46px,14vw,70px)}
+}
+
+.k-last-team>span{display:flex}
+
+.oak-advice-note{display:flex;align-items:flex-start;gap:10px;border-top:1px solid #98bdd338;margin-top:12px;padding-top:11px}
+.oak-advice-note svg{flex:none;color:var(--gold);margin-top:1px}
+.oak-advice-note b{font-size:14px;color:var(--gold)}
+.oak-advice-note p{margin-top:3px;line-height:1.45}

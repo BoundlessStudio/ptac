@@ -64,12 +64,18 @@ body.phone-field{
 .phone-field #hud .mission-block .obj em{font-size:11px;flex:none}
 /* The traveler and beacon already show HP. Keep its protection legible
    even when the adjacent camera and menu controls limit this label. */
-.phone-field #hud .mission-block .obj:is(.escort-goal,:has(.guard-rounds)){container-type:inline-size}
+.phone-field #hud .mission-block .obj.escort-goal{container-type:inline-size}
 @container (width < 210px){
- .phone-field #hud .mission-block .obj:is(.escort-goal,:has(.guard-rounds)) em{display:none!important}
+ .phone-field #hud .mission-block .obj.escort-goal em{display:none!important}
 }
-@container (width < 158px){
- .phone-field #hud .mission-block .obj .guard-rounds{display:none}
+.phone-field #hud .mission-block .obj.key-progress{container-type:inline-size}
+.phone-field #hud .mission-block .obj.key-progress em{display:inline-block!important;padding-left:4px;white-space:nowrap}
+@container (width < 208px){
+ .phone-field #hud .mission-block .obj.key-progress .guard-verb{display:none}
+}
+@container (width < 147px){
+ .phone-field #hud .mission-block .obj.key-progress em{padding-left:0;border:0}
+ .phone-field #hud .mission-block .obj.key-progress .obj-dot{display:none}
 }
 .phone-field #hud .mission-block :is(.mission-info,.obj span:nth-child(2),.mission-info b){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .phone-field #hud .mission-block .mission-info b{font-size:15px!important;line-height:19px;letter-spacing:0;max-width:100%}
@@ -190,6 +196,13 @@ body.phone-field{
  border-radius:10px;background:#0d263dd9;margin:0;max-width:130px;overflow:hidden
 }
 .phone-field #hud .tile-info svg{width:11px;height:11px}
+/* Keep the terrain height readable when the surface also has a timer. */
+.phone-field #hud .tile-info>span:first-child{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis}
+.phone-field #hud .tile-info>span:first-child svg{vertical-align:-2px}
+.phone-field #hud .tile-info>span+span{flex:none;gap:2px;padding-left:4px}
+@media (max-width:369px) and (orientation:portrait),(max-width:705px) and (orientation:landscape){
+ .phone-field #hud .tile-info svg{display:none}
+}
 .phone-field #hud .end-buttons{display:flex!important;justify-content:space-between;gap:3px!important;width:100%}
 .phone-field #hud .end-buttons :is(.end-turn,.auto-button){
  display:flex!important;align-items:center;justify-content:center;gap:3px;
@@ -432,3 +445,7 @@ body.phone-field{
  .phone-field #hud .palette .move-text>span:first-child b{font-size:12.5px!important}
  .phone-field #hud .lesson-name>svg{display:none}
 }
+
+.phone-field #hud #stepout .step-report.wrap-report{max-width:clamp(178px,35vw,268px)!important}
+.phone-field #hud #stepout .wrap-report .step-strike{gap:2px 4px}
+body.phone-field:has(.hud-foot .step-report) #toast.battle-cue{visibility:hidden}

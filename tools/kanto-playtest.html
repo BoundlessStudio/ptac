@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kanto · Four battles to try</title>
+<link rel="icon" href="assets/crest.svg">
+<style>
+@font-face{font-family:Heading;src:url(assets/lora600.woff2)}
+@font-face{font-family:Text;src:url(assets/nunito-sans600.woff2)}
+@font-face{font-family:Text;font-weight:800;src:url(assets/nunito-sans800.woff2)}
+*{box-sizing:border-box}body{background:#0a1c2a;color:#fdf8e4;font:17px/1.5 Text,system-ui;margin:0;min-height:100vh;color-scheme:dark}
+main{max-width:1150px;margin:auto;padding:36px 28px 44px}header{display:flex;align-items:center;gap:16px}
+header img{width:65px;height:65px}.label{font-size:.75em;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:#f4cd7d}
+p,h1,h2{margin:0}h1{font:clamp(26px,4.1vw,50px)/1.16 Heading,Georgia,serif}
+.intro{max-width:76ch;margin:14px 0 22px;color:#c8dce4}
+fieldset{margin:0;padding:0;border:0;display:flex;gap:4px;border-radius:24px;background:#07141f;width:fit-content;max-width:100%}
+legend{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+label{cursor:pointer;position:relative;min-width:0}label input{position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer;margin:0}
+label span{display:block;padding:10px 23px;font-weight:800;color:#c4d9e4;border-radius:24px}
+label input:checked+span{background:#ffdb85;color:#11273a}
+:focus-visible,label input:focus-visible+span{outline:3px solid #6bf3ed;outline-offset:3px}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+article{position:relative;min-width:0;background:#132f43;border-radius:21px;border:1px solid #375468;display:flex;flex-direction:column}
+.place{isolation:isolate;position:relative;display:flex;align-items:center;gap:14px;padding:20px 20px 16px 24px;overflow:hidden;border-radius:20px 20px 0 0;min-height:119px}
+.place:before,.place:after{position:absolute;inset:0;content:"";z-index:-2;background:var(--sky) center 40%/cover}
+.place:after{background:linear-gradient(90deg,#0a1929 2%,#0c2035df 44%,#0f202700 92%),linear-gradient(0deg,#132f43,transparent 45%);z-index:-1}
+.place>div{position:relative;max-width:79%;text-shadow:0 1px 3px #13212c}
+h2{font:clamp(24px,3.5vw,32px)/1.25 Heading,Georgia,serif}
+.details{font-size:14px;color:white}.port{position:absolute;bottom:-14px;right:4px;width:134px;height:134px;background:url(assets/cast.webp) var(--pos)/600% 400%;z-index:-1}
+.crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:13px 20px 20px;gap:12px 5px}
+.mon{min-width:0;display:flex;align-items:center;gap:8px;line-height:1.17;font-size:15px}
+.mon b{font-size:inherit;display:block;font-weight:800}.mon small{font-size:13px;color:#bbd2df}
+.portrait{width:37px;flex:0 0 auto;aspect-ratio:1;border-radius:50%;background:var(--sheet) var(--pos)/1300% 1200%;box-shadow:0 0 0 1px #7e8986}
+.actions{border-top:1px solid #375266;margin:auto 20px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0 16px}
+details{min-width:0;font-size:15px}summary{color:#b7e9f1;cursor:pointer;padding:10px 0}
+details p{color:#c6dbe4}a{color:#f8d586}a.launch{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;text-decoration:none;padding:11px 19px;border-radius:30px;background:#ffe09b;color:#0a2336;font-weight:800;font-size:16px}
+a.launch:hover{background:#fff4cf}a.launch svg{width:16px;height:16px}
+footer{font-size:15px;max-width:86ch;color:#bbd1dc}footer p+p{margin-top:7px}
+@media(max-width:1050px){.mon{display:block;text-align:center}.portrait{display:block;margin:0 auto 7px}}
+@media(max-width:760px){main{padding:20px 14px 36px}#cards{grid-template-columns:1fr}.mon{display:flex;text-align:left}.portrait{margin:0}.place{padding-left:18px}.place>div{max-width:72%}.port{right:-8px}.label{font-size:.66em}.intro{font-size:16px}header img{width:48px;height:48px}header{gap:11px}}
+@media(max-width:500px){.mon{display:block;text-align:center;font-size:14px}.portrait{margin:0 auto 5px}.actions,.crew{margin-left:12px;margin-right:12px}.details{font-size:13px}label span{font-size:15px;padding:11px clamp(10px,4vw,18px)}.port{right:-18px;width:120px;height:120px}.place:after{background:linear-gradient(90deg,#0a1929,#0a1929d9 52%,transparent 100%)}a.launch{padding:11px 14px}.label{letter-spacing:.1em}details{font-size:14px}.crew{margin-top:15px}}
+</style></head><body><main>
+<header><img src="assets/crest.svg" alt=""><div><div class="label">Kanto · Local playtest · /*VERSION*/</div><h1>Four battles to try</h1></div></header>
+<p class="intro">Take over Rin’s team for one fight. Each lineup comes from a journey that started with Squirtle. Practice opens in its own tab and leaves your saves alone. Reload to retry the same opening turn.</p>
+<fieldset><legend>Difficulty</legend>
+<label><input type="radio" name="mode" value="Relaxed"><span>Relaxed</span></label>
+<label><input type="radio" name="mode" value="Standard" checked><span>Standard</span></label>
+<label><input type="radio" name="mode" value="Expert"><span>Expert</span></label>
+</fieldset>
+<div id="cards"></div>
+<footer>
+<p>The teams, weather and remaining supplies can differ between journeys. The last fight begins after four Elite Four battles, with the actual wear on the party.</p>
+<p>After trying a fight, open its review question. When giving feedback, include the difficulty, the move you picked and what you expected to happen. This page sends nothing.</p>
+</footer></main>
+<script>
+const entries=/*DATA*/
+const art={gym2:[6,'saffron'],gym6:[10,'headland'],summit:[1,'ridge'],league4:[1,'indigo']}
+function card({key,title,slug,difficulty,team,place,question,badges,weather}){
+ const [slot,sky]=art[key]
+ const icons=team.map(([name,level,id,shiny])=>`<div class="mon"><i class="portrait" style="--sheet:url(assets/icons-${shiny?'shiny':'faces'}.webp);--pos:${(id-1)%13*100/12}% ${Math.floor((id-1)/13)*100/11}%"></i><span><b>${name}</b><small>Lv. ${level}</small></span></div>`).join('')
+ return `<article><div class="place" style="--sky:url(assets/sky-${sky}.webp)"><div>
+ <p class="label">${place}</p><h2>${title}</h2><p class="details">${badges} Badges · ${weather} · ${difficulty}</p></div>
+ <span class="port" style="--pos:${slot%6*20}% ${Math.floor(slot/6)*100/3}%"></span></div>
+ <div class="crew">${icons}</div>
+ <div class="actions"><details><summary>After the battle</summary><p>${question}</p></details>
+ <a class="launch" aria-label="Play ${title} on ${difficulty} in a new tab" href="${slug}.html" target="_blank" rel="noopener">Play <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a></div></article>`
+}
+function show(){
+ const difficulty=document.querySelector('input:checked').value
+ document.getElementById('cards').innerHTML=entries.filter(c=>c.difficulty===difficulty).map(card).join('')
+}
+document.querySelector('fieldset').addEventListener('change',show)
+show()
+</script></body></html>

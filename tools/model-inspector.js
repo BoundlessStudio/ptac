@@ -77,8 +77,8 @@ function render(a,angle,pitch,zoom=1,offset=0,clip=null){
 }
 
 window.inspectRig=async({key,id,clips,samples,spin})=>{
- const vr=viewerSetup(key),s=species[id],u={...s,wide:id===95},field=fieldSetup(u),g=await loadModel(key)
- const stats={id,key,name:s.name,kind:formName(key),wide:u.wide,clips:{},materials:[],orbit:[],issues:[],shader:[]}
+ const vr=viewerSetup(key),s=species[id],u={...s},field=fieldSetup(u),g=await loadModel(key)
+ const stats={id,key,name:s.name,kind:formName(key),occupancy:1,clips:{},materials:[],orbit:[],issues:[],shader:[]}
  const vrActor=createActor(g,{dex:key,...vr})
  const a=createActor(g,{dex:key,...field})
  stats.height=round(a.height);stats.scale=round(a.scale);stats.dim=a.dim.toArray().map(round)
@@ -151,9 +151,14 @@ window.inspectRig=async({key,id,clips,samples,spin})=>{
  light(true)
  scene.add(a.root)
  pose(a,'idle',.19)
- const dist=1.02*(u.wide?1.55:1)
- const hovering=field.airborne
- const fieldRender=()=>render(a,-.68,.61,dist,Math.min(.55,Math.max(.29,a.height*.43))-(hovering?.08:0))
+ // This is the inspector's square camera, separate from the game lens.
+ // Preserve the game's exact actor scale and fit the entire idle envelope
+ // into the sample, including long tails behind a unit or extended wings.
+ const mid=a.height/2
+ const dist=Math.max(1.02,...stats.clips.idle.poses.map(p=>
+  1.075*Math.hypot(Math.max(Math.abs(p.y0-mid),Math.abs(p.y1-mid)),p.r)))
+ stats.fieldSpan=round(2*dist)
+ const fieldRender=()=>render(a,-.68,.61,dist,mid)
  stats.full=fieldRender()
  if(stats.full.edge<1)issue('Cropped on field')
  save('field')
@@ -163,10 +168,11 @@ window.inspectRig=async({key,id,clips,samples,spin})=>{
   for(let i=0;i<8;i++){
    const angle=-.68+i*Math.PI/4,pitch=i<4?.61:1.52
    pose(a,'idle',i/8)
-   const f=render(a,angle,pitch,dist,.4)
+   const f=render(a,angle,pitch,dist,mid)
    const top=fieldCrown(a,{angle:0,pitch})
-   const label=side*.5*(1-(top-.4*Math.cos(pitch))/dist)
-   if(!f.pixels||!Number.isFinite(label)||f.y0<label-3)issue('HP overlaps model at angle '+i)
+   const label=side*.5*(1-(top-mid*Math.cos(pitch))/dist)
+   if(f.edge<1)issue('Clipped sample at angle '+i)
+   if(!f.pixels||!Number.isFinite(label)||f.y0<label-3*Math.min(1,1.02/dist))issue('HP overlaps model at angle '+i)
    margin.push(round(f.y0-label))
   }
   stats.clearance=margin
@@ -174,6 +180,7 @@ window.inspectRig=async({key,id,clips,samples,spin})=>{
  }
  a.select(true,.018)
  stats.selected=fieldRender()
+ if(stats.selected.edge<1)issue('Cropped selection')
  save('selected')
  a.dispose()
  if(key<=151){

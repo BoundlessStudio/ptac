@@ -1,8 +1,8 @@
+import {postgame as newCampaign} from './kanto-fixtures.mjs'
 // No edits to HP, inventory, battle outcomes or rewards. Play every ordered
 // pair in each fixed draft, then a larger sample with type-aware choices.
 import assert from 'node:assert/strict'
 import {climb} from './tower-pilot.mjs'
-import {newCampaign} from '../src/campaign.js'
 import {rentalsFor,towerDraft} from '../src/tower.js'
 
 const trials=()=>({runs:0,battles:0,turns:0,cleared:Array(12).fill(0)})

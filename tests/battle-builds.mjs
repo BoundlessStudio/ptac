@@ -3,7 +3,7 @@
 // combined with every nature and every currently equippable item.
 import assert from 'node:assert/strict'
 import {ids,species,createMon,derive,skillPoints} from '../src/roster.js'
-import {gear,natures} from '../src/rules.js'
+import {gear,natures,moves} from '../src/rules.js'
 import {trainingOptions} from '../src/training.js'
 import {movementBudget,speedDelay} from '../src/combat.js'
 import {battleStat} from '../src/battle-stats.js'
@@ -12,9 +12,8 @@ const personality={
  Patient:['cap',2],Wild:['jump',1],Modest:['spAttack',3],Calm:['spDefense',3]
 }
 const boosts={
- 'Amber bell':['max',12],Sailcloth:['steps',1],'Star prism':['cap',2],
- 'Iron band':['defense',3],'Fang bead':['attack',4],'Wise glasses':['spAttack',4],
- 'Silk vest':['spDefense',3],'Dawn ribbon':['speed',10]
+ Eviolite:[['defense','spDefense'],150],'Muscle Band':[['attack'],110],'Wise Glasses':[['spAttack'],110],
+ 'Assault Vest':[['spDefense'],150],'Choice Scarf':[['speed'],150]
 }
 const equipment=['',...Object.keys(gear)]
 const paths=[[]]
@@ -23,13 +22,15 @@ for(let tier=0;tier<4;tier++){
 }
 assert.equal(paths.length,31)
 assert.deepEqual([...natures].sort(),Object.keys(personality).sort())
-assert.equal(equipment.length,40)
+assert.equal(equipment.length,41)
 for(const name of Object.keys(boosts))assert.ok(gear[name])
 const clocks={weather:'Clear'}
 const keys=['max','attack','defense','spAttack','spDefense','speed','steps','jump','cap']
 const levels={
- up:{status:{attackUp:2,spAttackUp:2,defenseUp:2,spDefenseUp:2,haste:2},stats:1.5,rate:1.35},
- down:{status:{attackDown:1,spAttackDown:1,defenseDown:1,spDefenseDown:1,slow:1},stats:2/3,rate:.68}
+ up:{stages:{attack:1,spAttack:1,defense:1,spDefense:1,speed:1},stats:1.5,rate:1.5},
+ down:{stages:{attack:-1,spAttack:-1,defense:-1,spDefense:-1,speed:-1},stats:2/3,rate:2/3},
+ high:{stages:{attack:6,spAttack:6,defense:6,spDefense:6,speed:6},stats:4,rate:4},
+ low:{stages:{attack:-6,spAttack:-6,defense:-6,spDefense:-6,speed:-6},stats:1/4,rate:1/4}
 }
 let combinations=0,gates=0
 for(const id of ids){
@@ -62,26 +63,28 @@ for(const id of ids){
      mon.held=held
      const a=derive(mon)
      const bonus=boosts[held]
-     if(bonus)want[bonus[0]]+=bonus[1]
+     const on=bonus&&(held!=='Eviolite'||s.evolutions.length)&&(held!=='Assault Vest'||mon.moves.every(k=>moves[k].p>0))
+     const base=on?bonus[0].map(k=>want[k]):null
+     if(on)for(const key of bonus[0])want[key]=Math.round(want[key]*bonus[1]/100)
      for(const key of keys)if(a[key]!==want[key]){
       assert.fail(JSON.stringify({id,level,skills,nature,held,key,got:a[key],expected:want[key]}))
      }
-     for(const {status,stats,rate} of Object.values(levels)){
-      a.status=status
+     for(const {stages,stats,rate} of Object.values(levels)){
+      a.status={};a.stages=stages
       for(const key of ['attack','spAttack','defense','spDefense']){
-       if(battleStat(a,key,clocks)!==Math.round(want[key]*stats))assert.fail('temporary '+key+' on '+s.name)
+       if(battleStat(a,key,clocks)!==Math.round(want[key]*stats))assert.fail('staged '+key+' on '+s.name)
       }
       const next=Math.max(37,Math.round(9500/(want.speed*rate)))
       assert.equal(speedDelay(clocks,a),next)
       assert.equal(movementBudget(a),want.steps)
      }
-     if(bonus)want[bonus[0]]-=bonus[1]
+     if(on)bonus[0].forEach((k,i)=>want[k]=base[i])
      combinations++
     }
    }
   }
  }
 }
-assert.equal(combinations,151*31*2*8*40)
+assert.equal(combinations,151*31*2*8*41)
 assert.equal(gates,151*30)
 console.log('Training',combinations,'species / training path / level / nature / equipment combinations ·',gates,'unlock checks')

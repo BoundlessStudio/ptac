@@ -1,10 +1,10 @@
-// Exercise all story routes for each original first partner and difficulty,
+// Exercise all story routes for each first partner and difficulty,
 // with the same wild rolls across different training decisions.
 import {spawnSync} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {storyResults} from './story-results.mjs'
 import assert from 'node:assert/strict'
-import {openingTeam} from '../src/catalog.js'
+import {starters as openingTeam} from '../src/trainer.js'
 import {difficulties} from '../src/challenges.js'
 import {storyline} from '../src/story.js'
 const profiles=['prepared','natural','trained','berries','casual']
@@ -18,13 +18,13 @@ const used=new Set()
 for(const profile of profiles){
  console.log('Starting',profile,'campaigns with seed',seed)
  const start=Date.now()
- const result=spawnSync(process.execPath,['tests/campaign-matrix.mjs','--profile='+profile,'--seed='+seed,'--run='+run],{stdio:'inherit'})
+ const result=spawnSync(process.execPath,['tests/campaign-matrix.mjs','--short','--profile='+profile,'--seed='+seed,'--run='+run],{stdio:'inherit'})
  if(result.error)throw result.error
  if(result.status!==0)failures.push(profile)
  const path='.work/trainer/reports/'+run+'-'+profile
  const read=name=>JSON.parse(readFileSync(path+'/'+name+'.json'))
  const rows=read('summary')
- for(const difficulty of difficulties)for(const id of openingTeam)for(const route of ['Commons','Crown','Keepers']){
+ for(const difficulty of difficulties)for(const id of openingTeam)for(const route of ['Research','Rescue','League']){
   const rowsHere=rows.filter(row=>row.difficulty===difficulty&&row.id===id&&row.path===route&&row.seed===Number(seed))
   assert.equal(rowsHere.length,1,'Expected one result for '+[profile,difficulty,id,route].join(' / '))
   const [row]=rowsHere
@@ -33,13 +33,13 @@ for(const profile of profiles){
   assert.deepEqual([log.id,log.difficulty,log.route,log.profile],[id,difficulty,route,profile])
   stats.record(row,log)
   battles+=log.battles.length;turns+=row.turns
-  if(row.chapters===storyline.length)won++
+  if(row.champion&&row.chapters===storyline.length)won++
   for(const m of Object.keys(log.moves))if(m!=='Switch'&&m!=='Wait or Guard')used.add(m)
  }
  console.log(profile,'took',Math.round((Date.now()-start)/1000),'seconds')
 }
 console.log('Story totals',{paths:paths.size,won,battles,turns,actionsUsed:used.size})
-assert.equal(paths.size,180)
+assert.equal(paths.size,profiles.length*openingTeam.length*difficulties.length*3)
 assert.deepEqual(failures,[],'incomplete paths')
 assert.equal(won,paths.size)
 const output=stats.summary()

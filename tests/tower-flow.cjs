@@ -1,3 +1,4 @@
+const checkPortraitLayout=require('./portrait-layout.cjs')
 const fs=require('node:fs')
 const phone=process.argv.includes('--touch')
 const size=phone?[390,844]:[1440,900]
@@ -25,18 +26,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   if(phone)return
   for(const [w,h] of (all?[[1440,900],[1024,768],[768,1024],[844,390],[667,375],[568,320],[430,932],[390,844],[360,740],[320,568]]:[[1440,900],[568,320],[390,844],[320,568]])){
    await page.setViewportSize({width:w,height:h});await page.waitForTimeout(100)
-   const issues=await page.evaluate(()=>{
-    const a=[]
-    for(const el of document.querySelectorAll('.tower-room,.tower-room *,.dialog-body,.foot,.match-row')){
-     if(el.offsetWidth&&el.scrollWidth>el.clientWidth+2)a.push([el.className,el.scrollWidth,el.clientWidth])
-     if(el.matches?.('.face')&&el.offsetWidth&&el.offsetHeight!==el.offsetWidth)a.push(['portrait',el.offsetWidth,el.offsetHeight])
-    }
-    for(const el of document.querySelectorAll('.foot button,.dialog-head button')){
-     const r=el.getBoundingClientRect()
-     if(r.x<0||r.y<0||r.right>innerWidth+1||r.bottom>innerHeight+1)a.push(['offscreen',el.dataset.act])
-    }
-    return a
-   })
+   const issues=await page.evaluate(checkPortraitLayout,'.tower-room,.tower-room *,.dialog-body,.foot,.match-row')
    if(issues.length||[1440,390,844].includes(w))await snap('tower/'+label+'-'+w)
    assert.deepEqual(issues,[],label+' at '+w+' '+JSON.stringify(issues).slice(0,240))
   }
@@ -46,7 +36,20 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   await wait(()=>game.ready&&!game.acting&&!game.page&&game.player())
   const record=await current()
   assert.equal(record.ctx.run.n,n-1)
-  await page.evaluate(n=>{
+  if(n===11){
+   // The opposing lead has already lowered Exeggutor's Sp. Def. Assigning
+   // b.end directly here would skip the engine's real stage cleanup.
+   assert.ok(record.b.units.some(u=>u.id===103&&u.stages?.spDefense===-2))
+   await page.evaluate(()=>{game.settings.speed=2.5;game.settings.reduced=true})
+   await cmd('auto')
+   await wait(()=>game.page==='result',null,90000)
+   const ended=await current()
+   assert.equal(ended.b.end,'win')
+   assert.ok(ended.b.actions>record.b.actions)
+   assert.ok(ended.b.units.every(v=>!v.stages))
+   assert.ok(ended.b.reward.next.squad.every(v=>!v.stages))
+   await saved('result')
+  }else await page.evaluate(n=>{
    const b=game.b
    const team=b.units.filter(v=>!v.side&&!v.npc)
    if(n===1||n===5){
@@ -203,6 +206,6 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  assert.equal(won.c.box.at(-1).held,'')
  assert.deepEqual(won.c.bag,initial.c.bag)
  await tap('finishMode');await ready()
- assert.equal((await current()).ctx.main,initial.ctx.main)
+ assert.deepEqual((await current()).ctx,initial.ctx)
  console.log('Tower UI · all 12 floors, reloads, exact swaps, swaps at capacity, medicine, gear, both prizes and return to story passed',size)
-},...size,require('./seeded.cjs')(483),phone)
+},...size,null,phone,'champion')

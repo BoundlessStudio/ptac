@@ -43,7 +43,8 @@ export function stepReading(b,t,path,orders){
  const result={route,notes,threats:[],tactical:[]}
  if(!field)return result
  const actor=active(field)
- result.threats=reachableEnemies(field,actor).map(uid=>unit(field,uid).name)
+ result.threatUids=reachableEnemies(field,actor)
+ result.threats=result.threatUids.map(uid=>unit(field,uid).name)
  const option=readMoves(field,null,false)
  const best=option?.best
  if(best){
@@ -65,7 +66,7 @@ export function stepReport(info,label,height){
  const {route,notes,threats,strike,tactical}=info
  const danger=route.fatal||route.alarmLoss
  const count=threats.length
- const opponents=count<=2&&threats.join(' and ').length<=24?threats.map(esc).join(' and '):count+' foes'
+ const opponents=threats.map(esc).join(count===2?' and ':', ')
  const risk=count?'<span class="step-threat">'+ico('Crosshair',14)+opponents+' can hit you</span>':''
  return '<aside class="step-report panel">'+
   '<div class="step-title"><b>'+esc(label)+' · Ht. '+height+'</b>'+routeHUD(route)+'</div>'+

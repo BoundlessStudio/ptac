@@ -1,3 +1,4 @@
+import {discount} from './kanto/care.js'
 import {btn,ico,esc} from './icons.js'
 import {items,balls} from './rules.js'
 import {berryIcon} from './berry-icons.js'
@@ -14,7 +15,7 @@ const money=n=>n.toLocaleString('en-US')+' ₽'
 function openOrder(app){
  const {k,buy,icon}=app.cart,c=app.c,max=capacity(c,k,buy),unit=buy?price(c,k):sellPrice(k)
  const art=balls.includes(k)?ballIcon(k,45):berryIcon(k,46)||ico(icon,35)
- const header=`<div class="order-head">${art}<div><strong>${money(unit)} each</strong>${buy&&c.bond.Crown>=3?' <span>20% off</span>':''}
+ const header=`<div class="order-head">${art}<div><strong>${money(unit)} each</strong>${buy&&discount(c,k)?' <span>'+discount(c,k)+'% off</span>':''}
   <small>${esc(items[k][0])}</small></div></div>`
  const step=`<div class="order-amount">
   <div><label for="cart-size">Quantity</label><small>Up to ${max.toLocaleString('en-US')}</small></div>

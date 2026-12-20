@@ -3,12 +3,16 @@
 // to completion and must produce the same state after a checkpoint.
 import assert from 'node:assert/strict'
 import {invariant} from './battle-invariants.mjs'
-import {validSave,restoreSave} from '../src/saves.js'
+import {saveTag,validSave,restoreSave} from '../src/saves.js'
 import {preview} from '../src/planning.js'
 import {active,unit,actions,affordable,act,targets,move,movement,undo,wait,
  reserves,switchPokemon,switchPlan,withReplacementChoice,replacements,sendReplacement,
  itemMove,medicines,medicinePlan,useReserveMedicine} from '../src/combat.js'
-import {balls} from '../src/rules.js'
+import {balls,moves} from '../src/rules.js'
+import {ids,species,createMon,getLearn} from '../src/roster.js'
+import {setup} from '../src/challenges.js'
+import {field} from './combat-fixture.mjs'
+import {fieldParty} from './kanto-fixtures.mjs'
 
 const json=value=>JSON.parse(JSON.stringify(value))
 function canonical(b){
@@ -22,7 +26,7 @@ export function playerDecisions(){
  const examined=new WeakMap(),used=new Set(),stock=new Set(),slots=[0,0,0,0]
  const counts={openings:0,turns:0,walks:0,undo:0,loadedUndo:0,rejectedWalks:0,pass:0,guard:0,
   switches:0,blockedSwitches:0,replacements:0,fieldItems:0,benchItems:0,balls:0,moves:0,charges:0,walkAim:0}
- function inspect(d){
+ function inspect(d,requiredMove){
   const {b}=d,u=active(b)
   if(u.side||u.npc||b.replacement||b.end)return
   const turn=examined.get(b)||0
@@ -31,6 +35,7 @@ export function playerDecisions(){
   examined.set(b,turn+1)
   counts.turns++
   const before=JSON.stringify(b),original=canonical(b)
+  let tried=false
   const clone=()=>JSON.parse(before)
   function check(field){
    invariant(field)
@@ -87,6 +92,7 @@ export function playerDecisions(){
    }else{
     slots[slot]++
     used.add(m.name)
+    if(m.name===requiredMove&&!walk)tried=true
     counts.moves++
     if(m.delay)counts.charges++
     if(walk)counts.walkAim++
@@ -148,6 +154,7 @@ export function playerDecisions(){
    assert.deepEqual(canonical(q),original,'undo drift after walking '+u.uid+' to '+i)
    assert.equal(undo(q),false)
   }
+  if(requiredMove)assert.ok(tried,'missing targeted command '+requiredMove)
   assert.equal(JSON.stringify(b),before,'branch changed the original save')
  }
  function summary(complete){
@@ -159,7 +166,25 @@ export function playerDecisions(){
   assert.equal(counts.pass,counts.guard)
   assert.equal(counts.undo,counts.rejectedWalks)
   assert.ok(slots.every(n=>n>0))
-  assert.ok(used.size>=200)
+  // The pairwise matrix uses Lv. 10 and 22. Don't rely on random early
+  // opponents, terrain, and kits to expose every late-game command.
+  // Exercise every move again with a legal user, a reserve, and an ally
+  // beside water. Apply exactly the same preview, save, and undo checks.
+  const c=fieldParty(489)
+  for(const name of Object.keys(moves)){
+   const id=ids.find(i=>species[i].learn.includes(name))
+   const mon=createMon(id,55,614)
+   assert.ok(getLearn(mon).includes(name),name)
+   mon.moves=[name]
+   const rules={...setup('skirmish'),level:55,teams:[[id,4,19,3],[133,35,19]],custom:{'0-0':mon}}
+   const {b,u,g}=field({team:[mon,4,19,3],level:55,fieldLimit:3})
+   u.hp--;g.hp--;b.tiles[g.i].kind='water'
+   const d={...saveTag,c,b,ctx:{kind:'skirmish',rules},home:false}
+   assert.ok(validSave(d),name)
+   inspect(d,name)
+  }
+  assert.deepEqual(used,new Set(Object.keys(moves)))
+  console.log('Verified player choices across all',used.size,'moves including late unlocks')
   for(const k of [...medicines,'Poké Ball','Great Ball','Ultra Ball'])assert.ok(stock.has(k),k)
  }
  return {inspect,summary}

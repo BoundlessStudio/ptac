@@ -1,3 +1,4 @@
+const openGroup=require('./kanto-open-group.cjs')
 // Exercise sound in a temporary Chrome context. The first pass only uses
 // the game's visible player. The second measures Web Audio inside the page.
 const {chromium}=require('playwright')
@@ -8,6 +9,17 @@ const fs=require('node:fs')
 const url=process.env.SITE_URL||pathToFileURL(resolve('index.html')).href
 const run=async()=>{
  const {songs,piece,titleTheme}=await import('../src/music/catalog.js')
+ const {coverArt}=await import('../src/music/covers.js')
+ const artwork=async key=>{
+  const {art,no,night}=coverArt(key)
+  const shape=await page.locator('.score-art').evaluate(async node=>{
+   const image=new Image(),f=node.querySelector('.sheet-image')
+   image.src=getComputedStyle(node).backgroundImage.split('"')[1]
+   await Promise.all([f.decode(),image.decode()])
+   return [new URL(image.src).pathname.split('/').pop(),node.dataset.time,1-parseFloat(f.style.left)/100-13*parseFloat(f.style.top)/100]
+  })
+  assert.deepEqual(shape,[art+'.webp',night?'night':'day',no])
+ }
  const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']})
  const page=await browser.newPage({viewport:{width:1440,height:900},hasTouch:true,offline:url.startsWith('file:')})
  page.setDefaultTimeout(20000)
@@ -19,7 +31,7 @@ const run=async()=>{
   await page.screenshot({path:dir+'/'+name+'.png'})
  }
  const cmd=k=>page.locator('[data-act="'+k+'"]').last()
- const tap=k=>cmd(k).tap()
+ const tap=async k=>{await openGroup(page,k,true);return cmd(k).tap()}
  const wait=sel=>page.locator(sel).first().waitFor()
  const seek=page.locator('[data-opt="listenSeek"]')
  const volume=page.locator('[data-opt="listenVolume"]')
@@ -80,6 +92,7 @@ const run=async()=>{
   await wait('[aria-current="true"][data-act="listen:1"]')
   for(const [i,s] of songs.entries()){
    await tap('listen:'+i)
+   await artwork(s.id)
    assert.equal(await page.locator('.record-label h3').innerText(),s.title)
    assert.equal(await cmd('listen:'+i).getAttribute('aria-current'),'true')
    assert.equal(await cmd('listen:night').isVisible(),s.alternate)
@@ -87,8 +100,11 @@ const run=async()=>{
    if(s.alternate){
     const alt=piece(s.id,true,true)
     await tap('listen:night')
+    await artwork(s.id+'-night')
     assert.equal(await page.locator('.record-label h3').innerText(),alt.title)
-    assert.equal(await cmd('listen:'+i).getAttribute('aria-label'),alt.title+' · '+s.label)
+    assert.equal(await cmd('listen:'+i).getAttribute('aria-description'),alt.title+' · '+s.label)
+    const exposed=await cmd('listen:'+i).ariaSnapshot()
+    assert.ok(exposed.includes(alt.title)&&exposed.includes(s.label),exposed)
     assert.ok(Math.abs(Number(await seek.getAttribute('max'))-alt.duration)<.01)
     assert.match(await page.locator('.record-label .overline').innerText(),/night/i)
     await tap('listen:night')
@@ -137,23 +153,26 @@ const run=async()=>{
   const continuous=async()=>{
    assert.deepEqual(await page.evaluate(()=>[game.audio.player.current?.song.key,game.audio.player.zero]),[titleTheme,intro])
   }
-  await tap('firstGame');await tap('beginJourney')
+  await tap('firstGame')
   await tap('storyPause')
-  for(const action of ['storyNext','storyNext','storyPrev','storyPage:3','storyPage:0','storyPage:2']){
+  for(const action of ['storyNext','storyNext','storyPrev','storyPage:1','storyPage:0','storyPage:2']){
    await tap(action);await continuous()
   }
   await tap('mainTitle');await wait('.opening-menu');await continuous()
-  await tap('firstGame');await tap('beginJourney');await tap('storySkip')
-  await wait('.lesson-guide');await continuous()
-  for(let i=0;i<5;i++){
-   await tap('lessonAim');await tap('confirm')
-   if(i<4)await wait('.lesson-guide')
-   await continuous()
+  await tap('firstGame');await tap('storySkip')
+  await wait('#trainerName');await continuous()
+  await tap('meetStarters');await continuous()
+  await tap('partnerPick:4');await tap('beginJourney');await continuous()
+  await tap('enterBattle');await wait('.oak-coach');await continuous()
+  for(const key of ['duel','catch','catch2','relay']){
+   await tap('oakSkip');await tap('skipOakYes:'+key)
+   if(key!=='relay')await continuous()
   }
-  await wait('[aria-label="River lesson complete"]');await continuous()
-  console.log('Unbroken title music through forward/back, scene jumps, menu, skip, five lesson actions and the completion screen.')
-  await tap('finishMode')
-  await wait('.dock');await track('wild')
+  console.log('Unbroken title music through forward/back, scene jumps, registration, the rival and Route 1.')
+  await tap('citySkip');await track('vale')
+  await tap('mission:viridian0');await tap('formation');await track('prep')
+  await tap('formCancel');await tap('deploy');await tap('enterBattle')
+  await wait('.dock');await track('battle')
   await page.waitForTimeout(806)
   await page.evaluate(()=>{game.battleMusic();window.cursor=game.audio.position})
   const resumed=await page.evaluate(()=>{
@@ -166,10 +185,8 @@ const run=async()=>{
    return [crisis,game.audio.track,game.audio.position,cursor]
   })
   assert.equal(resumed[0],'danger')
-  assert.equal(resumed[1],'wild')
+  assert.equal(resumed[1],'battle')
   assert.ok(resumed[3]>.6&&Math.abs(resumed[2]-resumed[3])<.25)
-  await tap('menu');await tap('formation');await track('prep')
-  await tap('formCancel');await wait('.dock');await track('wild')
   await tap('menu');await tap('retire');await tap('leave');await track('vale')
   await tap('centre');await track('centre');await tap('rest:dusk');await tap('confirmRest');await track('vale-night')
   await page.waitForFunction(()=>game.audio.signal?.id==='heal'&&game.audio.signal.end>0)

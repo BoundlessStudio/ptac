@@ -68,17 +68,17 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,ready})=>{
  await page.evaluate(()=>localStorage.clear())
  await page.reload();await wait(()=>window.game?.page==='title'&&!game.entering)
  await watch()
- await cmd('firstGame');await is('register')
+ await cmd('firstGame');await cmd('storySkip');await cmd('meetStarters');await is('register')
  await cmd('partnerPick:7')
  assert.deepEqual(await log(),[])
  await page.keyboard.press('Escape');await is('title')
- await cmd('titleSound');await cmd('firstGame')
- for(const id of [1,4,7,25]){
+ await cmd('titleSound');await cmd('firstGame');await cmd('storySkip');await cmd('meetStarters')
+ for(const id of [1,4,25,7]){
   await cmd('partnerPick:'+id);await hear(id)
   await page.waitForTimeout(115)
  }
- assert.deepEqual((await log()).map(x=>x[0]),[1,4,7,25])
- await cmd('beginJourney');await cmd('storySkip');await cmd('skipLesson')
+ assert.deepEqual((await log()).map(x=>x[0]),[1,4,25,7])
+ await cmd('beginJourney');await cmd('enterBattle')
  await wait(()=>game.ready&&game.player())
  await wait(()=>!game.audio.voice)
  await page.evaluate(()=>{game.settings.speed=1;game.settings.reduced=false})
@@ -125,13 +125,14 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,ready})=>{
  assert.equal(await page.evaluate(()=>game.settings.autoCries),false)
  await watch()
  await page.evaluate(()=>{game.settings.autoCries=true;game.settings.sound=true;game.audio.unlock();game.audio.toggle()})
- await start()
+ const {browserState}=await import('./browser-state.mjs')
+ await start(browserState())
  await page.evaluate(()=>{
-  game.c.box[0].held='Thunder Stone';game.b.bag['Thunder Stone']=game.c.bag['Thunder Stone']=2
+  game.c.box[3].held='Thunder Stone';game.b.bag['Thunder Stone']=game.c.bag['Thunder Stone']=2
   for(const m of game.c.box){m.level=7;m.xp=12}
   game.b.reason='Test victory';game.b.end='win';game.begin()
  })
- await is('result');await cmd('newEvolution:0:0');await cmd('evolveYes:0')
+ await is('result');await cmd('newEvolution:3:0');await cmd('evolveYes:0')
  await wait(()=>game.page==='evolution'&&!!game.viewer?.reveal)
  assert.equal(await current(),undefined)
  await hear(26)

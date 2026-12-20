@@ -1,3 +1,5 @@
+import {saveTag} from '../src/saves.js'
+import {fieldParty as newCampaign} from './kanto-fixtures.mjs'
 // Every ordered one-on-one pairing, including matches against the same
 // species. Hold level, weather, equipment and map fixed. The default
 // skirmish slot on each side supplies its usual starter moves and stats.
@@ -5,7 +7,6 @@ import assert from 'node:assert/strict'
 import {battleRun} from './battle-runner.mjs'
 import {selection} from './battle-coverage.mjs'
 import {setup,customBattle} from '../src/challenges.js'
-import {newCampaign} from '../src/campaign.js'
 import {ids,species} from '../src/roster.js'
 import {moves} from '../src/rules.js'
 import {effectiveness} from '../src/combat.js'
@@ -39,7 +40,7 @@ for(const i of trials){
   assert.ok(player||rival,'Both opening kits are completely immune to each other')
   if(!player||!rival)immune++
   if(a===d)mirrors++
-  play({version:2,c,b,ctx:{kind:'skirmish',rules},home:false},'auto')
+  play({...saveTag,c,b,ctx:{kind:'skirmish',rules},home:false},'auto')
   const code=u.id+'-'+v.id
   assert.ok(!tested.has(code))
   tested.add(code)

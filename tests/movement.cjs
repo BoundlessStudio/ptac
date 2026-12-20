@@ -3,11 +3,14 @@
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,cmd,assert,wait,snap})=>{
  const {fortSetup}=await import('./fort-fixture.mjs')
- const {newCampaign,encounter}=await import('../src/campaign.js')
+ const {encounter}=await import('../src/campaign.js')
+ const {fieldParty}=await import('./kanto-fixtures.mjs')
+ const {visit}=await import('./kanto-path.mjs')
+ const {contextOf,catalogByKey}=await import('../src/story.js')
  fs.mkdirSync('.work/pins',{recursive:true})
- const c=newCampaign(),ctx={main:2}
- c.done=[0,1]
- const fixtures=[fortSetup({clear:false}),fortSetup({clear:false,ctx:{main:29}}),{c,ctx,b:encounter(c,ctx)}]
+ const c=fieldParty(483),ctx=contextOf(catalogByKey.beacon)
+ visit(c,'pewter')
+ const fixtures=[fortSetup({clear:false}),fortSetup({clear:false,ctx:contextOf(catalogByKey.raid)}),{c,ctx,b:encounter(c,ctx)}]
  const errors=[]
  let checked=0
  for(const d of fixtures){

@@ -9,6 +9,13 @@
 .mon-card{text-align:left;padding-left:24px}
 .mon-card .face{border:2px solid #ffe69d;box-shadow:0 0 0 3px #0a2534}
 .mon-card>div{flex:1;min-width:0}
+.mon-card .rank-id{z-index:1}
+.mon-card.fainted .rank-id{border-color:#ffad95;color:#fff1d3;background:#783838}
+.mon-card.fainted .face{border-color:#ec9f8b}
+.partner-health,.swap-grid b small{color:#ffc0ae;display:block;font-weight:700;line-height:1.4}
+.swap-grid b small{margin-top:4px}
+.mon-stats .partner-health{background:#562b2b6e;border-left:2px solid #ffa58c;color:#fce0cc;padding:8px 12px;margin-bottom:12px;font-size:14px;font-weight:500}
+.mon-stats .partner-health strong{display:block;margin-bottom:3px;color:#ffb59d}
 .mon-card .between b{font:600 19px var(--serif);color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mon-card .between span{white-space:nowrap;font-size:13px}
 .mon-card small{display:block;margin:4px 0 8px;color:var(--dim)}
@@ -18,7 +25,7 @@
 .pins{margin-top:9px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--gold)}
 .pins>*{display:inline-flex;align-items:center;gap:3px}
 .add-seat{border-style:dashed;background:#90aabd08;min-height:100px}
-.mon-card:hover,.add-seat:hover,.dex-card:hover{border-color:#fbe198;background-color:#476981;translate:0 -2px}
+.mon-card:hover,.add-seat:hover,.dex-card:hover{border-color:#fbe198;background-color:#476981}
 .empty{padding:30px 14px;grid-column:1/-1;text-align:center}
 .profile-layout{display:grid;grid-template-columns:4fr 5fr;gap:clamp(18px,2vw,32px)}
 .profile-layout>div,.detail-box,.detail-info{min-width:0}
@@ -48,6 +55,7 @@
 .role-list small,.tree small,.item-row small{display:block;margin-top:4px;color:var(--dim);font-size:13px}
 .role-list button.current,.role-list button:hover,.evolution:enabled:hover,.tree button:hover:enabled{border-color:var(--gold);background:#fcdd9721}
 .evolution:disabled{opacity:.76}
+.evolution b small{display:block;margin-top:3px;color:var(--dim)}
 .dialog-body h3+.evolution,.dialog-body .evolution+.evolution{margin-top:10px}
 .mon-stats .evolution+.evolution{margin-top:0}
 .tree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 9px;margin-top:10px}
@@ -160,4 +168,117 @@ body:has(.cutscene) #hud,body:has(.cutscene) #float,body:has(.cutscene) #tags{vi
 @media (min-width:481px) and (max-width:680px){
  .guide-layout .dex-measures{display:flex;flex-direction:column;gap:7px}
  .dex-measures span+span{border:none}
+}
+
+/* Duplicate decisions stay in the PC summary, away from deployment. */
+.pc-actions,.pc-actions small,.pc-choose,.release-choice{display:flex;align-items:center;gap:8px}
+.pc-actions{margin-top:14px;padding:12px 0;border-top:1px solid #ffffff24;flex-wrap:wrap;justify-content:space-between}
+.pc-actions small{color:#b5ceda}
+.pc-actions .pc-release,.pc-release{color:#ffb0a0}
+.pc-choose{justify-content:space-between;flex-wrap:wrap}
+.pc-choose select{max-width:100%;min-width:0;flex:1 1 215px}
+.pc-versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:center;margin:12px 0}
+.pc-versus>div,.release-choice{display:flex;align-items:center;flex-direction:column;background:#071b2a6b;border-radius:12px;gap:5px;padding:12px 7px;overflow-wrap:anywhere}
+.pc-versus small,.pc-stats span,.release-choice small{color:#b4cbd6;font-size:13px}
+.pc-stats{display:grid;grid-template-columns:1fr 90px 1fr;font-variant-numeric:tabular-nums;text-align:center;align-items:center}
+.pc-stats>*{padding:4px 0;border-bottom:1px solid #ffffff1a}
+.pc-stats b.higher{color:#86e9bd}
+.evo-note.branch-warning{background:#92632840;border:1px solid #edc0716e;border-radius:9px;color:#ffdc98;padding:9px;margin:4px 0}
+.evo-upcoming{font-size:13px;line-height:1.4;color:#d6e4eb;margin:5px 0}
+.evo-upcoming b{color:#ffda87}
+
+/* Individual profiles share one fixed header in Party and PC Storage. */
+.profile-dialog .dialog-head:has(.profile-browser){
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:18px;
+ touch-action:pan-y pinch-zoom
+}
+.profile-dialog .dialog-head>div{min-width:0}
+.profile-dialog .mon-caption,.profile-dialog .detail-info{touch-action:pan-y pinch-zoom}
+.profile-browser{
+ display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:8px;
+ font:800 15px var(--sans);font-variant-numeric:tabular-nums;
+ background:#081d3085;border:1px solid #f4d39744;padding:3px;border-radius:12px
+}
+.profile-browser .mini{
+ min-height:42px;min-width:0;gap:5px;line-height:1.2;
+ border-radius:8px;color:var(--ivory);font-size:14px
+}
+.profile-browser .icon{color:var(--gold);flex-shrink:0}
+.profile-browser [role="status"]{position:relative;text-align:center;min-width:6ch;padding:0 4px;color:var(--gold)}
+.profile-browser b{white-space:nowrap}
+.profile-browser b span{color:var(--dim);font-weight:500}
+.profile-context{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:760px){
+ .profile-dialog .dialog-head:has(.profile-browser){column-gap:9px}
+ .profile-browser{gap:4px}
+ .profile-browser .mini{padding:5px 7px;gap:1px;font-size:13px}
+ .profile-dialog .dialog-head>div h2{font-size:20px}
+}
+@media(max-width:625px){
+ .profile-dialog .dialog-head:has(.profile-browser){
+  grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:9px 11px
+ }
+ .profile-browser{grid-column:1/-1;grid-row:2}
+ .profile-dialog .dialog-head .overline{margin-bottom:2px}
+ .profile-dialog .dialog-head>.ib{width:42px;height:42px}
+ .profile-browser .mini{min-height:44px}
+}
+@media(max-width:374px){
+ .profile-browser{font-size:13px;gap:2px}
+ .profile-browser .mini{padding:4px 1px}
+ .profile-browser .icon{width:15px}
+ .profile-browser [role="status"]{padding:0 1px}
+ .profile-dialog .detail-box .tabs button{flex:1 1 40%;min-height:40px}
+}
+@media(max-height:490px) and (min-width:520px){
+ .profile-dialog .dialog-head:has(.profile-browser){
+  grid-template-columns:minmax(0,1fr) auto auto;gap:7px;padding:5px 9px
+ }
+ .profile-dialog .dialog-head .overline{display:none}
+ .profile-dialog .dialog-head>div h2{font-size:17px}
+ .profile-browser{grid-column:auto;grid-row:auto}
+ .profile-browser .mini,.profile-dialog .dialog-head>.ib{min-height:40px}
+ .profile-dialog .dialog-head>.ib{width:40px}
+}
+
+.dialog.profile-dialog .foot button{min-height:42px}
+.profile-dialog .detail-box .tabs button{min-height:40px}
+@media(max-width:625px) and (orientation:portrait){
+ .dialog.profile-dialog .foot button{min-height:44px}
+}
+@media(max-height:490px){
+ .dialog.profile-dialog .foot{padding-block:6px}
+}
+
+/* On short screens the old 260px viewer put the Pokémon behind the
+   action bar. Reserve space for the whole model above the fold. */
+@media(max-width:519px){
+ .profile-dialog .profile-layout .viewer{height:clamp(126px,24dvh,220px)}
+ .profile-dialog .viewer-controls{padding:5px 3px;gap:4px}
+ .profile-dialog .viewer-controls .mini{padding:4px 6px}
+ .profile-dialog .mon-caption{gap:4px}
+}
+@media(max-width:365px){
+ .profile-dialog .viewer-controls{gap:3px}
+ .profile-dialog .viewer-controls .mini{padding-inline:3px}
+ .profile-dialog .profile-layout .mon-caption{margin-top:6px}
+ .profile-dialog .profile-layout{gap:9px}
+ .dialog.profile-dialog .foot{padding:8px;gap:6px}
+ .dialog.profile-dialog .foot button{flex:auto;padding-inline:6px}
+}
+@media(max-height:520px) and (min-width:520px){
+ .profile-dialog .profile-layout{grid-template-columns:38fr 62fr;gap:12px}
+ .profile-dialog .profile-layout>div:first-child{display:block}
+ .profile-dialog .profile-layout .figure{width:100%}
+ .profile-dialog .profile-layout .viewer{height:clamp(96px,calc(70dvh - 95px),225px)}
+ .profile-dialog .profile-layout .mon-caption{margin-top:7px}
+ .profile-dialog .viewer-controls{padding:4px;gap:4px}
+ .profile-dialog .viewer-controls .mini{padding:4px 6px;font-size:12px}
+ .profile-dialog .dialog-body{padding:10px 12px}
+ .profile-dialog .detail-box .tabs{margin-bottom:9px}
+}
+@media(min-width:520px) and (max-width:645px) and (max-height:520px){
+ .profile-dialog .viewer-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .profile-dialog .viewer-controls .ib{width:34px;height:34px;justify-self:center}
+ .profile-dialog .detail-box .tabs button{flex:1 1 40%}
 }

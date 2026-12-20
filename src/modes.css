@@ -1,7 +1,4 @@
-.mode-list .nav-btn{min-height:105px}
-.mode-list .nav-btn:first-child{grid-column:1/-1;min-height:105px;background:linear-gradient(90deg,#0b2031 10%,#0d233add 53%,#0c20367a),url(atlas.webp) center 65%/cover;border-color:var(--brass)}
-.mode-list .nav-btn b small{display:inline-block;color:var(--gold);margin-left:9px;font:800 12px var(--sans)}
-.mode-list .nav-btn:hover{border-color:var(--gold);filter:brightness(1.25)}
+.mode-list .nav-btn:hover:enabled{border-color:var(--gold);filter:brightness(1.25)}
 .setup-options,.two-lineups,.tune-settings{display:grid;gap:11px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .setup-options label:nth-child(-n+2){grid-column:span 2}
 .tune-settings{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}

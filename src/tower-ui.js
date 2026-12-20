@@ -5,7 +5,7 @@ import {statKeys,statNames} from './training.js'
 import {fieldGear,items,moves,natures,natureText} from './rules.js'
 import {fieldSize,goalTitle} from './combat.js'
 import {towerDraft,pickRental,towerFee,towerCost,towerLevel,towerPurse,towerStage,swapTower,rentalsFor,offersFor,recruitTower,
- suppliesAt,takeSupply,towerEquip,campHeal,canKeep,campaignPartner,claimTower,activeTower} from './tower.js'
+ suppliesAt,takeSupply,towerEquip,campHeal,canKeep,campaignPartner,claimTower,roomForPrize,activeTower} from './tower.js'
 
 const name=m=>species[m.id].name
 const title=m=>(m.luminous?'✦ ':'')+name(m)
@@ -47,7 +47,7 @@ function draft(app,r){
  const price=fee?'Entry is '+fee+' ₽. Clear floor 4 for a full refund.':'Play free this time. Later runs cost '+towerCost+' ₽, refunded on clearing floor 4.'
  const prompt=canPay?price+' Recruit one rival after each win or skip.':'Entry is '+fee+' ₽. You need '+(fee-app.c.coins)+' ₽ more to enter. Earn money in the campaign or tournament.'
  pane(app,'towerDraft','Choose two rentals',line('Castle',prompt)+'<div class="tw-grid">'+cards+'</div>'+
-  line('Trophy','Clear all 12 floors to keep one recruit or earn '+towerPurse+' ₽. Rentals and guardians stay here.'),
+  line('Trophy','Clear all 12 floors to keep one recruit or earn '+towerPurse+' ₽. Starting rentals and bosses stay here.'),
   {label:'Battle Tower · '+summary,lock:false,back:'twCancel',foot:'<strong class="tw-count" role="status">'+count+' / 2 selected</strong>'+
    btn('twReview','Review team'+ico('ArrowRight',16),'gold','',chosen(canPay&&count===2))})
 }
@@ -91,7 +91,7 @@ function prep(app,r){
   <div class="tw-hint" role="status">${ico('ArrowLeftRight',16)} ${hint}</div>
   ${line('Backpack','<b>Tower bag</b> · '+(supply.join(' · ')||'Empty'))}
   ${preview?'<p class="tw-rule">HP carries over. Choose supplies on floors 3, 6 and 9. Everyone recovers half their max HP on floor 8.</p>':''}`,
-  {label:'Battle Tower · '+(q.edict?'Guardian challenge':preview?fee?'Refund on clearing floor 4':'Free entry':'Team preparation'),foot})
+  {label:'Battle Tower · '+(q.edict?'Floor boss':preview?fee?'Refund on clearing floor 4':'Free entry':'Team preparation'),foot})
 }
 function scouting(r){
  if(r.n===r.limit)return ''
@@ -103,11 +103,11 @@ function scouting(r){
 function opportunity(app,r){
  const full=r.squad.length===6,offers=offersFor(r),candidate=offers.find(m=>m.slot===r.choice)
  const helper=full?'Your team is full. Choose a rival, then compare before replacing anyone.':'Choose one rival at full HP. Your other Pokémon keep their current HP.'
- const note=towerStage(r,r.n-1).edict?'Guardians stay in the Tower. Their teammates can join you.':'Only recruits still on your final team can join the campaign.'
+ const note=towerStage(r,r.n-1).edict?'You can recruit a teammate of the floor boss. The boss stays in the Tower.':'Only recruits still on your final team can join the campaign.'
  const cards=offers.map(m=>choiceCard(m,'twSelect:'+m.slot,'twStats:offer:'+m.slot,m===candidate,'Lv. '+m.level+' · '+health(m)+' HP')).join('')
  const final=r.n===12
  pane(app,'towerRecruit',final?'One last recruit':'Recruit a rival',
-  line('Users',helper)+'<div class="tw-grid tw-offers">'+cards+'</div>'+line('Info',final?'A final recruit can be your prize. Guardians stay here.':note)+scouting(r),
+  line('Users',helper)+'<div class="tw-grid tw-offers">'+cards+'</div>'+line('Info',final?'A final recruit can be your prize. The floor boss stays here.':note)+scouting(r),
   {label:'Battle Tower · Floor '+r.n+' cleared',foot:btn('twSkip','Skip','secondary')+
    btn(full?'twCompare':'twTake',full?'Compare team':'Recruit'+(candidate?' '+name(candidate):''),'gold','',chosen(candidate))})
 }
@@ -139,21 +139,21 @@ function supply(app,r){
  {label:'Battle Tower · Floor '+r.n+' supply stop',foot:btn('twCollect','Take '+(list[r.choice]||'item'),'gold','',chosen(list[r.choice]))})
 }
 function prize(app,r){
- const cash=r.choice===-1,room=app.c.box.length<5000
+ const cash=r.choice===-1,room=roomForPrize(app.c,app.resume)
  const options=r.squad.map((m,i)=>{
   if(!canKeep(r,m))return ''
   const preview=campaignPartner(app.c,r,i)
   return choiceCard(preview,'twPrize:'+i,'twStats:prize:'+i,r.choice===i,origin(m)+' · Lv. '+preview.level,!room)
  }).join('')
  const money=btn('twPrize:-1',ico('Coins',26)+'<span><b>'+towerPurse+' ₽</b><small>Add to campaign wallet</small></span>'+ico(cash?'CircleCheck':'ChevronRight',20),'tw-money','Take '+towerPurse+' ₽',mark(cash))
- const note=!options?'No eligible recruits remain. Starting rentals and guardians stay in the Tower.':!room?'PC Storage is full. Take the cash prize instead.':
+ const note=!options?'No recruits to take home. Starting rentals and bosses stay in the Tower.':!room?'PC Storage is full. Take the cash prize instead.':
  'Pick one recruit or the cash. Recruits join at your party’s average level with their nature and individual stats. Tower gear and training stay here.'
  pane(app,'towerPrize','Choose your prize',line('Trophy',note)+money+(options?'<div class="tw-grid">'+options+'</div>':''),
  {label:'Battle Tower · 12 / 12 cleared',foot:btn('twReviewPrize','Review prize'+ico('ArrowRight',16),'gold','',chosen(cash||room&&canKeep(r,r.squad[r.choice])))})
 }
 function reviewPrize(app,r){
  const cash=r.choice===-1,m=campaignPartner(app.c,r,r.choice)
- if(!cash&&!m)return
+ if(!cash&&(!m||!roomForPrize(app.c,app.resume)))return
  const text=cash?'Add '+towerPurse+' ₽ to your wallet? No Pokémon will join you.':title(m)+' will join '+(app.c.order.length<6?'your party':'PC Storage')+' at Lv. '+m.level+'. You won’t receive the '+towerPurse+' ₽ prize.'
  pane(app,'towerReview','Confirm your prize',line('Trophy',text)+(m?details(m):''),
  {width:624,label:'Battle Tower · One reward',back:'twBack',lock:false,foot:back()+btn('twClaim',cash?'Take '+towerPurse+' ₽':'Keep '+name(m),'gold')})
@@ -178,6 +178,7 @@ function brief(app,r,source,i){
 }
 export const towerScreens={
  openDraft(saved){
+  if(!this.c.ending||this.c.league)return
   this.run=towerDraft(this.c)
   this.drafting=true;this.swapping=null;this.towerTop=0
   if(saved){
@@ -186,12 +187,6 @@ export const towerScreens={
    if(saved.preview)this.run.phase='preview'
   }
   this.roundScreen();this.save()
- },
- towerResetNotice(){
-  pane(this,'towerReset','End your old Tower run?',
-   line('Castle','The new Battle Tower starts with two rentals. Your old team can’t continue. Leave the Tower or restart with a new draft. Your first attempt is free.')+
-   '<p class="tw-rule">Both choices keep your campaign, money, items and best floor. Go back to the title to leave your save unchanged.</p>',
-   {width:526,lock:false,back:'returnTitle',foot:btn('twResume','Leave Tower','secondary')+btn('twRestart','Restart free','gold')})
  },
  towerScreen(){
   const r=this.run
@@ -208,14 +203,6 @@ export const towerScreens={
  },
  async towerAction(cmd,args){
   const [a,b]=args,i=Number(a),j=Number(b),p=this.page,r=this.run
-  if(this.towerReset&&p==='towerReset'&&['twRestart','twResume'].includes(cmd)){
-   this.towerReset=false
-   if(cmd==='twRestart'){
-    this.modesBack=this.home?'world':'menu'
-    this.openDraft()
-   }else{this.save();this.close()}
-   return
-  }
   if(r?.kind!=='tower'||!(this.drafting||r===this.b?.reward?.next&&activeTower(this.c,r)))return
   const top=this.modal.querySelector('.dialog-body')?.scrollTop||0
   const refresh=(scroll=0)=>{
@@ -277,10 +264,10 @@ export const towerScreens={
   else if(['towerCompare','towerRecruit'].includes(p)&&cmd==='twSkip'&&recruitTower(r,-1))advance()
   else if(p==='towerSupply'&&cmd==='twSupply'&&suppliesAt(r)[i])selected(i)
   else if(p==='towerSupply'&&cmd==='twCollect'&&takeSupply(r,r.choice))advance()
-  else if(p==='towerPrize'&&cmd==='twPrize'&&(i===-1||canKeep(r,r.squad[i])))selected(i)
+  else if(p==='towerPrize'&&cmd==='twPrize'&&(i===-1||roomForPrize(this.c,this.resume)&&canKeep(r,r.squad[i])))selected(i)
   else if(p==='towerPrize'&&cmd==='twReviewPrize'){this.towerTop=top;reviewPrize(this,r)}
   else if(p==='towerReview'&&cmd==='twClaim'){
-   const text=claimTower(this.c,r,r.choice)
+   const text=claimTower(this.c,r,r.choice,this.resume)
    if(!text)return
    this.b.reward.text=text
    advance()

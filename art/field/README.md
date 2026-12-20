@@ -1,10 +1,10 @@
-# Field art
+# First campaign art archive
 
-These PNGs are the current ImageGen artwork masters. The game uses WebP copies under `assets`. Earlier map and cast art is retained in the parent folder.
+These are the original map and portrait sheets. The Kanto build uses [the region illustration and 24 portraits in art/kanto](../kanto/README.md).
 
 ## Cast
 
-[Dialogue portraits](cast.png) form a four-column by three-row sheet, read left to right. [The cast list](../../src/story.js) and [portrait placement](../../src/journey.js) use the same order.
+[Dialogue portraits](cast.png) form a four-column by three-row sheet, read left to right. These historical slots belong to the first campaign. The Kanto portrait sheet uses six columns.
 
 | First | Second | Third | Fourth |
 | --- | --- | --- | --- |
@@ -20,5 +20,5 @@ The original costumes, silhouettes and color identities carry through. Shaded fo
 
 ## Motion
 
-The battle effects use Three.js geometry and the supplied models' original animation rigs. To capture their motion, run `npm run build` and then `node tools/tactics-reel.cjs` from the game root with Chrome and FFmpeg available. The preview uses the game's slower 0.7× setting during the River lesson. Its music and effects are rendered from the same synthesizer as the game.
+The [original recordings](../../preview/history/index.html) used the first campaign's synthesizer and River lesson. For Kanto, use the [current capture instructions](../kanto/README.md).
 

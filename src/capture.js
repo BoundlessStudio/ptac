@@ -1,3 +1,4 @@
+import {breakFree} from './action-motion.js'
 import * as T from 'three'
 import {coord} from './garden.js'
 import {disposeGroup} from './sculpt.js'
@@ -78,6 +79,9 @@ export async function captureFX(field,ev,len,tw,sound){
  const actor=models.get(ev.target)
  if(!actor)return
  const reduced=field.settings.reduced
+ // Conditions are the ones at the instant the ball was thrown. The
+ // initiative queue may already have run and advanced a counter.
+ if(!reduced&&!ev.asleep&&!ev.flinched&&!ev.paralyzed)actor.play('notice',len*.00026)
  const floor=actor.root.position.clone()
  floor.y=coord(b,b.tiles[ev.to]).y+.23
  const start=actor.root.position.clone()
@@ -146,7 +150,10 @@ export async function captureFX(field,ev,len,tw,sound){
    field.inCapture=null
    if(!ev.success){
     actor.hp.style.opacity=1;actor.ring.visible=actor.shadow.visible=actor.root.visible=true
-    actor.root.scale.setScalar(1);actor.root.position.copy(start);actor.play('victory',.6)
+    actor.root.scale.setScalar(1);actor.root.position.copy(start)
+    const response=breakFree(ev)
+    if(response.still)actor.settle(response.pose)
+    else if(!reduced)actor.play(response.pose,.49*len/2020)
    }
   }
  }
@@ -158,7 +165,7 @@ export async function switchFX(field,a,release,len,tw){
  const {scene,fxToken,camera}=field
  const start=a.root.position.clone(),point=start.clone()
  point.y+=Math.max(.37,a.height*.83)
- const trainer=!field.settings.reduced&&a.u.side===0&&!a.u.npc&&!a.u.escort&&!a.u.wild&&!a.u.wisp
+ const trainer=!field.settings.reduced&&a.u.side===0&&!a.u.npc&&!a.u.escort&&!a.u.wild
  const group=new T.Group(),{orb,gem}=capsule(a.u.met?.ball||'Poké Ball')
  const tint=release?0x76eeff:0xff6c68
  const flash=new T.Sprite(new T.SpriteMaterial({map:field.texture,color:tint,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))

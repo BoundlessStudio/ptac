@@ -20,7 +20,7 @@ function warp(c){
  const {g,s,d,ground,cam,r,el,name,height}=c
  const shadow=el==='Ghost'||el==='Dark'
  const palette=shadow?dusk:aura
- const fade=name==='Fade',copy=name==='Transform'
+ const fade=name==='Substitute',copy=name==='Transform'
  // Read the other Pokémon first, then build the new silhouette over the
  // caster. Both stay planted on their own tile throughout the change.
  const positions=copy?[d,s]:fade?[d]:[s,d]
@@ -77,11 +77,11 @@ function warp(c){
  return t=>paths.forEach(draw=>draw(t))
 }
 
-// Small Ghost moves trail blue-violet fire. A summoned wisp rises from
-// the selected cell, while Haunt circles the target after contact.
+// Glare rises from the selected tile. Confuse Ray circles its target
+// after contact, and Will-O-Wisp leaves a cold blue flame trail.
 function spirits(c){
  const {g,name,s,d,ground,side,eye,cam,illuminate}=c
- const cold=name==='Night chill',call=name==='Call wisp',mark=name==='Haunt'
+ const cold=name==='Will-O-Wisp',call=name==='Glare',mark=name==='Confuse Ray'
  const colors=cold?[0x242879,0x5051d4,0x49deff,0xd2ffff]:
   mark?[0x271035,0x672292,0xee66de,0xffd5f6]:[0x311a6d,0x7637de,0xa895ff,0xaffffb]
  const lights=Array.from({length:call?1:mark?3:2},(_,i)=>({
@@ -134,8 +134,8 @@ function spirits(c){
 // its ellipse visible from a side view without pinning it to the screen.
 function thought(c){
  const {g,s,d,side,eye,ahead,name,illuminate}=c
- const ray=name==='Psybeam',lock=name==='Mind Burst'
- const pull=name==='Mind curl',bend=name==='Mind bend',wave=name==='Pulse'
+ const ray=name==='Psybeam',lock=name==='Aura Sphere'
+ const pull=name==='Psychic',bend=name==='Confusion',wave=name==='Future Sight'
  const hue=ray?[0x7659f2,0xff69af,0xffcd74,0x66fffd,0xd094ff]:
   lock?[0x4843c4,0x9b85ef,0xf7c1ff]:[0x8333a9,0xef5fb7,0xffc7e1]
  const rings=Array.from({length:ray?5:wave?3:4},(_,i)=>({
@@ -189,10 +189,10 @@ function thought(c){
 export function mind(c){
  if(c.style==='warp')return warp(c)
  if(c.style==='mind')return thought(c)
- if(c.name==='Call wisp'||c.style==='wisp'&&c.name!=='Shadow Ball')return spirits(c)
+ if(c.name==='Glare'||c.style==='wisp'&&c.name!=='Shadow Ball')return spirits(c)
  const {g,s,d,side,eye,r,cam,name,style,illuminate}=c
  const palette=style==='shade'?[0x22172b,0x512d52,0xba3873,0xffb083]:dusk
- const orb=sprite(g,palette),orbSize=name==='Shadow Ball'?.306:name==='Eclipse'?.316:.225
+ const orb=sprite(g,palette),orbSize=name==='Shadow Ball'?.306:name==='Dark Pulse'?.316:.225
  const shine=halo(g,palette[2]),light=halo(g,palette[1])
  const ball=V()
  const streams=Array.from({length:4},(_,i)=>({
@@ -210,7 +210,7 @@ export function mind(c){
    const w=(1-u*.59)*e.v*pulse(u)**.32*.83
    o.scale.set(w,w,1)
   },{edge:palette[2],tiles:2,order:8,soft:.42})
- const whorls=Array.from({length:name==='Eclipse'?4:2},(_,i)=>({
+ const whorls=Array.from({length:name==='Dark Pulse'?4:2},(_,i)=>({
   angle:i*PI/2,draw:ribbon(g,palette[0],palette[i%2?2:3],41)
  }))
  const path=u=>{

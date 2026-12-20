@@ -1,10 +1,14 @@
 require('./launch.cjs')(async({cmd,page,assert,ready,wait,snap})=>{
- await cmd('menu');await cmd('retire');await cmd('leave');await wait(()=>game.page==='world')
- await page.evaluate(()=>{game.c.trail=10;game.c.clues={10:2};game.world()})
- assert.equal(await page.locator('[data-act="explore"] small').textContent(),'Tracks of Nidoran♂')
- assert.equal(await page.locator('.trail-pin small').textContent(),'In this group')
+ const {huntParty}=await import('./kanto-fixtures.mjs')
+ const {save}=await import('./kanto-path.mjs')
+ const c=huntParty(8)
+ c.trail=10;c.clues={10:2}
+ await page.evaluate(d=>game.load(d),save(c))
+ await wait(()=>game.page==='world')
+ assert.equal(await page.locator('.k-wild b').textContent(),'Tracks of Metapod')
+ assert.equal(await page.locator('.k-wild small').textContent(),'In this group')
  await cmd('explore')
- assert.deepEqual(await page.locator('.wild-intro b').allTextContents(),['Nidoran♂','Jigglypuff','Caterpie'])
+ assert.deepEqual(await page.locator('.wild-intro b').allTextContents(),['Metapod','Weedle','Caterpie'])
  await cmd('deploy');await ready()
  const uid=await page.evaluate(async()=>{
   // Isolate the final encounter and place it within reach of both Catch and an attack.

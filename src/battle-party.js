@@ -4,9 +4,8 @@ import {formNameOf} from './transform.js'
 import {medicineButton} from './medicine.js'
 import {passives} from './roster.js'
 import {conditionDetails,conditionTags} from './status-ui.js'
-import {fieldGear} from './rules.js'
 import {artFace,ico,btn,esc} from './icons.js'
-import {participants,meter,smallMove} from './ui.js'
+import {participants,meter,smallMove,partyMarker,heldEffect} from './ui.js'
 import {statKeys,statNames} from './training.js'
 import {explain} from './terms.js'
 
@@ -15,17 +14,20 @@ function battleRow(b,u,v){
  const plan=switchPlan(b,u,v)
  const waiting=plan?.reason
  const can=plan&&!waiting
+ const {cls}=partyMarker(v)
+ const why=cls==='status'?'Condition':cls==='low'?'Low HP':cls==='out'?'On field':''
+ const marker=why?'<i aria-hidden="true" class="live-dot '+cls+'"></i>':''
  const order=b.casts.find(c=>c.uid===v.uid)
  const detail=v.status.recharge?'Skips next turn':order?esc(order.name)+' in '+(order.at-b.time)+' ticks':v.hp&&v.reserve&&!v.wild&&v.energy<v.cap?
   '+1 EP in '+(restTicks-(b.time-v.restAt))+' ticks':v.hp&&v.reserve&&!v.wild?'Full energy':''
  const send=can?btn('switchPick:'+v.uid,ico('Repeat2',15)+'Switch · '+plan.ticks+' ticks','mini live-switch','Check sending out '+v.name):''
  const summary=`<span class="live-id">${artFace(v,56)}<span><b>${esc(v.name)}</b><small>${v.transformed?'As '+formNameOf(v)+' · ':''}Lv. ${v.level} · ${v.types.join(' / ')}</small></span></span>
   <span class="live-hp">${meter('HP',v.hp,v.max,'hp')}${meter('EP',v.energy,v.cap,'ep')}</span>
-  <span class="live-phase"><b>${phase(b,v)}</b>${detail?'<small>'+detail+'</small>':''}</span>
+  <span class="live-phase"><b>${marker}${phase(b,v)}</b>${why&&why!==phase(b,v)?'<small>'+why+'</small>':''}${detail?'<small>'+detail+'</small>':''}</span>
   ${ico('ChevronDown',17)}`
  const info=`<div class="switch-stats">${statKeys.map((k,i)=>'<span>'+statNames[i]+' <b>'+battleStat(v,k,b)+'</b></span>').join('')}</div>
   <p>${explain('Friendship')} ${v.bond} · <b>${esc(v.passive)}</b> · ${esc(passives[v.passive])}</p>
-  ${v.held?'<p><b>'+esc(v.held)+'</b> · '+esc(fieldGear[v.held][0])+'</p>':v.berryUsed?'<p>'+esc(v.berryUsed)+' eaten</p>':''}
+  ${v.held?'<p><b>'+esc(v.held)+'</b> · '+esc(heldEffect(v))+'</p>':v.berryUsed?'<p>'+esc(v.berryUsed)+' eaten</p>':''}
   ${conditionDetails(v)}
   <div class="switch-deck">${actions(v,v.hp&&!v.reserve?b:null).map(m=>'<div class="move-row'+(affordable(v,m)?'':' short-ep')+'">'+smallMove(m,affordable(v,m)?'':'<em>Unavailable</em>')+'</div>').join('')}</div>`
  const tags=conditionTags(v),medicine=medicineButton(b,v)

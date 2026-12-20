@@ -7,7 +7,7 @@ require('./launch.cjs')(async({cmd,page,ready,wait,cell,assert})=>{
   return fs.readFileSync(dest,'utf8')
  }
  await page.evaluate(()=>{
-  localStorage.setItem('pwt-story-v2-1','{"truncated":')
+  localStorage.setItem('ptac-kanto-3-1','{"truncated":')
   localStorage.setItem('pwt-options',JSON.stringify({music:"1000",speed:-90,keys:{move:"1",capture:"1"},sound:true,grid:{},quality:"Ultra"}))
  })
  await page.reload();await ready()
@@ -17,15 +17,15 @@ require('./launch.cjs')(async({cmd,page,ready,wait,cell,assert})=>{
  await cmd('copy:1');await wait(()=>game.page==='confirm')
  await cmd('back')
  await page.evaluate(()=>{
-  for(const key of [1,2,3])localStorage.setItem('pwt-story-v2-'+key,'null')
+  for(const key of [1,2,3])localStorage.setItem('ptac-kanto-3-'+key,'null')
  })
  await page.reload();await ready()
  assert.equal(await page.evaluate(()=>game.autosave),false)
  await cmd('menu');await cmd('saveMenu')
- assert.equal(JSON.parse(await backup('exportCurrent')).c.box.length,4)
- assert.equal(await page.evaluate(()=>localStorage.getItem('pwt-story-v2-2')),'null')
+ assert.equal(JSON.parse(await backup('exportCurrent')).c.box.length,1)
+ assert.equal(await page.evaluate(()=>localStorage.getItem('ptac-kanto-3-2')),'null')
  await cmd('saveNow');await cmd('enableSave')
- assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('pwt-story-v2-2')).b.units[0].i),47)
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('ptac-kanto-3-2')).b.units[0].i),47)
  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('No access','SecurityError')}}))
  await page.reload();await ready()
  assert.equal(await page.evaluate(()=>game.storageWarning),true)

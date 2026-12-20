@@ -1,20 +1,29 @@
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  fs.mkdirSync('.work/wild31',{recursive:true})
- const {newCampaign}=await import('../src/campaign.js')
+ const {postgame}=await import('./kanto-fixtures.mjs')
+ const {allContent,visit,save,verify}=await import('./kanto-path.mjs')
+ const {catalogByKey}=await import('../src/story.js')
  const {ids}=await import('../src/roster.js')
  const {validSave}=await import('../src/saves.js')
- const initial=newCampaign(190932556)
- initial.region=3;initial.visits=initial.badges=[0,1,2,3]
- initial.done=Array.from({length:16},(_,i)=>i)
+ // Complete the other four trust fights and Oak’s research. Keep
+ // just Mew’s two trials open for the final Pokédex entry.
+ const initial=allContent(postgame(),{check:false})
+ visit(initial,'garden')
+ initial.side=initial.side.filter(n=>![catalogByKey.legend151a.n,catalogByKey.legend151b.n].includes(n))
+ initial.seed=7052
+ initial.box=initial.box.slice(0,4);initial.order=[1,2,3,0]
  initial.caught=ids.filter(i=>i!==151)
  initial.seen=initial.caught.slice()
- for(const m of initial.box)m.level=23
- assert.ok(validSave({version:2,c:initial,home:true}))
- await page.evaluate(async c=>{
+ delete initial.bag['Expert Belt']
+ for(const m of initial.box)m.level=48
+ initial.cityStep=5
+ verify(initial)
+ await page.evaluate(async data=>{
   game.settings.speed=2.5;game.settings.reduced=true
-  await game.load({version:2,c,home:true})
- },initial)
+  await game.load(data)
+  game.save()
+ },save(initial))
  const modal=()=>page.locator('#modal').innerText()
  const screen=name=>wait(n=>game.page===n,name)
  const saved=async()=>{
@@ -53,19 +62,25 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   await cmd('dex');await cmd('world');await screen('world')
  }
  const win=async(side,last)=>{
-  await cmd('quests');await cmd('brief:side:'+side);await screen('brief')
+  await cmd('mission:legend151'+side);await screen('brief')
   assert.match(await modal(),last?/Trial of trust/:/Trial of respect/)
   if(last){
-   assert.match(await modal(),/Refrain returns/)
-   assert.match(await modal(),/vines spread/)
+   assert.match(await modal(),/Wild growth returns/)
+   assert.match(await modal(),/vines block nearby tiles.*⅓ HP.*Light shift.*refills its energy/s)
    await layouts('guardian-brief','.guardian-progress')
   }
-  await cmd('deploy');await ready()
+  await cmd('deploy');await cmd('enterBattle');await ready()
   const d=await saved()
-  assert.equal(d.b.firstEdict,last?'echo':undefined)
+  assert.equal(d.b.firstEdict,last?'seed':undefined)
   const mark=d.b.units.find(u=>u.uid===d.b.mark)
   assert.equal(mark.luminous,false)
-  if(last){assert.equal(d.c.seed,350);assert.ok(mark.level>=23)}
+  await cmd('objective')
+  assert.match(await modal(),/Legendary encounter/)
+  assert.match(await modal(),last?/Mew will join you without a Poké Ball/:/Defeat Mew in both encounters/)
+  assert.doesNotMatch(await modal(),/Trainer battle/)
+  await page.keyboard.press('Escape')
+  await ready()
+  if(last){assert.equal(d.c.seed,4162199931);assert.equal(mark.level,54)}
   // Isolate the last hit. The turn, the attack, settlement, post-battle
   // feedback and autosaves use the normal game screens.
   await page.evaluate(async()=>{
@@ -99,14 +114,13 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
   await layouts(last?'guardian-join':'guardian-respect','.prize-trial')
   await reload('result')
   assert.deepEqual((await saved()).c,reward.c)
-  await cmd('review');await screen('world')
+  await cmd('review');await cmd('world');await screen('world')
  }
  await dex(0)
- await win(27,false)
+ await win('a',false)
  await reload('world')
  await dex(1)
- await cmd('region:0');await cmd('travel:0:0');await screen('world')
- await win(6,true)
+ await win('b',true)
  await reload('world')
  await dex(2)
  console.log('Guardian progress, respect reward, second challenge, final hit, shiny recruitment, diploma and repeated reloads passed in five layouts.')

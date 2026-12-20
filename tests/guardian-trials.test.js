@@ -1,33 +1,40 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {guardians,guardianProgress,sanctuaries,completeDex} from '../src/collection.js'
-import {newCampaign,contract,encounter,settle,register,need,chapterFor} from '../src/campaign.js'
-import {createMon,ids,species} from '../src/roster.js'
-import {storyline,requests,bosses} from '../src/story.js'
-import {act,unit,where} from '../src/combat.js'
+import {contract,encounter,settle,need,missionSeed} from '../src/campaign.js'
+import {ids,species} from '../src/roster.js'
+import {contextOf as ctxFor,bosses,guardianPhases} from '../src/story.js'
+import {save,clear,visit,helper,eight,verify} from './kanto-path.mjs'
+import {postgame,fieldParty} from './kanto-fixtures.mjs'
+import {unmet} from '../src/kanto/progress.js'
+import {rng} from '../src/rules.js'
+import {mixSeed,shinyDenominator} from '../src/wild-odds.js'
+import {act,unit,where,goalTitle} from '../src/combat.js'
+import {captureHint,inspectContent,missionContent} from '../src/ui.js'
+import {victoryDetail} from '../src/objectives.js'
 import {moves} from '../src/rules.js'
 import {preview} from '../src/planning.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {field} from './combat-fixture.mjs'
 
-const ctxFor=q=>storyline.includes(q)?{main:q.n}:{side:q.n}
 const copy=value=>JSON.parse(JSON.stringify(value))
+let prepared
 function endgame(seed=483){
- const c=newCampaign(seed)
- c.done=storyline.slice(0,-1).map(q=>q.n)
- c.badges=[0,1,2,3,4,5,6,7]
- c.visits=c.badges.slice()
- c.box.push(createMon(95,35),createMon(18,35))
- c.order.push(4,5)
- for(const m of c.box){m.level=35;register(c,m.id)}
- return c
+ if(!prepared){
+  const c=postgame()
+  for(const key of ['warden','notebook','casefile','pallet0','pallet1','pallet2','research','trace'])clear(c,key,{check:false})
+  for(const id of [95,18])helper(c,id,35)
+  verify(c)
+  prepared=c
+ }
+ return {...structuredClone(prepared),seed}
 }
 function resolve(c,q,result='win'){
- c.region=q.region
+ visit(c,q.place)
  const ctx=ctxFor(q)
  assert.equal(need(c,q),'')
  const b=encounter(c,ctx)
- const state={version:2,c,ctx,b,home:false}
+ const state=save(c,b,ctx)
  assert.ok(validSave(state))
  assert.equal(unit(b,b.mark).id,q.enemy[0])
  assert.equal(unit(b,b.mark).luminous,false)
@@ -43,10 +50,10 @@ function resolve(c,q,result='win'){
  assert.deepEqual(copy(saved.c),prior)
  return {r,b,saved}
 }
-for(const id of guardians)for(const reverse of [false,true]){
- const pair=sanctuaries(id),[first,last]=reverse?pair.reverse():pair
+for(const id of guardians){
+ const [first,last]=sanctuaries(id)
  const title=species[id].name+' · '+first.title+' then '+last.title
- test('Two distinct victories in either order · '+title,()=>{
+ test('Respect first and trust after the League · '+title,()=>{
   const c=endgame()
   const before=guardianProgress(c,id),owned=c.box.length
   assert.equal(before.wins,0)
@@ -57,6 +64,17 @@ for(const id of guardians)for(const reverse of [false,true]){
   assert.equal(c.bag[before.gift]||0,n)
   const a=resolve(c,first)
   assert.equal(a.b.firstEdict,undefined)
+  assert.equal(goalTitle(a.b),'Earn '+species[id].name+'’s respect')
+  assert.ok(a.b.log.includes(first.title+' · '+goalTitle(a.b)+'.'))
+  assert.match(victoryDetail(a.b),/respect/)
+  for(const [b,pattern] of [[a.b,/both encounters/],[loss.b,/both encounters/]]){
+   const profile=inspectContent(b,unit(b,b.mark)),mission=missionContent(b)
+   assert.match(captureHint(b),pattern)
+   assert.match(profile,/Legendary Pokémon/)
+   assert.ok(profile.includes(captureHint(b))&&mission.includes(captureHint(b)))
+   assert.match(mission,/Legendary encounter/)
+   assert.doesNotMatch(profile+mission,/Trained|Trainer battle/)
+  }
   assert.equal(a.r.respect,species[id].name)
   assert.equal(a.r.guardian,undefined)
   assert.ok(a.r.extras.includes(before.gift)&&a.r.text.includes(last.title))
@@ -67,19 +85,31 @@ for(const id of guardians)for(const reverse of [false,true]){
   assert.equal(a.r.arrivals.length,0)
   const afterFirst=copy(c)
   // A duplicate settlement or replay of the same site cannot buy trust.
-  const duplicate=resolve(c,first)
-  assert.equal(duplicate.r.coins,0)
+  assert.equal(unmet(c,first),'Complete')
+  const stale=copy(a.b)
+  delete stale.reward
+  assert.equal(settle(c,stale,ctxFor(first)).coins,0)
   assert.deepEqual(copy(c),afterFirst)
   const mid=a.saved.c
   const next=contract(mid,ctxFor(last))
-  if(storyline.includes(last))assert.equal(chapterFor(mid).level,next.level)
   assert.equal(next.trial.previous,first.edict)
-  assert.ok(next.level>Math.max(first.level,last.level))
+  assert.ok(next.level>first.level)
+  assert.equal(next.level,54)
   assert.equal(resolve(mid,last,'loss').r.arrivals.length,0)
   assert.equal(guardianProgress(mid,id).wins,1)
+  visit(mid,last.place)
+  const joinedDay=mid.day
   const z=resolve(mid,last)
   assert.equal(z.b.firstEdict,first.edict)
   assert.equal(z.b.edict,last.edict)
+  assert.equal(goalTitle(z.b),'Earn '+species[id].name+'’s trust')
+  assert.ok(z.b.log.includes(last.title+' · '+goalTitle(z.b)+'.'))
+  assert.match(victoryDetail(z.b),/trust/)
+  assert.match(captureHint(z.b),/will join you without a Poké Ball/)
+  assert.ok(inspectContent(z.b,unit(z.b,z.b.mark)).includes(captureHint(z.b)))
+  assert.ok(missionContent(z.b).includes(captureHint(z.b)))
+  assert.deepEqual(guardianPhases(z.b),guardianPhases(next))
+  assert.match(z.b.desc,/⅔ HP · .* returns .*⅓ HP · /)
   assert.equal(guardianProgress(mid,id).wins,2)
   assert.ok(mid.seen.includes(id)&&mid.caught.includes(id))
   assert.equal(z.r.guardian,species[id].name)
@@ -89,29 +119,56 @@ for(const id of guardians)for(const reverse of [false,true]){
   const m=mid.box.at(-1)
   assert.equal(m.id,id)
   assert.equal(m.level,next.level)
-  assert.deepEqual(m.met,{guardian:true,map:last.map,day:afterFirst.day,level:next.level,ball:''})
+  assert.deepEqual(m.met,{guardian:true,place:last.place,map:last.map,day:joinedDay,level:next.level,ball:''})
   assert.equal(m.nature,unit(z.b,z.b.mark).nature)
   assert.deepEqual(m.iv,unit(z.b,z.b.mark).iv)
   const final=copy(mid)
-  resolve(mid,last)
+  const duplicate=copy(z.b)
+  delete duplicate.reward
+  assert.equal(settle(mid,duplicate,ctxFor(last)).arrivals.length,0)
   assert.deepEqual(copy(mid),final)
   assert.equal(mid.box.filter(m=>m.id===id).length,1)
  })
- test('Existing shiny guardian stays recruited · '+title,()=>{
+ test('Recruitment is locked until both milestones · '+title,()=>{
+  const c=eight(fieldParty(172),{check:false})
+  if(id<150){
+   clear(c,'warden')
+   assert.equal(unmet(c,first),'')
+   const a=resolve(c,first)
+   assert.equal(a.r.respect,species[id].name)
+   assert.ok(a.r.text.includes('After the League'))
+  }else assert.match(unmet(c,first),/Champion/)
+  assert.match(unmet(c,last),/Champion/)
+  const post=endgame()
+  assert.ok(unmet(post,last).includes(first.title))
+  // Even a forged result cannot skip the first battle.
+  visit(post,last.place)
+  const ctx=ctxFor(last),b=encounter(post,ctx)
+  assert.ok(!validSave(save(post,b,ctx)))
+  const before=copy(post)
+  b.end='win'
+  assert.equal(settle(post,b,ctx).arrivals.length,0)
+  assert.deepEqual(copy(post),before)
+  const imported=save(post)
+  imported.c.caught.push(id)
+  assert.equal(restoreSave(imported),null)
+ })
+ test('A shiny roll belongs to the new recruit alone · '+title,()=>{
   const c=endgame()
-  if(storyline.includes(first)){c.done.push(31);c.ending='Commons'}
-  else c.side.push(first.n)
-  const partner={...createMon(id,first.level,77,true),nickname:'Aurora',met:{guardian:true,map:first.map,day:1,level:first.level,ball:''}}
-  c.box.push(partner);register(c,id)
-  const old=restoreSave(copy({version:2,home:true,c})).c
-  assert.ok(guardianProgress(old,id).joined)
-  assert.equal(guardianProgress(old,id).wins,1)
-  const {r,saved}=resolve(old,last)
-  assert.equal(r.guardian,undefined)
-  assert.equal(r.respect,undefined)
-  assert.equal(r.arrivals.length,0)
-  assert.deepEqual(saved.c.box.filter(m=>m.id===id),[partner])
-  assert.equal(guardianProgress(saved.c,id).wins,2)
+  resolve(c,first)
+  const ctx=ctxFor(last)
+  assert.equal(shinyDenominator(id),4096)
+  visit(c,last.place)
+  for(c.seed=1;c.seed<100000;c.seed++){
+   const key=missionSeed(c,ctx,last)
+   if(rng(mixSeed(key^0x27d4eb2f))()<1/4096)break
+  }
+  assert.ok(c.seed<100000)
+  const {b,saved}=resolve(c,last)
+  assert.equal(unit(b,b.mark).luminous,false)
+  assert.equal(c.box.at(-1).luminous,true)
+  assert.equal(saved.c.box.at(-1).luminous,true)
+  assert.equal(saved.c.box.filter(m=>m.id===id).length,1)
  })
  test('Trial uses the previous arena at ⅔ HP and the local finale at ⅓ HP · '+title,()=>{
   for(const phase of [1,2]){
@@ -132,6 +189,28 @@ for(const id of guardians)for(const reverse of [false,true]){
    assert.equal(p.weather??before.weather,b.weather)
    assert.equal(p.arrivals[0]?.id,rule[4])
    assert.equal(b.units.at(-1).id,rule[4])
+   assert.ok(b.log.some(row=>row===b.units.at(-1).name+' came to help '+v.name+'!'))
+   assert.ok(b.log.includes('Phase '+(phase+1)+' · '+guardianPhases(b)[phase-1].split(' HP · ')[1]))
+  }
+ })
+ test('Mid-battle history and briefing refresh without changing the encounter · '+title,()=>{
+  const c=endgame()
+  for(const q of [first,last]){
+   visit(c,q.place)
+   const ctx=ctxFor(q),b=encounter(c,ctx)
+   const messages=guardianPhases(b)
+   for(const line of messages)assert.ok(b.desc.includes(line))
+   const d=copy(save(c,b,ctx)),before=copy(d)
+   d.b.desc=q.details+' The lake freezes in rings.'
+   d.b.log.unshift('Phase 3 · Old summary','Phase 2 · Old summary')
+   d.b.log[d.b.log.length-1]=q.title+' · Earn the legendary Pokémon’s trust.'
+   const got=restoreSave(d)
+   assert.ok(got)
+   const rows=messages.map((msg,i)=>'Phase '+(i+2)+' · '+msg.split(' HP · ')[1])
+   before.b.log.unshift(...rows.reverse())
+   assert.deepEqual(got,before)
+   assert.deepEqual(restoreSave(copy(got)),got)
+   resolve(c,q)
   }
  })
 }
@@ -139,13 +218,17 @@ for(const id of guardians)for(const reverse of [false,true]){
 test('A guardian can finish the Pokédex, with only the second victory awarding the last entry',()=>{
  const c=endgame(350),id=151
  c.order=[0,1,2,3]
+ for(const guardian of guardians.slice(0,-1)){
+  for(const q of sanctuaries(guardian))resolve(c,q)
+ }
+ c.order=[0,1,2,3]
  c.caught=ids.filter(i=>i!==id);c.seen=c.caught.slice()
  const [one,two]=sanctuaries(id)
  const a=resolve(c,one)
  assert.equal(completeDex(c),false)
  assert.equal(a.r.respect,'Mew')
  for(const m of c.box)m.level=55
- assert.equal(contract(c,ctxFor(two)).level,55)
+ assert.equal(contract(c,ctxFor(two)).level,54)
  const {r}=resolve(c,two)
  assert.equal(completeDex(c),true)
  assert.equal(r.arrivals[0].first,true)
@@ -153,15 +236,15 @@ test('A guardian can finish the Pokédex, with only the second victory awarding 
  assert.equal(c.order.length,5)
 })
 test('Only paired sanctuary fields accept returning guardian effects',()=>{
- const c=endgame(),q=requests[6],ctx=ctxFor(q)
- c.region=q.region
- const b=encounter(c,ctx)
- for(const firstEdict of ['missing','seed','storm','echo',null]){
-  assert.ok(!validSave({version:2,c,ctx,b:{...b,firstEdict},home:false}))
+ const c=endgame(),[first,last]=sanctuaries(144)
+ resolve(c,first)
+ const ctx=ctxFor(last),b=encounter(c,ctx)
+ for(const firstEdict of ['missing','seed','storm','echo',null,undefined]){
+  assert.ok(!validSave(save(c,{...b,firstEdict},ctx)))
  }
- const paired={version:2,c:{...c,side:[27]},ctx,b:{...b,firstEdict:'echo'},home:false}
+ const paired=save(c,b,ctx)
  assert.ok(validSave(paired))
- assert.ok(!validSave({...paired,ctx:{side:27}}))
+ assert.ok(!validSave({...paired,ctx:ctxFor(first)}))
  assert.ok(!validSave({...paired,b:{...paired.b,practice:true}}))
  const initial=copy(c)
  const practice=field({enemy:[151],objective:'boss',edict:'echo',practice:true}).b

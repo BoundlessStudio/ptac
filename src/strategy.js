@@ -1,8 +1,11 @@
-import {changes,statGroups,changeStat} from './battle-stats.js'
+import {habitatBias} from './kanto/wild-sense.js'
+import {wildAfter} from './kanto/wild-risk.js'
+import {inHabitat,unsafeWildHit} from './kanto/wild-tactics.js'
+import {changes,statGroups,changeStat,stageOf,stageAmount,stageApplies} from './battle-stats.js'
 import {innateBlock} from './conditions.js'
 import {moves} from './rules.js'
 import {dist,near,wet} from './boards.js'
-import {missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget} from './combat.js'
+import {missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget,affected} from './combat.js'
 import {species} from './roster.js'
 import {preview} from './planning.js'
 import {finalTick} from './objectives.js'
@@ -12,15 +15,20 @@ import {finalTick} from './objectives.js'
 export function statChoices(b,u,smart){
  const scores=new Map()
  const living=alive(b)
- function one(v,key){
-  if(v.status[key]||innateBlock(v,key)||key==='slow'&&v.held==='Lum Berry')return 0
+ function one(v,key,count){
+  if(v!==u&&innateBlock(v,key))return 0
   const {stat,up}=changes[key]
-  const allies=v.side===u.side
+  const allies=v.side===u.side,next={...v}
+  if(!changeStat(next,key,count))return 0
+  const n=stageOf(v,stat),gain=Math.abs(stageOf(next,stat)-n)
+  // Two early steps matter more than a fifth. Avoid spending the
+  // opening made by a drop on a succession of smaller improvements.
+  const weight=(gain===2?1.65:1)/(1+Math.max(0,up?n:-n)*.72)
+  const counter=!up&&!allies&&v.passive==='Competitive'&&stageOf(v,'spAttack')<6&&v.moves.some(k=>moves[k]?.category==='Special'&&moves[k].p>0)?21:0
   if(stat==='speed'){
-   const next={...v,status:{...v.status}}
-   changeStat(next,key,2)
    const saved=speedDelay(b,v)-speedDelay(b,next)
-   return Math.max(-12,Math.min(12,(allies?saved:-saved)*.4))
+   // saved already includes the size of the boost.
+   return Math.max(-12,Math.min(12,(allies?saved:-saved)*.4))/(1+Math.max(0,up?n:-n)*.72)-counter
   }
   const dealing=stat==='attack'||stat==='spAttack'
   const category=stat==='attack'||stat==='defense'?'Physical':'Special'
@@ -34,14 +42,19 @@ export function statChoices(b,u,smart){
    const soon=from!==u&&from.at<=b.time+speedDelay(b,u)&&!missedTurn(from)
    value=Math.max(value,soon?13:8)
   }
-  return allies===up?value:-value
+  return (allies===up?value:-value)*weight-counter
  }
- return (v,effect)=>{
+ return (v,m)=>{
+  const effect=typeof m==='string'?m:m.afterHit||m.effect
   if(!statGroups[effect])return 0
   let table=scores.get(v)
   if(!table)scores.set(v,table=new Map())
-  if(!table.has(effect))table.set(effect,statGroups[effect].reduce((n,k)=>n+one(v,k),0))
-  return table.get(effect)
+  if(!table.has(m)){
+   const count=stageAmount(m,b.weather)||1
+   const blocked=m.p>0&&v!==u&&v.passive==='Shield Dust'||!stageApplies(b,u,v,m)
+   table.set(m,blocked?0:statGroups[effect].reduce((n,k)=>n+one(v,k,count),0))
+  }
+  return table.get(m)
  }
 }
 
@@ -63,14 +76,42 @@ export function approachForAttack(b,u,paths,other,hazards){
 // Even a long-range attack can reach farther downhill than a Poké Ball.
 export function routeToAim(b,u,paths,choices,hazards){
  if(!choices.length||!paths.size)return
- const reaches=src=>choices.some(({m,t})=>m.r?validTarget(b,u,m,t,src):dist(src,t)===1&&m.shape==='ring')
- if(reaches(where(b,u))||[...paths.keys()].some(i=>reaches(b.tiles[i])))return
- const landings=[...movement(b,u,true)].filter(([i])=>reaches(b.tiles[i])&&!hazards.has(i))
- landings.sort((a,z)=>a[1].length-z[1].length)
- for(const [i] of landings){
-  const step=landingRoute(b,u,paths,b.tiles[i])
-  if(step&&!hazards.has(step.i)&&!exposure(b,u,b.tiles[step.i]).scorch)return step.i
+ const cautious=inHabitat(b,u)&&u.wildTurn?.quiet
+ const reaches=src=>{
+  // A lava perch can be in range but unacceptable to the planner. After
+  // one quiet turn, look past it for a safe firing square further along.
+  if(cautious){
+   const r=exposure(b,u,src)
+   if(r.scorch||r.poison||hazards.has(src.i))return false
+  }
+  return choices.some(({m,t})=>{
+   if(!(m.r?validTarget(b,u,m,t,src):dist(src,t)===1&&m.shape==='ring'))return false
+   if(!cautious||!m.p)return true
+   // A clear line of sight can still put a companion in the shot.
+   // Keep a safe indirect aim before looking for a different perch.
+   const clear=aim=>!affected(b,u,m,aim,src).some(v=>
+    v!==u&&v.side===u.side&&forecast(b,u,m,v,src).power>0)
+   if(clear(m.r?t:src))return true
+   return m.r&&m.target==='tile'&&b.tiles.some(aim=>aim!==t&&validTarget(b,u,m,aim,src)&&
+    area(b,u,m,aim,src).includes(t)&&clear(aim))
+  })
  }
+ if(reaches(where(b,u))||[...paths.keys()].some(i=>reaches(b.tiles[i])))return
+ // A lava shortcut can force a dangerous stop when rain makes sand
+ // expensive. Search legal stopping points toward *all* safe firing
+ // squares at once. The shortest continuous path need not be playable.
+ const safe=i=>!hazards.has(i)&&!exposure(b,u,b.tiles[i]).scorch
+ const stops=new Set([...movement(b,u,true).keys()].filter(safe))
+ const targets=new Set([...stops].filter(i=>reaches(b.tiles[i])))
+ if(!targets.size)return
+ // Use the same limits at every stop. Refusing a lava landing now but
+ // planning one next turn makes the AI pace between adjacent ledges.
+ const route=landingRoute(b,u,paths,targets,null,stops)
+ if(route)return route.i
+ // With no clean passage, retain the ordinary danger costs. Never step
+ // into a pending charge or a lethal landing to start the detour.
+ const first=new Map([...paths].filter(([i])=>!hazards.has(i)))
+ return landingRoute(b,u,first,targets)?.i
 }
 
 export function sneakDetour(b,u,paths,goal,hazards){
@@ -81,7 +122,9 @@ export function sneakDetour(b,u,paths,goal,hazards){
  // If the exit is still far away late in the mission, close to a safe
  // firing position first instead of zigzagging between two long routes.
  const quiet=landingRoute(b,u,safe,goal,exposed)
- if(b.round>12&&(!quiet||quiet.remaining.length>6)){
+ // If that approach hasn't worked by round 20, stick to a known
+ // quiet route. Snow can make every firing position a two-turn trip.
+ if(b.round>12&&(!quiet||b.round<=20&&quiet.remaining.length>6)){
   const foes=alive(b).filter(v=>v.side!==u.side)
   if(foes.length){
    const i=approachForAttack(b,u,safe,foes,hazards)
@@ -99,29 +142,46 @@ export function wildIntent(b,u,allies,foes){
  const style=species[u.id].style
  const den=b.tiles[u.den]||where(b,u)
  const companions=allies.filter(v=>v!==u)
+ const roaming=inHabitat(b,u),past=roaming?u.wildTurn:null
+ const notice=roaming&&u.notice
+ const provoked=roaming&&(u.hp<(past?.hp??u.max)||notice?.reason==='hit'||notice?.reason==='throw')
+ const missing=roaming&&b.captured.length>(past?.caught||0)
+ const stale=(past?.quiet||0)>=2
  const scoreYoung=v=>(species[v.id].stage===0?1:0)+(1-v.hp/v.max)*2+(v.id===u.id?.1:0)
- const ward=companions.toSorted((a,c)=>scoreYoung(c)-scoreYoung(a))[0]
- const focusScore=v=>{
-  if(style==='keeper')return dist(den,where(b,v))
+ // A companion is not a standing order to hold position. Only a
+ // Protector has a ward. Re-evaluate the field after a capture or switch.
+ const ward=style==='parent'?companions.filter(v=>v.hp<v.max*.65||
+  species[v.id].stage===0&&foes.some(w=>gap(b,v,w)<=4))
+  .sort((a,c)=>scoreYoung(c)-scoreYoung(a))[0]:undefined
+ const preference=v=>{
+  if(style==='keeper')return dist(den,where(b,v))+(provoked||missing?gap(b,u,v):0)
   if(style==='parent'&&ward)return gap(b,ward,v)
-  if(style==='pack')return allies.reduce((n,w)=>n+Math.min(7,gap(b,w,v)),0)/allies.length+v.hp/v.max*1.5
+  if(style==='pack')return allies.reduce((n,w)=>n+Math.min(7,gap(b,w,v)),0)/allies.length+v.hp/v.max*(roaming?4:1.5)
   return gap(b,u,v)+v.hp/v.max*3+foes.filter(w=>w!==v&&gap(b,w,v)<=1).length*1.5
  }
+ const focusScore=v=>preference(v)-(notice?.uid===v.uid?(style==='parent'&&ward||notice.reason==='help'?2.4:1.25):0)
  const focus=foes.toSorted((a,c)=>focusScore(a)-focusScore(c))[0]
- return {style,den,ward,focus,companions,retreat:style==='timid'&&u.hp<u.max*.38}
+ // A low-HP partner can withdraw, then has to reassess. Cover, a
+ // safe ranged hit or a decisive finish can still beat retreat.
+ const scatter=u.id===19&&roaming&&(missing||notice?.reason==='throw')
+ const retreat=!past?.fled&&!stale&&(scatter||style==='timid'&&(u.hp<u.max*.38||provoked||missing))
+ return {style,den,ward,focus,companions,retreat,roaming,provoked,missing,stale,past}
 }
 export function wildPosition(b,u,src,intent){
+ return styleValue(b,u,src,intent)+habitatBias(b,u,src,intent)
+}
+function styleValue(b,u,src,intent){
  const {style,ward,den,focus,companions,retreat}=intent
  if(!style)return 0
  const d=gap(b,u,focus,src)
  if(style==='pack')return Math.min(2,companions.filter(v=>gap(b,u,v,src)<=1).length)*4-Math.abs(d-2)*1.7
  if(style==='parent'&&ward)return (gap(b,u,ward,src)===1?13:0)-Math.max(0,gap(b,u,ward,src)-1)*4
- if(style==='keeper')return -Math.min(6,dist(den,src))*2.4
+ if(style==='keeper')return -Math.min(6,dist(den,src))*(intent.provoked||intent.missing||intent.stale ? .35 : 2.4)
  if(style==='ambush'){
   const cover=near(b,src).some(t=>t.prop||t.h>src.h+1)
   return (flank(where(b,focus),focus.dir,src)==='Rear'?10:0)+(cover?4:0)
  }
- if(style==='timid')return retreat?Math.min(d,6)*4:d===2?3:0
+ if(style==='timid')return retreat?Math.min(d,6)*(intent.roaming?2:4):d===2?3:0
  return style==='hunter'?-d:0
 }
 export function wildAttack(b,u,v,src,intent){
@@ -131,6 +191,8 @@ export function wildAttack(b,u,v,src,intent){
  if(style==='parent'&&ward)return gap(b,ward,v)<=2?13:0
  if(style==='keeper')return dist(den,where(b,v))<4?10:0
  if(style==='pack'&&v===focus)return 13
+ if(intent.roaming&&style==='hunter'&&v===focus)return 10
+ if(intent.roaming&&style==='keeper'&&v===focus&&(intent.provoked||intent.missing))return 11
  if(style==='hunter'&&v===focus)return 9
  return 0
 }
@@ -138,10 +200,11 @@ export function weatherValue(b,m,friends,foes){
  const w=m.arg
  if(b.weather===w)return 0
  const strength=v=>{
+  if(v.held==='Utility Umbrella'&&['Rain','Sun'].includes(w))return 0
   const boost={Rain:'Water',Sun:'Fire',Snow:'Ice',Sandstorm:'Rock',Thunder:'Electric'}[w]
   const offense=actions(v).some(k=>k.p>0&&(k.type===boost||w==='Sandstorm'&&k.type==='Ground'))
-  const slight=w==='Rain'&&v.passive==='Swift swim'||w==='Sun'&&v.passive==='Chlorophyll'||w==='Snow'&&v.passive==='Frost coat'
-  const threat=w==='Rain'&&v.types.includes('Fire')||w==='Sun'&&v.types.includes('Water')
+  const slight=w==='Rain'&&v.passive==='Swift Swim'||w==='Sun'&&v.passive==='Chlorophyll'||w==='Rain'&&v.passive==='Dry Skin'||w==='Sandstorm'&&v.passive==='Sand Veil'
+  const threat=w==='Rain'&&v.types.includes('Fire')||w==='Sun'&&(v.types.includes('Water')||v.passive==='Dry Skin')
   const relief=w==='Rain'&&footprint(b,v).some(t=>t.burn)
   return (offense?8:0)+(slight?6:0)+(relief?13:0)-(threat?6:0)
  }
@@ -169,7 +232,10 @@ export function saveForCoverage(b,u,v,choice){
  if(!cheap||cheap.p<=0||cheap.item||cheap.delay||u.energy===u.cap||u.hp<u.max*.25)return false
  const t=where(b,v),src=b.tiles[choice.i]
  const hit=forecast(b,u,cheap,v,src)
- if(hit.power>=v.hp||hit.mult>=1)return false
+ // A neutral move can make no lasting progress when a fast opponent
+ // heals between attacks. Save one turn for a super effective hit under
+ // the same safety checks as resisted attacks. Never pass up a knockout.
+ if(hit.power>=v.hp||hit.mult>1||hit.mult===1&&v.held!=='Leftovers')return false
  const available=Math.min(u.cap,u.energy+waitGain(b,u))
  return actions(u,b).some(m=>{
   if(m.p<=0||m.delay||m.c<=u.energy||m.c>available||!validTarget(b,u,m,t,src))return false
@@ -216,17 +282,22 @@ function recoveryRisk(b,u,p,orders){
 
 // Re-evaluate the best concrete targeting options with the real impact
 // solver. Keep this step bounded so a six-on-six decision stays responsive.
-export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0){
+export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0,landing){
  const {m,i,target,passenger}=choice
  if(!m||m.item||m.effect==='copy')return costsAlarm&&choice.spotted&&i===u.i?{...choice,score:choice.score-costsAlarm}:choice
- const acting={...u,i,moved:!!u.moved||i!==u.i,status:{...u.status}}
+ const arriving=landing?.actor||u
+ const acting={...arriving,i,moved:!!u.moved||i!==u.i,status:{...arriving.status}}
  const field={...b,units:b.units.map(q=>q===u?acting:q)}
  const t=b.tiles[target]
- const p=preview(field,acting,m,t,passenger)
+ let safety=0
+ const inspect=landing?(after,turn)=>{safety=wildAfter(after,u,landing,m,turn)}:null
+ const p=preview(field,acting,m,t,passenger,null,inspect)
  // Do not spend EP on a charge already forecast to be cancelled. Any
  // safe move, switch or wait is preferable to losing a turn and the EP.
  if(!p||p.turn?.interruption)return {...choice,score:-Infinity}
- let bonus=0
+ if(inHabitat(b,u)&&unsafeWildHit(field,acting,m,p))return {...choice,score:-Infinity}
+ if(p.turn?.pivot&&p.turn.pivot.hp===0)return {...choice,score:-Infinity}
+ let bonus=safety
  if(m.recharge)bonus-=recoveryRisk(field,acting,p,orders)*(smart?1:.75)
  if(costsAlarm&&!(choice.spotted&&i!==u.i)){
   choice={...choice,spotted:!!p.alarm}
@@ -254,6 +325,17 @@ export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0){
   // Both last Dittos can be below the recoil threshold. Rejecting the only
   // attack for both trainers would stall the battle until nightfall.
   if(hit.ko&&allied&&!(m.effect==='struggle'&&v===acting&&!b.units.some(w=>w.side===u.side&&w.reserve&&w.hp)))bonus-=v.escort||v===acting?800:100
+  // A ranged hit can avoid Poison Point or Static, even when contact
+  // would knock out the defender. Use the actual effect after immunities.
+  if(v===acting&&m.category==='Physical'&&!landing){
+   if(hit.added.includes('poison'))bonus-=acting.hp<=Math.ceil(acting.max/8)?70:14
+   if(hit.added.includes('paralysis'))bonus-=13
+  }
+  if(landing&&!allied&&hit.added.some(k=>k==='sleep'||k==='flinch')&&!missedTurn(v)){
+   // Only a real missed activation earns this bonus. A tick of ongoing
+   // damage will wake a sleeping target before the skip check.
+   if(!hit.added.includes('sleep')||!v.status.burn&&!v.status.poison&&!exposure(b,v).scorch)bonus+=9
+  }
   if(!allied&&hit.interrupted)bonus+=smart?32:12
   if(hit.landing!=null){
    // Account for falls and landing hazards, without counting the primary
@@ -266,11 +348,19 @@ export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0){
    bonus+=(allied?-1.7:1.2)*extra
    const hazard=orders.some(c=>c.cells.includes(hit.landing))
    if(hazard)bonus+=allied?-32:12
+   // Avoid closing off the last target to your own group. A nonlethal
+   // shove into a one-tile pocket can leave only one melee attacker able
+   // to follow up. Knockouts, interrupts and damaging landings still win.
+   if(landing&&!allied&&!hit.ko&&!hit.interrupted&&!hazard&&extra<=0&&hit.landing!==v.i&&
+      near(field,field.tiles[hit.landing]).filter(t=>!t.prop).length<2){
+    const pack=alive(field).filter(a=>a.side===acting.side)
+    if(pack.length>1&&pack.every(a=>!actions(a,field).some(k=>k.p>0&&k.r>1)))bonus-=36
+   }
    if(hit.landing===b.goal&&b.objective==='block'&&v.side)bonus+=u.side?400:-900
    if(hit.landing===b.goal&&v.escort)bonus+=u.side?-900:400
   }
   if(!allied&&hit.immune)bonus-=5
-  if(!allied&&m.p===0&&!hit.added.length&&!hit.stats?.length&&!hit.interrupted&&hit.landing==null)bonus-=18
+  if(!allied&&m.effect!=='haze'&&m.p===0&&!hit.added.length&&!hit.stats?.length&&!hit.interrupted&&hit.landing==null)bonus-=18
   if(!allied&&m.p>0&&!hit.ko&&p.changes.ignite?.includes(hit.landing??v.i))bonus+=4
  }
  if(m.type==='Ice'&&p.changes.freeze&&smart){

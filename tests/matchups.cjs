@@ -10,7 +10,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
    await page.setViewportSize({width:w,height:h});await page.waitForTimeout(125)
    const issues=await page.evaluate(()=>{
     const result=[]
-    for(const o of document.querySelectorAll('.match-dialog,.dialog-body,.foot,.match-opponent,.match-row,.match-place,.match-partner,.match-hit,.match-instructions,.match-help,.retry-party,.brief-team,.brief-leads')){
+    for(const o of document.querySelectorAll('.match-dialog,.dialog-body,.foot,.match-opponent,.match-row,.match-place,.match-suggestion,.match-partner,.match-hit,.match-instructions,.match-help,.retry-party,.brief-team,.brief-leads')){
      if(o.offsetWidth&&o.scrollWidth>o.clientWidth+1)result.push([o.className,o.clientWidth,o.scrollWidth])
     }
     return result
@@ -22,10 +22,10 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  }
  await cmd('menu');await cmd('retire');await cmd('leave');await is('world')
  const before=await state()
- await cmd('brief:main:0');await cmd('matchups')
+ await cmd('mission:viridian0');await cmd('matchups')
  assert.equal(await page.locator('.match-row.leading').count(),2)
  assert.equal(await page.locator('.match-opponent nav button').count(),3)
- await visit(1)
+ await visit(0)
  assert.match(await page.locator('.match-row').first().innerText(),/2×/)
  await cmd('orderPick:0');await cmd('orderPick:2')
  assert.match(await page.locator('.match-row').first().innerText(),/Squirtle/)
@@ -33,29 +33,33 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  await page.keyboard.press('Escape')
  await is('brief');assert.equal(await state(),before)
  await cmd('matchups');await cmd('orderPick:0');await cmd('orderPick:2');await cmd('orderSave')
- const next=JSON.parse(before);next.order=[2,1,0,3]
+ const next=JSON.parse(before);next.order=[2,1,3,0]
  assert.deepEqual(JSON.parse(await state()),next)
- await cmd('deploy');await wait(()=>game.player()&&!game.acting&&!game.page)
+ await cmd('deploy');await cmd('enterBattle');await wait(()=>game.player()&&!game.acting&&!game.page)
  assert.deepEqual(await page.evaluate(()=>game.b.units.filter(v=>!v.side&&!v.reserve).map(v=>v.id)),[7,4])
  await page.reload();await ready();assert.deepEqual(JSON.parse(await state()).order,next.order)
  await page.evaluate(()=>{game.b.end='loss';game.b.reason='A test loss.';game.begin()})
  await is('result')
  await test('regroup')
- assert.match(await page.locator('.retry-party').innerText(),/Pidgey/)
+ assert.match(await page.locator('.retry-party').innerText(),/Zubat|Rattata|Oddish/)
  const lost=await state()
  await cmd('regroup');await is('matchups')
- assert.equal(await state(),lost)
+ // Returning to the Center books the next morning’s local wild group.
+ const {prepareExpedition}=await import('../src/campaign.js')
+ const returned=JSON.parse(lost)
+ prepareExpedition(returned)
+ assert.deepEqual(JSON.parse(await state()),returned)
  await cmd('orderSave');await is('brief')
- await page.evaluate(added=>{
-  game.c.box.push(...added)
-  for(const m of added){game.c.caught.push(m.id);game.c.seen.push(m.id)}
-  game.c.order=[0,1,3,4,2,5]
-  game.c.box[2].nickname='Sunbrook Spark'
-  game.c.done=Array.from({length:19},(_,i)=>i)
-  game.c.region=4;game.c.badges=[0,1,2,3]
-  game.world()
-  game.brief({main:19},'world')
- },[createMon(134,24),createMon(143,24)])
+ const {atBlaine}=await import('./browser-state.mjs')
+ const {verify}=await import('./kanto-path.mjs')
+ const c=atBlaine()
+ c.box.push(createMon(134,24),createMon(143,24))
+ c.caught.push(134,143);c.seen.push(134,143)
+ c.order=[3,1,0,4,2,5]
+ c.box[2].nickname='Cerulean Spark'
+ verify(c)
+ await page.evaluate(c=>{game.c=c;game.world()},c)
+ await cmd('mission:gym6')
  await is('brief');await test('gym-brief')
  await cmd('matchups');await is('matchups')
  assert.equal(await page.locator('.match-row.leading').count(),3)
@@ -67,14 +71,89 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  }
  await test('gym-matchups')
  const gym=await state()
+ // The counter is a preview. Cancelling preserves all six party positions.
+ assert.match(await page.locator('.match-suggestion').innerText(),/Vaporeon.*Pikachu/)
+ await page.setViewportSize({width:320,height:568})
+ await cmd('stageLead')
+ await wait(()=>document.querySelector('.match-row').innerText.includes('Vaporeon'))
+ assert.equal(await state(),gym)
+ assert.equal(await page.locator('.match-suggestion').count(),0)
+ await cmd('returnBrief')
+ assert.equal(await state(),gym)
+ await cmd('matchups')
+ await cmd('stageLead')
+ await cmd('orderSave')
+ assert.deepEqual(JSON.parse(await state()).order,[4,1,0,3,2,5])
+ await cmd('matchups');await cmd('orderPick:0');await cmd('orderPick:3')
+ await cmd('orderSave')
+ assert.equal(await state(),gym)
+ await cmd('matchups')
+ await page.setViewportSize({width:1500,height:900})
  await cmd('orderPick:0');await cmd('orderPick:4')
  await cmd('orderSave')
  const expected=JSON.parse(gym)
- expected.order=[2,1,3,4,0,5]
+ expected.order=[2,1,0,4,3,5]
  assert.deepEqual(JSON.parse(await state()),expected)
  await cmd('matchups');await cmd('orderPick:3');await cmd('orderPick:5')
  await cmd('returnBrief')
  assert.deepEqual(JSON.parse(await state()),expected)
+ const {fieldParty}=await import('./kanto-fixtures.mjs')
+ const {clear,visit:travel,save}=await import('./kanto-path.mjs')
+ const {register}=await import('../src/campaign.js')
+ for(const pc of [false,true]){
+  const m=fieldParty(481,[4,19,16],10)
+  clear(m,'coach1')
+  travel(m,'cerulean')
+  if(pc){m.box.push(createMon(125,10));register(m,125)}
+  verify(m)
+  await page.evaluate(d=>game.load(d),save(m));await is('world')
+  await cmd('mission:gym1');await cmd('deploy');await cmd('enterBattle')
+  await wait(()=>game.b.gym&&!game.acting&&!game.page)
+  await page.evaluate(()=>{game.b.end='loss';game.b.reason='Regroup after Misty.';game.begin()})
+  await is('result')
+  await test(pc?'pc-counter':'track-counter')
+  const info=await page.locator('.retry-party').innerText()
+  assert.match(info,pc?/PC · Electabuzz/:/Pokédex · Voltorb/)
+  const before=JSON.parse(await state())
+  await page.setViewportSize({width:390,height:844})
+  await cmd('findCounter')
+  if(pc){
+   await is('profile')
+   assert.equal(await page.evaluate(()=>game.monIndex),m.box.length-1)
+   assert.deepEqual(JSON.parse(await state()).order,before.order)
+   await cmd('deployMember');await is('team')
+   assert.deepEqual(JSON.parse(await state()).order,[...before.order,m.box.length-1])
+  }else{
+   await is('dexEntry')
+   assert.deepEqual(JSON.parse(await state()),before)
+   await cmd('pinTrail:100');await cmd('result');await is('result')
+   assert.deepEqual(JSON.parse(await state()),{...before,trail:100})
+   await cmd('world');await is('world')
+   assert.equal(JSON.parse(await state()).trail,100)
+  }
+  await page.setViewportSize({width:1500,height:900})
+ }
+ // Both Grass partners face Fire and Flying on Route 22. The player can
+ // open the counter, track it and resume the same result on a small phone.
+ const west=fieldParty(2198941320,[1,16,69],8)
+ travel(west,'r22')
+ await page.setViewportSize({width:320,height:568})
+ await page.evaluate(d=>game.load(d),save(west));await is('world')
+ await cmd('mission:west');await cmd('deploy');await cmd('enterBattle')
+ await wait(()=>game.b.place==='r22'&&!game.acting&&!game.page)
+ await page.evaluate(()=>{game.b.end='loss';game.b.reason='Regroup after Route 22.';game.begin()})
+ await is('result')
+ await test('rival-counter')
+ await page.setViewportSize({width:320,height:568})
+ const result=JSON.parse(await state())
+ assert.equal(result.losses,1)
+ assert.match(await page.locator('.retry-party').innerText(),/Pokédex · Onix/)
+ await cmd('findCounter');await is('dexEntry')
+ await cmd('pinTrail:95');await cmd('result')
+ await is('result');await page.reload();await ready();await is('result')
+ assert.deepEqual(JSON.parse(await state()),{...result,trail:95})
+ await cmd('world');await is('world')
+ assert.equal(JSON.parse(await state()).trail,95)
  console.log('Opponent types, counter moves, lead swaps, cancelling, saving, deployment, loss, regroup and nine layouts passed.')
 },1500,900)
 

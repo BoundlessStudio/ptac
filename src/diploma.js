@@ -65,12 +65,12 @@ export function certificate(c){
    <path transform="translate(190 170) scale(1.8)" d="${glint}"/><path transform="translate(1010 170) scale(1.8)" d="${glint}"/>
   </g>
   <g text-anchor="middle" font-family="Georgia,serif" fill="#113f53">
-   <text x="600" y="95" font-family="Arial,sans-serif" font-size="22" font-weight="bold" letter-spacing="5" fill="#8e5a25">LEGENDS OF THE WILD</text>
+   <text x="600" y="95" font-family="Arial,sans-serif" font-size="22" font-weight="bold" letter-spacing="5" fill="#8e5a25">THE KANTO JOURNEY</text>
    <text x="600" y="189" font-size="78" font-weight="bold">Pokédex Diploma</text>
    <text x="600" y="249" font-style="italic" font-size="34" fill="#785126">Awarded to</text>
    <text x="600" y="322" font-size="${name.length>11?54:63}" font-weight="bold" fill="#126763">${name}</text>
    <text x="600" y="411" font-size="35">For registering all 151 Pokémon species</text>
-   <text x="600" y="459" font-size="35">across the eight regions.</text>
+   <text x="600" y="459" font-size="35">in the Kanto Pokédex.</text>
    <g font-family="Arial,sans-serif" fill="#84521d" font-weight="bold">
     <text x="272" y="578" font-size="19" letter-spacing="3">FIRST PARTNER</text>
     <text x="928" y="578" font-size="19" letter-spacing="3">${number||'TRAINER RECORD'}</text>

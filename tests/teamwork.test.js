@@ -1,3 +1,4 @@
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {act,active,changeWeather,affected,validTarget,wait,unit,switchPokemon,reserves,move,undo} from '../src/combat.js'
@@ -28,7 +29,7 @@ test('Surf joins a separate pool. A reachable four-slot Electric move can now hi
  const f=followThrough(b,v)
  assert.deepEqual(f,expected)
  assert.deepEqual(f.targets.toSorted(),[x.uid,y.uid])
- const state={version:2,home:false,c,b,ctx}
+ const state={...saveTag,home:false,c,b,ctx}
  assert.ok(validSave(state))
  const copy=restoreSave(JSON.parse(JSON.stringify(state)))
  assert.deepEqual(teamPlays(copy.b),[expected])
@@ -46,9 +47,9 @@ test('Surf joins a separate pool. A reachable four-slot Electric move can now hi
  for(const row of hit.rows)assert.equal(unit(b,row.uid).hp,row.hp)
 })
 test('An assist expires on use of another action, a switch, or the next skipped turn',()=>{
- for(const how of ['wait','switch','stun']){
+ for(const how of ['wait','switch','flinch']){
   const {b,u,v,m,i}=partnerSetup()
-  if(how==='stun')v.status.stun=1
+  if(how==='flinch')v.status.flinch=1
   assert.ok(act(b,m,i))
   if(how==='wait')assert.ok(wait(b))
   if(how==='switch')assert.ok(switchPokemon(b,reserves(b,v)[0].uid))
@@ -90,7 +91,7 @@ test('Weather and Helping Hand offer a move only while the actual benefit is ava
    assert.equal(f.move,'Solar Beam')
    assert.equal(moves[f.move].delay,42)
   }
-  if(key==='Helping Hand')delete v.status.power
+  if(key==='Helping Hand')delete v.status.help
   else changeWeather(b,'Clear')
   assert.equal(followThrough(b,v),undefined)
  }
@@ -153,7 +154,7 @@ test('Weather without a partner opportunity still risks the last alarm',()=>{
  const choice=reviewPlan(b,u,o,[],true,8800)
  assert.equal(choice.spotted,true)
  assert.equal(choice.score,-8700)
- x.status.stun=1
+ x.status.flinch=1
  assert.equal(reviewPlan(b,u,o,[],true,8800).score,100)
 })
 

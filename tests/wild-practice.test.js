@@ -6,7 +6,7 @@ import {createMon,getLearn,species,ids,learnedAt} from '../src/roster.js'
 import {balls,moves} from '../src/rules.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {catchTips,initialSlot,recallMove} from '../src/move-reminder.js'
-import {levelMoves} from '../src/level-moves.js'
+import {levelMoves,unlockLevels} from '../src/level-moves.js'
 import {template} from '../src/workshop.js'
 const swipe=moves['False Swipe']
 const all=Object.fromEntries(balls.map(k=>[k,1]))
@@ -29,7 +29,7 @@ test('Compatible partners get False Swipe at Lv. 5 while keeping every previous 
   assert.equal(data.learn.length,data.levels.length)
   for(const [i,k] of levelMoves[id].split('/').entries()){
    const index=data.learn.indexOf(k)
-   assert.ok(index>=0&&learnedAt(index,data)<=Math.max(1,(i-4)*2),data.name+' · '+k)
+   assert.ok(index>=0&&learnedAt(index,data)===unlockLevels[id][i],data.name+' · '+k)
   }
   m.level++
   const has=swipeUsers.includes(id)
@@ -44,7 +44,7 @@ test('The wild briefing proposes a catch move only against compatible wild targe
  const c={box:ids.map(id=>createMon(id,5)),order:ids.map(id=>id-1)}
  const v={id:19,wild:true}
  assert.deepEqual(catchTips(c,[v]).map(t=>t.m.id),swipeUsers)
- for(const f of [[],[{id:19}], [{id:92,wild:true}], [{...v,wisp:true}]])assert.deepEqual(catchTips(c,f),[])
+ for(const f of [[],[{id:19}], [{id:92,wild:true}], [{...v,wild:false,npc:true}]])assert.deepEqual(catchTips(c,f),[])
  c.order=[3]
  const m=c.box[3]
  m.moves=['Ember','Thunder Wave','Harden','Tailwind']
@@ -97,21 +97,21 @@ test('Catch estimates use actual HP, status, time, field, weather and ball rules
   for(const id of ids){
    const s=species[id]
    Object.assign(v,{id,types:s.types,mode:s.mode,luminous:id%2===0,hp:71,max:117,status:id%3?{}:{snare:1}})
-   a.held=id%7?'':'Wild whistle';b.round=1+id%8;b.night=id%4===0
+   a.held=id%7?'':'Catching Charm';b.round=1+id%8;b.night=id%4===0
    const seed=b.seed
    for(const k of balls){
     const m=itemMove(k),guide=catchGuide(b,a,v,m)
     assert.equal(guide.chance,captureOdds(b,a,v,m))
     assert.equal(guide.half.chance,captureOdds(b,a,{...v,hp:58},m))
     assert.equal(guide.last,captureOdds(b,a,{...v,hp:1},m))
-    if(id%3)assert.equal(guide.withAilment,captureOdds(b,a,{...v,status:{slow:2}},m))
+    if(id%3)assert.equal(guide.withAilment,captureOdds(b,a,{...v,stages:{speed:-2}},m))
     else assert.equal(guide.withAilment,null)
     const bonus=condition==='Clear'||condition==='water'&&v.mode==='swim'?0:.05
     let prior=.22*s.catchRate/255+.62*(1-v.hp/v.max)+(id%3?0:.16)+guide.bonus/100
     if(a.held)prior+=.12
     prior+=bonus
     if(v.luminous)prior-=.06
-    assert.equal(guide.chance,Math.min(99,Math.max(5,Math.round(prior*100))))
+    assert.equal(guide.chance,k===`Master Ball`?100:Math.min(99,Math.max(5,Math.round(prior*100))))
     assert.equal(b.seed,seed)
    }
   }

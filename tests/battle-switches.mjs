@@ -7,7 +7,7 @@ import {invariant} from './battle-invariants.mjs'
 import {changes} from '../src/battle-stats.js'
 import {skies} from '../src/rules.js'
 import {active,alive,occupant,unit,where,switchPlan,projectSwitch,switchPokemon,move,undo,movement} from '../src/combat.js'
-import {newCampaign} from '../src/campaign.js'
+import {fieldSave,fieldParty} from './kanto-fixtures.mjs'
 import {validSave,restoreSave} from '../src/saves.js'
 import {createMon} from '../src/roster.js'
 
@@ -25,7 +25,7 @@ const size=parties.length*swaps.length
 assert.equal(size,24480)
 const set=selection(size)
 const clocks=[1,23,24,25,47,48,49,72,96]
-const buffs=[['attackUp','attackDown'],['defenseUp','defenseDown'],['spAttackUp','spAttackDown'],['spDefenseUp','spDefenseDown'],['haste','slow']]
+const buffs=['attack','defense','spAttack','spDefense','speed']
 const groups=new Map()
 let checks=0,invalid=0,stored=0
 const snapshot=d=>JSON.stringify(d)
@@ -45,12 +45,12 @@ function attempt(index,q,order){
  // Only the outgoing partner is active. The other side will observe the
  // transition at a known tick before the incoming partner starts its turn.
  b.cur=u.uid;u.at=0;u.turns=1;u.status.burn=3
- buffs.forEach(([up,down],i)=>{
+ buffs.forEach((stat,i)=>{
   const state=Math.floor(index/3**i)%3
-  if(state)u.status[state===1?up:down]=2
+  if(state)(u.stages??={})[stat]=state===1?2:-2
  })
  const tile=where(b,u),direction=u.dir,originalHP=u.hp,energy=u.energy,otherEP=inbound.energy
- const rate=inbound.speed*((weather==='Sun'&&inbound.passive==='Chlorophyll'||weather==='Rain'&&inbound.passive==='Swift swim')?1.35:1)
+ const rate=inbound.speed*((weather==='Sun'&&inbound.passive==='Chlorophyll'||weather==='Rain'&&inbound.passive==='Swift Swim')?1.35:1)
  const ticks=18+Math.ceil(Math.max(37,Math.round(9500/rate))/2)
  observer.at=Math.min(reserveTime,ticks-1)
  const key=group.size
@@ -66,7 +66,7 @@ function attempt(index,q,order){
   bad(u.uid);bad(observer.uid);bad(0)
   const [walk]=movement(b,u).keys()
   assert.ok(move(b,walk));bad(inbound.uid);assert.ok(undo(b))
-  b.casts.push({uid:u.uid,i:observer.i,name:'Hydro Pump',at:40})
+  b.casts.push({uid:u.uid,i:observer.i,name:'Solar Beam',at:40})
   bad(inbound.uid);b.casts=[]
  }
  const info=switchPlan(b,u,inbound)
@@ -77,6 +77,7 @@ function attempt(index,q,order){
  const old=snapshot(b),preview=projectSwitch(b,inbound.uid)
  assert.equal(snapshot(b),old)
  assert.equal(occupant(preview,preview.tiles[tile.i]).uid,inbound.uid)
+ assert.equal(unit(preview,u.uid).stages,undefined)
  assert.deepEqual(unit(preview,u.uid).status,{burn:2})
  assert.ok(switchPokemon(b,inbound.uid))
  assert.equal(b.actions,1)
@@ -90,6 +91,7 @@ function attempt(index,q,order){
  assert.equal(occupant(b,tile),inbound)
  assert.equal(alive(b).length,cap*2)
  assert.deepEqual(u.status,{burn:2})
+ assert.equal(u.stages,undefined)
  for(const k of Object.keys(changes))assert.ok(!u.status[k])
  assert.equal(u.hp,originalHP)
  assert.equal(u.energy,Math.min(u.cap,energy+Math.floor(b.time/24)))
@@ -98,8 +100,7 @@ function attempt(index,q,order){
  assert.deepEqual(inbound.moves,createMon(order[to]).moves)
  invariant(b)
  if(key===1){
-  const d={version:2,c:newCampaign(183),b,ctx:{main:0},home:false}
-  d.c.box=order.map(id=>createMon(id,b.level));d.c.order=[0,1,2,3,4,5]
+  const d=fieldSave(b,fieldParty(183,order,b.level))
   const saved=JSON.parse(snapshot(d))
   assert.ok(validSave(saved))
   assert.deepEqual(restoreSave(saved).b,JSON.parse(snapshot(b)))

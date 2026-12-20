@@ -27,7 +27,7 @@ test('Knockout pauses before the next charge. A substitute pays only send-out ti
  assert.deepEqual(p.map(o=>o.uid),[3,4,5,6])
  assert.ok(p.every(o=>o.i===target))
  const id=4,o=p.find(t=>t.uid===id),out=switchOutlook(b,id)
- assert.equal(out.impacts[0].name,'Hydro Pump')
+ assert.equal(out.impacts[0].name,'Solar Beam')
  assert.equal(out.impacts[0].tick,8)
  const f=projectReplacement(b,id)
  assert.deepEqual(front(f),[2,4])

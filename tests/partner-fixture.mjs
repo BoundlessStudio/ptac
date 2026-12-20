@@ -1,4 +1,5 @@
-import {newCampaign,encounter} from '../src/campaign.js'
+import {battle} from '../src/combat.js'
+import {fieldSave} from './kanto-fixtures.mjs'
 import {createMon} from '../src/roster.js'
 import {at} from '../src/boards.js'
 import {moves} from '../src/rules.js'
@@ -10,16 +11,14 @@ export function partnerSetup(first='Surf',side=0,difficulty='Standard',seed=101)
   'Helping Hand':[133,25,'Thunder Shock'],Hail:[87,91,'Ice Beam'], 'Storm Call':[25,26,'Thunder Shock']
  }
  const [leader,partner,next]=info[first]
- const c=newCampaign(seed),ctx={main:16}
- c.done=Array.from({length:16},(_,i)=>i);c.region=4;c.badges=[0,1,2,3]
  const squad=[leader,partner,17,28,97,135]
- c.box=squad.map((id,i)=>createMon(id,24,1001+i))
+ const team=squad.map((id,i)=>createMon(id,24,1001+i))
  for(const [i,move] of [[0,first],[1,next]]){
-  const m=c.box[i]
+  const m=team[i]
   m.moves=[move,...m.moves.filter(key=>key!==move)].slice(0,4)
  }
- c.caught=[...squad];c.seen=[...squad];c.order=[0,1,2,3,4,5]
- const b=encounter(c,ctx,difficulty)
+ const b=battle({team,enemy:[59,65,26,18,134],level:20,map:20,objective:'duel',seed,difficulty,wild:false,fieldLimit:3})
+ const {c,ctx}=fieldSave(b)
  for(const t of b.tiles)Object.assign(t,{kind:'grass',prop:'',h:1})
  const [u,v,w]=b.units,[x,y,z]=b.units.slice(6)
  b.time=0;b.nextRound=100;b.weather='Clear';b.cur=u.uid;b.events=[];b.log=[];b.casts=[]

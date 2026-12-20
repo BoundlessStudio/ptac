@@ -77,7 +77,7 @@ export const positionControls={
   const p=this.positions,c=p?.selected,b=this.b,match=this.versus
   if(!c||!this.player()||active(b)?.uid!==p.actor||active(b).i!==p.from||active(b).moved)return
   this.positions=null
-  if(c.i!==p.from)await this.execute(()=>move(b,c.i))
+  if(c.i!==p.from)await this.execute(()=>move(b,c.i),'move',c.i)
   const u=active(b)
   if(this.b!==b||!this.player()||this.page||b.end||u.uid!==p.actor||u.i!==c.i)return
   if(!validTarget(b,u,p.m,b.tiles[c.aim])){this.toast('Check your destination and aim again.');return}

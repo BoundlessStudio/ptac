@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pokémon Tactics · Gen 1 model review</title>
+<title>Pokémon Tactics · Kanto model review</title>
 <link rel="icon" href="data:image/svg+xml;base64,%CREST%">
 <style>
 @font-face{font-family:Nunito;src:url(data:font/woff2;base64,%FONT%)}
@@ -53,7 +53,7 @@ a{color:var(--gold)}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow"><img alt="" src="data:image/svg+xml;base64,%CREST%">Pokémon Tactics &nbsp; · &nbsp; %DATE%</div>
-<h1>Gen 1 model review</h1></div><div class="numbers" id="stats"></div></header>
+<h1>Kanto model review</h1></div><div class="numbers" id="stats"></div></header>
 <section class="detail" id="detail" aria-label="Selected model"></section>
 <div class="filters"><input id="search" type="search" autocomplete="off" placeholder="Search by name or Pokédex number" aria-label="Find a Pokémon">
 <select id="types" aria-label="Filter by type"><option value="">All types</option></select>
@@ -78,16 +78,16 @@ el('stats').innerHTML=[[all.length,'Base models'],[total('motionCount'),'Motion 
 el('types').innerHTML+=[...new Set(all.flatMap(m=>m.types))].sort().map(t=>'<option>'+t+'</option>').join('')
 el('views').innerHTML=Object.keys(kinds).map(k=>'<button type="button" data-pose="'+k+'">'+kinds[k]+'</button>').join('')
 function detail(){
- const m=all[selected-1],old=m.before&&compare&&pose==='idle'
- const alt=pose==='field'?'selected':pose==='selected'?'field':pose==='shiny'?'idle':pose==='idle'?'reverse':'idle'
- const first=old?'<img alt="'+m.name+' before the update" src="'+image(m.before)+'">':pic(m,pose)
- const second=old&&m.after?'<img alt="'+m.name+' after the update" src="'+image(m.after)+'">':old?pic(m,'idle'):pic(m,alt)
- const toggle=pose==='idle'&&m.before?'<button id="compare">'+(old?'See rear view':'Before &amp; after')+'</button>':''
+ const m=all[selected-1],field=compare&&pose==='idle'
+ const primary=field?'field':pose
+ const alt=field||pose==='field'?'selected':pose==='selected'?'field':pose==='shiny'?'idle':pose==='idle'?'reverse':'idle'
+ const first=pic(m,primary),second=pic(m,alt)
+ const toggle=pose==='idle'?'<button id="compare">'+(field?'See rear view':'See selection')+'</button>':''
  el('detail').style.setProperty('--t',m.color)
- el('detail').innerHTML='<div class="compare"><figure>'+first+'<figcaption>'+(old?'Before':kinds[pose])+'</figcaption></figure><figure>'+second+'<figcaption>'+(old?'Updated':kinds[alt])+'</figcaption></figure></div>'+
+ el('detail').innerHTML='<div class="compare"><figure>'+first+'<figcaption>'+kinds[primary]+'</figcaption></figure><figure>'+second+'<figcaption>'+kinds[alt]+'</figcaption></figure></div>'+
  '<div class="summary"><div class="titles"><span class="code">'+num(m.id)+'</span><h2>'+m.name+'</h2><span class="type">'+m.types.join(' / ')+'</span></div>'+
  '<p>'+(m.note||'The silhouette stays in frame in all 16 orbit checks. The field and selection views use the same geometry.')+'</p>'+
- '<div class="meta"><span>'+m.samples+' sampled poses</span><span>'+m.hp+' HP bar checks</span><span>'+(m.wide?'2 × 2 tiles':'1 tile')+'</span></div>'+
+ '<div class="meta"><span>'+m.samples+' sampled poses</span><span>'+m.hp+' HP bar checks</span><span>1 tile</span><span>'+m.height.toFixed(2)+' tiles tall</span><span>Field view '+m.span.toFixed(2)+' tiles wide</span></div>'+
  '<div class="meta"><span>'+m.source+'</span><span>'+data(m.triangles)+' triangles</span></div>'+
  '<div class="detailnav"><button id="prev" aria-label="Previous Pokémon">← Previous</button><button id="next" aria-label="Next Pokémon">Next →</button>'+toggle+'</div></div>'
  for(const btn of document.querySelectorAll('.card'))btn.setAttribute('aria-current',Number(btn.dataset.id)===selected?'true':'false')

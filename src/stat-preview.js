@@ -1,6 +1,6 @@
 // Compare moves at the current positions. Isolate the stat
 // change from HP, movement, charge timing and other effects of the turn.
-import {changes} from './battle-stats.js'
+import {setStage} from './battle-stats.js'
 import {safeImpact} from './teamwork.js'
 import {missedTurn,actions,affordable,alive,affected,area,speedDelay,unit,validTarget,where} from './combat.js'
 
@@ -30,12 +30,8 @@ function alternative(b,field,u,v,category){
 
 export function statExample(b,row,follow){
  if(!row.stats?.length||row.ko)return
- const focus=unit(b,row.uid),status={...focus.status}
- for(const change of row.stats){
-  for(const [token,d] of Object.entries(changes))if(d.stat===change.key)delete status[token]
-  if(change.token)status[change.token]=change.turns
- }
- const changed={...focus,status}
+ const focus=unit(b,row.uid),changed={...focus}
+ for(const change of row.stats)setStage(changed,change.key,change.stage)
  const field={...b,units:b.units.map(v=>v===focus?changed:v)}
  let best
  for(const {key,before,value} of row.stats){

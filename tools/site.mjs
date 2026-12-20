@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import {existsSync,mkdirSync,copyFileSync,readFileSync,writeFileSync,statSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {staticFiles,preview,runtimeManifest} from './server.mjs'
+import {staticFiles,preview,runtimeManifest,retiredBackdrops} from './server.mjs'
 import {rmSync} from 'node:fs'
 import {variants} from '../src/variants.js'
 import {recordings} from '../src/music/recordings.js'
@@ -16,7 +16,7 @@ if(existsSync(hosting)||existsSync(resolve(site,'.git'))){
  const config=JSON.parse(readFileSync(hosting,'utf8'))
  assert.ok(config.project_id&&config.static.directory==='dist')
 }
-const dir=resolve(process.env.TACTICS_SITE_DIR||site,'dist')
+const dir=resolve(process.argv.includes('--candidate')?'.work/kanto/candidate':process.env.TACTICS_SITE_DIR||site,'dist')
 if(process.argv.includes('--preview')){
  const listener=await preview(dir,Number(process.argv[3])||0)
  console.log('Local: http://127.0.0.1:'+listener.address().port+'/')
@@ -25,6 +25,21 @@ if(process.argv.includes('--preview')){
  const models=runtimeManifest()
  mkdirSync(resolve(dir,'assets/models'),{recursive:true})
  mkdirSync(resolve(dir,'assets/music'),{recursive:true})
+ // Only the verified playable sample is included from the preview archive.
+ mkdirSync(resolve(dir,'preview/community'),{recursive:true})
+ // Optional pose banks are independent of the base GLBs. Load only
+ // deployed species and let a new bank invalidate its own URL.
+ const motions={}
+ mkdirSync(resolve(dir,'assets/motions'),{recursive:true})
+ for(const [id,{path}] of Object.entries(models)){
+  const file=path.replace('assets/models/','assets/motions/')
+  const source=readFileSync(file,'utf8')
+  const match=/^document\.currentScript\.motion="([A-Za-z0-9+/=]+)";\s*$/.exec(source)
+  assert.ok(match,'Invalid field motions for '+id)
+  const data=Buffer.from(match[1],'base64')
+  motions[id]=createHash('sha256').update(data).digest('hex').slice(0,16)
+  writeFileSync(resolve(dir,file.replace('.js','.bin')),data)
+ }
  // Serve only compressed audio on the site. The script envelope is
  // for the local file build and costs a third more bytes on the wire.
  for(const [key,t] of Object.entries(recordings)){
@@ -41,11 +56,23 @@ if(process.argv.includes('--preview')){
   rmSync(resolve(dir,'assets/models',key+'.bin'),{force:true})
  }
  rmSync(resolve(dir,'assets/forms.webp'),{force:true})
+ for(const file of retiredBackdrops)rmSync(resolve(dir,'assets',file),{force:true})
  for(const name of files){
-  if(name.startsWith('assets/models/')||name.startsWith('assets/music/')||name==='assets/game.js'||name==='assets/manifest.json')continue
+  if(name.startsWith('assets/motions/')||name.startsWith('assets/models/')||name.startsWith('assets/music/')||name==='assets/game.js'||name==='assets/manifest.json')continue
   copyFileSync(name,resolve(dir,name))
  }
- await build({entryPoints:{game:'src/app.js'},outdir:resolve(dir,'assets'),bundle:true,define:{__HOSTED__:'true'},format:'iife',target:'es2022',minify:true,legalComments:'none'})
+ // Give scripts, CSS and preload requests the same image URL. Browsers
+ // can still have the pre-Kanto atlas and dialogue sheets in their cache.
+ const images={}
+ for(const path of files)if(/^assets\/[\w-]+\.webp$/.test(path)){
+  images[path.slice(7)]=createHash('sha256').update(readFileSync(resolve(dir,path))).digest('hex').slice(0,16)
+ }
+ const css=resolve(dir,'assets/game.css')
+ writeFileSync(css,readFileSync(css,'utf8').replace(/url\((["']?)([\w-]+\.webp)\1\)/g,(_,quote,name)=>{
+  assert.ok(images[name],'Unknown background '+name)
+  return 'url('+quote+name+'?v='+images[name]+quote+')'
+ }))
+ await build({entryPoints:{game:'src/app.js'},outdir:resolve(dir,'assets'),bundle:true,define:{__HOSTED__:'true',__ART_VERSIONS__:JSON.stringify(images),__MOTION_VERSIONS__:JSON.stringify(motions)},format:'iife',target:'es2022',minify:true,legalComments:'none'})
  // Each release asks for the precise browser bundle it was built with.
  // Keep the disk filenames stable for offline play and recovery.
  const html=resolve(dir,'index.html')

@@ -40,7 +40,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,ready,cell})=>{
   await wait(()=>game.page==='orders')
   assert.match(await page.locator('.team-note').innerText(),/through the water/i)
   await fit()
-  const faces=await page.locator('.assist-pair .face').evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundImage))
+  const faces=await page.locator('.assist-pair .face img.sheet-image').evaluateAll(els=>els.map(e=>e.src))
   assert.equal(faces.length,2);assert.ok(faces.every(src=>src.includes('faces.webp')||src.includes('data:image')))
   if([390,1440,320].includes(width))await snap('teamwork/order-'+width)
   await tap('close')

@@ -50,7 +50,7 @@ export function planPositions(b,m,passenger=null,steps=null){
    add(tiles,target.i,pos,target)
    if(m.target==='fallen'||m.target==='empty'&&!m.p)continue
    const hit=new Set(area(f,a,m,target).map(t=>body.get(t.i)).filter(v=>v&&v!==a))
-   const friendly=m.target==='ally'
+   const friendly=m.target==='ally'||m.effect==='wish'
    const alliesHit=[...hit].filter(v=>v.side===a.side).length
    for(const v of hit){
     if(m.target!=='pokemon'&&(v.side===a.side)!==friendly)continue

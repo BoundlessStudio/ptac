@@ -25,7 +25,7 @@ for(const raw of Object.values(moves).filter(m=>m.p>0)){
   tests.push({move:raw.name,owner,key,stage,sky,full})
  }
 }
-assert.equal(tests.length,46560)
+assert.equal(tests.length,32160)
 const totals={cases:0,changed:0,immune:0,delayed:0,summoned:0,full:0,terrain:0}
 const completed=new Set()
 function run(i,{move,owner,key,stage,sky,full}){

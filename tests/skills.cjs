@@ -3,7 +3,9 @@ const path=require('node:path')
 const dir='.work/combat/skills'
 fs.mkdirSync(dir,{recursive:true})
 require('./launch.cjs')(async({page,wait,assert,cmd})=>{
- const {moves}=await import('../src/rules.js')
+ const {moves,types}=await import('../src/rules.js')
+ const {createMon,getLearn}=await import('../src/roster.js')
+ const {moveScene}=await import('../tools/move-scenes.mjs')
  const {choreography}=await import('../src/skill-style.js')
  const {riverSetup,customBattle}=await import('../src/challenges.js')
  const {area}=await import('../src/combat.js')
@@ -17,15 +19,52 @@ require('./launch.cjs')(async({page,wait,assert,cmd})=>{
   f.layout()
  },field)
  await wait(()=>game.ready&&game.stage.models.size===8)
- const watched=new Set(['Solar Beam','Ice Beam','Hyper Beam','Tri Attack','Splash','Surf','Ferry','Hydro Pump','Whirlpool','Thunderbolt','Thunder','Flamethrower','Ember','Falling sun','Vine Wall','Razor Leaf','Vine Whip','Blizzard','Wish','Starfall','Shadow Ball','Bite','Mind bend','Teleport','Dragon Stream','Metal Claw','Tackle','Gust','Toxic rain','Rock Slide','Earthquake','Sweet pollen','Bastion','String Shot','Rain Dance','Bubble','Quick Attack','Sing','Triplet','Anchor','Thunder Wave','Forge','Rock Wall'])
- const list=[],before=await page.evaluate(()=>game.stage.scene.children.length)
+ const watched=new Set(['Solar Beam','Ice Beam','Hyper Beam','Tri Attack','Splash','Surf','Ferry','Hydro Pump','Whirlpool','Thunderbolt','Thunder','Flamethrower','Ember','Fire Blast','Vine Wall','Razor Leaf','Vine Whip','Blizzard','Wish','Future Sight','Shadow Ball','Bite','Hypnosis','Teleport','Dragon Breath','Metal Claw','Tackle','Gust','Sludge Wave','Rock Slide','Earthquake','Sleep Powder','Reflect','String Shot','Rain Dance','Bubble','Quick Attack','Sing','Tri Attack','Power Whip','Thunder Wave','Rock Wall','Rock Wall'])
+ const list=[],elements=new Set(),before=await page.evaluate(()=>game.stage.scene.children.length)
  for(const m of Object.values(moves)){
+  // The gallery needs a real legal actor, even for late unlocks. Resolve
+  // the actual command before testing the renderer's common staging field.
+  const scene=moveScene(m.name)
+  assert.ok(getLearn(createMon(scene.id,scene.b.units[0].level)).includes(m.name))
+  assert.equal(scene.ev.element,m.type,m.name)
+  elements.add(scene.ev.element)
   const actor=field.units.find(u=>u.id===({Fire:6,Water:9,Grass:3,Electric:25,Ghost:94}[m.type]||9))
   const aim=field.tiles[m.r===0?actor.i:m.target==='ally'?58:m.r===1?48:m.name==='Vine Wall'?39:51]
   const ev={uid:actor.uid,i:actor.i,to:aim.i,name:m.name,element:m.type,cells:area(field,actor,m,aim).map(t=>t.i)}
   const style=choreography(ev)
+  assert.equal(scene.s.style,style.style,m.name)
   list.push({ev,style})
  }
+ assert.equal(list.length,192)
+ assert.deepEqual(elements,new Set(types))
+ // The game passes the cast's element to Sound.fx. Sample the actual
+ // synth offline so this sweep makes no sound and needs no device access.
+ const routing=await page.evaluate(async elements=>{
+  const bad=[]
+  for(const type of elements){
+   const ctx=new OfflineAudioContext(2,16000,16000)
+   const audio=new game.audio.constructor({sound:true,effects:1,ui:1,music:1,cries:1})
+   audio.ctx=ctx
+   audio.noise=ctx.createBuffer(1,16000,16000)
+   audio.noise.getChannelData(0).fill(.25)
+   const mix=ctx.createChannelMerger(2)
+   mix.connect(ctx.destination)
+   for(const key of ['gameEffects','music','ui','cries']){
+    audio[key]=ctx.createGain()
+    audio[key].connect(mix,0,key==='gameEffects'?0:1)
+   }
+   audio.fx(type)
+   audio.settings.effects=0
+   audio.gameEffects=audio.ui
+   audio.fx(type)
+   const samples=await ctx.startRendering()
+   const level=channel=>samples.getChannelData(channel).reduce((peak,v)=>Math.max(peak,Math.abs(v)),0)
+   if(!(level(0)>.01)||level(1)!==0)bad.push(type)
+  }
+  return bad
+ },[...elements])
+ assert.deepEqual(routing,[])
+ console.log('All',elements.size,'types produced Effects audio and respected mute.')
  const snapshots=process.env.SKILL_SHOTS==='all'?list:list.filter(({ev})=>process.env.SKILL_SHOTS?.includes('|')?process.env.SKILL_SHOTS.split('|').includes(ev.name):watched.has(ev.name))
  const checks=await page.evaluate(async list=>{
   const f=game.stage,bad=[]

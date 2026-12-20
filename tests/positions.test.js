@@ -21,7 +21,8 @@ function checkPlan(b,m,passenger=null){
   assert.equal(u.i,c.i)
   assert.ok(validTarget(f,u,m,f.tiles[c.aim]),m.name)
   assert.deepEqual(c.impact,preview(f,u,m,f.tiles[c.aim],passenger),m.name+' at '+c.i)
-  if(key)assert.ok(c.impact.rows.some(r=>r.uid===key.uid),m.name+' missed '+key.name)
+  if(key&&m.effect==='wish')assert.equal(c.impact.wish.i,key.i)
+  else if(key)assert.ok(c.impact.rows.some(r=>r.uid===key.uid),m.name+' missed '+key.name)
   assert.ok(c.threats.every(id=>unit(f,id).side!==u.side))
   assert.equal(c.threats.length,new Set(c.threats).size)
  }
@@ -41,7 +42,7 @@ test('plan → walk → real aim agrees for every comparable skill, including al
   checked++
  }
  console.log('Compared',checked,'of',Object.keys(moves).length,'skills. The others target the caster’s own tile.')
- assert.ok(checked>=145)
+ assert.ok(checked===Object.values(moves).filter(m=>m.r||m.shape==='ring').length)
 })
 
 test('a selected Ferry passenger must still be adjacent from the new position',()=>{
@@ -84,19 +85,19 @@ test('exclude lethal terrain and a final alarm, and keep encounter rolls and und
  assert.ok(move(b,at(b,3,0).i))
  assert.equal(canCompare(b,a,moves['Thunder Shock']),false)
 })
-test('an instant stun silences a sentry before the alarm, while a charge or wait leaves the user exposed',()=>{
- for(const name of ['Thunder Wave','Thunder','wait']){
+test('an instant flinch silences a sentry before the alarm, while a charge or wait leaves the user exposed',()=>{
+ for(const name of ['Bite','Thunder Wave','Sky Attack','wait']){
   const {b,a,v}=battlefield({team:[25],enemy:[20],objective:'sneak'})
   const foe=b.units[1]
-  foe.i=at(b,4,2).i;foe.dir=2
+  foe.i=at(b,3,2).i;foe.dir=2
   a.moves=[name];a.energy=6;b.progress=2
   if(name==='wait')wait(b,false)
   else{
    const p=preview(b,a,moves[name],b.tiles[foe.i])
-   assert.equal(needsWarning(p),name!=='Thunder Wave')
+   assert.equal(needsWarning(p),name!=='Bite')
    assert.ok(act(b,moves[name],foe.i))
   }
-  if(name==='Thunder Wave'){assert.ok(!b.end);assert.equal(b.progress,2)}
+  if(name==='Bite'){assert.ok(!b.end);assert.equal(b.progress,2)}
   else assert.equal(b.end,'loss')
  }
 })

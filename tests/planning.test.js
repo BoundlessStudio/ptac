@@ -1,3 +1,4 @@
+import {fieldParty} from './kanto-fixtures.mjs'
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import * as E from '../src/combat.js'
@@ -68,8 +69,8 @@ test('Onix attacks, conducts and takes damage only on its anchor.',()=>{
  const shock=P.preview(b,foe,moves['Thunder Shock'],b.tiles[46])
  assert.equal(shock.rows.filter(v=>v.uid===onix.uid).length,1)
  assert.equal(shock.changes.conduct.length,4)
- assert.equal(E.area(b,onix,moves.Riptail,b.tiles[46]).length,4)
- assert.ok(E.affected(b,onix,moves.Riptail,b.tiles[46]).includes(foe))
+ assert.equal(E.area(b,onix,moves['Bulldoze'],b.tiles[46]).length,4)
+ assert.ok(E.affected(b,onix,moves['Bulldoze'],b.tiles[46]).includes(foe))
  b.tiles[46].kind='grass'
  b.weather='Thunder';b.lightning=57
  assert.ok(P.incoming(b)[0].cells.includes(58))
@@ -77,23 +78,23 @@ test('Onix attacks, conducts and takes damage only on its anchor.',()=>{
  cycle(b)
  assert.equal(onix.hp,hp)
 })
-test('Friendly fire, Conduit, status immunity and broken charges are forecast separately',()=>{
+test('Friendly fire, Volt Absorb, status immunity and broken charges are forecast separately',()=>{
  const b=field([25,135,7],[9,50],[[46,35,48],[49,60]])
  const [u,jolt,sq,foe,ground]=b.units
  for(const i of [35,36,47,48,49,60])b.tiles[i].kind='water'
  b.casts.push({uid:foe.uid,name:'Hydro Pump',i:u.i,at:b.time+25})
- jolt.energy=1
+ jolt.energy=1;jolt.hp-=12
  const p=P.preview(b,u,moves['Thunder Shock'],b.tiles[47])
  assert.deepEqual(p.risks,[sq.uid])
- assert.ok(p.rows.find(r=>r.uid===foe.uid).interrupted)
+ assert.ok(!p.rows.find(r=>r.uid===foe.uid).interrupted)
  const absorb=p.rows.find(r=>r.uid===jolt.uid)
- assert.ok(absorb.immune);assert.equal(absorb.delta,0);assert.equal(absorb.energy,2)
+ assert.ok(absorb.immune);assert.equal(absorb.delta,12);assert.equal(absorb.energy,0)
  assert.ok(p.rows.find(r=>r.uid===ground.uid).immune)
  assert.ok(cast(b,'Thunder Shock',47))
- assert.equal(b.casts.length,0);assert.equal(ground.hp,ground.max)
+ assert.equal(b.casts.length,1);assert.equal(jolt.hp,jolt.max);assert.equal(ground.hp,ground.max)
  const d=field([25],[50])
  assert.ok(cast(d,'Thunder Wave',49))
- assert.ok(!d.units[1].status.stun)
+ assert.ok(!d.units[1].status.paralysis)
 })
 test('Forecast includes actual fall damage, blocked shoves, harmful terrain, and phase caps',()=>{
  const b=field([7],[4]),[u,v]=b.units
@@ -150,13 +151,15 @@ test('A movement preview includes steps, fatal landing hazards and every incomin
  v.status.sleep=1;assert.equal(P.threatMap(b,v).size,0)
 })
 test('Captures spend the contract loan first and never convert unused loaned balls into inventory',()=>{
- for(const spent of [0,1,3,4,6]){
-  const c=C.newCampaign(),ctx={side:0},key='Great Ball',owned=c.bag[key]
+ for(const spent of [0,1,2,3,4,5]){
+  const c=fieldParty(453),key='Great Ball',owned=c.bag[key]
+  c.bond.Research=3
+  const ctx={expedition:C.expedition(c)}
   const b=C.encounter(c,ctx),loan=b.bag[key]-owned
   assert.ok(loan>0)
   b.bag[key]-=spent;b.end='win'
   C.settle(c,b,ctx)
-  assert.equal(c.bag[key],Math.min(owned,owned+loan-spent)+1)
+  assert.equal(c.bag[key],Math.min(owned,owned+loan-spent))
  }
 })
 
@@ -183,7 +186,7 @@ test('Guard reads all four angles and simulates the first charge without touchin
   assert.equal(choice.damage,u.hp-live.units[0].hp)
  }
  assert.ok(p.directions[2].damage>p.directions[0].damage)
- b.casts=[];u.passive='Shadow'
+ b.casts=[];u.passive='Shell Armor'
  assert.ok(P.guardPlan(b,u).directions.every(d=>d.angle==='Front'))
 })
 

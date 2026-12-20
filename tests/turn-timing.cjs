@@ -10,7 +10,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  ]
  a.moves=['Sky Attack','Peck','Quick Attack','Tailwind']
  a.speed=272;a.energy=4;a.at=0
- g.status={stun:1};g.at=12
+ g.status={flinch:1};g.at=12
  w.at=49
  await page.evaluate(async b=>{game.settings.reduced=true;await game.start(b,{kind:'sandbox'})},b)
  const state=()=>page.evaluate(()=>JSON.stringify(game.b))
@@ -46,7 +46,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
   if(width===390||width===1440)await snap('initiative/aim-'+width)
   await cmd('orders');await dialog('orders');await fit('orders-'+width)
   assert.equal(await page.locator('.skipped-order').count(),1)
-  assert.match(await page.locator('.skipped-order').innerText(),/Stunned/)
+  assert.match(await page.locator('.skipped-order').innerText(),/Flinched/)
   assert.equal(await page.locator('.impact-order').count(),2)
   assert.match(await page.locator('.preview-order').innerText(),/Sky Attack/)
   if(width===390||width===1440)await snap('initiative/panel-'+width)

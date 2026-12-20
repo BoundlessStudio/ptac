@@ -10,7 +10,7 @@ function position(){
  const b=battle({team:[65],enemy:[20],objective:'guard',level:36})
  for(const t of b.tiles)Object.assign(t,{h:1,kind:'grass',prop:''})
  const u=b.units[0],v=b.units[1]
- Object.assign(u,{i:at(b,4,3).i,at:0,moves:['Transpose','Possession','Tackle']})
+ Object.assign(u,{i:at(b,4,3).i,at:0,moves:['Transpose','Circle Throw','Tackle']})
  Object.assign(v,{i:at(b,9,3).i,at:50})
  b.cur=u.uid;b.time=0
  b.wave.i=u.i
@@ -42,6 +42,7 @@ test('Psychic cover swap transfers exactly one prop and preserves its remaining 
 
 test('ground hazards stay on the ground and damage and poison the landing caster in the preview',()=>{
  const {b,u,src,t,m}=position()
+ u.passive='Inner Focus'
  Object.assign(t,{prop:'wall',duration:3,burn:2,cloud:2})
  const p=preview(b,u,m,t)
  assert.ok(needsWarning(p))
@@ -57,12 +58,14 @@ test('ground hazards stay on the ground and damage and poison the landing caster
  assert.equal(u.status.poison,1)
 })
 
-test('rooted trees, occupied cover, mission anchors and damaging swaps cannot move an object',()=>{
+test('rooted trees, occupied cover, mission anchors and damaging throws cannot move an object',()=>{
  const {b,u,v,t,m}=position()
  t.prop='tree'
  assert.equal(validTarget(b,u,m,t),false)
  t.prop='rock'
- assert.equal(validTarget(b,u,moves.Possession,t),false)
+ const adjacent=b.tiles[u.i+1];adjacent.prop='rock'
+ assert.equal(validTarget(b,u,moves['Circle Throw'],adjacent),false)
+ adjacent.prop=''
  b.goal=u.i
  assert.equal(validTarget(b,u,m,t),false)
  b.goal=t.i

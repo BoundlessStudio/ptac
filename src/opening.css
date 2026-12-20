@@ -3,7 +3,7 @@
 #gateway:not(:empty){position:fixed;inset:0;overflow:hidden;z-index:8;isolation:isolate}
 #gateway button:focus-visible{outline:3px solid #9ff5fc;outline-offset:4px}
 #boot{z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;text-align:center;color:#fff1cc;
- background:radial-gradient(ellipse at 50% 42%,#13396280,#04162dd9 81%),linear-gradient(#112f54a6,#062138df),#11273b url(valley.webp) center/cover}
+ background:radial-gradient(ellipse at 50% 42%,#13396280,#04162dd9 81%),linear-gradient(#112f54a6,#062138df),#11273b url(sky-greenway.webp) center/cover}
 #boot.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .33s ease,visibility 0s linear .35s}
 .load-compass{width:clamp(68px,14vmin,137px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin-bottom:2vmin}
 .load-compass img{width:70%;filter:drop-shadow(0 0 18px #ffd26565)}
@@ -50,7 +50,7 @@ noscript{position:fixed;inset:auto 0 10%;color:white;text-align:center;z-index:5
 .title-choice small{display:block;margin-top:5px;font:800 clamp(10px,.56em,17px)/1.2 var(--sans);max-width:100%;color:#5d451b}
 .title-choice:first-child{background:linear-gradient(165deg,#fff5c3 1%,#ffde89 38%,#f5bb54 80%,#e5a53f);color:#192b3b;border-color:#fff3be;box-shadow:0 0 0 2px #855128,0 0 0 3px #f4ce80,inset 0 0 0 3px #ffefa155,inset 0 0 0 4px #a45e264f,0 4px 16px #061227}
 .title-choice:first-child>svg:first-child{fill:currentColor}
-.title-choice:hover,.title-choice:focus-visible{filter:brightness(1.12);translate:0 -2px}
+.title-choice:hover,.title-choice:focus-visible{filter:brightness(1.12)}
 .opening-links{display:flex;align-items:center;justify-content:center;gap:.63em}
 .opening-links i{position:static;translate:none;width:7px;height:9px}
 .opening-links button{min-height:40px;font:800 clamp(13px,1.03em,20px) var(--sans);color:var(--ivory);padding:6px .46em}
@@ -124,10 +124,6 @@ body.reduced .tile-curtain{display:none}
 .story-caption small:after{transform:rotate(180deg)}
 .story-caption h2{font:600 clamp(33px,5.4vmin,72px)/1.14 var(--serif);color:#fff2cf;letter-spacing:-.03em;margin:.15em 0 .23em}
 .story-caption p{font:500 clamp(16px,2.35vmin,29px)/1.5 var(--serif);color:#fffcf1;max-width:39em;text-wrap:balance;margin:auto}
-.prologue-3 .story-caption{display:flex;align-items:center;justify-content:center;gap:clamp(19px,3vmin,48px);text-align:left;max-width:min(88vw,1010px)}
-.prologue-3 .story-caption h2{font-size:clamp(27px,4.6vmin,61px)}
-.prologue-3 .story-caption small:before{display:none}
-.prologue-3 .story-caption p{max-width:32em;text-wrap:pretty}
 .prologue .person,.lesson-after .person,.lesson-guide .person{border:2px solid #ffde95}
 .prologue .person{width:clamp(108px,17.35vmin,200px);box-shadow:0 0 0 4px #0b2438,0 0 0 5px #f3be6a91,0 11px 35px #001525c4;border-radius:18%}
 .story-controls{bottom:var(--lower);left:50%;translate:-50% 0;justify-content:center;gap:clamp(14px,1.35vw,29px);height:var(--bar)}
@@ -151,10 +147,7 @@ body.reduced .tile-curtain{display:none}
  .story-caption p{font-size:clamp(17px,3.05vw,24px)}
  .story-caption h2{font-size:clamp(31px,6vw,55px);margin-top:.24em}
  .cinema-light{background:linear-gradient(#07183180,transparent 21%,transparent 36%,#081d3496 54%,#051b32fc 82%,#05182b 100%)}
- .prologue-3 .story-caption{display:block;text-align:center}
- .prologue-3 .story-caption small:before{display:block}
  .prologue .person{width:clamp(81px,14vmin,140px);margin-bottom:2dvh}
- .prologue-3 .story-caption p{text-wrap:balance}
 }
 @media(max-width:630px){
  .prologue{--bar:40px}
@@ -171,8 +164,6 @@ body.reduced .tile-curtain{display:none}
 @media(max-width:360px),(max-height:660px) and (orientation:portrait){
  .prologue .person{width:65px;margin-bottom:9px}
  .story-caption{bottom:calc(var(--lower) + var(--bar) + 2.6dvh)}
- .prologue-3 .story-caption h2{font-size:23px}
- .prologue-3 .story-caption p{line-height:1.38}
  .story-caption small{letter-spacing:.11em}
 }
 @media(max-height:590px) and (orientation:landscape){
@@ -180,7 +171,7 @@ body.reduced .tile-curtain{display:none}
  .story-top{top:max(4.2dvh,env(safe-area-inset-top))}
  .story-caption{width:86vw;bottom:calc(var(--lower) + 36px + 2.6dvh)}
  .story-caption small{font-size:10px}
- .story-caption h2,.prologue-3 .story-caption h2{font-size:clamp(21px,5.8dvh,34px);margin:.11em 0 .16em}
+ .story-caption h2{font-size:clamp(21px,5.8dvh,34px);margin:.11em 0 .16em}
  .story-caption p{font-size:clamp(13px,3.8dvh,19px);line-height:1.35}
  .story-tick{width:32px}
  .story-controls .film-key{height:32px;width:32px;min-height:32px}
@@ -295,3 +286,15 @@ body:has(.opening-lesson.forecasting) .camera-tools{display:none}
 body.reduced .opening-atlas>div{transform:none}
 body.reduced .title-stars i,.manual .opening-atlas i{animation-play-state:paused}
 
+
+/* The League sits at the actual summit on the atlas. Keep the stadium
+   above Oak's caption on both wide and upright screens. */
+.opening-atlas.league-view>div{width:max(310vw,380dvh);translate:calc(0% - var(--ix)) calc(0% - var(--iy));transform-origin:var(--ix) var(--iy);left:26%;top:25%}
+.league-view aside{position:absolute;left:69%;top:26%;translate:-50% -50%;text-align:center;color:var(--cream,#fff1cc);text-shadow:0 2px 2px #123,0 0 12px #091a28;font:700 clamp(20px,4.5vmin,50px) Lora,serif;white-space:nowrap}
+.league-view aside span{display:flex;align-items:center;justify-content:center;padding:.22em .4em;margin-top:.28em;background:linear-gradient(#234967f5,#0e2537fa);border:1px solid #ffd481;border-radius:2em;box-shadow:inset 0 0 0 3px #152c40,0 .3em .6em #0520347d;gap:.11em}
+.league-view aside svg{width:min(4.7vw,6.3dvh,78px);height:auto;filter:drop-shadow(0 2px 2px #031d32)}
+@media(max-aspect-ratio:1/1){
+ .opening-atlas.league-view>div{left:50%;top:23%;width:max(540vw,370dvh)}
+ .league-view aside{left:50%;top:42%;font-size:clamp(19px,5.35vw,45px)}
+ .league-view aside svg{width:min(8.8vw,5.7dvh)}
+}

@@ -1,30 +1,40 @@
 import {spendBerries} from './berries.js'
 import {riverMap,riverOrder} from './lesson.js'
 import {loanMoves as rentalMoves,towerDraft,towerStage,opponentsAt,towerVictory} from './tower.js'
-import {battlefields} from './boards.js'
+import {grant} from './kanto/rewards.js'
+import {worldOpen} from './kanto/progress.js'
+import {localPool,whereabouts} from './kanto/atlas.js'
 import {fieldSize,battle} from './combat.js'
 import {cast,bosses} from './story.js'
-import {ids,createMon} from './roster.js'
+import {ids,createMon,trainerGear} from './roster.js'
 import {party,record} from './campaign.js'
 import {rng,choose} from './rules.js'
 export const difficulties=['Relaxed','Standard','Expert']
 export const skirmishLevels=[1,5,10,15,20,25,30,35,40,45,50,55]
 export const modes={
- campaign:['BookOpen','Story campaign','Eight kingdoms, eight badges and a river running uphill.'],
+ campaign:['BookOpen','Kanto journey','Explore the region, collect eight Badges and challenge the League.'],
  skirmish:['Swords','Skirmish','Choose both teams, weather and victory conditions.'],
- tournament:['Trophy','Trainer tournament','Win four rounds against progressively stronger trainers.'],
+ tournament:['Trophy','League tournament','Four rounds. The first title earns League reputation. Open titles pay 200 ₽.'],
  wild:['Compass','Wild expeditions','Win or use Run to keep your catches.'],
- tower:['Castle','Battle Tower','Draft two rentals and recruit rivals across twelve floors. A guardian awaits every fourth floor.'],
+ tower:['Castle','Battle Tower','Draft two rentals and recruit rivals across twelve floors. Face a boss every fourth floor.'],
  editor:['Brush','Battlefield editor','Sculpt terrain, set starting tiles and test your own scenario.'],
- sandbox:['FlaskConical','Sandbox','All 151 partners, unlimited items and energy, and optional control of both sides.'],
- gym:['Medal','Gym rematch','A level-matched return to a cleared Gym.']
+ sandbox:['FlaskConical','Sandbox','All 151 partners, unlimited items and energy, and optional control of both sides.']
 }
+export function modeBlock(c,kind){
+ if(kind==='campaign')return ''
+ if(c.league)return 'Finish or leave the League challenge first.'
+ if(kind==='tower'&&!c.ending)return 'Become Champion to enter.'
+ if(['wild','tournament'].includes(kind)&&!worldOpen(c))return 'Complete Oak’s Route 1 lessons.'
+ if(kind==='wild'&&!localPool(whereabouts(c)).length)return 'Visit a wild habitat on the map.'
+ return ''
+}
+
 export const chooseIds=(n,seed)=>{const rand=rng(seed),pool=ids.slice();return Array.from({length:n},()=>pool.splice(Math.floor(rand()*pool.length),1)[0])}
 const rentals=[9,25,131,6,113,68]
 function rentalPartner(id,j){
  const m=createMon(id,25,j*19+15)
  if(rentalMoves[id])m.moves=[...rentalMoves[id]]
- return {...m,bond:50,held:'Dawn ribbon',skills:id===113?[0,2,4,6]:[1,2,5,7],condition:1}
+ return {...m,bond:50,held:'Choice Scarf',skills:id===113?[0,2,4,6]:[1,2,5,7],condition:1}
 }
 export function setup(kind,difficulty='Standard',map=0){
  const sandbox=kind==='sandbox'
@@ -32,7 +42,11 @@ export function setup(kind,difficulty='Standard',map=0){
  teams:sandbox?[[9,25,131,6],[3,95,143,94]]:[[25,6,9],[143,94,95]],custom:{},seed:2187}
 }
 export const riverSetup=()=>({...setup('sandbox'),lesson:true,teams:[[9,25,131,6],[3,143,55,94]]})
-const scale=(m,level)=>({...structuredClone(m),level,xp:0,condition:1})
+function scale(m,level){
+ const partner={...structuredClone(m),level,xp:0,condition:1}
+ delete partner.fieldAilments
+ return partner
+}
 export function roster(opts,side){
  return opts.teams[side].map((id,j)=>{
   let m=opts.custom[side+'-'+j]||createMon(id,opts.level,opts.seed%107+j*32+side)
@@ -44,19 +58,25 @@ export function customBattle(opts){
  const map=opts.lesson?riverMap():opts.map
  const first=opts.teams[1][0]
  const edict=Object.keys(bosses).find(k=>bosses[k][0]===first)||'mirror'
- return battle({map,gym:opts.kind==='gym',fieldLimit:sandbox||opts.edit?0:fieldSize(opts.level),lessonOrder:opts.lesson?riverOrder:null,label:opts.lesson?'River lesson':undefined,team:roster(opts,0),enemy:roster(opts,1),level:opts.level,objective:opts.objective,edict,
+ return battle({map,fieldLimit:sandbox||opts.edit?0:fieldSize(opts.level),lessonOrder:opts.lesson?riverOrder:null,label:opts.lesson?'Route 1 crossing':undefined,team:roster(opts,0),enemy:roster(opts,1),level:opts.level,objective:opts.objective,edict,
   weather:opts.weather,night:opts.night,seed:opts.seed,difficulty:opts.difficulty,mode:opts.edit?'Editor test':modes[opts.kind][1],
   wild:opts.wild||opts.objective==='capture',manual:sandbox&&opts.manual,practice:sandbox,goal:map?.goal,
   desc:sandbox?'The flask opens sandbox controls. Practice items and energy replenish automatically.':opts.edit?'Custom battlefield. Leave the test to keep editing.':'Custom skirmish. Campaign inventory and experience stay separate.'})
 }
 const circuits=[
- [0,1,'Clear',[12,70,114,2]], [1,8,'Rain',[55,82,131,135,9]],
- [4,22,'Sun',[78,103,38,6,59]], [9,38,'Clear',[143,65,94,149,113,25]]
+ [14,1,'Clear',[12,70,114,2]], [1,8,'Rain',[55,82,131,135,9]],
+ [10,22,'Sun',[78,103,38,6,59]], [23,38,'Clear',[143,65,94,149,113,25]]
 ]
-export function newRun(c,kind,rental=false){
+const invitational=[
+ [20,8,'Snow',[87,91,80,124,131]],[21,11,'Sandstorm',[95,107,106,68,76]],
+ [22,18,'Clear',[94,42,105,93,24]],[23,32,'Thunder',[130,142,148,6,125,149]]
+]
+export function newRun(c,kind,rental=false,invite=false){
  if(kind==='tower')return towerDraft(c)
+ if(invite&&(kind!=='tournament'||c.commitment!=='League'))return
  const squad=rental?rentals.map(rentalPartner):party(c).map(m=>scale(m,25))
- return {kind,n:0,rental,squad,pack:{Potion:4,Revive:2,Ether:2,'Full Restore':2},record:0,recoveries:2,limit:circuits.length}
+ if(invite)for(const m of squad)m.level=40
+ return {kind,...(invite?{invite:true}:{}),n:0,title:c.arenas+1,rental,squad,pack:{Potion:4,Revive:2,Ether:2,'Full Restore':2},record:0,recoveries:2,limit:circuits.length}
 }
 export function leadPartner(run,index){
  if(run?.kind!=='tournament')return false
@@ -66,7 +86,8 @@ export function leadPartner(run,index){
 }
 export function stageFor(run){
  if(run.kind==='tower')return towerStage(run)
- const n=run.n,[speaker,map,weather,foes]=circuits[n]
+ const n=run.n,[speaker,map,weather,foes]=(run.invite?invitational:circuits)[n]
+ if(run.invite)return {title:'Invitational · '+cast[speaker][0],map,speaker,level:37+n*2,weather,foes,objective:'duel',difficulty:'Expert'}
  const title=['Qualifiers','Quarterfinal','Semifinal','Final'][n]+' · '+cast[speaker][0]
  return {title,map,speaker,level:20+n*2,weather,foes,objective:'duel',difficulty:n===0?'Relaxed':n===1?'Standard':'Expert'}
 }
@@ -77,7 +98,7 @@ export function runBattle(run){
  const team=run.squad.filter(m=>m.condition!==0).map(m=>({...m}))
  const enemy=tower?opponentsAt(run):round.foes.map((id,i)=>{
   const m=createMon(id,round.level,34*id+i)
-  if(round.difficulty==='Expert')m.held=choose(['Fang bead','Iron band','Dawn ribbon'],i)
+  if(round.difficulty==='Expert')m.held=trainerGear(m,choose(['Muscle Band','Eviolite','Choice Scarf'],i))
   return m
  })
  return battle({map:round.map,fieldLimit:fieldSize(round.level),team,enemy,level:round.level,objective:round.objective,edict:round.edict,weather:round.weather,
@@ -91,13 +112,22 @@ export function prizeFor(c,b,ctx){
  const out=b.reward={text:'Practice battles leave your party and bag unchanged.'}
  if(!ctx.run)return out
  const run=structuredClone(ctx.run)
+ if(run.kind!=='tournament'||run.invite&&c.commitment!=='League'||modeBlock(c,run.kind)||run.title!==c.arenas+1){
+  out.text='This tournament is closed.'
+  return out
+ }
  if(b.end!=='win'){out.text='Knocked out of the tournament.';return out}
  spendBerries(b,run.squad.filter(m=>m.condition!==0))
  run.n++;run.rested=false
  if(run.n>=run.limit){
   c.arenas++
-  c.coins+=200
-  out.text='Tournament champion! +200 ₽'
+  const purse=run.invite?350:200
+  c.coins=Math.min(100_000_000,c.coins+purse)
+  if(c.arenas===1){
+   out.extras=[]
+   grant(c,'League',3,out)
+  }
+  out.text=(run.invite?'Invitational':'Tournament')+' champion! +'+purse+' ₽'
   record(c,out.text)
  }else{
   out.text='Your party is fully rested for the next round.'

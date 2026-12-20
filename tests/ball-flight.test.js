@@ -116,7 +116,7 @@ test('Only player partners return to the camera and come back from it in their o
   }
   assert.equal(field.scene.children.length,0)
  }
- for(const flags of [{side:1},{npc:true},{escort:true},{wild:true},{wisp:true},{reduced:true}]){
+ for(const flags of [{side:1},{npc:true},{escort:true},{wild:true},{reduced:true}]){
   const {field,actor,orb}=setup(flags.reduced)
   Object.assign(actor.u,flags)
   const start=actor.root.position.clone()

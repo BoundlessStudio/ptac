@@ -12,8 +12,8 @@ test('the setting sweep covers the product without repeats or omissions, includi
   fields[optionId({...q,wild:q.wild||q.objective==='capture'})]++
  }
  assert.equal(inputs.includes(0),false)
- assert.equal(fields.filter(n=>n>0).length,432000)
- assert.equal(fields.filter(n=>n===2).length,17280)
+ assert.equal(fields.filter(n=>n>0).length,518400)
+ assert.equal(fields.filter(n=>n===2).length,20736)
  assert.equal(fields.some(n=>n>2),false)
  assert.throws(()=>setupForIndex(-1))
  assert.throws(()=>setupForIndex(optionCount))

@@ -2,13 +2,14 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  const fs=require('node:fs')
  await cmd('menu');await cmd('modes');await cmd('gameMode:sandbox')
  const logs=[]
- const maps=process.argv.slice(2).length?process.argv.slice(2).map(Number):Array.from({length:40},(_,i)=>i)
+ const {battlefields,regions}=await import('../src/boards.js')
+ const maps=process.argv.slice(2).length?process.argv.slice(2).map(Number):battlefields.map(m=>m.id)
  for(const id of maps){
-  const record=await page.evaluate(async id=>{
+  const record=await page.evaluate(async ({id,weather})=>{
    const o=game.setup
    o.map=id;o.teams=[[25,6,9],[143,94,95]];o.manual=true
-   o.weather=['Clear','Rain','Sandstorm','Thunder','Sun','Snow','Clear','Thunder'][Math.floor(id/5)]
-   o.night=[8,16,18,29,39].includes(id)
+   o.weather=weather
+   o.night=[8,16,18,29,39,43,45,47].includes(id)
    const before=performance.now()
    await game.launchCustom()
    const bind=Math.round(performance.now()-before)
@@ -33,13 +34,13 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
    const frames=Math.round(1000/samples.sort((a,b)=>a-b)[6])
    const {calls,triangles}=field.post.stats
    return {id,name:b.name,health,markers,loaded:units.length,calls,triangles,...field.gfx.info.memory,frames,bind}
-  },id)
+  },{id,weather:regions[battlefields[id].region].weather})
   assert.equal(record.id,id);assert.equal(record.loaded,6);assert.ok(record.health)
   assert.ok(record.markers,'Ground contact on '+record.name)
   logs.push(record)
   console.log(id,record.name,record.frames,record.geometries,record.textures,record.calls,record.triangles)
   await page.screenshot({path:'.work/field'+id+'.png'})
  }
- fs.writeFileSync('.work/perf-'+(maps.length===40?'full':'partial')+'.json',JSON.stringify(logs,null,1))
+ fs.writeFileSync('.work/perf-'+(maps.length===battlefields.length?'full':'partial')+'.json',JSON.stringify(logs,null,1))
 },1366,820)
 

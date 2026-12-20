@@ -1,3 +1,4 @@
+import {fieldParty} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {newCampaign,expedition,encounter} from '../src/campaign.js'
@@ -5,8 +6,10 @@ import {active} from '../src/combat.js'
 import {auto} from '../src/ai.js'
 import {catchTarget,catchTurn} from '../src/auto-catch.js'
 
-function hunt(seed=0){
- const c=newCampaign(seed),ctx={expedition:expedition(c)},b=encounter(c,ctx)
+function hunt(seed=0,expeditions=0){
+ const c=fieldParty(seed)
+ c.expeditions=expeditions
+ const ctx={expedition:expedition(c)},b=encounter(c,ctx)
  return {b,c,ctx,settings:{autoCatch:'Tracked & Shiny'},wild:b.units.filter(v=>v.wild)}
 }
 test('Auto Catch respects the four modes, including catches still pending a win',()=>{
@@ -41,6 +44,9 @@ test('Auto Catch yields to manual play for exhausted supplies and individual lim
  assert.equal(catchTurn(app).catchUid,d.uid)
  b.bag={}
  assert.match(catchTurn(app).pause,/No Poké Balls/)
+ b.bag={'Master Ball':1}
+ assert.match(catchTurn(app).pause,/Master Ball manually/)
+ assert.equal(b.bag['Master Ball'],1)
 })
 test('Auto Catch leaves mission AI, practice, NPCs and wild turns alone',()=>{
  const app=hunt(),{b}=app
@@ -57,7 +63,9 @@ test('Auto Catch leaves mission AI, practice, NPCs and wild turns alone',()=>{
  assert.equal(catchTurn(app),undefined)
 })
 test('Auto previews a safe setup without spending inventory or advancing the roll',()=>{
- const app=hunt(),{b,wild:[,v]}=app
+ for(const [expeditions,index,tile] of [[0,0,42],[1,1,18]]){
+ const app=hunt(0,expeditions),{b}=app,v=app.wild[index]
+ assert.equal(v.i,tile)
  b.trailUid=v.uid
  const before=structuredClone(b),turn=catchTurn(app)
  assert.deepEqual(b,before)
@@ -67,6 +75,19 @@ test('Auto previews a safe setup without spending inventory or advancing the rol
  auto(b,turn)
  assert.ok(v.hp>0)
  assert.deepEqual(b.bag,before.bag)
+ }
+})
+test('A spread-out first hunt permits a safe throw when the setup is out of range',()=>{
+ const app=hunt(),{b,wild:[,v]}=app
+ assert.equal(v.i,20)
+ b.trailUid=v.uid
+ const before=structuredClone(b),turn=catchTurn(app)
+ assert.deepEqual(b,before)
+ assert.equal(turn.catchUid,v.uid)
+ assert.equal(turn.target,20)
+ assert.ok(turn.m.item)
+ auto(b,turn)
+ assert.equal(b.bag[turn.m.name],before.bag[turn.m.name]-1)
 })
 test('Auto uses real battle odds and inventory for tracked and shiny targets',()=>{
  for(const seed of [483,264]){

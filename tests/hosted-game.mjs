@@ -1,7 +1,7 @@
 import {preview} from '../tools/server.mjs'
 import {resolve} from 'node:path'
 import {spawn} from 'node:child_process'
-const root=process.env.TACTICS_SITE_DIR||(process.argv.includes('--candidate')?'.work/upgrade-candidate':'sites/legends-of-the-wild')
+const root=process.argv.includes('--candidate')?'.work/kanto/candidate':process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild'
 const server=await preview(resolve(root,'dist'))
 const address='http://127.0.0.1:'+server.address().port+'/'
 async function run(script,args=[]){
@@ -13,7 +13,16 @@ async function run(script,args=[]){
 }
 try{
  await run('tests/live.mjs',[address])
- if(process.argv.includes('--tower')){
+ if(process.argv.includes('--feedback')){
+  for(const name of ['switch-preview','profile-nav','gear-routes','kanto-habitat','kanto-inbox','field-lines','kanto-wild-ui',
+   'contact-voices','contact-requests','call-frequency','notice-guidance','wild-moments',
+   'field-acting','field-travel','field-impact','catch-signals','party-health','pc-safety','status-icons','identity-ui',
+   'cerulean-route','victory-gear','field-guide','move-reminder','move-taps','skills'])await run('tests/'+name+'.cjs')
+ }else if(process.argv.includes('--hub')){
+  for(const name of ['kanto-hub','kanto-city','kanto-rotation','kanto-reinforce','gym-guide','kanto-inbox','kanto-mouse','map-controls','map-filters','atlas-targets','kanto-wild-ui','kanto-growth-ui'])await run('tests/'+name+'.cjs')
+ }else if(process.argv.includes('--art')){
+  for(const name of ['artwork','portrait-scale','switch-portraits','partner-portraits','kanto-scenes','music'])await run('tests/'+name+'.cjs')
+ }else if(process.argv.includes('--tower')){
   for(const name of ['tower-entry','tower-flow','modes','round-party'])await run('tests/'+name+'.cjs')
   await run('tests/tower-flow.cjs',['--touch'])
  }else if(process.argv.includes('--timing')){

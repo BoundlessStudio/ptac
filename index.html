@@ -4,36 +4,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#11293b">
-<title>Pokémon Tactics: Legends of the Wild</title>
-<meta name="description" content="Catch the original 151 Pokémon, train a party of six and switch partners in turn-based 3D battles. Cross eight kingdoms and turn the terrain to your advantage.">
+<title>Pokémon Tactics 2.1 · The Kanto Journey</title>
+<meta name="description" content="Collect all 151 Pokémon in Kanto and master 3D tactical battles. Build a Gym in the Community League and share a Challenge Card so friends can win your Badge.">
 <meta name="application-name" content="Pokémon Tactics">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://ptac.rgbknights.com/">
+<meta name="application-version" content="2.1.0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RGBKnights">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://ptac.rgbknights.com/">
-<meta property="og:title" content="Pokémon Tactics: Legends of the Wild">
-<meta property="og:description" content="Catch the original 151 Pokémon, train a party of six and switch partners in turn-based 3D battles. Cross eight kingdoms and turn the terrain to your advantage.">
-<meta property="og:image" content="https://ptac.rgbknights.com/assets/pokemon-tactics.jpg">
-<meta property="og:image:secure_url" content="https://ptac.rgbknights.com/assets/pokemon-tactics.jpg">
+<meta property="og:title" content="Pokémon Tactics 2.1 · The Community League">
+<meta property="og:description" content="Collect all 151 Pokémon in Kanto and master 3D tactical battles. Build a Gym in the Community League and share a Challenge Card so friends can win your Badge.">
+<meta property="og:image" content="https://ptac.rgbknights.com/assets/pokemon-tactics-community-league-21.jpg?v=85c2ca42865e2ee3">
+<meta property="og:image:secure_url" content="https://ptac.rgbknights.com/assets/pokemon-tactics-community-league-21.jpg?v=85c2ca42865e2ee3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pokémon Tactics: Legends of the Wild. Pikachu leads the team at Sunbrook Bridge. Squirtle is in the river, with Eevee, Pidgey and Rattata on the far bank.">
+<meta property="og:image:alt" content="Pokémon Tactics 2.1, Community League. Pikachu, Bulbasaur and Squirtle face Eevee, Charmander and Vulpix at the Route 1 bridge beside four custom Gym Badges.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pokémon Tactics: Legends of the Wild">
-<meta name="twitter:description" content="Catch the original 151 Pokémon, train a party of six and switch partners in turn-based 3D battles. Cross eight kingdoms and turn the terrain to your advantage.">
-<meta name="twitter:image" content="https://ptac.rgbknights.com/assets/pokemon-tactics.jpg">
-<meta name="twitter:image:alt" content="Pokémon Tactics: Legends of the Wild. Pikachu leads the team at Sunbrook Bridge. Squirtle is in the river, with Eevee, Pidgey and Rattata on the far bank.">
+<meta name="twitter:title" content="Pokémon Tactics 2.1 · The Community League">
+<meta name="twitter:description" content="Collect all 151 Pokémon in Kanto and master 3D tactical battles. Build a Gym in the Community League and share a Challenge Card so friends can win your Badge.">
+<meta name="twitter:image" content="https://ptac.rgbknights.com/assets/pokemon-tactics-community-league-21.jpg?v=85c2ca42865e2ee3">
+<meta name="twitter:image:width" content="1200">
+<meta name="twitter:image:height" content="630">
+<meta name="twitter:image:alt" content="Pokémon Tactics 2.1, Community League. Pikachu, Bulbasaur and Squirtle face Eevee, Charmander and Vulpix at the Route 1 bridge beside four custom Gym Badges.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "Pokémon Tactics: Legends of the Wild",
+  "softwareVersion": "2.1.0",
+  "alternateName": "Pokémon Tactics 2.1 · The Community League",
+  "applicationCategory": "GameApplication",
+  "name": "Pokémon Tactics 2.1 · The Kanto Journey",
   "url": "https://ptac.rgbknights.com/",
-  "description": "Catch the original 151 Pokémon, train a party of six and switch partners in turn-based 3D battles. Cross eight kingdoms and turn the terrain to your advantage.",
-  "image": "https://ptac.rgbknights.com/assets/pokemon-tactics.jpg",
+  "description": "Collect all 151 Pokémon in Kanto and master 3D tactical battles. Build a Gym in the Community League and share a Challenge Card so friends can win your Badge.",
+  "image": "https://ptac.rgbknights.com/assets/pokemon-tactics-community-league-21.jpg?v=85c2ca42865e2ee3",
   "inLanguage": "en",
   "genre": ["Tactical RPG", "Turn-based strategy"],
   "gamePlatform": "Web browser",
@@ -46,17 +52,19 @@
 </head>
 <body>
 <div id="sky"></div>
+<section aria-label="Tactical battle">
 <canvas id="stage" aria-label="Tactical battlefield. Use the arrow keys to select a tile and Enter to confirm." tabindex="0"></canvas>
 <div id="tags" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="hud"></div>
 <div id="float"></div>
+</section>
 <div id="gateway"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="boot" aria-label="Loading Pokémon Tactics">
  <div class="load-compass"><img src="assets/crest.svg" alt=""></div>
- <h1>Pokémon Tactics</h1><p>Legends of the Wild</p>
+ <h1>Pokémon Tactics</h1><p>The Kanto Journey</p>
  <div id="loadbar" role="progressbar" aria-label="Loading" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i></i></div>
  <div class="loading-row"><span id="loadtext" role="status">Opening the atlas…</span><span id="loadvalue">0%</span></div>
  <a id="retryLoad" href="" hidden>Reload game</a>

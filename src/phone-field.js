@@ -42,10 +42,12 @@ export class PhoneField{
   this.manual=false
  }
  toggle(field){
+  if(!this.overview)this.detailZoom=field.view.zoom
   this.overview=!this.overview
   this.manual=false
-  Object.assign(field.view,centered)
-  Object.assign(field.pose,centered)
+  const view={...centered,zoom:this.overview?1:this.detailZoom??1}
+  Object.assign(field.view,view)
+  Object.assign(field.pose,view)
   this.label()
   field.layout()
  }
@@ -91,18 +93,39 @@ export class PhoneField{
   if(!el)return
   this.report=null
   el.style.removeProperty('--free-spot')
-  const r=el.getBoundingClientRect(),bar=document.querySelector('#hud .hud-foot').getBoundingClientRect()
+  const bar=document.querySelector('#hud .hud-foot').getBoundingClientRect()
   const spots=[...field.models.values()].map(a=>field.point(field.b.tiles[a.u.i],.26))
   const t=field.b.tiles[this.step]
   if(t)spots.push(field.point(t,.035))
-  let best=Infinity,at
-  for(const y of [r.y,this.area.top+2])for(const x of [r.x,bar.left,bar.right-r.width]){
-   const score=spots.reduce((sum,p)=>{
-    const dist=Math.hypot(p.x-clamp(p.x,x,x+r.width),p.y-clamp(p.y,y,y+r.height))
-    return sum+(dist===0?10:Math.max(0,1-dist/(field.pix*.65)))
-   },0)
-   if(score<best){at=[x-r.x,y-r.y];best=score}
+  // A wild encounter has a Run button and often three targets. With a
+  // wide forecast, every corner may cover someone. Try a narrower wrap
+  // only if necessary, and discard it if it would cover the turn order.
+  const measure=()=>{
+   const box=el.getBoundingClientRect(),{width:w,height:h}=box
+   let score=Infinity,at
+   const top=this.area.top+2,bottom=bar.top-5-h
+   const rows=[box.y,top,(top+bottom)/2]
+   const columns=[box.x,bar.left,bar.right-w]
+   for(const y of rows)for(const x of columns){
+    let cost=50*(Math.max(0,top-y)+Math.max(0,y-bottom))
+    for(const p of spots){
+     const dx=p.x-clamp(p.x,x,x+w),dy=p.y-clamp(p.y,y,y+h)
+     const dist=Math.hypot(dx,dy)
+     cost+=dist<1?10:Math.max(0,1-dist/(field.pix*.65))
+    }
+    if(cost<score){at=[x-box.x,y-box.y];score=cost}
+   }
+   return {box,score,at}
   }
+  el.classList.remove('wrap-report')
+  let pick=measure()
+  if(pick.score>=10&&bar.width>420&&el.classList.contains('step-report')){
+   el.classList.add('wrap-report')
+   const alternative=measure()
+   if(alternative.score<pick.score)pick=alternative
+   else el.classList.remove('wrap-report')
+  }
+  const {box:r,at}=pick
   el.style.setProperty('--free-spot',at.map(n=>Math.round(n)+'px').join(' '))
   // When the hint uses a whole row, reserve its final location for the
   // objective pin. Reframing the camera here would move the inspected tile.
@@ -132,6 +155,12 @@ export class PhoneField{
    if(plan.compare)ids.add(plan.source)
    for(const hit of plan.projection?.rows||[])ids.add(unit(b,hit.uid)?.i)
   }
+  // Oak’s capture exercises have a single moving target. Keep the
+  // target in view alongside the active partner and suggested step.
+  if(b.tutorial==='catch'||b.tutorial==='catch2'){
+   const marked=unit(b,b.mark)
+   if(marked?.hp)ids.add(marked.i)
+  }
   this.points=[...ids].filter(i=>b.tiles[i])
  }
  // Follow the whole action, including AI turns, jumps, knockback, throws
@@ -145,7 +174,11 @@ export class PhoneField{
     ids.add(e.i);ids.add(e.to)
     if(e.cells)for(const {u} of field.models.values())if(e.cells.includes(u.i))ids.add(u.i)
    }
-   if(e.type==='recall')ids.add(e.i)
+   if(['recall','forage','instinct','posture','hp','label','berry'].includes(e.type))ids.add(e.i)
+  }
+  if(ids.size&&(field.b.tutorial==='catch'||field.b.tutorial==='catch2')){
+   // Keep the chase in one frame, even when a peck or guard follows a step.
+   for(const v of field.b.units)if(v.hp&&!v.reserve&&(!v.side||v.uid===field.b.mark))ids.add(v.i)
   }
   const tiles=[...ids].filter(i=>field.b.tiles[i])
   if(!tiles.length)return

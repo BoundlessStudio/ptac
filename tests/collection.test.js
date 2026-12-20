@@ -1,3 +1,5 @@
+import {fieldParty,huntParty} from './kanto-fixtures.mjs'
+import {save} from './kanto-path.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {completeDex,dexIndex,guardians,wildStars,recordSightings,sanctuaries} from '../src/collection.js'
@@ -11,13 +13,13 @@ import {template} from '../src/workshop.js'
 import {restoreSave} from '../src/saves.js'
 
 test('The Pokédex distinguishes registered species, individual partners, current areas and sanctuaries',()=>{
- const c=newCampaign()
+ const c=fieldParty()
  c.box.push(createMon(25,9,820,true),createMon(25,7))
  register(c,133)
  const d=dexIndex(c)
  assert.equal(d.all.caught,5)
  assert.equal(d.all.missing.length,146)
- assert.deepEqual(d.partners.get(25),[0,4,5])
+ assert.deepEqual(d.partners.get(25),[1,4,5])
  assert.equal(d.partners.has(133),false)
  assert.deepEqual([...d.shine],[25])
  for(const [i,q] of d.regions.entries()){
@@ -59,9 +61,9 @@ test('Any completed Pokédex earns a second shiny roll that preserves the origin
  assert.ok(extra>0&&ordinary>0&&nonLead>0,JSON.stringify({extra,ordinary,nonLead}))
 })
 
-test('A Pokémon counts as seen after deployment, including a recalled partner. Wisps do not count',()=>{
+test('A Pokémon counts as seen after deployment, including a recalled partner. Fresh reserves do not count',()=>{
  const c=newCampaign()
- const b={units:[{id:37,side:1},{id:110,reserve:true},{id:137,reserve:true,deployed:true},{id:71,wisp:true},{id:37,side:1,hp:0}]}
+ const b={units:[{id:37,side:1},{id:110,reserve:true},{id:137,reserve:true,deployed:true},{id:71,reserve:true,deployed:false},{id:37,side:1,hp:0}]}
  recordSightings(c,b);recordSightings(c,b)
  assert.ok(c.seen.includes(37)&&c.seen.includes(137))
  assert.equal(c.seen.filter(id=>id===37).length,1)
@@ -93,11 +95,11 @@ test('A forecast warns about all shiny wild knockouts, including collateral on a
 
 test('Catches keep the four moves seen on a suspended hunt and revert temporary Transform',()=>{
  for(const copy of [false,true])for(const leave of [false,true]){
-  const c=newCampaign(),q=expedition(c)
-  q.enemy=[copy?132:129,4]
+  const c=huntParty(101,copy?'lavender':'cerulean'),q=expedition(c)
+  q.enemy=copy?[132,92]:[129,54]
   const ctx={expedition:q},b=encounter(c,ctx)
   const u=b.units[0],v=b.units.find(a=>a.wild)
-  const wanted=copy?[...v.moves]:['Vault','Surf','Bubble','Tackle']
+  const wanted=copy?[...v.moves]:[...v.moves.slice(2),...v.moves.slice(0,2)]
   if(copy){
    v.original={moves:wanted.slice(),types:v.types.slice()}
    v.copy=2;v.moves=[...u.moves];v.types=[...u.types]
@@ -109,7 +111,7 @@ test('Catches keep the four moves seen on a suspended hunt and revert temporary 
   const m=c.box.at(-1)
   assert.deepEqual(m.moves,wanted)
   assert.ok(wanted.every(k=>getLearn(m).includes(k)))
-  const next=restoreSave(JSON.parse(JSON.stringify({version:2,c,home:true})))
+  const next=restoreSave(JSON.parse(JSON.stringify(save(c))))
   assert.deepEqual(next?.c.box.at(-1).moves,wanted)
  }
 })

@@ -1,3 +1,6 @@
+import {visit} from './kanto-path.mjs'
+import {saveTag} from '../src/saves.js'
+import {fieldParty as newCampaign} from './kanto-fixtures.mjs'
 // Play complete skirmishes, including decisions at real replacement prompts.
 // The regular suite crosses every map and objective. --full also crosses
 // every sky, difficulty and campaign deployment size for each map/goal.
@@ -7,7 +10,7 @@ import {battleRun} from './battle-runner.mjs'
 import {playerDecisions} from './player-decisions.mjs'
 import {optionCount,setupForIndex,actualId,optionId} from './skirmish-options.mjs'
 import {battlefields} from '../src/boards.js'
-import {newCampaign,encounter} from '../src/campaign.js'
+import {encounter} from '../src/campaign.js'
 import {createMon,species,ids,getLearn} from '../src/roster.js'
 import {objectives} from '../src/combat.js'
 import {setup,difficulties,customBattle} from '../src/challenges.js'
@@ -17,14 +20,14 @@ import {storyline,bosses} from '../src/story.js'
 // Retain seeds that exposed stalling, poor target choice or pathfinding
 // issues in the complete sweep. Run them on every routine combat check.
 const regressions=process.argv.includes('--regressions')
-const replayCases=[921,1595,2625,2885,6315,7846,7860,8288,9384,9949,10287,12512,13294,13522,14515,14554,15128,15518,17344]
+const replayCases=[921,1595,2625,2885,6315,7846,7860,8288,9384,9949,10287,11568,12512,12816,13294,13522,14515,14554,15128,15518,17344]
 const settingsReplays=process.argv.includes('--settings-regressions')
 const trickySettings=[
- 7892,11488,15032,21246,27338,29737,34309,43455,49412,53362,55134,56471,58072,62592,71507,71952,72915,
- 85171,85901,91097,96808,97578,111243,132429,133579,145589,146105,146531,154399,160777,167245,174152,
- 188287,191251,200472,208459,215990,220312,233734,235194,242262,245272,245912,249535,251512,254727,255439,256248,
- 269722,273352,286014,286787,294635,308712,318989,322512,330902,333861,348860,355232,361018,372340,373976,
- 374712,392539,392948,393528,394249,399887,403743,411272,418056,427658,442903
+ 7892,11488,15032,21246,27338,29507,29737,34309,43455,45731,48226,49412,52937,53362,55134,56045,56471,56712,58072,62592,71507,71952,72915,
+ 85171,85901,91097,91182,91259,96808,97578,111243,132429,133579,144933,145589,146105,146531,154399,160777,167245,174152,
+ 188287,191251,200472,208459,211705,215990,220312,225279,233734,235194,241179,242262,242533,244047,245272,245912,249535,251512,254727,255439,256248,
+ 268081,269722,273352,285352,286014,286787,294635,296575,308712,318989,322512,330902,333861,347259,348860,355232,361018,361305,372340,373976,
+ 374712,392539,392948,393528,394249,399887,403743,411272,418056,420275,426384,427658,442903,485631,520330,531043
 ]
 const allSettings=settingsReplays||process.argv.includes('--settings')
 const full=allSettings||regressions||process.argv.includes('--full'),diagnose=process.argv.includes('--diagnose')
@@ -34,9 +37,9 @@ const domains={map:maps,objective:goals,weather:skies,difficulty:difficulties,ca
  replacement:['auto','first','last','quickest'],equipment:['none','berry','varied']}
 const matrix=crossOptions(domains,0x553373)
 const size=allSettings?optionCount:full?maps.length*goals.length*skies.length*difficulties.length*2:matrix.size
-assert.equal(size,allSettings?449280:full?18720:520)
+assert.equal(size,allSettings?539136:full?22464:624)
 const branches=process.argv.includes('--decisions')?playerDecisions():null
-if(branches)assert.ok(!full,'Use --decisions with the 520-battle suite')
+if(branches)assert.ok(!full,'Use --decisions with the 624-battle suite')
 const command='node tests/battle-stress.mjs '+(branches?'--decisions ':allSettings?'--settings ':full?'--full ':'')
 const trace=process.argv.includes('--trace')
 const seen=[new Set(),new Set()],equipped=new Set()
@@ -44,7 +47,7 @@ const {play,report,used,history}=battleRun({trace,full,inspect:branches?.inspect
 const seedFor=i=>(Math.imul(i+7,0x9e3779b1)+(allSettings?0x3a4d8723:0x775904))>>>0
 function settings(i){
  if(!full)return matrix.get(i)
- // Each consecutive block of 520 covers the complete map × objective grid.
+ // Each consecutive block of 624 covers the complete map × objective grid.
  const roll=random(seedFor(i)),q={}
  if(allSettings){
   const settings=setupForIndex(i)
@@ -78,7 +81,7 @@ function roster(id,opts,roll,side){
   for(const k of order)if(bag.size<4)bag.add(k)
   m.moves=[...bag]
  }
- assert.ok(m.moves.length===(id===132?1:4)&&m.moves.every(k=>getLearn(m).includes(k)))
+ assert.ok(m.moves.length===Math.min(4,getLearn(m).length)&&m.moves.every(k=>getLearn(m).includes(k)))
  m.moves.forEach(k=>equipped.add(k))
  seen[side].add(id)
  return m
@@ -102,15 +105,13 @@ function stateFor(i,q){
  const b=customBattle(rules)
  assert.equal(b.fieldLimit,q.cap);assert.equal(b.id,q.map);assert.equal(b.weather,q.weather)
  assert.equal(b.objective,q.objective);assert.equal(b.difficulty,q.difficulty)
- return {version:2,c,b,ctx:{kind:'skirmish',rules},home:false}
+ return {...saveTag,c,b,ctx:{kind:'skirmish',rules},home:false}
 }
 
 function bannerReplay(seed){
- const c=newCampaign(seed),q=storyline[21],ctx={main:21}
- c.region=q.region
- c.box=[26,6,9,3,18,134].map((id,i)=>createMon(id,q.level+1,i*13+9))
- c.order=c.box.map((_,i)=>i)
- play({version:2,c,b:encounter(c,ctx),ctx,home:false},'auto')
+ const c=newCampaign(seed,[26,6,9,3,18,134],9),q=storyline.find(q=>q.key==='boulder'),ctx={main:q.n}
+ visit(c,q.place)
+ play({...saveTag,c,b:encounter(c,ctx),ctx,home:false},'auto')
 }
 const shard=process.argv.find(s=>s.startsWith('--shard='))
 const parts=shard?.match(/^--shard=(\d+)\/(\d+)$/)

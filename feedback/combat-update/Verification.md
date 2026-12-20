@@ -1,4 +1,6 @@
-# Pokémon Tactics · Combat verification
+# First campaign · Historical combat verification
+
+These counts, screenshots and JSON results describe the original region before the Kanto remake. For the current game, see the [Kanto playtest report](../../REVIEW.md) and [battle guide](Battle-guide.html).
 
 [What changed](../../COMBAT.md) · [Play locally](../../index.html) · [Battle guide](Battle-guide.html) · [Build an offline copy](../../README.md#development)
 

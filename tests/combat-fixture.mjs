@@ -22,7 +22,7 @@ export function field({team=[25,7,4],enemy=[133,35,19],weather='Clear',seed=417,
 export function plainFight(options){
  const f=field(options)
  for(const a of f.b.units){
-  Object.assign(a,{types:['Normal'],passive:'Runaway',hp:320,max:320,cap:8,energy:8,bond:5,
+  Object.assign(a,{types:['Normal'],passive:'Run Away',hp:320,max:320,cap:8,energy:8,bond:5,
    attack:36,spAttack:42,defense:30,spDefense:24,speed:95})
  }
  return f

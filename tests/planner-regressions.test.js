@@ -44,7 +44,7 @@ test('Routing to an attack can take a legal step away from the target before cro
 test('Siege continues around an impassable ridge after the last defender faints',()=>{
  const {b,u,v}=field({team:[30],enemy:[24],objective:'siege',weather:'Snow',level:22})
  v.hp=0;b.goal=7
- Object.assign(u,{i:3,moves:['Water Pulse','Acid pool','Poison Fang','Iron Tail'],steps:3,turns:5})
+ Object.assign(u,{i:3,moves:['Water Pulse','Acid','Poison Fang','Iron Tail'],steps:3,turns:5})
  for(const t of b.tiles)if([4,5,6].includes(t.x)&&t.z<3)t.kind='void'
  const distance=dist(where(b,u),b.tiles[b.goal])
  const first=plan(b)
@@ -71,6 +71,7 @@ test('Contact moves can damage an unshielded opposing beacon without jumping ont
  assert.ok(act(b,moves.Trailblaze,target.i))
  assert.ok(b.goalHP<hp)
  assert.notEqual(u.i,b.goal)
+ assert.equal(u.stages?.speed,undefined)
  assert.equal(u.status.haste,undefined)
 })
 test('A guardian can hit an immune-to-Electric target with Drill Peck and stays anchored',()=>{
@@ -88,7 +89,7 @@ test('A guardian can hit an immune-to-Electric target with Drill Peck and stays 
 })
 test('A Sitrus Berry can make a Water Gun shove net positive HP without negating the shove',()=>{
  const {b,u,v}=plainFight({team:[118],enemy:[9]})
- u.moves=['Water Gun','Horn Attack','Ferry','Ripple cure']
+ u.moves=['Water Gun','Horn Attack','Ferry','Life Dew']
  Object.assign(v,{held:'Sitrus Berry',hp:170,types:['Water']})
  const m=moves['Water Gun'],target=where(b,v)
  const p=preview(b,u,m,target)
@@ -105,7 +106,7 @@ test('A Sitrus Berry can make a Water Gun shove net positive HP without negating
 test('In a drawn-out duel, a lone healer attacks through resisted chip damage',()=>{
  const {b,u,v}=plainFight({team:[118],enemy:[9]})
  b.round=23
- u.moves=['Horn Attack','Ripple cure','Ferry','Water Gun']
+ u.moves=['Horn Attack','Life Dew','Ferry','Water Gun']
  u.hp=u.max-55
  v.types=['Water']
  const a=plan(b)
@@ -114,9 +115,9 @@ test('In a drawn-out duel, a lone healer attacks through resisted chip damage',(
 test('Poliwhirl heals early but counterattacks when outnumbered late in a battle',()=>{
  const {b,u,v}=field({team:[134,139],enemy:[61],difficulty:'Relaxed',level:22,objective:'defeat'})
  u.at=100;b.cur=v.uid
- Object.assign(v,{moves:['Mud Shot','Whirlpool','Ripple cure','Hydro Pump'],at:0,turns:4,energy:2,hp:46,status:{defenseDown:1}})
+ Object.assign(v,{moves:['Mud Shot','Whirlpool','Life Dew','Hydro Pump'],at:0,turns:4,energy:2,hp:46,status:{defenseDown:1}})
  b.round=5
- assert.equal(plan(b).m?.name,'Ripple cure')
+ assert.equal(plan(b).m?.name,'Life Dew')
  b.round=23
  for(const difficulty of ['Standard','Expert','Relaxed']){
   b.difficulty=difficulty

@@ -142,7 +142,7 @@ def write_glb(id):
  if id in (88,8811):meshes=[o for o in meshes if '_liquid_' not in o.name]
  if not meshes:raise ValueError('No meshes')
  names=[o.name for o in meshes]
- gl=dict(asset=dict(version='2.0',generator='Legends of the Wild / Blender'),nodes=[],meshes=[],skins=[],scenes=[dict(nodes=[])],scene=0,accessors=[],bufferViews=[],buffers=[{}],materials=[],animations=[])
+ gl=dict(asset=dict(version='2.0',generator='Pokémon Tactics / Blender'),nodes=[],meshes=[],skins=[],scenes=[dict(nodes=[])],scene=0,accessors=[],bufferViews=[],buffers=[{}],materials=[],animations=[])
  buf=bytearray()
  def accessor(data,kind='SCALAR',dtype='f',bounds=False):
   a=np.asarray(data,dtype=dtype)

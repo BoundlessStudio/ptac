@@ -1,3 +1,4 @@
+import {communityOpen} from './community/access.js'
 import {btn,ib,ico,label,pad,esc,weatherIcon} from './icons.js'
 import {cameraBar,tileInfo} from './ui.js'
 import {read,saveJSON,select} from './screens.js'
@@ -5,6 +6,7 @@ import {setup} from './challenges.js'
 import {chooseMap,chooseGoal,setting} from './modes.js'
 import {tools,template,fieldFor,brush,validateMap,readyForTest,needsMark,features} from './workshop.js'
 import {battlefields,regions} from './boards.js'
+import {architectureLabel} from './kanto/field-sites.js'
 import {skies} from './rules.js'
 import {objectives} from './combat.js'
 const key='pwt-field-v1'
@@ -13,7 +15,7 @@ const mark=(text,cls,t)=>`<span class="edit-marker ${cls}" data-tile="${t}">${te
 const headers=['View & height','Terrain','Cover','Deployment']
 export const editorScreens={
  async openEditor(){
-  if(!this.home&&this.ctx?.kind==='tower'&&!this.b.end){this.modes();return}
+  if(this.checkTowerExit())return
   this.suspend()
   await this.enterEditor(loadField())
  },
@@ -83,7 +85,7 @@ export const editorScreens={
  editorMenu(){
   const links=[
    ['close','Pencil','Continue painting'],['edOptions','Settings','Field settings'],['edTemplate','Map','Load a template'],
-   ['edTest','Play','Set teams & play'],['edExport','Download','Export map'],['edImport','Upload','Import map']
+   ...(communityOpen(this.c)?[['club:enter:new:editor','Trophy','Create Challenge']]:[]),['edTest','Play','Set teams & play'],['edExport','Download','Export map'],['edImport','Upload','Import map']
   ]
   this.dialog('editorMenu','Battlefield editor',`<div class="nav-grid">${links.map(([k,i,s])=>btn(k,ico(i,20)+'<span><b>'+s+'</b></span>','nav-btn')).join('')}</div>
    <p class="note">The current field is saved locally as you edit. Export a file to keep more than one design. Use Ally and Foe to mark up to six positions per side in deployment order. Unmarked units use the nearest available tile.</p>
@@ -96,7 +98,7 @@ export const editorScreens={
    ${setting('Name','<input maxlength="36" data-opt="edName" value="'+esc(o.name)+'">')}
    ${setting('Objective',chooseGoal('edObjective',d.objective))}
    ${setting('Region',select('edRegion',regions.map(r=>r.id),o.region,regions.map(r=>r.name)))}
-   ${setting('Architecture',select('edFeature',features,o.feature))}
+   ${setting('Architecture',select('edFeature',features,o.feature,features.map(k=>architectureLabel(o.id,k))))}
    ${setting('Weather',select('edWeather',skies,d.weather))}
    ${setting('Lighting',select('edLight',['Day','Night'],d.night?'Night':'Day'))}
    </div><p class="note">Escort, stealth, escape, control, blockade, structure and rescue objectives need a destination. Place it with the Goal brush.</p>`,{label:'Workshop · 11 × 8',back:'close',foot:btn('edApply','Apply settings','gold')})

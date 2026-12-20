@@ -2,7 +2,10 @@
 // a trainer strategy test. Every move, item and legal target gets resolved
 // by the ordinary battle engine, and the save is reloaded between battles.
 import fs from 'node:fs'
-import {canTraverse} from '../src/traversal.js'
+import {visit,save} from './kanto-path.mjs'
+import {homeTown,landmarks,whereabouts,localPool} from '../src/kanto/atlas.js'
+import {travelPlan} from '../src/kanto/travel.js'
+import {evolve,canEvolve} from '../src/roster.js'
 import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {trade,capacity} from '../src/mart.js'
@@ -11,10 +14,10 @@ import assert from 'node:assert/strict'
 import * as C from '../src/campaign.js'
 import * as E from '../src/combat.js'
 import {ids,species} from '../src/roster.js'
-import {requests,populations} from '../src/story.js'
+import {requests} from '../src/story.js'
 import {pinTrail,trackable,progress,trailGoal} from '../src/trails.js'
 import {plan,auto} from '../src/ai.js'
-import {compareTypes,setOrder} from '../src/matchups.js'
+import {setOrder} from '../src/matchups.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {balls,moves} from '../src/rules.js'
 
@@ -22,10 +25,10 @@ const arg=(k,otherwise)=>process.argv.find(a=>a.startsWith('--'+k+'='))?.slice(k
 const dir=join('.work','collection',arg('run','standard'))
 fs.mkdirSync(dir,{recursive:true})
 const archive=(k,obj)=>fs.writeFileSync(join(dir,k+'.json'),JSON.stringify(obj))
-const defaultFile='.work/trainer/reports/collector-trained/1-Standard-Commons-champion.json'
+const defaultFile='.work/trainer/reports/journeys-all/1-Standard-Research-postgame.json'
 const from=arg('from',defaultFile)
-if(from===defaultFile){
- execFileSync(process.execPath,['tests/campaign-matrix.mjs','--run=collector','--profile=trained','--difficulty=Standard','--first=1','--name=Robin','--route=Commons','--snapshots','--seed='+arg('seed','483')],{stdio:'inherit'})
+if(from===defaultFile&&!process.argv.includes('--resume')){
+ execFileSync(process.execPath,['tests/campaign.mjs','Research','--all','--snapshots'],{stdio:'inherit',windowsHide:true})
 }
 const difficulty=arg('difficulty','Standard')
 const source=restoreSave(JSON.parse(fs.readFileSync(from,'utf8')))
@@ -33,7 +36,7 @@ assert.ok(source?.home&&source.c.ending&&source.c.badges.length===8)
 let c=source.c
 const profile=arg('style','balanced')
 const bulk=['bulk','catcher'].includes(profile)
-const report={profile,difficulty,orders:0,gifts:0,swipes:0,from:c.caught.length,start:c.coins,buy:0,earned:0,turns:0,thrown:{},caught:{},wins:0,losses:0,trails:0,tracks:0,shiny:0,lostShiny:0,visits:[]}
+const report={profile,difficulty,orders:0,gifts:0,swipes:0,from:c.caught.length,start:c.coins,lost:0,evolved:[],buy:0,earned:0,turns:0,thrown:{},caught:{},wins:0,losses:0,trails:0,tracks:0,shiny:0,lostShiny:0,visits:[]}
 const partyOrder=c.order.slice()
 if(profile==='catcher'){
  for(const i of partyOrder){
@@ -43,9 +46,8 @@ if(profile==='catcher'){
  assert.ok(partyOrder.some(i=>c.box[i].moves.includes('False Swipe')))
 }
 const plus=(o,k)=>o[k]=(o[k]||0)+1
-const missing=r=>populations[r].filter(i=>!c.caught.includes(i))
-const home=()=>({version:2,c,home:true})
-const data=(b,ctx)=>({version:2,c,b,ctx,home:false})
+const home=()=>save(c)
+const data=(b,ctx)=>save(c,b,ctx)
 const reload=()=>{
  const fresh=restoreSave(JSON.parse(JSON.stringify(home())))
  assert.ok(fresh)
@@ -116,14 +118,15 @@ function fight(ctx){
  while(!b.end&&turns++<460){
   const u=E.active(b)
   const choice=!u.side&&!u.npc&&ctx.expedition?coach(b,u):plan(b)
-  if(c.caught.length===150){
+  const distinct=new Set([...c.caught,...b.captured.map(uid=>E.unit(b,uid).id)])
+  if(distinct.size===150){
    if(q.edict&&!u.side&&!u.npc)guardianState={save:structuredClone(data(b,ctx)),actor:u.uid,target:b.mark}
    if(choice.m?.target==='wild'){
     const target=E.occupant(b,b.tiles[choice.target])
-    if(target&&!c.caught.includes(target.id))throwState={save:structuredClone(data(b,ctx)),actor:u.uid,target:target.uid,step:choice.i,ball:choice.m.name}
+    if(target&&!distinct.has(target.id))throwState={save:structuredClone(data(b,ctx)),actor:u.uid,target:target.uid,step:choice.i,ball:choice.m.name}
    }
-   if(!returnState&&b.captured.some(uid=>!c.caught.includes(E.unit(b,uid).id))&&C.canRun(b,ctx))returnState=structuredClone(data(b,ctx))
   }
+  if(!returnState&&distinct.size===151&&c.caught.length<151&&C.canRun(b,ctx))returnState=structuredClone(data(b,ctx))
   if(!u.side&&choice.m?.name==='False Swipe')report.swipes++
   auto(b,choice)
   for(const ev of b.events)if(ev.type==='capture')plus(report.thrown,ev.name)
@@ -147,27 +150,15 @@ function fight(ctx){
    plus(report.caught,m.met.ball)
   }
  }else{
-  // A defeat restores the bag and offers the exact same opponents, even
-  // after catching a shiny. A subsequent rest may generate a different hunt.
-  report.losses++
+  // A blackout costs a tenth of your money and sends you to the last
+  // Center next morning. A new hunt cannot use the defeated field.
+  report.losses++;report.lost+=r.blackout
   assert.equal(c.caught.length,before)
   assert.equal(r.arrivals.length,0)
-  if(ctx.expedition){
-   const d=restoreSave(JSON.parse(JSON.stringify(data(b,ctx))))
-   assert.ok(d)
-   const again=C.encounter(d.c,{expedition:C.prepareExpedition(d.c)},difficulty)
-   const identities=field=>field.units.filter(u=>u.wild).map(u=>{
-    const {id,level,nature,iv,moves,luminous}=u.original?{...u,...u.original}:u
-    return {id,level,nature,iv,moves,luminous}
-   })
-   assert.deepEqual(identities(again),identities(b))
-   assert.deepEqual(again.bag,{...c.bag,...(q.supplies?{'Great Ball':(c.bag['Great Ball']||0)+q.supplies}:{})})
-   if(b.captured.some(uid=>E.unit(b,uid).luminous)){
-    archive('shiny-retry',d)
-    report.shinyRetry=true
-   }
-  }
-  C.heal(c)
+  assert.equal(c.place,c.lastCenter)
+  assert.equal(c.hour,7)
+  assert.ok(!c.hunt)
+  assert.ok(restoreSave(JSON.parse(JSON.stringify(data(b,ctx)))))
  }
  report.lostShiny+=b.units.filter(v=>v.wild&&v.luminous&&(!v.captured||b.end!=='win')).length
  if(before<151&&c.caught.length===151){
@@ -181,7 +172,7 @@ function fight(ctx){
   if(returnState)archive('last-return',returnState)
  }
  assert.ok(validSave(data(b,ctx)))
- assert.equal(c.coins,report.start+report.earned-report.buy)
+ assert.equal(c.coins,report.start+report.earned-report.buy-report.lost)
  assert.equal(new Set(c.caught).size,c.caught.length)
  report.visits.push({region:c.region,target:hunted,group:q.enemy,won:b.end==='win',arrivals:r.arrivals.map(a=>c.box[a.index].id),registered:c.caught.length,turns,coins:c.coins})
  reload()
@@ -193,64 +184,70 @@ function fight(ctx){
  }
 }
 
-const regions=populations.map((_,i)=>i)
-if(profile==='reverse')regions.reverse()
-function challenge(q){
- const saved=c.order.slice()
- if(q.gate&&C.need(c,q)){
-  const partner=c.box.findIndex(m=>canTraverse(m,q.gate))
-  if(partner<0)return
-  c.order[c.order.length-1]=partner
- }
- let tries=0
- while(!c.caught.includes(q.enemy[0])&&!c.side.includes(q.n)&&tries++<6){
-  C.healAtCentre(c)
-  // After a loss, use the same matchup advice available in the briefing.
-  // A Water-heavy team is a poor choice against a fully leveled Zapdos.
-  if(tries>1){
-   const opponents=C.opponentsFor(c,{side:q.n})
-   const best=c.box.map((m,i)=>{
-    const values=opponents.map((foe,k)=>{
-     const {out,back}=compareTypes(m,foe)
-     return ((out?.mult||0)-(back?.mult||0))*(k?1:2)
-    })
-    return {i,score:values.reduce((a,b)=>a+b,0)+m.level/5}
-   }).sort((a,b)=>b.score-a.score)
-   c.order=best.slice(0,6).map(x=>x.i)
-   if(C.need(c,q)&&q.gate)c.order[5]=c.box.findIndex(m=>canTraverse(m,q.gate))
+// Begin with the genuine postgame file, including starter rescues, fossils,
+// both Dojo choices, Eevee quests and the two victories for each legendary.
+assert.equal(c.side.length,requests.length)
+for(const id of [1,4,7,106,107,133,137,138,140,142,144,145,146,150,151])assert.ok(c.caught.includes(id),'Missing gift '+id)
+const targets=[2,3,5,6,8,9,139,141,134,135,136,40]
+const completeForms=()=>{
+ for(const id of targets){
+  if(c.caught.includes(id))continue
+  const m=c.box.find(m=>m.id===species[id].parent)
+  if(!m)continue
+  const e=species[m.id].evolutions.find(([to])=>to===id)
+  assert.ok(e)
+  if(e[1]==='Item'&&!canEvolve(m,e,c)){
+   const receipt=trade(c,e[2],true,1)
+   assert.ok(receipt,'Stone purchase for '+id)
+   report.buy+=receipt.total;report.orders++
   }
-  fight({side:q.n})
+  if(!canEvolve(m,e,c))continue
+  assert.ok(evolve(m,e,c))
+  C.register(c,id)
+  assert.ok(c.caught.includes(id))
+  report.evolved.push(id)
  }
- c.order=saved
- assert.ok(c.caught.includes(q.enemy[0])||c.side.includes(q.n),q.title)
 }
-for(const region of regions){
- if(region!==c.region)C.travel(c,region,true)
- for(const q of requests.filter(q=>q.region===region&&q.edict))challenge(q)
- let runs=0
- while(missing(region).length){
-  const id=missing(region)[0]
-  assert.ok(trackable(id))
-  if(!missing(region).includes(c.trail)){
-   assert.ok(pinTrail(c,id));report.trails++
-  }
-  if(++runs>110)throw Error('Unable to finish region '+region+', missing '+missing(region).join(','))
-  const sequence=partyOrder.slice()
-  if(runs%4===1)sequence.unshift(...sequence.splice(4))
-  assert.ok(setOrder(c,sequence))
-  C.healAtCentre(c);shop()
+const sequence=ids.filter(trackable)
+if(profile==='reverse')sequence.reverse()
+sequence.unshift(39)
+const spots=Object.values(landmarks).filter(p=>localPool(p).length)
+function center(){
+ if(!whereabouts(c).center)visit(c,homeTown(c).id)
+ C.healAtCentre(c)
+}
+function habitat(id){
+ const sites=spots.filter(p=>localPool(p).includes(id)&&(c.place===p.id||!travelPlan(c,p.id).blocked))
+ assert.ok(sites.length,'No habitat for '+id)
+ const score=p=>localPool(p).filter(n=>!c.caught.includes(n)).length*5+Number(p.center)+Number(c.place===p.id)
+ return sites.sort((a,b)=>score(b)-score(a))[0]
+}
+let runs=0
+for(const id of sequence){
+ while(!c.caught.includes(id)){
+  if(++runs>800)throw Error('Unable to finish search for '+species[id].name)
+  center()
+  completeForms()
+  // Rotate under-levelled research partners through reserves. EXP,
+  // evolution and species registration are earned normally.
+  const students=targets.filter(n=>!c.caught.includes(n)).map(n=>c.box.findIndex(m=>m.id===species[n].parent))
+   .filter(i=>i>=0&&!partyOrder.includes(i)&&c.box[i].level<55)
+  const core=partyOrder.slice()
+  if(runs%4===1)core.unshift(...core.splice(4))
+  c.order=[...new Set([...core.slice(0,4),...students,...core])].slice(0,6)
+  shop()
+  const place=habitat(id)
+  visit(c,place.id)
+  if(c.trail!==id){assert.ok(pinTrail(c,id));report.trails++}
   const group=C.prepareExpedition(c)
+  assert.ok(group&&group.trail===id,'Missing trail')
   C.revealExpedition(c,group)
   fight({expedition:C.expedition(c)})
  }
- console.log('Region',region,'complete.',c.caught.length,'of 151. Battles',runs)
 }
-// A reverse route may only acquire a burrowing partner after leaving
-// the last district. Return to finish Moltres's remaining challenge.
-for(const q of requests.filter(q=>q.edict&&!c.side.includes(q.n)&&!c.caught.includes(q.enemy[0]))){
- if(q.region!==c.region)C.travel(c,q.region,true)
- challenge(q)
-}
+center();completeForms()
+c.order=partyOrder
+reload()
 assert.deepEqual(c.caught.slice().sort((a,b)=>a-b),ids)
 assert.deepEqual(c.seen.slice().sort((a,b)=>a-b),ids)
 assert.ok(c.badges.length===8&&c.ending)

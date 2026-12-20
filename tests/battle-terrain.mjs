@@ -17,7 +17,7 @@ const owners=all.map(m=>ids.filter(id=>species[id].learn.includes(m.name)))
 // control modes and the opponent when both teams are under direct control.
 const sandbox=process.argv.includes('--sandbox')
 const total=all.length*(sandbox?ids.length*3:battlefields.length*4)
-assert.equal(total,sandbox?116421:41120)
+assert.equal(total,sandbox?86976:36864)
 const seen=new Set(),surfaces=new Set()
 const counters={tested:0,charged:0,rejected:0,diagonal:0,high:0,low:0,edge:0,wet:0,allyRisk:0,landings:0,changes:0}
 function arrange(b,m,dir,roll,[u,g,observer,v,w,y]){
@@ -78,7 +78,24 @@ function run(i,map,dir,j){
   Object.assign(a,{at:a===u?0:a===observer?56:90,status:{},turns:a===u?1:0,hp:a.max,moved:false,energy:a.cap,dir:roll(4)})
  }
  u.speed=72
+ observer.at=(m.delay||0)+1
+ if(m.effect==='baton'){
+  // With all three on the board this move must be refused. Supply a
+  // real reserve slot to test the pass on the very same terrain.
+  const empty=JSON.stringify(b)
+  assert.ok(!validTarget(b,u,m,b.tiles[u.i]))
+  assert.ok(!act(b,m,u.i))
+  assert.equal(JSON.stringify(b),empty)
+  // Wild Pokémon have no Poké Balls. In a two-controller practice
+  // game hand the test side over to a Trainer for this action.
+  u.wild=false
+  b.units.push({...structuredClone(g),wild:false,uid:++b.serial,index:3,reserve:true,restAt:0,i:-1,deployed:false})
+ }
  if(m.p<0){u.hp=Math.ceil(u.max*.6);g.hp=Math.ceil(g.max*.4)}
+ if(m.effect==='rest'&&['Insomnia','Vital Spirit'].includes(u.passive)){
+  assert.ok(!validTarget(b,u,m,b.tiles[u.i]))
+  u.passive='Run Away'
+ }
  if(sandbox)u.energy=m.c
  const {src,t,dest}=arrange(b,m,dir,roll,roster)
  assert.equal(facing(src,dest),dir)
@@ -127,9 +144,16 @@ function run(i,map,dir,j){
  for(const prev of initial.units){
   const after=unit(b,prev.uid)
   const row=p.rows.find(r=>r.uid===prev.uid)
+  if(prev.reserve){
+   assert.equal(p.turn.pivot.uid,prev.uid)
+   assert.equal(after.i,p.turn.pivot.at)
+   assert.equal(after.hp,prev.hp)
+   assert.ok(!after.reserve)
+   continue
+  }
   assert.equal(after.i,row?.landing??prev.i,'landing '+prev.name)
   assert.equal(after.hp,row?.hp??prev.hp,'HP '+prev.name)
-  if(prev.side===u.side&&after.hp<prev.hp&&!(prev.uid===u.uid&&m.effect==='sacrifice')){
+  if(prev.side===u.side&&after.hp<prev.hp&&!(prev.uid===u.uid&&row?.recoil)){
    assert.ok(p.risks.includes(prev.uid),'missing friendly-fire warning')
   }
  }

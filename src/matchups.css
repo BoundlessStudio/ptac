@@ -2,6 +2,8 @@
 .brief-leads,.match-opponent{justify-content:space-between;gap:10px;flex-wrap:wrap}
 .brief-leads .mini,.retry-party .mini{color:#abf3e5;border-color:#73dacf70;background:#11374c}
 .retry-party{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;background:#0e2237;border:1px solid var(--line);border-radius:13px;padding:14px}
+.retry-actions{display:flex;flex-wrap:wrap;flex-direction:column;gap:7px}
+.retry-actions .mini{white-space:normal;min-height:37px}
 .retry-party strong{color:var(--gold)}
 .retry-party p,.dialog-body p.match-help{font-size:14px;line-height:1.4;margin:5px 0 0;color:#c1d6e5}
 .match-opponent{background:linear-gradient(105deg,#0d253ae0,#173650);border:1px solid var(--line);padding:13px 16px;border-radius:14px}
@@ -61,7 +63,7 @@
  .match-hit .type{display:none}
  .match-hit strong{padding:3px 5px;font-size:13px}
  .retry-party{grid-template-columns:auto 1fr;gap:9px}
- .retry-party .mini{grid-column:1/-1}
+ .retry-actions{grid-column:1/-1;flex-direction:row}.retry-actions .mini{flex:1;min-width:min(125px,100%)}
 }
 @media(max-width:385px){
  .match-opponent .face{width:29px;height:29px}
@@ -207,6 +209,7 @@
 .remember-option b,.remember-pending b{font-size:16px;font-weight:800}
 .remember-option>span:nth-last-child(2) b{color:var(--gold)}
 .remember-option .icon,.reminder-link .icon{flex-shrink:0}
+.remember-option .remember-risk{color:#ffd591;font-weight:800}
 .remember-option:hover,.reminder-link:hover{background:#204059;border-color:#86daca}
 .remember-pending{margin:8px 0;background:#123b42}
 .remember-pending+.overline{display:block;margin-top:18px}
@@ -314,13 +317,97 @@
 .condition-strip,.condition-icon{display:inline-flex;align-items:center;justify-content:center;gap:2px;line-height:1;vertical-align:middle}
 .condition-icon{vertical-align:-2px}
 .condition-icon svg{stroke-width:2.4}
+.field-tags .condition-strip{max-width:84px;flex-wrap:wrap;row-gap:1px}
+.field-tags .condition-icon{flex:none}
+/* At eight or more effects, fit six timed icons across before wrapping
+   the signed stats. Keep the stage text at its usual size. */
+.field-tags .condition-strip:has(:nth-child(8)){column-gap:1px}
+.field-tags .condition-strip:has(:nth-child(8)) .condition-icon svg{width:12px;height:12px}
+.field-tags .condition-stat{font:800 10px/14px var(--sans);letter-spacing:0}
+.field-tags .ailment:has(.condition-strip){display:grid;justify-items:center;text-align:center;gap:2px}
+.unit-hp .health[data-low]:not(.forecast){border-color:#ffdb87;background:#571c25}
+.unit-hp .health[data-low]:not(.forecast) i{background:linear-gradient(#ffec97,#ff694d)}
 .condition-detail .condition-icon,.condition-tag .condition-icon{margin-right:5px}
 .live-options .condition-tag{cursor:help;background:#243751}
 .ailment:has(.condition-strip){padding:2px 4px;line-height:13px;background:#0b2338f7;border-radius:6px;box-shadow:0 1px 3px #0009}
 .unit-hp.shielding .ailment:has(.condition-strip){background:#074254f5}
 @media(max-width:740px),(max-height:460px){
  .unit-hp .condition-strip{gap:1px}
+ .field-tags .condition-strip{max-width:78px}
+ .field-tags .condition-stat{line-height:12px}
  .unit-hp .condition-icon svg{width:12px;height:12px}
  .unit-hp .ailment:has(.condition-strip){padding:1px 3px;line-height:12px}
 }
 
+
+.match-dialog .match-suggestion{background:#123f3c;border-color:#5eba9f88;white-space:normal}
+.match-dialog .match-suggestion b{color:#a3f1d1}
+.match-dialog .match-suggestion>span{white-space:normal;overflow-wrap:anywhere}
+.match-dialog .match-suggestion:hover{background:#1c544c}
+
+/* Keep the summary optional, so the result footer still fits small phones. */
+.report-link{display:flex;align-items:center;gap:12px;border:1px solid #81c6d170;color:var(--pale,#a7e4ec);padding:9px 14px;max-width:100%;min-height:42px;background:#0c2638;text-align:left}
+.report-link svg{flex:none}
+.report-link span,.strike span{overflow-wrap:anywhere;min-width:0}
+.report-link small,.strike small{display:block;font-size:12px;margin-top:2px}
+.report-totals{width:100%;text-align:center;border-spacing:0;border-radius:11px;background:#07172780;overflow:hidden;font-size:14px}
+.report-totals th,.report-totals td{border-bottom:1px solid var(--line);padding:8px 5px;line-height:1.25}
+.report-totals thead th{background:#d8eef70a}
+.report-totals td{font-weight:800;font-variant-numeric:tabular-nums}
+.report-totals :is(th,td):first-child,.report-strikes .team-0 h3{color:#95efd1}
+.report-totals :is(th,td):last-child,.report-strikes .team-1 h3{color:#ffc2a5}
+.report-totals tbody th{font-weight:500;color:#bdd1db}
+.report-strikes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.report-strikes section:only-child{grid-column:1/-1}
+.report-strikes article{background:#77b0ca0d;border:1px solid #b2d6e31f;border-radius:10px;padding:10px;margin-top:8px}
+.report-strikes .overline{font-size:10px;white-space:normal;line-height:1.5}
+.strike{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:6px}
+.strike>.face{flex:none}
+.strike>div{margin-left:auto;text-align:right;flex:none}
+.strike>div b{color:#ffb89e}
+.strike-help{font-size:12px;line-height:1.3;margin-top:7px;color:#a6e3e6}
+.strike-help svg{vertical-align:middle;margin-right:5px}
+@media(max-width:680px){
+ .report-strikes{grid-template-columns:1fr}
+ .report-totals{font-size:12px}
+ .report-totals th,.report-totals td{padding:7px 3px}
+ .strike{gap:7px;font-size:13px}
+}
+.retry-oak{display:flex;gap:10px;align-items:center;text-align:left;background:#80c6d517;border:1px solid #8ddeeb42;border-radius:12px;padding:11px;width:100%}
+.retry-oak p{font-size:14px;line-height:1.38;margin-top:4px}
+
+.indigo-link{background:#29344e;border-color:#667ea1}
+.indigo-link b,.indigo-link .icon{color:#ffe0a3}
+.indigo-link small{color:#d9e4f9}
+.indigo-member{margin-top:12px;background:#122737;border:1px solid #416275;border-radius:14px;overflow:hidden}
+.indigo-member>header{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#213c51;color:#ffdf9c}
+.indigo-member>header>b{min-width:0;overflow-wrap:anywhere;flex:1}
+.indigo-member>header button{flex-shrink:0;min-height:42px}
+.indigo-moves>div{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);align-items:center;gap:8px;margin-inline:12px;padding:8px 0;border-top:1px solid #ffffff1f}
+.indigo-moves>div:first-child{border:0;color:#cbdbed;font-size:13px}
+.indigo-moves>div>:last-child{grid-column:3}
+.indigo-move b,.indigo-move small{display:block;overflow-wrap:anywhere;line-height:1.3}
+.indigo-move b{font-size:14px;color:#fff4dc}
+.indigo-move b>*{margin-right:4px;vertical-align:text-bottom}
+.indigo-move.fresh b{color:#90f7d5}
+.indigo-move small,.indigo-keep{font-size:12px;color:#c3d5e9;margin-top:3px}
+@media(max-width:520px){
+ .indigo-member>header{font-size:14px;gap:7px;padding:7px}
+ .indigo-moves>div{margin-inline:8px;gap:4px;grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr)}
+ .indigo-dialog .dialog-body{padding-inline:10px}
+}
+
+/* Put the recommended counter and its actions in the first screenful.
+   Keep the rest of the debrief available below on short phones. */
+.retry-result .retry-party{width:100%;box-sizing:border-box}
+.retry-result .retry-party p{overflow-wrap:anywhere}
+@media(max-height:460px) and (orientation:landscape){
+ .retry-result{gap:9px}
+ .retry-result .retry-party{grid-template-columns:auto minmax(0,1fr) minmax(130px,29%);padding:9px;gap:10px}
+ .retry-result .retry-actions{grid-column:auto;flex-direction:column}
+ .retry-result .retry-actions .mini{flex:auto;width:100%;min-height:40px;min-width:0}
+}
+@media(max-height:380px) and (orientation:landscape){
+ .retry-result .retry-party{grid-template-columns:minmax(0,1fr) minmax(132px,30%);gap:8px}
+ .retry-result .retry-party>.face{display:none}
+}

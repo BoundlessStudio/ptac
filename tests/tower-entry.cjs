@@ -1,7 +1,8 @@
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
  fs.mkdirSync('.work/tower',{recursive:true})
- const {newCampaign}=await import('../src/campaign.js')
+ const {postgame}=await import('./kanto-fixtures.mjs')
+ const {save}=await import('./kanto-path.mjs')
  const {validSave}=await import('../src/saves.js')
  const {reachFloor,clearFloor}=await import('./tower-fixture.mjs')
  const tap=key=>page.locator('[data-act="'+key+'"]').last().tap()
@@ -16,7 +17,7 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
   await page.evaluate(async d=>{game.settings.speed=2.5;game.settings.reduced=true;await game.load(d)},d)
  }
  const reload=async p=>{await page.reload();await ready();await is(p)}
- const menu=async()=>{await tap('modes');await tap('gameMode:tower');await is('towerDraft')}
+ const menu=async()=>{await tap('menu');await tap('modes');await tap('gameMode:tower');await is('towerDraft')}
  const choose=async()=>{await tap('twPick:0');await tap('twPick:1');await tap('twReview');await is('run')}
  const start=async()=>{
   await tap('startRound')
@@ -26,19 +27,24 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
   await page.evaluate(outcome=>{game.b.reason='Test '+outcome;game.b.end=outcome;game.begin()},outcome)
   await is('result')
  }
- const c=newCampaign(12)
+ const c=postgame(12)
  c.coins=50;c.tower=6
- await load({version:2,c,home:true})
+ await load(save(c))
  await menu();await tap('twPick:0');await tap('twCancel');await is('modes')
- await tap('world');await is('world')
+ await tap('menu');await is('menu');await tap('world');await is('world')
  await menu();await tap('twPick:0');await reload('towerDraft')
+ // Resuming a draft from the title opens Modes directly.
  await tap('twCancel');await is('modes');await tap('world');await is('world')
  assert.equal((await snapshot()).c.towerEntry,undefined)
  await menu();await choose();await start()
  const first=await snapshot()
  assert.equal(first.c.coins,50)
  assert.equal(first.c.towerEntry.id,1)
- await tap('menu');await tap('modes');await is('confirm');await tap('back');await is('menu')
+ await tap('menu');await tap('modes');await is('modes')
+ assert.match(await body(),/Tower run is paused/)
+ await tap('gameMode:skirmish');await is('confirm');await tap('back');await is('modes')
+ assert.deepEqual((await snapshot()).c.towerEntry,first.c.towerEntry)
+ await tap('menu');await is('menu')
  await tap('retire');await tap('leave');await is('world')
  assert.equal((await snapshot()).c.towerEntry.closed,true)
  await menu();await choose()
@@ -83,7 +89,7 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
  assert.deepEqual(broke.c.hunt,first.c.hunt)
  // Explicit same-species taps in landscape, with a fainted slot between
  // healthy leads and reserves. The selected name must remain in view.
- const camp=newCampaign(12)
+ const camp=postgame(12)
  const r=reachFloor(camp,4)
  const {state,next}=clearFloor(camp,r,b=>{b.units[0].hp=0;b.units[1].hp=40})
  state.b.reward.atCamp=true

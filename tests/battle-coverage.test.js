@@ -1,8 +1,10 @@
+import {fresh} from './kanto-path.mjs'
+import {saveTag} from '../src/saves.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {crossOptions} from './battle-coverage.mjs'
 import {field} from './combat-fixture.mjs'
-import {newCampaign,openField} from '../src/campaign.js'
+import {openField} from '../src/campaign.js'
 import {moves} from '../src/rules.js'
 import {act,forecast,where} from '../src/combat.js'
 import {validSave,restoreSave} from '../src/saves.js'
@@ -34,30 +36,34 @@ test('Pairwise tests independently cover every value pair and cannot hide a skip
 })
 
 test('Weather and same-type bonuses round exact half-HP ties up and keep the preview equal to the hit',()=>{
- const {b,u,v}=field({level:55,team:[124],enemy:[11],weather:'Snow'})
- Object.assign(u,{moves:['Winter hush','Ice Beam','Psychic','Fake Tears'],spAttack:90})
- Object.assign(v,{spDefense:49})
- const move=moves['Winter hush'],hp=v.hp
- assert.equal(forecast(b,u,move,v).power,86)
+ const {b,u,v}=field({level:40,team:[124],enemy:[11],weather:'Snow'})
+ Object.assign(u,{moves:['Blizzard','Ice Beam','Psychic','Fake Tears'],spAttack:76})
+ Object.assign(v,{spDefense:64})
+ const move=moves.Blizzard,hp=v.hp
+ // Without tie correction 88.5 is stored just below the rounding boundary.
+ assert.ok((31*1.84+76*.46-64*.5)*(1.18*1.25)<88.5)
+ assert.equal(forecast(b,u,move,v).power,89)
  assert.ok(act(b,move,where(b,v).i))
- assert.equal(hp-v.hp,86)
+ assert.equal(hp-v.hp,89)
 })
 
 test('Standing on a contested banner is not a reason to keep warping back onto it',()=>{
  const {b,u,v}=field({team:[94],enemy:[115],objective:'control',weather:'Rain',difficulty:'Standard'})
- u.moves=['Shadow Step','Shadow Ball','Hypnosis','Thunderbolt']
+ u.moves=['Teleport','Shadow Ball','Hypnosis','Thunderbolt']
  b.goal=u.i;b.progress=2
  v.hp=16
  const pick=plan(b)
  assert.equal(pick.m?.name,'Thunderbolt')
  assert.equal(pick.target,v.i)
 })
-test('Old Haste/Slow combinations survive a reload. Impossible new stat pairs are rejected, including Undo',()=>{
- const c=newCampaign(28),b=openField(c)
- const raw={version:2,c,b,ctx:{main:0},home:false},u=b.units[0]
- u.status={haste:1,slow:2}
+test('Current turn effects survive a reload. Impossible stat pairs are rejected, including Undo',()=>{
+ const c=fresh(1,28),b=openField(c)
+ const raw={...saveTag,c,b,ctx:{main:0},home:false},u=b.units[0]
+ u.status={defenseUp:1,slow:2}
  assert.ok(validSave(raw))
- assert.deepEqual(restoreSave(structuredClone(raw)).b.units[0].status,u.status)
+ const v=restoreSave(structuredClone(raw)).b.units[0]
+ assert.deepEqual(v.status,{})
+ assert.deepEqual(v.stages,{defense:1,speed:-1})
  for(const k of ['attack','spAttack','defense','spDefense']){
   const impossible={[k+'Up']:1,[k+'Down']:2}
   for(const undo of [false,true]){

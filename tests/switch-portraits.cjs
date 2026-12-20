@@ -17,9 +17,10 @@ require('./launch.cjs')(async({page,cmd,ready,wait,assert})=>{
  const rows=page.locator('[data-act^="replace:"]')
  const read=async()=>rows.evaluateAll(buttons=>buttons.map(button=>{
   const f=button.querySelector('.face'),a=f.getBoundingClientRect(),b=button.querySelector('b').getBoundingClientRect()
-  const style=getComputedStyle(f)
+  const style=getComputedStyle(f),img=f.querySelector('.sheet-image')
   return {name:button.textContent,slot:+button.dataset.act.split(':')[1],width:f.offsetWidth,height:f.offsetHeight,
-   x:parseFloat(f.style.getPropertyValue('--ix')),y:parseFloat(f.style.getPropertyValue('--iy')),shiny:style.backgroundImage.includes('shiny.webp'),
+   x:-img.offsetLeft/f.clientWidth,y:-img.offsetTop/f.clientHeight,shiny:new URL(img.src).pathname.endsWith('shiny.webp'),
+   w:img.offsetWidth/f.clientWidth,h:img.offsetHeight/f.clientHeight,clip:style.overflow,
    gap:Math.round(b.x-a.right),round:style.borderRadius==='50%',overflow:button.scrollWidth>button.clientWidth+1}
  }))
  const check=async(list,skip=-1)=>{
@@ -30,7 +31,8 @@ require('./launch.cjs')(async({page,cmd,ready,wait,assert})=>{
    const m=list[f.slot],pos=m.id-1
    assert.deepEqual([f.width,f.height,f.round],[48,48,true],f.name+' should use a circular portrait')
    assert.ok(f.gap>=5&&f.gap<=20&&!f.overflow,JSON.stringify(f))
-   assert.ok(Math.abs(f.x-100*(pos%13)/12)<.001&&Math.abs(f.y-100*Math.floor(pos/13)/11)<.001)
+   assert.match(f.clip,/hidden|clip/)
+   assert.deepEqual([f.x||0,f.y||0,f.w,f.h],[pos%13,Math.floor(pos/13),13,12])
    assert.equal(f.shiny,!!m.luminous)
    assert.ok(f.name.includes(m.nickname||species[m.id].name))
   }

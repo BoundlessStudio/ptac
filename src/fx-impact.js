@@ -33,7 +33,7 @@ export function dust(c,center,radius=.49,wet=false){
 
 function glancingBlow(c,colors,bite){
  const {g,r,d,eye,up,right,ahead,cam,height,style,name,ground}=c
- const center=V(),cut=style==='cuts',large=name==='Body Slam'||name==='Seismic drop'
+ const center=V(),cut=style==='cuts',large=name==='Body Slam'||name==='Seismic Toss'
  const stomp=name==='Stomp'
  const scale=cut?.75:large?1.13:stomp?.83:1
  const star=halo(g,colors[1],10)
@@ -73,7 +73,7 @@ function glancingBlow(c,colors,bite){
 
 function claw(c,colors){
  const {g,eye,d,right,up,height,name}=c
- const cross=name==='X-Scissor',iron=name==='Iron Tail',sweep=iron||name==='Low Kick'||name==='Leg sweep'
+ const cross=name==='X-Scissor',iron=name==='Iron Tail',sweep=iron||name==='Low Kick'||name==='Low Sweep'
  const count=cross?2:sweep||name==='Karate Chop'||name==='False Swipe'?1:3
  const width=count===3?.095:.143
  const paths=Array.from({length:count},(_,i)=>sheet(g,paint(colors,`
@@ -163,7 +163,7 @@ function physicalDetail(c,colors){
    }
   }
  }
- if(name==='Stomp'||name==='Seismic drop'||name==='Body Slam'){
+ if(name==='Stomp'||name==='Seismic Toss'||name==='Body Slam'){
   const stomp=name==='Stomp'
   const stamp=stomp?pigment(g,brush.Shock_wave001,[{}],()=>wet?0xd8ffff:0xffeda3,(o,_,j)=>{
    o.position.copy(ground);o.position.y+=.067
@@ -250,8 +250,8 @@ export function strike(c){
 // animation still belong to the board's normal walk event.
 function dashTrail(c,colors){
  const {el,name,s,d,g,up,r,side,ahead,actor,cam}=c
- const high=name==='Fly'||name==='Sky kick'||name==='Vault'
- const fast=name==='Quick Attack'||name==='Swift Rush'
+ const high=name==='Fly'||name==='Jump Kick'||name==='Dragon Rush'
+ const fast=name==='Quick Attack'||name==='U-turn'
  const fire=el==='Fire',sand=el==='Ground',ambush=el==='Dark',drill=name==='Drill Peck'
  const start=(actor?.root.position||s).clone().setY(c.surface+.02)
  const path=u=>{
@@ -265,7 +265,7 @@ function dashTrail(c,colors){
  }))
  const rolling=fire?[0,1,2].map(()=>plume(g,fireSkin(flame),14,9)):null
  const wheel=drill||fast||el==='Dragon'?ribbon(g,fast?0x94def4:colors[1],colors[3],32):null
- const star=name==='Comet tackle'?mesh(g,slashShape(5,.52),rgba(0xffec77)):null
+ const star=name==='Giga Impact'?mesh(g,slashShape(5,.52),rgba(0xffec77)):null
  const smears=sand||ambush||high
  const puffs=smears?pigment(g,high?brush.Feather:brush.Smoke,Array.from({length:high?9:17},(_,i)=>({
   k:i/(high?9:17),w:.66+.49*r(),rot:r()*TAU

@@ -1,0 +1,76 @@
+// A complete older file and plausible version changes must never be
+// converted or installed into a Kanto slot. Only preferences carry over.
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const {chromium}=require('playwright')
+const {resolve}=require('node:path')
+const {pathToFileURL}=require('node:url')
+const url=process.env.SITE_URL||pathToFileURL(resolve('index.html')).href
+const legacy=fs.readFileSync('tests/fixtures/v28-sunbrook.json','utf8')
+const prior=JSON.parse(legacy)
+const live=fs.readFileSync('tests/kanto-misty-v40.json','utf8')
+const last='ptac-kanto-2-'
+const options={sound:false,music:.17,speed:1,quality:'Balanced',reduced:true}
+;(async()=>{
+ const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']})
+ const page=await browser.newPage({viewport:{width:375,height:667},isMobile:true,hasTouch:true,offline:url.startsWith('file:')})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(String(e)))
+ const click=k=>page.locator('[data-act="'+k+'"]:visible').last().tap()
+ const oldkey='pwt-story-v2-',key='ptac-kanto-3-'
+ const read=k=>page.evaluate(k=>localStorage.getItem(k),k)
+ const wait=sel=>page.locator(sel).first().waitFor()
+ try{
+  assert.equal(prior.c.box.length,151)
+  await page.addInitScript(({live,last,options})=>{
+   if(localStorage.getItem(last+'1'))return
+   localStorage.setItem(last+'1',live)
+   localStorage.setItem(last+'slot','1')
+   localStorage.setItem(last+'reset-seen','true')
+   localStorage.setItem('ptac-community-1-guest','test guest')
+   localStorage.setItem('pwt-options',JSON.stringify(options))
+  },{live,last,options})
+  await page.goto(url)
+  await wait('[data-act="ackReset"]')
+  assert.match(await page.locator('#modal').innerText(),/fresh|new game|start again/i)
+  assert.match(await page.locator('#modal').innerText(),/new Challenge Cards/i)
+  await click('ackReset')
+  await page.evaluate(({legacy,oldkey})=>localStorage.setItem(oldkey+2,legacy),{legacy,oldkey})
+  await page.reload()
+  await wait('.opening-menu')
+  assert.equal(await page.locator('[data-act="ackReset"]').count(),0)
+  assert.equal(await page.locator('[data-act^="continueSlot:"]').count(),0)
+  for(let i of [1,2,3])assert.equal(await read(key+i),null)
+  const prefs=JSON.parse(await read('pwt-options'))
+  for(const [k,v] of Object.entries(options))assert.equal(prefs[k],v,k)
+  await click('saveMenu')
+  for(const file of [JSON.parse(live),prior,{...prior,version:1},{...prior,version:3},{...prior,journey:'kanto-2',version:3}]){
+   const input=page.locator('#restore')
+   await page.evaluate(()=>document.querySelector('#toast').textContent='')
+   await input.setInputFiles({name:'prior.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))})
+   await page.waitForFunction(()=>document.querySelector('#toast')?.textContent.includes('cannot be imported'))
+   assert.equal(await page.locator('[data-act="restoreSlot"]').count(),0)
+   assert.equal(await read(oldkey+2),legacy)
+   for(const i of [1,2,3])assert.equal(await read(key+i),null)
+  }
+  await click('mainTitle');await click('firstGame');await click('storySkip')
+  await page.locator('#trainerName').fill('New trainer')
+  await click('meetStarters');await click('partnerPick:4');await click('beginJourney')
+  await wait('.speech')
+  const data=JSON.parse(await read(key+1))
+  assert.equal(data.journey,'kanto-3')
+  assert.equal(data.version,4)
+  assert.deepEqual(data.c.caught,[4])
+  assert.deepEqual(data.c.box.map(m=>m.id),[4])
+  assert.equal(data.c.tower,0)
+  assert.equal(data.c.wins,0)
+  assert.deepEqual(data.c.badges,[])
+  assert.deepEqual(data.c.done,[])
+  assert.equal(data.c.place,'pallet')
+  assert.equal(await read(oldkey+2),legacy)
+  assert.equal(await read(last+'1'),live)
+  assert.equal(await read('ptac-community-1-guest'),'test guest')
+  assert.deepEqual(errors,[])
+  console.log('Single reset notice, preferences, three empty Kanto slots, five incompatible imports, untouched original and a new journey passed.')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -15,7 +15,7 @@ const sand=[0x81654b,0xb38d5e,0xf2c582,0xffeed6]
 
 export function vortex(c){
  const {g,ground,d,r,cam,name,el,illuminate}=c
- const whirl=name==='Whirlpool',fire=el==='Fire',night=el==='Dark',dust=name==='Dust devil'
+ const whirl=name==='Whirlpool',fire=el==='Fire',night=el==='Dark',dust=name==='Sand Tomb'
  const down=whirl||night
  const palette=whirl?river:fire?flame:night?dusk:dust?sand:sky
  const shade=paint(palette,`
@@ -85,7 +85,7 @@ export function vortex(c){
 
 export function wind(c){
  const {g,s,d,eye,side,up,r,name,cam,el,ground}=c
- const fall=name==='Skyfall'
+ const fall=name==='Sky Attack'
  if(fall)s.copy(d).add(V(.32,2.41,-.18))
  const gust=el==='Flying',self=s.distanceTo(d)<.53
  const color=gust?sky:el==='Dragon'?dusk:[0xaa775b,0xddac6d,0xffdf93,0xfff8dc]
@@ -93,7 +93,7 @@ export function wind(c){
   a:i*PI*.5,draw:ribbon(g,color[i%2+1],color[3],35)
  }))
  const orbit=array(3,i=>({lag:i*.102,draw:ribbon(g,color[1],color[3],48)}))
- const feather=fall||name==='Feather'||name==='Air lift'
+ const feather=fall||name==='Whirlwind'||name==='Air lift'
  const items=feather?FeatherBomb:A_Sylph1
  const drift=gust?windParticles():null
  function windParticles(){

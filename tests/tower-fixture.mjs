@@ -1,3 +1,4 @@
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import {newRun,runBattle,prizeFor} from '../src/challenges.js'
 import {pickRental,beginTower,offersFor,recruitTower,takeSupply} from '../src/tower.js'
@@ -16,7 +17,7 @@ export function clearFloor(c,run,arrange){
  const ctx={kind:'tower',run}
  const result=prizeFor(c,b,ctx)
  assert.ok(result.next,result.text)
- return {next:result.next,state:{version:2,home:false,c,b,ctx}}
+ return {next:result.next,state:{...saveTag,home:false,c,b,ctx}}
 }
 export function reachFloor(c,cleared,{pair=[0,1],offer=0,supply=0}={}){
  let run=draftPair(c,pair)

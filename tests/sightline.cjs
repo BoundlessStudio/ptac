@@ -54,22 +54,37 @@ require('./launch.cjs')(async({page,cmd,assert,snap,wait,cell})=>{
  assert.ok(same)
  await cmd('resetView')
  await page.waitForTimeout(1200)
- await cmd('menu');await cmd('retire');await cmd('leave')
+ const {fieldParty}=await import('./kanto-fixtures.mjs'),{save}=await import('./kanto-path.mjs')
+ await page.evaluate(data=>game.load(data),save(fieldParty(127)))
  await wait(()=>game.page==='world')
  await snap('atlas-new')
  await page.evaluate(()=>{game.c.hour=22;game.world()})
- await wait(()=>!!document.querySelector('.map-art.after-dark'))
+ await wait(()=>!!document.querySelector('.k-map.k-night'))
  await snap('atlas-night')
- await cmd('region:6')
+ await page.evaluate(()=>game.dispatch('locate:pewter'))
  await snap('atlas-district')
- await cmd('world')
- await cmd('brief:main:0')
+ await page.evaluate(()=>game.dispatch('mission:coach0'))
  await snap('atlas-brief')
- const {battlefield}=await import('./field-fixture.mjs'),{at,valid}=await import('../src/boards.js')
- const {b,a,g}=battlefield({team:[25],enemy:[19]})
- const tree=at(b,5,4),end=at(b,5,3)
- tree.prop='tree';a.i=at(b,1,3).i;a.steps=4;g.i=at(b,8,5).i
- await page.evaluate(async b=>{game.settings.reduced=false;await game.start(b,{kind:'sandbox'})},b)
+ const {template,validateMap}=await import('../src/workshop.js')
+ const {setup,customBattle}=await import('../src/challenges.js')
+ const {at,valid}=await import('../src/boards.js')
+ const {fieldSite}=await import('../src/kanto/field-sites.js')
+ const def=template(-1),{map}=def
+ def.teams=[[25],[19]];def.objective='defeat'
+ map.starts=[[at(map,1,3).i],[at(map,8,5).i]]
+ at(map,5,4).prop='tree'
+ // Changing starts keeps Route 1's scenery. Select a workshop windmill
+ // explicitly for the paired pines and use the editor's real save context.
+ assert.equal(fieldSite(map).key,'meadow')
+ map.feature='mill'
+ const rules={...setup('sandbox'),...validateMap(def),edit:true,wild:false}
+ const b=customBattle(rules),tree=at(b,5,4),end=at(b,5,3)
+ assert.equal(fieldSite(b),null)
+ await page.evaluate(async ({b,rules})=>{
+  game.settings.reduced=false
+  await game.start(b,{kind:rules.kind,edit:true,rules})
+ },{b,rules})
+ assert.doesNotMatch(await page.locator('body').innerText(),/Save paused/)
  await pose(0,.46)
  await page.waitForTimeout(430)
  // Two decorative pines share the western shelf. A single threatened

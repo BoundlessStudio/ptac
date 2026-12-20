@@ -39,6 +39,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  const hp=await page.locator('.centre-partner .meter strong').allInnerTexts()
  assert.deepEqual(hp.map(s=>s.replace(/\s/g,'')),before.order.map(i=>health(before.box[i])+'/'+derive(before.box[i]).max))
  assert.match(await page.locator('.centre-care').innerText(),/6 Pokémon need care/)
+ assert.match(await page.locator('.centre-hours').innerText(),/wild expeditions lend/)
  await check()
  await cmd('rest:dusk');await cmd('cancelRest')
  assert.deepEqual(await snapshot(),before)
@@ -58,7 +59,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  assert.deepEqual(await snapshot(),expected)
  await cmd('centre');await cmd('rest:dusk');await cmd('confirmRest');await is('world')
  const rested=await snapshot()
- assert.equal(rested.day,33);assert.equal(rested.hour,19);assert.equal(rested.bag['Poké Ball'],3)
+ assert.equal(rested.day,33);assert.equal(rested.hour,19);assert.equal(rested.bag['Poké Ball'],0);assert.deepEqual(rested.bag,before.bag)
  console.log('Party and PC healed without changing time, seed, money or items. Confirmed rest remains separate and reload-safe. Eight viewport sizes.')
 })
 

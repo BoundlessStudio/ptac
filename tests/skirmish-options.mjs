@@ -19,7 +19,7 @@ const axes={
 const columns=Object.entries(axes)
 for(const [key,values] of columns)assert.equal(new Set(values).size,values.length,key)
 export const optionCount=columns.reduce((n,[,items])=>n*items.length,1)
-assert.equal(optionCount,449280)
+assert.equal(optionCount,539136)
 
 // Mix neighboring indices so a short prefix already visits the full range
 // of levels, terrain, lighting and both kinds of opponent. Invertibility

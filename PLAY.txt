@@ -1,15 +1,48 @@
 POKÉMON TACTICS
-Legends of the Wild
+Combat update  /  The Community League  /  The Kanto Journey
 
 Open index.html in Chrome or Edge. If you received a ZIP, extract the whole
 folder first. Keep the assets folder beside index.html. You can play offline.
 The game requires WebGL 2. Turn on hardware acceleration in your browser if
 the field does not appear. Settings has a Low graphics option.
 
+FIND YOUR WAY
+
+Choose Game modes on the title screen. During your journey, open Menu →
+Game modes. Look for the crossed flags. Skirmish, Sandbox, Route 1 practice
+and the battlefield editor are available from the title even without a save.
+Practice leaves your journey untouched. The editor saves its own draft on
+this device.
+
+In the game menu, choose Campaign for your party, Pokédex, bag, journal,
+Trainer Card and Pokégear. Save files, How to play and Main menu are below.
+Use Settings for sound, display, battle options and keyboard controls.
+With a tab focused, use Left and Right to switch sections.
+
+COMMUNITY LEAGUE
+
+Finish or skip Oak’s four opening lessons. Then choose Game modes →
+Community League. From the title, you’ll use the trainer shown on Continue.
+A challenge link opened early waits until you reach the map.
+Your Trainer Card is a picture. Create a separate Challenge Card for a friend
+to play against your team under local AI control. Open a card from a file,
+a QR code or a link. No account is needed.
+For a custom map, use Game modes → Battlefield editor → File → Create Challenge.
+Win any fixed-team challenge or puzzle before sharing it. Community Badges
+and match history stay in this browser. Export your cards to keep a copy.
+Open Pokégear on the map or in Menu. The gold number tells you how many
+unread messages are in your Inbox. Mark all read leaves invitations in
+History. You can still accept an open invitation there.
+Choose Important, Balanced or All updates under Settings → Battle & adventure → Pokégear calls.
+Balanced spaces out calls as your adventure progresses. Quiet news stays
+in History. Call a contact and ask about their requests to see other
+opportunities. You can thank someone and decide later. Track again resumes
+an accepted assignment without sending a second reply.
+
 MUSIC
 
 The speaker on the main menu switches game audio on and off.
-Route 209 - Daylight plays through the introduction and River lesson.
+Route 209 - Daylight accompanies the introduction and Oak’s first lessons.
 
 In Settings you can adjust four independent volumes.
   Music       The background score, battle themes and victory music
@@ -36,24 +69,65 @@ A Shiny takes priority, followed by a Pokémon you are tracking.
 
 BEGIN A JOURNEY
 
-Choose New game. Pick Pikachu, Bulbasaur, Charmander or Squirtle to lead
-your party with extra Friendship. All four will join you. Enter your name
-if you like, then choose Start journey. The four scenes explain how the
-river changed. Use Next, the arrow keys or the diamonds to change scenes.
-Pause stops the story clock. Reduce motion starts the story paused.
-Skip story takes you directly to the River lesson.
+Choose New game. Meet Professor Oak, enter your name and choose Bulbasaur,
+Charmander, Squirtle or Pikachu. You can collect all four in one journey.
+If you choose Pikachu, your rival raises Eevee. Find Bulbasaur and Charmander
+through Oak’s and Viridian’s requests. Complete Misty’s request for Squirtle.
+Next, the arrows and the diamonds change scenes. Reduce motion starts the
+story paused. Skip story takes you straight to trainer registration.
 
-Tamsin lends you her team for five turns. Choose Preview to see the affected
-tiles, then Confirm to use the move. Enter also previews and confirms.
-After the last move, choose Begin Chapter 1 to lead your own team. Skip
-lesson also takes you to Chapter 1. Practice costs no items or experience.
+Practice a short duel in Pallet Town. Follow Oak’s highlighted tiles, moves
+and controls. Catch Pidgey on Route 1. In the meadow, choose a Rattata or
+Bellsprout. Only your choice appears. Look for the other on an expedition.
+Try switching with your new partners in relay practice. Each lesson has a
+Skip option. Arrive in Viridian with fewer than three partners after skipping
+a catch and you can choose Catch a partner with Oak to finish it. The catch
+is yours. Ordinary practice replays in Call Oak leave your party unchanged.
 
-Continue restores your last save, even partway through the River lesson.
-Choose Save files for another slot, a backup or an import. New game takes
-an empty slot first. Menu → Main menu saves your progress and returns to
-the title screen.
+Oak introduces the Move Reminder during his Viridian City tour. It lets you
+choose up to four unlocked moves for free. Visit Viridian
+Forest for an optional clinic on status, terrain and coordinated attacks.
 
-CHAPTER 1 AT SUNBROOK BRIDGE
+Each starter has five choices at Lv. 5. After that, leveling up unlocks
+at most one new move per level. A victory highlights one at a time.
+In Party, open Moves to review the others or try a change later. Your
+partner’s own stats appear above the two moves. Attack applies to physical
+moves and Sp. Atk to special ones. You can cancel or relearn for free.
+
+PLAN A ROUTE
+
+The gold button under your location shows the next step. On phones, tap
+Explore city to open the location, then Kanto map to return. On desktop,
+use the sidebar. Open City services for healing, the Mart and PC. Expand
+Local missions, Wild expedition or Connecting paths to explore.
+
+Party shows portraits and HP. Hover, focus or open Party for a list of
+conditions and cures. Select the medal to see your Badges in order. To
+find distant stops, choose All places or use Find a place.
+
+Keep an eye on the battle log. Wild Pokémon can move or attack
+on their first turn. If only your starter remains after skipped catches,
+Oak can lend you Pidgey for an outing before the first Badge.
+
+Use Choose your first Gym in Viridian City to compare the seven available
+Leaders. Pick any one to mark the route. Visit each new stop once.
+On a return trip you can travel through known stops in a single action.
+Change your destination any time. The first seven Gyms adjust to how many
+Badges you have. Your party’s level limit also increases after each Badge.
+
+Drag the map to pan and pinch or scroll to zoom. With the map focused, use
+the arrow keys and + or −. Find a place lists towns, routes and landmarks.
+The Journal lets you follow a mission, check requirements and see rewards.
+
+Continue restores your journey even in the middle of a battle. Save files
+offers other slots, backups and imports. New game uses an empty slot first.
+You can continue an Update 41 journey, including a suspended battle.
+For earlier campaigns, begin a new journey in a separate slot. The old data
+stays intact. Use format 4 for saves and format 2 for Challenge Cards. Ask
+the creator to rebuild a card if the game identifies an earlier format.
+Your sound, graphics, control and accessibility preferences carry over.
+
+ON THE BATTLEFIELD
 
 Each Pokémon occupies one tile, even if its wings or tail reach farther.
 Tap the center of its ring or its HP bar. If a larger Pokémon blocks your
@@ -65,7 +139,7 @@ of entering the last tile, already included in the path. Check the terrain
 and enemies that could hit you from where they stand. Lift your finger
 to keep the preview. Tap a tile to move there.
 
-In Moves, use the portraits to compare all four moves against a foe.
+In Moves, use the portraits to compare your attacks against a foe.
 Super effective means extra damage. Resisted means less damage. Immune
 means that hit has no effect. The suggested attack skips risky choices.
 Tap a foe on the board to compare moves and possible positions.
@@ -144,6 +218,8 @@ to check cost, timing, stats and definitions. You can read about moves
 even when you lack the energy to use them.
 
 Instant moves like Thunderbolt, Hydro Pump and Earthquake hit now.
+Earthquake spares its user. Check the preview for allies in the blast.
+Flying Pokémon normally take no damage from it.
 Charge marks the affected tiles until impact. Move out of danger, or
 interrupt the user before it attacks. Solar Beam hits at once in sunlight.
 Recharge moves like Hyper Beam, Blast Burn and Giga Impact hit now.
@@ -155,9 +231,20 @@ A gold warning names an opponent that could interrupt your charge with
 a move of its own. Turn order shows when it could do that. These are
 possible responses. A move already charging has its own countdown.
 
-Missing a turn to sleep or stun grants Alert. While Alert is up, a foe
-cannot put you to sleep or stun you again. Spore can still cost two turns.
+Bite can make you flinch and interrupt a charge. Missing a turn to sleep
+or flinching grants Alert, which prevents immediate repeats. Thunder Wave
+halves Speed. A paralyzed partner can still move and attack.
 Taking damage wakes a sleeping Pokémon. Alert ends after you act.
+
+U-turn and Volt Switch can bring in a reserve after a hit. Check who will
+arrive and when. Baton Pass transfers both helpful and harmful stat changes.
+A partner caught in Whirlpool or Fire Spin can move only one square and
+cannot switch until the trap wears off.
+
+Wish heals the occupant of the chosen square after 50 ticks. Either side
+can step onto that tile. Protect and Detect block attacks until your next
+turn, then need a turn to recover. Helping Hand adds 50% to a partner’s
+next damaging move.
 
 Watch for After Surf under the portraits. Open Turn order on Pikachu's
 turn to preview Thunderbolt through the water Blastoise just spread.
@@ -185,17 +272,17 @@ unavailable. The walk preview warns you before you leave the beacon
 unguarded. Check a shared weakness in the briefing to try new leads.
 
 In a siege, tap the enemy beacon's HP marker or choose Compare moves.
-Check your partner's four moves against the barrier. Move first shows a
+Check your partner's moves against the barrier. Move first shows a
 route to a tile in range. Confirm the target and watch for friendly fire.
 Extra damage stops at the barrier. Breaking it changes the weather.
 Then hit the beacon. Push away or defeat a defender standing next to it
 to remove the damage reduction before your finishing move.
 
-In a rescue, end a turn on or beside the gold seal holding the Poké Ball.
+In a rescue, end a turn on or beside the marked Poké Ball.
 You can undo a walk before ending the turn. Bring the freed Pokémon to
 the blue flag. The escort guards until its first turn. Stand beside it to
 reduce damage from moves by 35%. Keep the gold dots on its route open.
-After the last enemy, choose Escort to gate to check the trip home.
+After the last enemy, choose Escort to flag to check the trip home.
 
 Small icons above a Pokémon show its current conditions. Inspect the
 Pokémon in Turn order to see every effect and how long it will last.
@@ -205,30 +292,36 @@ can walk. Changing Speed leaves queued attacks at their scheduled time.
 
 Physical moves use Attack against Defense. Special moves use Sp. Atk
 against Sp. Def. Try Tail Whip before a physical hit or Fake Tears
-before a special hit. Check the forecast for the changed stat and how
-long it lasts. Repeating a boost or drop refreshes its duration. Opposite
-changes cancel. Switching clears temporary stat changes.
+before a special hit. Inspect the Pokémon for signed stat stages.
+They add up from −6 to +6. Growl followed by Swords Dance takes Attack
+from 0 to −1 to +1. Wait or heal and the changes stay. Full Restore can
+cure paralysis while a separate Speed drop stays in place.
 
-Each Pokémon gets four moves. In the Pokédex, use Stat changes to find
-setup moves or Coverage to find damaging non-Normal moves outside its
-types. In Party, open Moves to replace a slot for free. Moves unlocked
-by an earlier form are still available after evolution.
+Recall or fainting clears that partner’s stages. Baton Pass transfers
+both boosts and drops. Haze clears every active Pokémon’s stages.
+Clear Smog deals damage first and resets just the Pokémon it hits.
+Everyone starts the next battle at zero.
+
+Equip up to four moves. Ditto only needs Transform. In the Pokédex, use
+Stat changes for setup moves. Coverage finds damaging non-Normal moves
+outside your Pokémon’s types. In Party, open Moves to change a slot for
+free. Keep access to moves unlocked before evolution.
 
 Red chevrons mark the next enemy arrival. Occupy its entry or build a wall
 that will last through the round. Hold the flag without nearby enemies for
-three round ends to win Control. Use Hold positions or Escort to gate when
+three round ends to win Control. Use Hold positions or Escort to flag when
 the field is clear. Check the outcome before confirming.
 
 In stealth missions, crossing a watched tile raises an alarm even if the
 landing tile is safe. Your partner prefers an unseen route when one fits.
-Stun the sentry or block its view. Check the Switch preview to see whether
+Make the sentry flinch or block its view. Check the Switch preview to see whether
 a reserve can avoid detection. Three alarms end the mission.
 
 Win the battle and continue through the conversation to reach the world map.
 You can also leave through Menu → Back to world map and replay the encounter.
-At the Pokémon Centre, Heal Pokémon restores your party and PC for free
+At the Pokémon Center, Heal Pokémon restores your party and PC for free
 without changing the time. Rest changes the time.
-Choose the bed marked End day on the map or a rest time at the Centre.
+Choose End day under City services or a rest time at the Center.
 Check the day, time and hours that will pass. Cancel has keyboard focus.
 Only confirming advances the clock. If you rest at 07:00 until 07:00,
 a full day will pass. Before 07:00 you can rest until the same morning.
@@ -236,8 +329,8 @@ a full day will pass. Before 07:00 you can rest until the same morning.
 TRAIN AND EXPLORE
 
 Open your Trainer Card to see your first partner and badges, change your
-name or visit a Gym. A first victory in the last chapter records your team
-in the Hall of Fame. Their levels and moves stay as they were that day.
+name or visit a Gym. Your first victory over the Champion records the team
+in the Hall of Fame, including the final lineup, levels and moves.
 
 In PC Storage, search by name, Pokédex number, ability, move or held item.
 Filter by type or mark a favorite with the star in a partner's summary.
@@ -245,14 +338,13 @@ Filter by type or mark a favorite with the star in a partner's summary.
 When a tree blocks your view, its stump and roots stay put. You still
 have to go around it. Rotate the camera to see the canopy again.
 
-Check Party > Moves for field skills. A partner that has learned Fly,
-Surf, Dig or Teleport can help with requests from any party position.
-That skill can stay out of the four battle slots. Partners in storage
-need to rejoin your party first. Fly also cuts travel to one hour.
-Climb needs a natural climber. Field skills leave movement on the
-battlefield unchanged.
+Earn Cut, Fly, Surf, Strength, Flash, Dig and Teleport through missions.
+Check Journal → Field moves for requirements. Any compatible partner you
+own can help, even from the PC. A field move takes no battle slot. Fly to a
+visited place in one hour, Dig out of a cave or Teleport to your last Center.
+Field moves leave normal battlefield movement unchanged.
 
-In the Pokédex, select All areas to check the eight regions and sanctuaries.
+In the Pokédex, choose All areas to see Kanto’s habitats.
 Select a missing count to see only the Pokémon you still need there. The
 Missing here shortcut shows the local species you haven't registered.
 Party & PC shows current partners. A form stays registered after evolution.
@@ -266,13 +358,24 @@ and Special Defense. Status moves can change conditions on the field.
 In Party → Training, choose one boost at levels 4, 8, 12 and 16. Each type
 has its own column. Bulbasaur has Grass and Poison. Single-type Pokémon
 share a second column called Balance. Mix the columns or reset for free.
-Open Current moves to see which stats matter for your four equipped moves.
-Training changes stats. Leveling unlocks moves. You can change your four
+Open Current moves to see which stats matter for your equipped moves.
+Training changes stats. Leveling unlocks moves. You can change them
 between battles without paying or forgetting the others.
 
 In a battle briefing, check Type matchups. If a partner already knows a
-useful move, open Move reminder to compare it with each of the four slots.
-Save party keeps your changes and the lead order. Cancel discards both.
+useful move, open Move reminder and try different slots. Watch for moves
+that can interrupt a charge. Check the range you’d lose before giving up
+a weather-boosted attack. Save party keeps your moves and lead order.
+Cancel discards both.
+
+After a loss, check the opponent’s reserves too. For example, Gyarados
+takes 4× damage from Electric moves. Look in your PC first. If your team
+needs another option, the rematch advice can point you to a suitable hunt.
+After a loss to your rival on Victory Road, look for Compare gear. If a
+partner with a strong attack has an empty item slot, you can compare gear
+you already own. Choose Give to equip it or Cancel to keep your setup.
+If you can raise Speed by evolving, Compare options can take you to the
+evolution preview. Check the stats and confirm only if you want to evolve.
 
 Watch the sky when you choose Solar Beam. In sunlight it fires immediately.
 Otherwise it lands 42 ticks later. A change in the weather leaves a charge
@@ -280,6 +383,8 @@ already in the turn order at the same time.
 
 In the Bag, Use medicine to heal a partner. Give replaces its held item
 and returns the old one. Use a stone to preview compatible evolutions.
+A Linking Cord lets you evolve Kadabra, Machoke, Graveler or Haunter.
+You can complete all 151 entries on one save.
 You spend one stone only when you confirm the evolution.
 
 Buy Berries at the Poké Mart under Held items. In Bag, choose Give and
@@ -295,7 +400,7 @@ Winning or using Run spends any Berries eaten. Defeat restores them.
 
 Use Gear & evolution to preview the stat and ability changes. You can use
 a stone from the bag or one already held. Training follows the new types.
-Keep all four equipped moves or choose which one to replace. You can also
+Keep your moves or choose which one to replace. You can also
 review a new training choice or evolution directly after a win.
 
 CATCH WILD POKÉMON
@@ -323,12 +428,37 @@ summary before confirming. An hour passes. You keep spent item costs and
 current injuries. You get no prize money, experience or tracking clues.
 Use Menu to abandon an attempt if you want to discard its catches too.
 
-Game modes → Battle Tower
+THE JOURNEY TO INDIGO PLATEAU
 
-Choose two Lv. 25 rentals from six. Review their moves and stats before
-pressing Battle. First entry is free. Later attempts cost 50 ₽, refunded
-on clearing floor 4. Old fixed-team runs restart free. Your campaign,
-wallet, inventory and best floor carry over.
+Visit the Center for free healing. Damage, fainting, burns, poison, sleep
+and paralysis carry over between field battles. Blacking out takes you to
+the last Center the next morning and costs 10% of your cash. Oak’s first
+practice battles, the Battle Tower and League attempts have separate rules.
+
+Help Research, Rescue and the League. Complete three local requests to
+earn a town’s lasting recognition. After a Gym victory, the Leader offers
+a request and a rematch after the League. Find Team Rocket leads at
+Mt. Moon, Nugget Bridge and Vermilion Harbor. Two leads open the Hideout.
+All three matter before you take the service lift at Silph Co. Open
+Journal → Rocket investigation to see Officer Jenny’s report. Choose a
+mission and Follow to mark the next stop. After seven Badges, a closed
+Final Gym links to the same report.
+
+At Silph Co. your commitment is permanent. It determines your ending and
+the only group that can reach rank five. The other two can reach rank four.
+Defeat the first seven Gyms and resolve the takeover to open Viridian Gym.
+Then cross Victory Road, face your rival and reach Indigo Plateau.
+
+The Elite Four and Champion are five consecutive battles. Heal first.
+Entry locks your party and its current HP. After each win, use your League
+kit, change the lead or save at the desk. Losing or withdrawing restores
+your party and supplies to their entry state. The next run starts with Lorelei.
+
+BATTLE TOWER
+
+After you become Champion, choose Game modes → Battle Tower. Draft two Lv. 25
+rentals from six. Review their moves and stats before pressing Battle.
+First entry is free. Later attempts cost 50 ₽, refunded on clearing floor 4.
 
 Tap Swap on a starter and Deploy on a reserve to exchange just that pair.
 Fainted Pokémon sit out until revived. HP carries over. After a win, choose
@@ -337,14 +467,18 @@ one rival at full HP or Skip. At six, compare before replacing anyone.
 Choose supplies on floors 3, 6 and 9. Equip held items with Gear. Clearing
 floor 8 heals half of everyone's maximum HP, including fainted partners.
 After floor 12, choose 600 ₽ or one recruit still on your team. It joins
-at your party's average level. Starting rentals, legendary guardians,
+at your party's average level. Starting rentals, floor bosses,
 supplies and borrowed training stay behind.
 
-Guardian recruitment
+LEGENDARY POKÉMON AND WILD EXPEDITIONS
 
-Win both of a guardian's campaign challenges, in either order. The first
-earns respect and a gift. The second earns trust and the guardian joins.
-Check your Pokédex for progress. Tower battles do not count.
+Meet Articuno at Seafoam Islands, Zapdos at the Power Plant and Moltres
+on Victory Road. Win once to earn respect and a reward. After the League,
+win a stronger second battle to earn trust and recruit the Pokémon.
+Investigate Cerulean Cave and Oak’s special research for Mewtwo and Mew.
+Each also needs two victories. Check the Pokédex for progress. The
+briefing previews the field changes at ⅔ and ⅓ HP. Tower victories
+do not count and you cannot recruit a Legendary Pokémon in the Tower.
 
 Wild expedition on the map names the first Pokémon in the next group.
 Open the briefing to see the whole group. If you track a Pokémon in the
@@ -357,7 +491,7 @@ Travel to a marked habitat while tracking that Pokémon. Win two
 expeditions there, or one with a deployed partner at 125 Speed or higher,
 to guarantee a sighting on your next trip. Look for the Tracked label above
 its HP bar. The forecast warns you before a knockout.
-Rest until dawn or dusk at a Centre to change the time.
+Rest until dawn or dusk at a Center to change the time.
 
 Watch for the gold Shiny label in battle. Auto battle and Run warn you
 before leaving a shiny behind. Check the forecast for a knockout warning,
@@ -369,19 +503,20 @@ Tracking guarantees a sighting after two clues without changing shiny odds.
 
 Open Pokédex → Shiny for the odds per roll. Each wild Pokémon has a
 1 in 512 chance. The leader of a rare trail gets 1 in 256. A legendary
-guardian has a 1 in 4,096 chance when it can join your team.
+Pokémon has a 1 in 4,096 chance when it joins your team.
 
 Register all 151 species to earn the Shiny Charm. It gives every wild
 Pokémon one additional roll. Download your diploma from your Trainer
 Card or the Pokédex.
 
 All 151 species use their full base models. Alternate models are locked for
-future hats. Shiny colors use the same base models. Older saves keep their
-partners and moves. Spend refunded training points on the new paths.
+future hats. Shiny colors use the same base models.
 
-REPLAY THE RIVER LESSON
+REPLAY A LESSON
 
-Menu → Game modes → River lesson starts a five-turn practice encounter.
+Open Pokégear → Ask Professor Oak to replay individual lessons. In battle,
+choose Menu → Call Professor Oak. Menu → Game modes → Route 1 practice
+opens a five-turn Sandbox exercise.
 Use Preview and Confirm to flood a bank, run electricity through the water,
 ferry Pikachu across, grow a wall of vines and burn it. Choose Free play to
 try freezing the river. Use the flask to change the active Pokémon or moves.

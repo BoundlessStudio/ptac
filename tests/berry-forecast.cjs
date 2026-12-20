@@ -1,4 +1,4 @@
-// Edge cases on the real Chapter 1 board. Set conditions directly, then
+// Edge cases on a real Route 1 outing. Set conditions directly, then
 // use the visible board, Undo, party, target and confirm controls.
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,ready,wait,cell,assert,snap,cmd})=>{
@@ -10,7 +10,7 @@ require('./launch.cjs')(async({page,ready,wait,cell,assert,snap,cmd})=>{
   const before=await page.evaluate(name=>{
    const b=game.b,a=b.units[0],t=b.tiles[49]
    t.burn=name==='Sitrus Berry'?3:0;t.cloud=name==='Lum Berry'?2:0
-   a.held=game.c.box[0].held=name
+   a.held=game.c.box[game.c.order[0]].held=name
    a.hp=Math.ceil(a.max/2)
    game.select('move')
    return {i:a.i,hp:a.hp,log:b.log.slice()}
@@ -33,7 +33,7 @@ require('./launch.cjs')(async({page,ready,wait,cell,assert,snap,cmd})=>{
  await page.evaluate(()=>{
   const b=game.b,a=b.units[0],target=b.units[6]
   b.tiles[49].cloud=0;a.hp=a.max;a.energy=1
-  a.held=game.c.box[0].held='Leppa Berry'
+  a.held=game.c.box[game.c.order[0]].held='Leppa Berry'
   target.hp=55;target.held='Sitrus Berry'
   game.select('move')
  })
@@ -61,4 +61,4 @@ require('./launch.cjs')(async({page,ready,wait,cell,assert,snap,cmd})=>{
  assert.deepEqual(await actor(),result)
  assert.deepEqual(await page.evaluate(()=>[game.b.units[6].hp,game.b.units[6].berryUsed]),[hp,'Sitrus Berry'])
  console.log('HP and poison landing Undo survived four reloads. A single move triggered two Berries exactly as forecast, including on a 320px screen.')
-},1440,900)
+},1440,900,null,false,'route')

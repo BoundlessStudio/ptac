@@ -6,7 +6,7 @@ import {plainFight} from './combat-fixture.mjs'
 import {selection} from './battle-coverage.mjs'
 import {invariant} from './battle-invariants.mjs'
 import {moves,moveInWeather,skies} from '../src/rules.js'
-import {act,active,validTarget,targets,where,alive,wait,move,movement,unit} from '../src/combat.js'
+import {act,active,validTarget,targets,where,alive,wait,move,movement,unit,switchingMove} from '../src/combat.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {followThrough} from '../src/teamwork.js'
 import {supports} from '../src/assists.js'
@@ -76,11 +76,16 @@ function execute(b,u,v,m,aim,inspect){
 
 function exercise(index,sky){
  const first=moveInWeather(list[Math.floor(index/list.length)],sky),second=list[index%list.length]
- const {b,u,v:foe,observer,g,w,y}=plainFight({fieldLimit:teammates?3:0,weather:sky})
+ const relay=switchingMove(first)||switchingMove(second)
+ const teams=relay?{team:[25,7,4,1,16],enemy:[133,35,19,2,8]}:{}
+ const {b,u,v:foe,observer,g,w,y}=plainFight({...teams,fieldLimit:teammates||relay?3:0,weather:sky})
  assert.equal(b.weather,sky)
  const v=teammates?g:foe,aimAt=teammates?foe:u
  u.moves=kit(first);v.moves=kit(second)
  u.hp=v.hp=240
+ // A wish can also heal an opponent standing on its tile. Leave enough
+ // missing HP for a legal Rest on the very next activation.
+ if(first.effect==='wish'&&second.effect==='rest')v.hp=100
  u.speed=72;v.speed=80
  v.at=56
  for(const x of [observer,teammates?foe:g,w,y])x.at=135+x.uid
@@ -89,7 +94,7 @@ function exercise(index,sky){
   // just one possible damage move to isolate the proposed combination.
   observer.moves=['Harden','Agility','Growth','Amnesia']
   // Read HP just after the response, before round-end weather can
-  // add unrelated damage on tick 105 (e.g. Dune wind into Furrow).
+  // add unrelated damage on tick 105 (e.g. Sandstorm into Fault line).
   observer.at=v.at+1
   observer.i=37
   // Stand off the Solar Beam line. For a pour into low ground put
@@ -196,4 +201,4 @@ for(const sky of weather){
 console.log('Move pair totals',series)
 assert.equal(fails,0,'pairings failed')
 assert.equal(series.completed,trials.length*weather.length)
-if(trials.length>1)assert.equal(series.completed,257*257*weather.length)
+if(trials.length>1)assert.equal(series.completed,192*192*weather.length)

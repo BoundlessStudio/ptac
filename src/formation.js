@@ -1,33 +1,10 @@
 import {beaconGuard,alive,unit,where,footprint,occupant,gap,fronts,timeline,goalTitle} from './combat.js'
-import {valid,dist} from './boards.js'
+import {squad,lineup,canArrange,placement,applyLineup} from './formation-rules.js'
+export {squad,lineup,canArrange,placement,applyLineup}
 import {encounter,contract,need,revealExpedition} from './campaign.js'
 import {threatMap,incoming} from './planning.js'
 import {ico,btn,ib,artFace,esc,label,weatherIcon,facingArrow} from './icons.js'
 import {cameraBar,tileInfo} from './ui.js'
-
-export const squad=b=>alive(b).filter(u=>!u.side&&!u.npc)
-export const lineup=b=>squad(b).map(({uid,i,dir})=>({uid,i,dir}))
-export const canArrange=app=>app.b&&app.ready&&!app.home&&!app.acting&&!app.b.end&&!app.b.actions&&!app.b.units.some(v=>v.moved)
- &&!!contract(app.c,app.ctx)&&app.b.round===1&&!app.b.practice
-
-// Each unit may start in the home columns or on a designated initial
-// anchor. A swap must be legal at both ends.
-export function placement(b,u,t,initial){
- if(!u||!t||u.side||u.npc||u.reserve||!u.hp||t.i===u.i)return
- const partner=occupant(b,t,u)
- if(partner&&(partner.side||partner.npc||partner.i!==t.i))return
- const check=(actor,anchor)=>{
-  if(anchor.x>3&&!initial.some(p=>p.i===anchor.i))return false
-  if(!valid(anchor)||anchor.kind==='lava'||anchor.i===b.goal)return false
-  if(['control','rescue'].includes(b.objective)&&dist(anchor,b.tiles[b.goal])<=1&&!initial.some(v=>v.uid===actor.uid&&v.i===anchor.i))return false
-  return true
- }
- if(!check(u,t)||partner&&!check(partner,where(b,u)))return
- return partner?[{uid:u.uid,i:t.i},{uid:partner.uid,i:u.i}]:[{uid:u.uid,i:t.i}]
-}
-export function applyLineup(b,changes){
- for(const p of changes)Object.assign(unit(b,p.uid),p)
-}
 
 const formChoice=(u,id)=>btn('formPick:'+u.uid,artFace(u,50)+'<i></i>','form-partner'+(u.uid===id?' selected':''),'Place '+u.name,'aria-pressed="'+(u.uid===id)+'"')
 const canUndo=f=>f.history.length?'':'disabled'
@@ -36,15 +13,19 @@ function drawTray(app){
  const nearby=alive(b).filter(v=>v!==u&&!v.side&&gap(b,u,v)===1)
  const links=[]
  if(b.fieldLimit&&b.objective==='guard')links.push(beaconGuard(b)?'Beacon · ½ damage':'Beacon exposed')
- if(nearby.some(v=>v.passive==='Mender'))links.push('Mender')
- if(nearby.some(v=>v.passive==='Synchrony'))links.push('Synchrony')
+ if(nearby.some(v=>v.passive==='Friend Guard'))links.push('Friend Guard −20%')
  if(u.bond>=35&&nearby.some(v=>v.bond>=35))links.push('Friendship +10%')
+ const gate=b.objective==='block'&&b.tiles[b.goal]
+ const sentry=gate&&occupant(b,gate)
+ const tip=gate&&gate.x<=3
+  ?sentry?esc(sentry.name)+' covers the gate. Tap a teammate to swap.':'Place a partner on the blue gate to block the exit.'
+  :'Choose a portrait, then a blue tile. Tap a teammate to swap.'
  const threatened=f.enemies.filter(({reach})=>footprint(b,u).some(p=>reach.has(p.i))).length
  const initiative=timeline(b,Math.min(alive(b).length,6))
  return `<section class="formation-view" aria-label="Arrange your party">
  <div class="formation-head panel"><div>${label('Formation · '+b.weather)}<h2>${esc(b.name)}</h2></div>
  <div class="formation-rule">${ico('Flag',18)} ${esc(goalTitle(b))}</div>
- <p>Choose a portrait, then a blue tile. Tap a teammate to swap.</p></div>
+ <p aria-live="polite">${tip}</p></div>
  <div class="form-order panel">${label('First turns')}<div>${initiative.map(({uid,tick})=>{
   const v=unit(b,uid)
   return `<span class="${v.side?'rival':''}" title="${esc(v.name)}">${artFace(v,33)}<small>${tick?'+'+tick:'First'}</small></span>`
@@ -150,7 +131,7 @@ export const formationScreens={
     this.b=f.from;this.brief(f.ctx);return
    }
    if(f.home){this.resume=null;this.preview=null}
-   await this.start(deploy?b:f.from,f.home?{...f.ctx,intro:f.ctx.main!=null&&f.ctx.main!==0}:f.ctx,f.home&&deploy)
+   await this.start(deploy?b:f.from,f.home?{...f.ctx,intro:!f.ctx.expedition}:f.ctx,f.home&&deploy)
   }
  }
 }

@@ -1,3 +1,5 @@
+import {postgame} from './kanto-fixtures.mjs'
+import {save} from './kanto-path.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {ids,species,createMon,evolve,evolutionPlan,levelUp,getLearn,canEvolve,costForLevel} from '../src/roster.js'
@@ -103,7 +105,8 @@ test('Every inherited-only move can be learned in every slot and retained in a r
   return m
  }
  let tests=0,count=0
- const c=newCampaign(483)
+ const c=postgame(483)
+ c.caught=ids.filter(i=>species[i].rarity!==3);c.seen=c.caught.slice()
  for(const id of ids){
   const m=evolved(id),own=species[id].learn
   for(const name of getLearn(m).filter(k=>!own.includes(k))){
@@ -111,14 +114,14 @@ test('Every inherited-only move can be learned in every slot and retained in a r
    for(let i=0;i<4;i++){
     const next=recallMove({...m,moves:own.slice(0,4)},i,name)
     assert.equal(next.moves[i],name)
-    c.box=[next];c.order=[0]
-    const d=restoreSave({version:2,c,home:true})
-    assert.equal(d?.c.box[0].moves[i],name,species[id].name+' '+name)
-    assert.deepEqual(getLearn(d.c.box[0]),getLearn(next))
+    c.box[1]=next
+    const d=restoreSave(save(c))
+    assert.equal(d?.c.box[1].moves[i],name,species[id].name+' '+name)
+    assert.deepEqual(getLearn(d.c.box[1]),getLearn(next))
     tests++
    }
   }
  }
- assert.equal(count,164)
+ assert.equal(count,125)
  assert.equal(tests,count*4)
 })

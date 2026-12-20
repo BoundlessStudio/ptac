@@ -35,20 +35,38 @@
   <section class="paper lesson">
    <span class="over">Battle basics</span>
    <h2>Plan a pair of turns</h2>
-   <p>Try <a href="#pokemon/133">Eevee</a> and <a href="#pokemon/25">Pikachu</a> against <a href="#pokemon/65">Alakazam</a>. Check the turn order and leave a clear landing tile.</p>
+   <p>Try a Lv. 15 <a href="#pokemon/133">Eevee</a> and a Lv. 6 <a href="#pokemon/25">Pikachu</a> against <a href="#pokemon/65">Alakazam</a>. Check the turn order and leave a clear landing tile.</p>
    <ol>
-    <li>Use <a href="#moves/Tail%20Whip">Tail Whip</a> to lower Defense for two turns. Check the before and after values above your target.</li>
-    <li>Follow with <a href="#moves/Trailblaze">Trailblaze</a>. Its physical hit uses that lower Defense. Landing a damaging hit on a foe raises Pikachu’s Speed and brings its next turn forward.</li>
-    <li>For a special attack such as <a href="#moves/Thunderbolt">Thunderbolt</a>, lead with <a href="#moves/Fake%20Tears">Fake Tears</a> to lower Sp. Def instead.</li>
+    <li>Have Eevee use <a href="#moves/Tail%20Whip">Tail Whip</a>. Alakazam loses one stage of Defense. Healing won’t undo the drop.</li>
+    <li>Follow with Pikachu’s <a href="#moves/Trailblaze">Trailblaze</a>. It hits harder now. If it deals damage, Pikachu gains one stage of Speed and can act again sooner.</li>
+    <li>Want to try <a href="#moves/Thunderbolt">Thunderbolt</a>? It uses Sp. Def. Start with Eevee’s <a href="#moves/Fake%20Tears">Fake Tears</a> to lower that stat.</li>
    </ol>
    <p id="statRule"></p>
-   <p>Equip up to four moves in <strong>Party → Pokémon → Moves</strong>. Changing a slot is free. A Pokémon can remember moves unlocked before evolution.</p>
+   <p>Equip up to four moves in <strong>Party → Pokémon → Moves</strong>. Changing a slot is free. In Viridian City, open the Move Reminder for the full list. A Pokémon can remember moves unlocked before evolution.</p>
    <p>Ditto knows only <strong>Transform</strong>. Mew can equip it alongside three other moves. Copy a nearby ally or foe until recalled or knocked out. You keep your HP, EP, held item and status. If Ditto has no form to copy anywhere on the field, it can use Struggle with recoil.</p>
   </section>
+  <section class="paper lesson changes">
+   <span class="over">Combat update</span>
+   <h2>Find an old move</h2>
+   <p>184 Pokémon moves and eight tactical techniques make up the new list. We retired 65 moves and combined 45 with existing attacks and battlefield techniques. Here are some related choices. Select one to see who learns it.</p>
+   <p>These are suggestions. Each species has its own learnset. Moves with a similar purpose can differ in power, timing and reach.</p>
+   <details id="archive">
+    <summary>Browse all 110 changes</summary>
+    <label for="former">Find a previous name or effect</label>
+    <input id="former" type="search" placeholder="Try Vault, Colony or healing">
+    <div id="found" role="status"></div>
+    <dl id="retired"></dl>
+   </details>
+  </section>
+  <div class="paper finder lookup">
+   <label for="ruleQuery" class="over">Find a battle term</label>
+   <input id="ruleQuery" type="search" placeholder="Try Speed, Pressure or Focus Sash" aria-controls="glossary">
+   <span id="ruleCount" role="status"></span>
+  </div>
   <div id="glossary"></div>
  </article>
 </main>
-<footer>Legends of the Wild <span>◆</span> Offline field guide</footer>
+<footer>The Kanto Journey <span>◆</span> Offline field guide</footer>
 <script id="catalogue" type="application/json">/*DATA*/</script>
 <script>/*SCRIPT*/</script>
 </body>

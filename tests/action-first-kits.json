@@ -1,0 +1,4555 @@
+{
+ "source": "4c6fea5ed9ef8821",
+ "sets": [
+  [
+   25,
+   "Thunderbolt",
+   "Thunder Wave",
+   "Quick Attack",
+   "Thunder Shock"
+  ],
+  [
+   4,
+   "Ember",
+   "Fire Spin",
+   "Flame Charge",
+   "Fire Fang"
+  ],
+  [
+   7,
+   "Water Gun",
+   "Surf",
+   "Withdraw",
+   "Chilling Water"
+  ],
+  [
+   1,
+   "Vine Whip",
+   "Vine Wall",
+   "Synthesis",
+   "Razor Leaf"
+  ],
+  [
+   16,
+   "Gust",
+   "Tailwind",
+   "Quick Attack",
+   "Tackle"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "Quick Attack"
+  ],
+  [
+   114,
+   "Vine Wall",
+   "Vine Whip",
+   "Sleep Powder",
+   "Absorb"
+  ],
+  [
+   6,
+   "Flamethrower",
+   "Fly",
+   "Fire Blast",
+   "Fire Fang"
+  ],
+  [
+   9,
+   "Hydro Pump",
+   "Surf",
+   "Water Gun",
+   "Bubble"
+  ],
+  [
+   3,
+   "Solar Beam",
+   "Vine Wall",
+   "Acid Spray",
+   "Razor Leaf"
+  ],
+  [
+   26,
+   "Trailblaze",
+   "Thunder",
+   "Thunderbolt",
+   "Thunder Shock"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "U-turn"
+  ],
+  [
+   16,
+   "Gust",
+   "Tailwind",
+   "Quick Attack",
+   "Cyclone"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "Fly"
+  ],
+  [
+   19,
+   "Tackle",
+   "Bite",
+   "Quick Attack",
+   "Substitute"
+  ],
+  [
+   69,
+   "Vine Whip",
+   "Growth",
+   "Acid",
+   "Leech Life"
+  ],
+  [
+   52,
+   "Feint",
+   "Snarl",
+   "Bite",
+   "Scratch"
+  ],
+  [
+   69,
+   "Vine Whip",
+   "Growth",
+   "Acid",
+   "Razor Leaf"
+  ],
+  [
+   43,
+   "Sleep Powder",
+   "Growth",
+   "Razor Leaf",
+   "Mega Drain"
+  ],
+  [
+   19,
+   "Tackle",
+   "Bite",
+   "Quick Attack",
+   "Crunch"
+  ],
+  [
+   83,
+   "Air Slash",
+   "Feint",
+   "Peck",
+   "Detect"
+  ],
+  [
+   10,
+   "String Shot",
+   "Electroweb",
+   "Bug Bite",
+   "Tackle"
+  ],
+  [
+   13,
+   "String Shot",
+   "Poison Sting",
+   "Bug Bite"
+  ],
+  [
+   69,
+   "Vine Whip",
+   "Growth",
+   "Acid",
+   "Sludge Wave"
+  ],
+  [
+   19,
+   "Tackle",
+   "Bite",
+   "Quick Attack",
+   "Rock Smash"
+  ],
+  [
+   43,
+   "Sleep Powder",
+   "Growth",
+   "Razor Leaf",
+   "Acid"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "Rest"
+  ],
+  [
+   56,
+   "Karate Chop",
+   "Low Sweep",
+   "Circle Throw",
+   "Night Slash"
+  ],
+  [
+   17,
+   "Fly",
+   "Tailwind",
+   "Gust",
+   "Cyclone"
+  ],
+  [
+   30,
+   "Water Pulse",
+   "Crunch",
+   "Poison Fang",
+   "Scratch"
+  ],
+  [
+   29,
+   "Poison Sting",
+   "Poison Fang",
+   "Growl",
+   "Body Slam"
+  ],
+  [
+   32,
+   "Poison Sting",
+   "Water Pulse",
+   "Peck",
+   "Rock Smash"
+  ],
+  [
+   29,
+   "Poison Sting",
+   "Poison Fang",
+   "Growl",
+   "Poison Tail"
+  ],
+  [
+   29,
+   "Poison Sting",
+   "Poison Fang",
+   "Growl",
+   "Skull Bash"
+  ],
+  [
+   32,
+   "Poison Sting",
+   "Water Pulse",
+   "Peck",
+   "Horn Attack"
+  ],
+  [
+   46,
+   "String Shot",
+   "Absorb",
+   "Synthesis",
+   "Bug Bite"
+  ],
+  [
+   46,
+   "String Shot",
+   "Absorb",
+   "Synthesis",
+   "Protect"
+  ],
+  [
+   11,
+   "Harden",
+   "Tackle",
+   "String Shot",
+   "Electroweb"
+  ],
+  [
+   48,
+   "String Shot",
+   "Sleep Powder",
+   "Bug Bite",
+   "Pounce"
+  ],
+  [
+   14,
+   "Harden",
+   "Poison Sting",
+   "String Shot",
+   "Bug Bite"
+  ],
+  [
+   25,
+   "Thunderbolt",
+   "Thunder Wave",
+   "Quick Attack",
+   "Light Screen"
+  ],
+  [
+   27,
+   "Sand Tomb",
+   "Night Slash",
+   "Metal Claw",
+   "Slash"
+  ],
+  [
+   41,
+   "Confuse Ray",
+   "Absorb",
+   "Air Slash",
+   "Wing Attack"
+  ],
+  [
+   104,
+   "Iron Tail",
+   "Growl",
+   "Bonemerang",
+   "Smack Down"
+  ],
+  [
+   74,
+   "Rock Wall",
+   "Rock Smash",
+   "Mud Shot",
+   "Protect"
+  ],
+  [
+   76,
+   "Earthquake",
+   "Protect",
+   "Rock Smash",
+   "Rock Slide"
+  ],
+  [
+   95,
+   "Breaking Swipe",
+   "Rock Wall",
+   "Rock Throw",
+   "Rock Smash"
+  ],
+  [
+   66,
+   "Karate Chop",
+   "Low Sweep",
+   "Bulk Up",
+   "Bulldoze"
+  ],
+  [
+   75,
+   "Mud Shot",
+   "Rock Smash",
+   "Rock Tomb",
+   "Fault line"
+  ],
+  [
+   41,
+   "Confuse Ray",
+   "Absorb",
+   "Air Slash",
+   "Cyclone"
+  ],
+  [
+   66,
+   "Karate Chop",
+   "Low Sweep",
+   "Bulk Up",
+   "Brick Break"
+  ],
+  [
+   74,
+   "Rock Wall",
+   "Rock Smash",
+   "Mud Shot",
+   "Harden"
+  ],
+  [
+   28,
+   "Fault line",
+   "Earthquake",
+   "Mud Shot",
+   "Rock Slide"
+  ],
+  [
+   104,
+   "Iron Tail",
+   "Growl",
+   "Bonemerang",
+   "Brick Break"
+  ],
+  [
+   27,
+   "Fault line",
+   "Sand Tomb",
+   "Night Slash",
+   "Protect"
+  ],
+  [
+   75,
+   "Mud Shot",
+   "Rock Smash",
+   "Rock Tomb",
+   "Protect"
+  ],
+  [
+   66,
+   "Karate Chop",
+   "Low Sweep",
+   "Bulk Up",
+   "Smack Down"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "Air lift"
+  ],
+  [
+   56,
+   "Karate Chop",
+   "Low Sweep",
+   "Seismic Toss",
+   "Night Slash"
+  ],
+  [
+   35,
+   "Soft-Boiled",
+   "Chilling Water",
+   "Disarming Voice",
+   "Reflect"
+  ],
+  [
+   95,
+   "Breaking Swipe",
+   "Rock Wall",
+   "Rock Throw",
+   "Rock Slide"
+  ],
+  [
+   39,
+   "Sing",
+   "Disarming Voice",
+   "Reflect",
+   "Swift"
+  ],
+  [
+   42,
+   "Bite",
+   "Poison Fang",
+   "Air lift",
+   "Cyclone"
+  ],
+  [
+   46,
+   "String Shot",
+   "Absorb",
+   "Synthesis",
+   "Leech Life"
+  ],
+  [
+   75,
+   "Mud Shot",
+   "Rock Smash",
+   "Rock Tomb",
+   "Sandstorm"
+  ],
+  [
+   41,
+   "Confuse Ray",
+   "Absorb",
+   "Air Slash",
+   "Detect"
+  ],
+  [
+   19,
+   "Tackle",
+   "Bite",
+   "Quick Attack",
+   "Tail Whip"
+  ],
+  [
+   35,
+   "Soft-Boiled",
+   "Chilling Water",
+   "Disarming Voice",
+   "Swift"
+  ],
+  [
+   39,
+   "Sing",
+   "Disarming Voice",
+   "Reflect",
+   "Tackle"
+  ],
+  [
+   19,
+   "Tackle",
+   "Bite",
+   "Quick Attack",
+   "U-turn"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Recover"
+  ],
+  [
+   79,
+   "Rest",
+   "Surf",
+   "Confusion",
+   "Amnesia"
+  ],
+  [
+   118,
+   "Horn Attack",
+   "Peck",
+   "Ferry",
+   "Water Gun"
+  ],
+  [
+   147,
+   "Dragon Breath",
+   "Bind",
+   "Agility",
+   "Wrap"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Light Screen"
+  ],
+  [
+   61,
+   "Water Gun",
+   "Ice Punch",
+   "Bubble",
+   "Body Slam"
+  ],
+  [
+   129,
+   "Splash",
+   "Flail",
+   "Tackle"
+  ],
+  [
+   54,
+   "Confusion",
+   "Surf",
+   "Bubble",
+   "Low Sweep"
+  ],
+  [
+   61,
+   "Water Gun",
+   "Ice Punch",
+   "Bubble",
+   "Protect"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Confuse Ray"
+  ],
+  [
+   61,
+   "Water Gun",
+   "Ice Punch",
+   "Bubble",
+   "Hypnosis"
+  ],
+  [
+   63,
+   "Teleport",
+   "Calm Mind",
+   "Confusion",
+   "Dazzling Gleam"
+  ],
+  [
+   71,
+   "Vine Whip",
+   "Vine Wall",
+   "Sleep Powder",
+   "Grass Knot"
+  ],
+  [
+   54,
+   "Confusion",
+   "Surf",
+   "Bubble",
+   "Whirlpool"
+  ],
+  [
+   17,
+   "Fly",
+   "Tailwind",
+   "Gust",
+   "U-turn"
+  ],
+  [
+   54,
+   "Confusion",
+   "Surf",
+   "Bubble",
+   "Psychic"
+  ],
+  [
+   70,
+   "Vine Whip",
+   "Acid",
+   "Razor Leaf",
+   "Wrap"
+  ],
+  [
+   17,
+   "Fly",
+   "Tailwind",
+   "Gust",
+   "Whirlwind"
+  ],
+  [
+   114,
+   "Vine Wall",
+   "Vine Whip",
+   "Sleep Powder",
+   "Infestation"
+  ],
+  [
+   16,
+   "Gust",
+   "Tailwind",
+   "Quick Attack",
+   "U-turn"
+  ],
+  [
+   79,
+   "Rest",
+   "Surf",
+   "Confusion",
+   "Future Sight"
+  ],
+  [
+   98,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Body Slam"
+  ],
+  [
+   98,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Ferry"
+  ],
+  [
+   98,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Ancient Power"
+  ],
+  [
+   70,
+   "Vine Whip",
+   "Acid",
+   "Razor Leaf",
+   "Power Whip"
+  ],
+  [
+   82,
+   "Volt Switch",
+   "Thunder",
+   "Flash Cannon",
+   "Swift"
+  ],
+  [
+   67,
+   "Submission",
+   "Karate Chop",
+   "Bulk Up",
+   "Smack Down"
+  ],
+  [
+   113,
+   "Soft-Boiled",
+   "Swift",
+   "Sing",
+   "Shock Wave"
+  ],
+  [
+   97,
+   "Hypnosis",
+   "Psychic",
+   "Reflect",
+   "Low Sweep"
+  ],
+  [
+   148,
+   "Dragon Breath",
+   "Water Pulse",
+   "Thunder Wave",
+   "Dragon Tail"
+  ],
+  [
+   105,
+   "Fault line",
+   "Bonemerang",
+   "Iron Tail",
+   "Brick Break"
+  ],
+  [
+   101,
+   "Thunder",
+   "Volt Switch",
+   "Electroweb",
+   "Hyper Beam"
+  ],
+  [
+   105,
+   "Fault line",
+   "Bonemerang",
+   "Iron Tail",
+   "Sandstorm"
+  ],
+  [
+   132,
+   "Transform"
+  ],
+  [
+   65,
+   "Psychic",
+   "Recover",
+   "Grass Knot",
+   "Psybeam"
+  ],
+  [
+   101,
+   "Thunder",
+   "Volt Switch",
+   "Electroweb",
+   "Storm Call"
+  ],
+  [
+   82,
+   "Volt Switch",
+   "Thunder",
+   "Flash Cannon",
+   "Shock Wave"
+  ],
+  [
+   101,
+   "Thunder",
+   "Volt Switch",
+   "Electroweb",
+   "Light Screen"
+  ],
+  [
+   112,
+   "Earthquake",
+   "Rock Throw",
+   "Brick Break",
+   "Dragon Rush"
+  ],
+  [
+   100,
+   "Thunderbolt",
+   "Swift",
+   "Thunder Wave",
+   "Thunder Shock"
+  ],
+  [
+   108,
+   "Tackle",
+   "Helping Hand",
+   "Bind",
+   "Lick"
+  ],
+  [
+   96,
+   "Hypnosis",
+   "Psybeam",
+   "Confusion",
+   "Psychic"
+  ],
+  [
+   96,
+   "Hypnosis",
+   "Psybeam",
+   "Confusion",
+   "Low Sweep"
+  ],
+  [
+   100,
+   "Thunderbolt",
+   "Swift",
+   "Thunder Wave",
+   "Shock Wave"
+  ],
+  [
+   52,
+   "Feint",
+   "Snarl",
+   "Bite",
+   "Detect"
+  ],
+  [
+   58,
+   "Ember",
+   "Flame Charge",
+   "Bite",
+   "Fire Fang"
+  ],
+  [
+   63,
+   "Teleport",
+   "Calm Mind",
+   "Confusion",
+   "Energy Ball"
+  ],
+  [
+   52,
+   "Feint",
+   "Snarl",
+   "Bite",
+   "Slash"
+  ],
+  [
+   96,
+   "Hypnosis",
+   "Psybeam",
+   "Confusion",
+   "Substitute"
+  ],
+  [
+   122,
+   "Calm Mind",
+   "Rock Wall",
+   "Dazzling Gleam",
+   "Future Sight"
+  ],
+  [
+   63,
+   "Teleport",
+   "Calm Mind",
+   "Confusion",
+   "Shock Wave"
+  ],
+  [
+   100,
+   "Thunderbolt",
+   "Swift",
+   "Thunder Wave",
+   "Substitute"
+  ],
+  [
+   81,
+   "Thunder Shock",
+   "Thunderbolt",
+   "Flash Cannon",
+   "Light Screen"
+  ],
+  [
+   56,
+   "Karate Chop",
+   "Low Sweep",
+   "Low Kick",
+   "Night Slash"
+  ],
+  [
+   58,
+   "Ember",
+   "Flame Charge",
+   "Bite",
+   "Roar"
+  ],
+  [
+   96,
+   "Hypnosis",
+   "Psybeam",
+   "Confusion",
+   "Future Sight"
+  ],
+  [
+   90,
+   "Water Gun",
+   "Ferry",
+   "Surf",
+   "Life Dew"
+  ],
+  [
+   131,
+   "Ferry",
+   "Surf",
+   "Ice Beam",
+   "Hydro Pump"
+  ],
+  [
+   90,
+   "Water Gun",
+   "Ferry",
+   "Surf",
+   "Aqua Ring"
+  ],
+  [
+   72,
+   "Acid",
+   "Whirlpool",
+   "Ferry",
+   "Mud Shot"
+  ],
+  [
+   99,
+   "Water Gun",
+   "Rock Smash",
+   "Harden",
+   "Brick Break"
+  ],
+  [
+   50,
+   "Dig",
+   "Mud Shot",
+   "Slash",
+   "Growl"
+  ],
+  [
+   51,
+   "Night Slash",
+   "Dig",
+   "Earthquake",
+   "Rock Slide"
+  ],
+  [
+   27,
+   "Fault line",
+   "Sand Tomb",
+   "Night Slash",
+   "Brick Break"
+  ],
+  [
+   74,
+   "Rock Wall",
+   "Rock Smash",
+   "Mud Shot",
+   "Dig"
+  ],
+  [
+   74,
+   "Rock Wall",
+   "Rock Smash",
+   "Mud Shot",
+   "Rock Throw"
+  ],
+  [
+   41,
+   "Confuse Ray",
+   "Absorb",
+   "Air Slash",
+   "Bite"
+  ],
+  [
+   50,
+   "Fault line",
+   "Dig",
+   "Rock Slide",
+   "Smack Down"
+  ],
+  [
+   37,
+   "Ember",
+   "Sunny Day",
+   "Confuse Ray",
+   "Quick Attack"
+  ],
+  [
+   70,
+   "Vine Whip",
+   "Acid",
+   "Razor Leaf",
+   "Sludge Wave"
+  ],
+  [
+   43,
+   "Sleep Powder",
+   "Growth",
+   "Razor Leaf",
+   "Infestation"
+  ],
+  [
+   102,
+   "Absorb",
+   "Hypnosis",
+   "Leech Seed",
+   "Reflect"
+  ],
+  [
+   53,
+   "Slash",
+   "U-turn",
+   "Fake Tears",
+   "Feint"
+  ],
+  [
+   70,
+   "Vine Whip",
+   "Acid",
+   "Razor Leaf",
+   "Grass Knot"
+  ],
+  [
+   44,
+   "Absorb",
+   "Vine Wall",
+   "Leech Seed",
+   "Sludge Bomb"
+  ],
+  [
+   102,
+   "Absorb",
+   "Hypnosis",
+   "Leech Seed",
+   "Psybeam"
+  ],
+  [
+   44,
+   "Absorb",
+   "Vine Wall",
+   "Leech Seed",
+   "Ingrain"
+  ],
+  [
+   69,
+   "Vine Whip",
+   "Growth",
+   "Acid",
+   "Mega Drain"
+  ],
+  [
+   49,
+   "Sleep Powder",
+   "Psybeam",
+   "Gust",
+   "Sludge Wave"
+  ],
+  [
+   20,
+   "Bite",
+   "Quick Attack",
+   "Crunch",
+   "U-turn"
+  ],
+  [
+   84,
+   "Peck",
+   "Helping Hand",
+   "Low Kick",
+   "Drill Peck"
+  ],
+  [
+   23,
+   "Poison Sting",
+   "Wrap",
+   "Snarl",
+   "Bite"
+  ],
+  [
+   24,
+   "Acid Spray",
+   "Poison Tail",
+   "Bite",
+   "Sludge Wave"
+  ],
+  [
+   109,
+   "Thunderbolt",
+   "Sludge Bomb",
+   "Acid Spray",
+   "Toxic"
+  ],
+  [
+   48,
+   "String Shot",
+   "Sleep Powder",
+   "Bug Bite",
+   "Leech Life"
+  ],
+  [
+   92,
+   "Lick",
+   "Hypnosis",
+   "Acid Spray",
+   "Shadow Sneak"
+  ],
+  [
+   52,
+   "Feint",
+   "Snarl",
+   "Bite",
+   "U-turn"
+  ],
+  [
+   104,
+   "Iron Tail",
+   "Growl",
+   "Bonemerang",
+   "Earthquake"
+  ],
+  [
+   96,
+   "Hypnosis",
+   "Psybeam",
+   "Confusion",
+   "Dazzling Gleam"
+  ],
+  [
+   52,
+   "Feint",
+   "Snarl",
+   "Bite",
+   "Rest"
+  ],
+  [
+   93,
+   "Shadow Ball",
+   "Acid Spray",
+   "Shadow Sneak",
+   "Substitute"
+  ],
+  [
+   97,
+   "Hypnosis",
+   "Psychic",
+   "Shadow Ball",
+   "Low Sweep"
+  ],
+  [
+   39,
+   "Sing",
+   "Disarming Voice",
+   "Reflect",
+   "Light Screen"
+  ],
+  [
+   105,
+   "Fault line",
+   "Bonemerang",
+   "Iron Tail",
+   "Detect"
+  ],
+  [
+   104,
+   "Iron Tail",
+   "Growl",
+   "Bonemerang",
+   "Skull Bash"
+  ],
+  [
+   41,
+   "Confuse Ray",
+   "Absorb",
+   "Air Slash",
+   "Toxic"
+  ],
+  [
+   67,
+   "Submission",
+   "Karate Chop",
+   "Detect",
+   "Thunder Punch"
+  ],
+  [
+   42,
+   "Bite",
+   "Poison Fang",
+   "Air lift",
+   "Toxic"
+  ],
+  [
+   100,
+   "Thunderbolt",
+   "Swift",
+   "Thunder Wave",
+   "Light Screen"
+  ],
+  [
+   26,
+   "Trailblaze",
+   "Thunder",
+   "Thunderbolt",
+   "Substitute"
+  ],
+  [
+   88,
+   "Sludge Bomb",
+   "Vine Wall",
+   "Harden",
+   "Mud Shot"
+  ],
+  [
+   88,
+   "Sludge Bomb",
+   "Vine Wall",
+   "Toxic",
+   "Mud Shot"
+  ],
+  [
+   125,
+   "Thunderbolt",
+   "Low Sweep",
+   "Storm Call",
+   "Ice Punch"
+  ],
+  [
+   25,
+   "Thunderbolt",
+   "Thunder Wave",
+   "Quick Attack",
+   "Feint"
+  ],
+  [
+   26,
+   "Trailblaze",
+   "Thunder",
+   "Thunderbolt",
+   "Detect"
+  ],
+  [
+   88,
+   "Sludge Bomb",
+   "Vine Wall",
+   "Shadow Sneak",
+   "Mud Shot"
+  ],
+  [
+   148,
+   "Dragon Breath",
+   "Water Pulse",
+   "Thunder Wave",
+   "Ice Beam"
+  ],
+  [
+   72,
+   "Acid",
+   "Whirlpool",
+   "Ferry",
+   "Protect"
+  ],
+  [
+   119,
+   "Waterfall",
+   "Rain Dance",
+   "Whirlpool",
+   "Horn Attack"
+  ],
+  [
+   60,
+   "Water Gun",
+   "Hypnosis",
+   "Bubble",
+   "Surf"
+  ],
+  [
+   119,
+   "Waterfall",
+   "Rain Dance",
+   "Agility",
+   "Horn Attack"
+  ],
+  [
+   143,
+   "Rest",
+   "Body Slam",
+   "Protect",
+   "Giga Impact"
+  ],
+  [
+   118,
+   "Horn Attack",
+   "Peck",
+   "Ferry",
+   "Waterfall"
+  ],
+  [
+   48,
+   "String Shot",
+   "Sleep Powder",
+   "Bug Bite",
+   "Energy Ball"
+  ],
+  [
+   84,
+   "Peck",
+   "Helping Hand",
+   "Low Kick",
+   "Jump Kick"
+  ],
+  [
+   49,
+   "Sleep Powder",
+   "Psybeam",
+   "Gust",
+   "Leech Life"
+  ],
+  [
+   115,
+   "Fire Punch",
+   "Circle Throw",
+   "Helping Hand",
+   "Giga Impact"
+  ],
+  [
+   16,
+   "Gust",
+   "Tailwind",
+   "Quick Attack",
+   "Whirlwind"
+  ],
+  [
+   102,
+   "Absorb",
+   "Hypnosis",
+   "Leech Seed",
+   "Mega Drain"
+  ],
+  [
+   43,
+   "Sleep Powder",
+   "Growth",
+   "Razor Leaf",
+   "Ingrain"
+  ],
+  [
+   60,
+   "Water Gun",
+   "Hypnosis",
+   "Bubble",
+   "Ice Beam"
+  ],
+  [
+   114,
+   "Vine Wall",
+   "Vine Whip",
+   "Sleep Powder",
+   "Leech Seed"
+  ],
+  [
+   43,
+   "Sleep Powder",
+   "Growth",
+   "Razor Leaf",
+   "Energy Ball"
+  ],
+  [
+   54,
+   "Confusion",
+   "Surf",
+   "Bubble",
+   "Bubble Beam"
+  ],
+  [
+   79,
+   "Rest",
+   "Surf",
+   "Confusion",
+   "Whirlpool"
+  ],
+  [
+   102,
+   "Absorb",
+   "Hypnosis",
+   "Leech Seed",
+   "Teleport"
+  ],
+  [
+   32,
+   "Poison Sting",
+   "Water Pulse",
+   "Peck",
+   "Poison Tail"
+  ],
+  [
+   32,
+   "Poison Sting",
+   "Water Pulse",
+   "Peck",
+   "Amnesia"
+  ],
+  [
+   88,
+   "Sludge Bomb",
+   "Vine Wall",
+   "Substitute",
+   "Mud Shot"
+  ],
+  [
+   29,
+   "Poison Sting",
+   "Poison Fang",
+   "Growl",
+   "Crunch"
+  ],
+  [
+   79,
+   "Rest",
+   "Surf",
+   "Confusion",
+   "Hydro Pump"
+  ],
+  [
+   147,
+   "Dragon Breath",
+   "Bind",
+   "Agility",
+   "Dragon Tail"
+  ],
+  [
+   111,
+   "Horn Attack",
+   "Rock Wall",
+   "Bulldoze",
+   "Dig"
+  ],
+  [
+   33,
+   "Poison Sting",
+   "Horn Attack",
+   "Amnesia",
+   "Rock Smash"
+  ],
+  [
+   127,
+   "Rock Smash",
+   "X-Scissor",
+   "Bulk Up",
+   "Bug Bite"
+  ],
+  [
+   111,
+   "Horn Attack",
+   "Rock Wall",
+   "Bulldoze",
+   "Mud Shot"
+  ],
+  [
+   147,
+   "Dragon Breath",
+   "Bind",
+   "Agility",
+   "Icy Wind"
+  ],
+  [
+   32,
+   "Poison Sting",
+   "Water Pulse",
+   "Peck",
+   "Confusion"
+  ],
+  [
+   47,
+   "Spore",
+   "Leech Life",
+   "X-Scissor",
+   "Protect"
+  ],
+  [
+   46,
+   "String Shot",
+   "Absorb",
+   "Synthesis",
+   "Slash"
+  ],
+  [
+   48,
+   "String Shot",
+   "Sleep Powder",
+   "Bug Bite",
+   "Toxic"
+  ],
+  [
+   49,
+   "Sleep Powder",
+   "Psybeam",
+   "Gust",
+   "Infestation"
+  ],
+  [
+   22,
+   "Drill Peck",
+   "Whirlwind",
+   "Peck",
+   "Detect"
+  ],
+  [
+   23,
+   "Poison Sting",
+   "Wrap",
+   "Snarl",
+   "Sludge Bomb"
+  ],
+  [
+   24,
+   "Acid Spray",
+   "Poison Tail",
+   "Bite",
+   "Toxic"
+  ],
+  [
+   22,
+   "Drill Peck",
+   "Whirlwind",
+   "Peck",
+   "Fly"
+  ],
+  [
+   77,
+   "Ember",
+   "Flame Charge",
+   "Sunny Day",
+   "Stomp"
+  ],
+  [
+   84,
+   "Peck",
+   "Helping Hand",
+   "Low Kick",
+   "Rest"
+  ],
+  [
+   143,
+   "Rest",
+   "Body Slam",
+   "Protect",
+   "Crunch"
+  ],
+  [
+   84,
+   "Peck",
+   "Helping Hand",
+   "Low Kick",
+   "Lunge"
+  ],
+  [
+   117,
+   "Hydro Pump",
+   "Whirlpool",
+   "Dragon Dance",
+   "Ice Beam"
+  ],
+  [
+   116,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Whirlpool"
+  ],
+  [
+   117,
+   "Hydro Pump",
+   "Whirlpool",
+   "Dragon Dance",
+   "Flash Cannon"
+  ],
+  [
+   121,
+   "Psybeam",
+   "Surf",
+   "Teleport",
+   "Whirlpool"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Power Gem"
+  ],
+  [
+   86,
+   "Ferry",
+   "Icy Wind",
+   "Aqua Ring",
+   "Water Gun"
+  ],
+  [
+   87,
+   "Icy Wind",
+   "Surf",
+   "Ferry",
+   "Waterfall"
+  ],
+  [
+   54,
+   "Confusion",
+   "Surf",
+   "Bubble",
+   "Future Sight"
+  ],
+  [
+   86,
+   "Ferry",
+   "Icy Wind",
+   "Aqua Ring",
+   "Chilling Water"
+  ],
+  [
+   86,
+   "Ferry",
+   "Icy Wind",
+   "Aqua Ring",
+   "Whirlpool"
+  ],
+  [
+   126,
+   "Flamethrower",
+   "Ember",
+   "Flame Burst",
+   "Brick Break"
+  ],
+  [
+   110,
+   "Dark Pulse",
+   "Sludge Bomb",
+   "Shock Wave",
+   "Infestation"
+  ],
+  [
+   59,
+   "Flame Burst",
+   "Bite",
+   "Roar",
+   "Solar Beam"
+  ],
+  [
+   77,
+   "Ember",
+   "Flame Charge",
+   "Stomp",
+   "Fire Spin"
+  ],
+  [
+   38,
+   "Fire Spin",
+   "Snarl",
+   "Hypnosis",
+   "Will-O-Wisp"
+  ],
+  [
+   109,
+   "Thunderbolt",
+   "Sludge Bomb",
+   "Acid Spray",
+   "Substitute"
+  ],
+  [
+   110,
+   "Dark Pulse",
+   "Sludge Bomb",
+   "Shock Wave",
+   "Substitute"
+  ],
+  [
+   86,
+   "Ferry",
+   "Icy Wind",
+   "Aqua Ring",
+   "Rain Dance"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Swift"
+  ],
+  [
+   120,
+   "Water Gun",
+   "Whirlpool",
+   "Rain Dance",
+   "Flash Cannon"
+  ],
+  [
+   21,
+   "Peck",
+   "Wing Attack",
+   "Detect",
+   "Sky Attack"
+  ],
+  [
+   95,
+   "Breaking Swipe",
+   "Rock Wall",
+   "Rock Throw",
+   "Fault line"
+  ],
+  [
+   57,
+   "Brick Break",
+   "Ice Punch",
+   "Bulk Up",
+   "Roar"
+  ],
+  [
+   75,
+   "Mud Shot",
+   "Rock Smash",
+   "Rock Tomb",
+   "Rock Slide"
+  ],
+  [
+   111,
+   "Horn Attack",
+   "Rock Wall",
+   "Bulldoze",
+   "Rock Throw"
+  ],
+  [
+   68,
+   "Seismic Toss",
+   "Rock Smash",
+   "Ice Punch",
+   "Thunder Punch"
+  ],
+  [
+   111,
+   "Horn Attack",
+   "Rock Wall",
+   "Bulldoze",
+   "Fault line"
+  ],
+  [
+   67,
+   "Submission",
+   "Karate Chop",
+   "Bulldoze",
+   "Thunder Punch"
+  ],
+  [
+   84,
+   "Peck",
+   "Helping Hand",
+   "Low Kick",
+   "Whirlwind"
+  ],
+  [
+   78,
+   "Ember",
+   "Flame Wheel",
+   "Will-O-Wisp",
+   "Stomp"
+  ],
+  [
+   112,
+   "Earthquake",
+   "Rock Throw",
+   "Brick Break",
+   "Fault line"
+  ],
+  [
+   149,
+   "Dragon Rush",
+   "Dragon Dance",
+   "Fly",
+   "Fire Blast"
+  ],
+  [
+   56,
+   "Karate Chop",
+   "Low Sweep",
+   "Circle Throw",
+   "U-turn"
+  ],
+  [
+   77,
+   "Ember",
+   "Flame Charge",
+   "Flamethrower",
+   "Quick Attack"
+  ],
+  [
+   112,
+   "Earthquake",
+   "Rock Throw",
+   "Brick Break",
+   "Rock Tomb"
+  ],
+  [
+   104,
+   "Iron Tail",
+   "Growl",
+   "Bonemerang",
+   "Sandstorm"
+  ],
+  [
+   90,
+   "Water Gun",
+   "Ferry",
+   "Surf",
+   "Bubble Beam"
+  ],
+  [
+   116,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Dragon Dance"
+  ],
+  [
+   116,
+   "Water Gun",
+   "Surf",
+   "Bubble",
+   "Icy Wind"
+  ],
+  [
+   117,
+   "Hydro Pump",
+   "Whirlpool",
+   "Dragon Dance",
+   "Ferry"
+  ],
+  [
+   25,
+   "Thunderbolt",
+   "Thunder Wave",
+   "Quick Attack",
+   "Grass Knot"
+  ],
+  [
+   46,
+   "String Shot",
+   "Absorb",
+   "Synthesis",
+   "Leech Seed"
+  ],
+  [
+   128,
+   "Horn Attack",
+   "Body Slam",
+   "Tackle",
+   "Helping Hand"
+  ],
+  [
+   128,
+   "Horn Attack",
+   "Body Slam",
+   "Earthquake",
+   "Rock Smash"
+  ],
+  [
+   49,
+   "Sleep Powder",
+   "Psybeam",
+   "Gust",
+   "Toxic"
+  ]
+ ],
+ "parties": {
+  "pallet-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "pallet-337": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "pallet-43": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   4
+  ],
+  "pallet-369": [
+   7,
+   8,
+   9,
+   10,
+   13,
+   14,
+   15
+  ],
+  "pallet-104": [
+   0,
+   1,
+   2,
+   3,
+   16,
+   17
+  ],
+  "pallet-1023": [
+   7,
+   8,
+   9,
+   10,
+   18,
+   19
+  ],
+  "r1-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   20
+  ],
+  "r1-337": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "r1-43": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   4
+  ],
+  "r1-369": [
+   7,
+   8,
+   9,
+   10,
+   13,
+   14,
+   15
+  ],
+  "r1-104": [
+   0,
+   1,
+   2,
+   3,
+   21,
+   17
+  ],
+  "r1-1023": [
+   7,
+   8,
+   9,
+   10,
+   18,
+   19
+  ],
+  "meadow-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   22,
+   20
+  ],
+  "meadow-337": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "meadow-43": [
+   0,
+   1,
+   2,
+   3,
+   22,
+   4
+  ],
+  "meadow-369": [
+   7,
+   8,
+   9,
+   10,
+   13,
+   23,
+   24
+  ],
+  "meadow-104": [
+   0,
+   1,
+   2,
+   3,
+   0,
+   25
+  ],
+  "meadow-1023": [
+   7,
+   8,
+   9,
+   10,
+   26,
+   19
+  ],
+  "viridian-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   27,
+   20
+  ],
+  "viridian-337": [
+   7,
+   8,
+   9,
+   10,
+   28,
+   14
+  ],
+  "viridian-43": [
+   0,
+   1,
+   2,
+   3,
+   27,
+   4
+  ],
+  "viridian-369": [
+   7,
+   8,
+   9,
+   10,
+   29,
+   30,
+   31
+  ],
+  "viridian-104": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   32
+  ],
+  "viridian-1023": [
+   7,
+   8,
+   9,
+   10,
+   26,
+   33
+  ],
+  "r2-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   21,
+   6
+  ],
+  "r2-337": [
+   7,
+   8,
+   9,
+   10,
+   28,
+   14
+  ],
+  "r2-43": [
+   0,
+   1,
+   2,
+   3,
+   21,
+   4
+  ],
+  "r2-369": [
+   7,
+   8,
+   9,
+   10,
+   21,
+   30,
+   31
+  ],
+  "r2-104": [
+   0,
+   1,
+   2,
+   3,
+   22,
+   34
+  ],
+  "r2-1023": [
+   7,
+   8,
+   9,
+   10,
+   26,
+   33
+  ],
+  "forest-17": [
+   0,
+   1,
+   2,
+   3,
+   21,
+   35,
+   6
+  ],
+  "forest-337": [
+   7,
+   8,
+   9,
+   10,
+   36,
+   21
+  ],
+  "forest-43": [
+   0,
+   1,
+   2,
+   3,
+   35,
+   21
+  ],
+  "forest-369": [
+   7,
+   8,
+   9,
+   10,
+   36,
+   22,
+   37
+  ],
+  "forest-104": [
+   0,
+   1,
+   2,
+   3,
+   38,
+   39
+  ],
+  "forest-1023": [
+   7,
+   8,
+   9,
+   10,
+   40,
+   37
+  ],
+  "pewter-17": [
+   0,
+   1,
+   2,
+   3,
+   41,
+   42,
+   43
+  ],
+  "pewter-337": [
+   7,
+   8,
+   9,
+   10,
+   44,
+   45
+  ],
+  "pewter-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   43
+  ],
+  "pewter-369": [
+   7,
+   8,
+   9,
+   10,
+   47,
+   48,
+   49
+  ],
+  "pewter-104": [
+   0,
+   1,
+   2,
+   3,
+   50,
+   51
+  ],
+  "pewter-1023": [
+   7,
+   8,
+   9,
+   10,
+   52,
+   53,
+   54
+  ],
+  "r3-17": [
+   0,
+   1,
+   2,
+   3,
+   41,
+   42,
+   27
+  ],
+  "r3-337": [
+   7,
+   8,
+   9,
+   10,
+   44,
+   45
+  ],
+  "r3-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   27
+  ],
+  "r3-369": [
+   7,
+   8,
+   9,
+   10,
+   55,
+   52,
+   56
+  ],
+  "r3-104": [
+   0,
+   1,
+   2,
+   3,
+   50,
+   42
+  ],
+  "r3-1023": [
+   7,
+   8,
+   9,
+   10,
+   57,
+   58,
+   54
+  ],
+  "moon-17": [
+   0,
+   1,
+   2,
+   3,
+   42,
+   59,
+   41
+  ],
+  "moon-337": [
+   7,
+   8,
+   9,
+   10,
+   44,
+   60
+  ],
+  "moon-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   41
+  ],
+  "moon-369": [
+   7,
+   8,
+   9,
+   10,
+   61,
+   62,
+   63
+  ],
+  "moon-104": [
+   0,
+   1,
+   2,
+   3,
+   35,
+   59
+  ],
+  "moon-1023": [
+   7,
+   8,
+   9,
+   10,
+   64,
+   54,
+   65
+  ],
+  "r4-17": [
+   0,
+   1,
+   2,
+   3,
+   42,
+   59,
+   66
+  ],
+  "r4-337": [
+   7,
+   8,
+   9,
+   10,
+   67,
+   60
+  ],
+  "r4-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   66
+  ],
+  "r4-369": [
+   7,
+   8,
+   9,
+   10,
+   61,
+   48,
+   63
+  ],
+  "r4-104": [
+   0,
+   1,
+   2,
+   3,
+   68,
+   59
+  ],
+  "r4-1023": [
+   7,
+   8,
+   9,
+   10,
+   64,
+   69,
+   65
+  ],
+  "cerulean-17": [
+   0,
+   1,
+   2,
+   3,
+   70,
+   71,
+   72
+  ],
+  "cerulean-337": [
+   7,
+   8,
+   9,
+   10,
+   73,
+   74,
+   75
+  ],
+  "cerulean-43": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   77
+  ],
+  "cerulean-369": [
+   7,
+   8,
+   9,
+   10,
+   78,
+   79
+  ],
+  "cerulean-104": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   76,
+   77
+  ],
+  "cerulean-1023": [
+   7,
+   8,
+   9,
+   10,
+   76,
+   80
+  ],
+  "r24-17": [
+   0,
+   1,
+   2,
+   3,
+   77,
+   81,
+   17
+  ],
+  "r24-337": [
+   7,
+   8,
+   9,
+   10,
+   82,
+   83,
+   84
+  ],
+  "r24-43": [
+   0,
+   1,
+   2,
+   3,
+   16,
+   25
+  ],
+  "r24-369": [
+   7,
+   8,
+   9,
+   10,
+   28,
+   85
+  ],
+  "r24-104": [
+   0,
+   1,
+   2,
+   3,
+   81,
+   16,
+   25
+  ],
+  "r24-1023": [
+   7,
+   8,
+   9,
+   10,
+   86,
+   87
+  ],
+  "r25-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   81,
+   17
+  ],
+  "r25-337": [
+   7,
+   8,
+   9,
+   10,
+   88,
+   12,
+   84
+  ],
+  "r25-43": [
+   0,
+   1,
+   2,
+   3,
+   16,
+   25
+  ],
+  "r25-369": [
+   7,
+   8,
+   9,
+   10,
+   28,
+   89
+  ],
+  "r25-104": [
+   0,
+   1,
+   2,
+   3,
+   81,
+   16,
+   25
+  ],
+  "r25-1023": [
+   7,
+   8,
+   9,
+   10,
+   86,
+   87
+  ],
+  "bill-17": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   81,
+   17
+  ],
+  "bill-337": [
+   7,
+   8,
+   9,
+   10,
+   82,
+   90,
+   84
+  ],
+  "bill-43": [
+   0,
+   1,
+   2,
+   3,
+   16,
+   25
+  ],
+  "bill-369": [
+   7,
+   8,
+   9,
+   10,
+   28,
+   91
+  ],
+  "bill-104": [
+   0,
+   1,
+   2,
+   3,
+   17,
+   92,
+   38
+  ],
+  "bill-1023": [
+   7,
+   8,
+   9,
+   10,
+   93,
+   94
+  ],
+  "cave-17": [
+   0,
+   1,
+   2,
+   3,
+   95,
+   96
+  ],
+  "cave-337": [
+   7,
+   8,
+   9,
+   10,
+   97,
+   98
+  ],
+  "cave-43": [
+   0,
+   1,
+   2,
+   3,
+   99,
+   100
+  ],
+  "cave-369": [
+   7,
+   8,
+   9,
+   10,
+   101,
+   102,
+   103
+  ],
+  "cave-104": [
+   0,
+   1,
+   2,
+   3,
+   95,
+   104,
+   105
+  ],
+  "cave-1023": [
+   7,
+   8,
+   9,
+   10,
+   106,
+   107,
+   108
+  ],
+  "r5-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   109,
+   110
+  ],
+  "r5-337": [
+   7,
+   8,
+   9,
+   10,
+   111,
+   14
+  ],
+  "r5-43": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   4
+  ],
+  "r5-369": [
+   7,
+   8,
+   9,
+   10,
+   113,
+   114,
+   58
+  ],
+  "r5-104": [
+   0,
+   1,
+   2,
+   3,
+   25,
+   115
+  ],
+  "r5-1023": [
+   7,
+   8,
+   9,
+   10,
+   116,
+   117
+  ],
+  "saffron-17": [
+   0,
+   1,
+   2,
+   3,
+   81,
+   27
+  ],
+  "saffron-337": [
+   7,
+   8,
+   9,
+   10,
+   103,
+   118
+  ],
+  "saffron-43": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   109
+  ],
+  "saffron-369": [
+   7,
+   8,
+   9,
+   10,
+   113,
+   118,
+   119
+  ],
+  "saffron-104": [
+   0,
+   1,
+   2,
+   3,
+   81,
+   16,
+   109
+  ],
+  "saffron-1023": [
+   7,
+   8,
+   9,
+   10,
+   120,
+   121,
+   122
+  ],
+  "r6-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   109,
+   110
+  ],
+  "r6-337": [
+   7,
+   8,
+   9,
+   10,
+   111,
+   14
+  ],
+  "r6-43": [
+   0,
+   1,
+   2,
+   3,
+   109,
+   4
+  ],
+  "r6-369": [
+   7,
+   8,
+   9,
+   10,
+   113,
+   123,
+   124
+  ],
+  "r6-104": [
+   0,
+   1,
+   2,
+   3,
+   92,
+   81
+  ],
+  "r6-1023": [
+   7,
+   8,
+   9,
+   10,
+   125,
+   117
+  ],
+  "vermilion-17": [
+   0,
+   1,
+   2,
+   3,
+   109,
+   126,
+   92
+  ],
+  "vermilion-337": [
+   7,
+   8,
+   9,
+   10,
+   127,
+   113,
+   76
+  ],
+  "vermilion-43": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   92
+  ],
+  "vermilion-369": [
+   7,
+   8,
+   9,
+   10,
+   76,
+   128
+  ],
+  "vermilion-104": [
+   0,
+   1,
+   2,
+   3,
+   126,
+   76,
+   129
+  ],
+  "vermilion-1023": [
+   7,
+   8,
+   9,
+   10,
+   130,
+   76
+  ],
+  "diglett-17": [
+   0,
+   1,
+   2,
+   3,
+   131,
+   41,
+   42
+  ],
+  "diglett-337": [
+   7,
+   8,
+   9,
+   10,
+   132,
+   45
+  ],
+  "diglett-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   42
+  ],
+  "diglett-369": [
+   7,
+   8,
+   9,
+   10,
+   133,
+   134,
+   132
+  ],
+  "diglett-104": [
+   0,
+   1,
+   2,
+   3,
+   51,
+   41
+  ],
+  "diglett-1023": [
+   7,
+   8,
+   9,
+   10,
+   135,
+   136,
+   137
+  ],
+  "r7-17": [
+   0,
+   1,
+   2,
+   3,
+   138,
+   4,
+   6
+  ],
+  "r7-337": [
+   7,
+   8,
+   9,
+   10,
+   139,
+   140
+  ],
+  "r7-43": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   138
+  ],
+  "r7-369": [
+   7,
+   8,
+   9,
+   10,
+   141,
+   114,
+   142
+  ],
+  "r7-104": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   17
+  ],
+  "r7-1023": [
+   7,
+   8,
+   9,
+   10,
+   143,
+   144
+  ],
+  "celadon-17": [
+   0,
+   1,
+   2,
+   3,
+   138,
+   145,
+   6
+  ],
+  "celadon-337": [
+   7,
+   8,
+   9,
+   10,
+   139,
+   140
+  ],
+  "celadon-43": [
+   0,
+   1,
+   2,
+   3,
+   145,
+   138
+  ],
+  "celadon-369": [
+   7,
+   8,
+   9,
+   10,
+   141,
+   146,
+   117
+  ],
+  "celadon-104": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   16
+  ],
+  "celadon-1023": [
+   7,
+   8,
+   9,
+   10,
+   147,
+   144
+  ],
+  "r8-17": [
+   0,
+   1,
+   2,
+   3,
+   66,
+   112,
+   110
+  ],
+  "r8-337": [
+   7,
+   8,
+   9,
+   10,
+   148,
+   149
+  ],
+  "r8-43": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   66
+  ],
+  "r8-369": [
+   7,
+   8,
+   9,
+   10,
+   150,
+   151,
+   152
+  ],
+  "r8-104": [
+   0,
+   1,
+   2,
+   3,
+   153,
+   41
+  ],
+  "r8-1023": [
+   7,
+   8,
+   9,
+   10,
+   154,
+   26
+  ],
+  "lavender-17": [
+   0,
+   1,
+   2,
+   3,
+   155,
+   103,
+   112
+  ],
+  "lavender-337": [
+   7,
+   8,
+   9,
+   10,
+   156,
+   157,
+   158
+  ],
+  "lavender-43": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   16,
+   43
+  ],
+  "lavender-369": [
+   7,
+   8,
+   9,
+   10,
+   103,
+   159,
+   160
+  ],
+  "lavender-104": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   16
+  ],
+  "lavender-1023": [
+   7,
+   8,
+   9,
+   10,
+   161,
+   162,
+   125
+  ],
+  "tower-17": [
+   0,
+   1,
+   2,
+   3,
+   155,
+   103,
+   112
+  ],
+  "tower-337": [
+   7,
+   8,
+   9,
+   10,
+   49,
+   160,
+   158
+  ],
+  "tower-43": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   42,
+   43
+  ],
+  "tower-369": [
+   7,
+   8,
+   9,
+   10,
+   103,
+   136,
+   160
+  ],
+  "tower-104": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   42
+  ],
+  "tower-1023": [
+   7,
+   8,
+   9,
+   10,
+   161,
+   163,
+   164
+  ],
+  "r9-17": [
+   0,
+   1,
+   2,
+   3,
+   51,
+   42,
+   41
+  ],
+  "r9-337": [
+   7,
+   8,
+   9,
+   10,
+   165,
+   45
+  ],
+  "r9-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   41
+  ],
+  "r9-369": [
+   7,
+   8,
+   9,
+   10,
+   166,
+   62,
+   53
+  ],
+  "r9-104": [
+   0,
+   1,
+   2,
+   3,
+   43,
+   42
+  ],
+  "r9-1023": [
+   7,
+   8,
+   9,
+   10,
+   167,
+   54,
+   44
+  ],
+  "rock-17": [
+   0,
+   1,
+   2,
+   3,
+   51,
+   42,
+   131
+  ],
+  "rock-337": [
+   7,
+   8,
+   9,
+   10,
+   56,
+   45
+  ],
+  "rock-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   131
+  ],
+  "rock-369": [
+   7,
+   8,
+   9,
+   10,
+   166,
+   48,
+   53
+  ],
+  "rock-104": [
+   0,
+   1,
+   2,
+   3,
+   43,
+   50
+  ],
+  "rock-1023": [
+   7,
+   8,
+   9,
+   10,
+   167,
+   137,
+   44
+  ],
+  "r10-17": [
+   0,
+   1,
+   2,
+   3,
+   51,
+   42,
+   109
+  ],
+  "r10-337": [
+   7,
+   8,
+   9,
+   10,
+   165,
+   45
+  ],
+  "r10-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   109
+  ],
+  "r10-369": [
+   7,
+   8,
+   9,
+   10,
+   166,
+   62,
+   53
+  ],
+  "r10-104": [
+   0,
+   1,
+   2,
+   3,
+   43,
+   42
+  ],
+  "r10-1023": [
+   7,
+   8,
+   9,
+   10,
+   167,
+   168,
+   44
+  ],
+  "plant-17": [
+   0,
+   1,
+   2,
+   3,
+   0,
+   109
+  ],
+  "plant-337": [
+   7,
+   8,
+   9,
+   10,
+   103,
+   169
+  ],
+  "plant-43": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   170
+  ],
+  "plant-369": [
+   7,
+   8,
+   9,
+   10,
+   101,
+   171,
+   172
+  ],
+  "plant-104": [
+   0,
+   1,
+   2,
+   3,
+   0,
+   109,
+   170
+  ],
+  "plant-1023": [
+   7,
+   8,
+   9,
+   10,
+   173,
+   174,
+   175
+  ],
+  "r11-17": [
+   0,
+   1,
+   2,
+   3,
+   66,
+   109,
+   110
+  ],
+  "r11-337": [
+   7,
+   8,
+   9,
+   10,
+   148,
+   149
+  ],
+  "r11-43": [
+   0,
+   1,
+   2,
+   3,
+   109,
+   66
+  ],
+  "r11-369": [
+   7,
+   8,
+   9,
+   10,
+   150,
+   151,
+   152
+  ],
+  "r11-104": [
+   0,
+   1,
+   2,
+   3,
+   112,
+   41
+  ],
+  "r11-1023": [
+   7,
+   8,
+   9,
+   10,
+   154,
+   26
+  ],
+  "r12-17": [
+   0,
+   1,
+   2,
+   3,
+   129,
+   92,
+   72
+  ],
+  "r12-337": [
+   7,
+   8,
+   9,
+   10,
+   176,
+   177,
+   178
+  ],
+  "r12-43": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   179
+  ],
+  "r12-369": [
+   7,
+   8,
+   9,
+   10,
+   178,
+   177
+  ],
+  "r12-104": [
+   0,
+   1,
+   2,
+   3,
+   92,
+   76,
+   179
+  ],
+  "r12-1023": [
+   7,
+   8,
+   9,
+   10,
+   76,
+   180
+  ],
+  "r13-17": [
+   0,
+   1,
+   2,
+   3,
+   72,
+   41,
+   38
+  ],
+  "r13-337": [
+   7,
+   8,
+   9,
+   10,
+   181,
+   182,
+   183
+  ],
+  "r13-43": [
+   0,
+   1,
+   2,
+   3,
+   184,
+   66
+  ],
+  "r13-369": [
+   7,
+   8,
+   9,
+   10,
+   154,
+   85
+  ],
+  "r13-104": [
+   0,
+   1,
+   2,
+   3,
+   41,
+   184,
+   5
+  ],
+  "r13-1023": [
+   7,
+   8,
+   9,
+   10,
+   83,
+   185
+  ],
+  "r14-17": [
+   0,
+   1,
+   2,
+   3,
+   129,
+   71,
+   170
+  ],
+  "r14-337": [
+   7,
+   8,
+   9,
+   10,
+   186,
+   177,
+   175
+  ],
+  "r14-43": [
+   0,
+   1,
+   2,
+   3,
+   145,
+   38
+  ],
+  "r14-369": [
+   7,
+   8,
+   9,
+   10,
+   171,
+   89
+  ],
+  "r14-104": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   145,
+   77
+  ],
+  "r14-1023": [
+   7,
+   8,
+   9,
+   10,
+   187,
+   188
+  ],
+  "r15-17": [
+   0,
+   1,
+   2,
+   3,
+   77,
+   110,
+   71
+  ],
+  "r15-337": [
+   7,
+   8,
+   9,
+   10,
+   189,
+   190,
+   80
+  ],
+  "r15-43": [
+   0,
+   1,
+   2,
+   3,
+   110,
+   25,
+   179
+  ],
+  "r15-369": [
+   7,
+   8,
+   9,
+   10,
+   191,
+   192,
+   193
+  ],
+  "r15-104": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   25
+  ],
+  "r15-1023": [
+   7,
+   8,
+   9,
+   10,
+   194,
+   195,
+   80
+  ],
+  "fuchsia-17": [
+   0,
+   1,
+   2,
+   3,
+   77,
+   6,
+   170
+  ],
+  "fuchsia-337": [
+   7,
+   8,
+   9,
+   10,
+   196,
+   190,
+   80
+  ],
+  "fuchsia-43": [
+   0,
+   1,
+   2,
+   3,
+   6,
+   34,
+   179
+  ],
+  "fuchsia-369": [
+   7,
+   8,
+   9,
+   10,
+   191,
+   197,
+   190
+  ],
+  "fuchsia-104": [
+   0,
+   1,
+   2,
+   3,
+   170,
+   34
+  ],
+  "fuchsia-1023": [
+   7,
+   8,
+   9,
+   10,
+   198,
+   199,
+   200
+  ],
+  "safari-17": [
+   0,
+   1,
+   2,
+   3,
+   34,
+   201,
+   184
+  ],
+  "safari-337": [
+   7,
+   8,
+   9,
+   10,
+   202,
+   31,
+   203
+  ],
+  "safari-43": [
+   0,
+   1,
+   2,
+   3,
+   204,
+   205,
+   34
+  ],
+  "safari-369": [
+   7,
+   8,
+   9,
+   10,
+   206,
+   202,
+   207
+  ],
+  "safari-104": [
+   0,
+   1,
+   2,
+   3,
+   184,
+   205
+  ],
+  "safari-1023": [
+   7,
+   8,
+   9,
+   10,
+   208,
+   195,
+   209
+  ],
+  "r16-17": [
+   0,
+   1,
+   2,
+   3,
+   66,
+   184,
+   110
+  ],
+  "r16-337": [
+   7,
+   8,
+   9,
+   10,
+   210,
+   149
+  ],
+  "r16-43": [
+   0,
+   1,
+   2,
+   3,
+   184,
+   66
+  ],
+  "r16-369": [
+   7,
+   8,
+   9,
+   10,
+   211,
+   212,
+   213
+  ],
+  "r16-104": [
+   0,
+   1,
+   2,
+   3,
+   170,
+   41
+  ],
+  "r16-1023": [
+   7,
+   8,
+   9,
+   10,
+   154,
+   26
+  ],
+  "r17-17": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   41,
+   184
+  ],
+  "r17-337": [
+   7,
+   8,
+   9,
+   10,
+   212,
+   214
+  ],
+  "r17-43": [
+   0,
+   1,
+   2,
+   3,
+   110,
+   184,
+   5
+  ],
+  "r17-369": [
+   7,
+   8,
+   9,
+   10,
+   215,
+   216
+  ],
+  "r17-104": [
+   0,
+   1,
+   2,
+   3,
+   184,
+   41
+  ],
+  "r17-1023": [
+   7,
+   8,
+   9,
+   10,
+   217,
+   218,
+   19
+  ],
+  "r18-17": [
+   0,
+   1,
+   2,
+   3,
+   77,
+   110,
+   71
+  ],
+  "r18-337": [
+   7,
+   8,
+   9,
+   10,
+   219,
+   190,
+   80
+  ],
+  "r18-43": [
+   0,
+   1,
+   2,
+   3,
+   110,
+   184,
+   179
+  ],
+  "r18-369": [
+   7,
+   8,
+   9,
+   10,
+   191,
+   217,
+   193
+  ],
+  "r18-104": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   184
+  ],
+  "r18-1023": [
+   7,
+   8,
+   9,
+   10,
+   194,
+   195,
+   80
+  ],
+  "r19-17": [
+   0,
+   1,
+   2,
+   3,
+   72,
+   126,
+   92
+  ],
+  "r19-337": [
+   7,
+   8,
+   9,
+   10,
+   73,
+   182,
+   220
+  ],
+  "r19-43": [
+   0,
+   1,
+   2,
+   3,
+   221,
+   129
+  ],
+  "r19-369": [
+   7,
+   8,
+   9,
+   10,
+   222,
+   223
+  ],
+  "r19-104": [
+   0,
+   1,
+   2,
+   3,
+   126,
+   221,
+   71
+  ],
+  "r19-1023": [
+   7,
+   8,
+   9,
+   10,
+   224,
+   180
+  ],
+  "seafoam-17": [
+   0,
+   1,
+   2,
+   3,
+   201,
+   225,
+   42
+  ],
+  "seafoam-337": [
+   7,
+   8,
+   9,
+   10,
+   226,
+   177,
+   49
+  ],
+  "seafoam-43": [
+   0,
+   1,
+   2,
+   3,
+   71,
+   201
+  ],
+  "seafoam-369": [
+   7,
+   8,
+   9,
+   10,
+   227,
+   228,
+   136
+  ],
+  "seafoam-104": [
+   0,
+   1,
+   2,
+   3,
+   201,
+   42
+  ],
+  "seafoam-1023": [
+   7,
+   8,
+   9,
+   10,
+   229,
+   193
+  ],
+  "r20-17": [
+   0,
+   1,
+   2,
+   3,
+   77,
+   126,
+   92
+  ],
+  "r20-337": [
+   7,
+   8,
+   9,
+   10,
+   73,
+   83,
+   220
+  ],
+  "r20-43": [
+   0,
+   1,
+   2,
+   3,
+   221,
+   129
+  ],
+  "r20-369": [
+   7,
+   8,
+   9,
+   10,
+   222,
+   223
+  ],
+  "r20-104": [
+   0,
+   1,
+   2,
+   3,
+   126,
+   221,
+   71
+  ],
+  "r20-1023": [
+   7,
+   8,
+   9,
+   10,
+   224,
+   180
+  ],
+  "cinnabar-17": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   153
+  ],
+  "cinnabar-337": [
+   7,
+   8,
+   9,
+   10,
+   230,
+   103,
+   231
+  ],
+  "cinnabar-43": [
+   0,
+   1,
+   2,
+   3,
+   170,
+   221
+  ],
+  "cinnabar-369": [
+   7,
+   8,
+   9,
+   10,
+   231,
+   232
+  ],
+  "cinnabar-104": [
+   0,
+   1,
+   2,
+   3,
+   233,
+   115
+  ],
+  "cinnabar-1023": [
+   7,
+   8,
+   9,
+   10,
+   234,
+   177
+  ],
+  "mansion-17": [
+   0,
+   1,
+   2,
+   3,
+   103,
+   170
+  ],
+  "mansion-337": [
+   7,
+   8,
+   9,
+   10,
+   230,
+   103,
+   231
+  ],
+  "mansion-43": [
+   0,
+   1,
+   2,
+   3,
+   170,
+   112
+  ],
+  "mansion-369": [
+   7,
+   8,
+   9,
+   10,
+   235,
+   124
+  ],
+  "mansion-104": [
+   0,
+   1,
+   2,
+   3,
+   233,
+   115
+  ],
+  "mansion-1023": [
+   7,
+   8,
+   9,
+   10,
+   234,
+   236
+  ],
+  "r21-17": [
+   0,
+   1,
+   2,
+   3,
+   225,
+   72,
+   70
+  ],
+  "r21-337": [
+   7,
+   8,
+   9,
+   10,
+   73,
+   237,
+   238
+  ],
+  "r21-43": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   129
+  ],
+  "r21-369": [
+   7,
+   8,
+   9,
+   10,
+   239,
+   91
+  ],
+  "r21-104": [
+   0,
+   1,
+   2,
+   3,
+   72,
+   76,
+   71
+  ],
+  "r21-1023": [
+   7,
+   8,
+   9,
+   10,
+   93,
+   76
+  ],
+  "r22-17": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   34,
+   27
+  ],
+  "r22-337": [
+   7,
+   8,
+   9,
+   10,
+   14,
+   196
+  ],
+  "r22-43": [
+   0,
+   1,
+   2,
+   3,
+   46,
+   27,
+   66
+  ],
+  "r22-369": [
+   7,
+   8,
+   9,
+   10,
+   69,
+   28
+  ],
+  "r22-104": [
+   0,
+   1,
+   2,
+   3,
+   34,
+   32
+  ],
+  "r22-1023": [
+   7,
+   8,
+   9,
+   10,
+   240,
+   241,
+   12
+  ],
+  "r23-17": [
+   0,
+   1,
+   2,
+   3,
+   242,
+   243,
+   244
+  ],
+  "r23-337": [
+   7,
+   8,
+   9,
+   10,
+   96,
+   55
+  ],
+  "r23-43": [
+   0,
+   1,
+   2,
+   3,
+   245,
+   246,
+   247
+  ],
+  "r23-369": [
+   7,
+   8,
+   9,
+   10,
+   96,
+   248
+  ],
+  "r23-104": [
+   0,
+   1,
+   2,
+   3,
+   249,
+   64
+  ],
+  "r23-1023": [
+   7,
+   8,
+   9,
+   10,
+   250,
+   251,
+   252
+  ],
+  "victory-17": [
+   0,
+   1,
+   2,
+   3,
+   47,
+   253,
+   254
+  ],
+  "victory-337": [
+   7,
+   8,
+   9,
+   10,
+   96,
+   55
+  ],
+  "victory-43": [
+   0,
+   1,
+   2,
+   3,
+   245,
+   246,
+   247
+  ],
+  "victory-369": [
+   7,
+   8,
+   9,
+   10,
+   96,
+   255
+  ],
+  "victory-104": [
+   0,
+   1,
+   2,
+   3,
+   246,
+   64
+  ],
+  "victory-1023": [
+   7,
+   8,
+   9,
+   10,
+   250,
+   251,
+   252
+  ],
+  "fishing-17": [
+   0,
+   1,
+   2,
+   3,
+   126,
+   92,
+   72
+  ],
+  "fishing-337": [
+   7,
+   8,
+   9,
+   10,
+   176,
+   256,
+   178
+  ],
+  "fishing-43": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   179
+  ],
+  "fishing-369": [
+   7,
+   8,
+   9,
+   10,
+   178,
+   257
+  ],
+  "fishing-104": [
+   0,
+   1,
+   2,
+   3,
+   72,
+   221,
+   71
+  ],
+  "fishing-1023": [
+   7,
+   8,
+   9,
+   10,
+   258,
+   76
+  ],
+  "islet-17": [
+   0,
+   1,
+   2,
+   3,
+   76,
+   126,
+   221
+  ],
+  "islet-337": [
+   7,
+   8,
+   9,
+   10,
+   176,
+   76,
+   220
+  ],
+  "islet-43": [
+   0,
+   1,
+   2,
+   3,
+   92,
+   129
+  ],
+  "islet-369": [
+   7,
+   8,
+   9,
+   10,
+   222,
+   91
+  ],
+  "islet-104": [
+   0,
+   1,
+   2,
+   3,
+   126,
+   92,
+   129
+  ],
+  "islet-1023": [
+   7,
+   8,
+   9,
+   10,
+   93,
+   259
+  ],
+  "grove-17": [
+   0,
+   1,
+   2,
+   3,
+   21,
+   35,
+   6
+  ],
+  "grove-337": [
+   7,
+   8,
+   9,
+   10,
+   148,
+   21
+  ],
+  "grove-43": [
+   0,
+   1,
+   2,
+   3,
+   35,
+   21
+  ],
+  "grove-369": [
+   7,
+   8,
+   9,
+   10,
+   211,
+   260,
+   189
+  ],
+  "grove-104": [
+   0,
+   1,
+   2,
+   3,
+   145,
+   0
+  ],
+  "grove-1023": [
+   7,
+   8,
+   9,
+   10,
+   261,
+   22
+  ],
+  "reserve-17": [
+   0,
+   1,
+   2,
+   3,
+   22,
+   262,
+   25
+  ],
+  "reserve-337": [
+   7,
+   8,
+   9,
+   10,
+   188,
+   22,
+   189
+  ],
+  "reserve-43": [
+   0,
+   1,
+   2,
+   3,
+   6,
+   145,
+   22
+  ],
+  "reserve-369": [
+   7,
+   8,
+   9,
+   10,
+   263,
+   141,
+   22
+  ],
+  "reserve-104": [
+   0,
+   1,
+   2,
+   3,
+   25,
+   145
+  ],
+  "reserve-1023": [
+   7,
+   8,
+   9,
+   10,
+   261,
+   264,
+   173
+  ],
+  "garden-17": [
+   0,
+   1,
+   2,
+   3,
+   138,
+   22,
+   6
+  ],
+  "garden-337": [
+   7,
+   8,
+   9,
+   10,
+   195,
+   140
+  ],
+  "garden-43": [
+   0,
+   1,
+   2,
+   3,
+   22,
+   138
+  ],
+  "garden-369": [
+   7,
+   8,
+   9,
+   10,
+   21,
+   114,
+   142
+  ],
+  "garden-104": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   17
+  ],
+  "garden-1023": [
+   7,
+   8,
+   9,
+   10,
+   195,
+   144
+  ]
+ }
+}

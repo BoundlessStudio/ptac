@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Journey playtests · Pokémon Tactics</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 'Segoe UI',sans-serif;color:#142d42;background:#f5f3ea;--muted:#466076;--blue:#144455;--warm:#ab4826;--line:#d8dfdb}
+body,h1,h2,p,dl,dd{margin:0}
+section,details{border-top:1px solid #b8c3bf;padding-block:18px}
+header{background:linear-gradient(118deg,#102437,#1c4752);color:#fffcef;border-bottom:4px solid #efb24b;padding-block:28px}
+.frame{margin:auto;width:min(1140px,94%)}
+.cap,dt,label,summary{font-weight:700} .cap,dt{font-size:.77rem;letter-spacing:.12em;text-transform:uppercase}
+.cap{color:#ffd98e}
+h1,h2,dd{font-family:Georgia,serif;line-height:1.14;letter-spacing:-.025em}h1{font-size:clamp(1.72rem,4.4vw,3rem);margin:.18em 0 .25em} h2{font-size:1.5rem;margin-bottom:5px}
+header p{max-width:57em;color:#d6e2e6}
+button,select,input{font:inherit;border-radius:7px;display:block;min-height:44px;padding:6px 10px;max-width:100%;border:1px solid #a8b8bb;background:#fff;color:#153244}
+label{display:grid;gap:4px;font-size:.84rem;color:#385668}
+select,input{width:100%;min-width:0;font-size:1rem;font-weight:400}
+summary,button,select{cursor:pointer}
+button{font-weight:600;color:var(--blue)}
+button:hover,summary:hover{color:#923c1c}
+:focus-visible{outline:3px solid #00728a;outline-offset:3px}
+.control{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end;padding:20px 0}
+dl{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:#fff;border-radius:10px;padding:20px 0}
+dl>div{border-left:1px solid var(--line);padding:0 20px}dl>div:first-child{border-left:0}
+dt{color:var(--muted)}dd{font-size:clamp(1.5rem,3.5vw,2.4rem);margin-top:6px;font-variant-numeric:tabular-nums}
+#sample{padding:10px 0 16px}
+.small,#sample,details p,#ratio{font-size:.9rem;color:var(--muted)}
+.controls{display:grid;align-items:end;grid-template-columns:minmax(0,1fr) 185px 155px auto;gap:14px;margin:14px 0}
+#download{background:var(--blue);border-color:transparent;color:white}
+#download:hover{background:#186074}
+#download:disabled{opacity:.6;cursor:default}
+#ratio{margin:8px 0 10px}
+table{border-spacing:0;width:100%;text-align:right;font-variant-numeric:tabular-nums;background:white;border-radius:10px;overflow:hidden;table-layout:fixed}
+th,td{padding:12px 15px}
+thead th{background:#163849;color:white;font-size:.88rem}
+th:first-child{text-align:left;width:36%}
+th small{font-weight:400;color:var(--muted);display:block}
+tbody tr:nth-child(even){background:#f7faf8}
+tbody tr:hover{background:#fcf3d7}
+tbody th,tbody td{border-bottom:1px solid var(--line)}
+td span,td small{display:block}td small{font-size:.8rem;color:var(--muted)}
+td span{font-weight:700}
+td b{height:5px;display:block;background:#e4eae7;border-radius:4px;margin:5px 0 4px auto;overflow:hidden;max-width:150px}
+td i{height:100%;display:block;background:var(--warm)}
+summary{font-size:1.04rem}
+details p{margin-top:10px;max-width:77ch}li+li{margin-top:8px}
+footer{font-size:.9rem;color:var(--muted);margin:15px 0 28px}
+#notes{border-top:0}
+@media(max-width:780px){
+ .control,.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ dl{grid-template-columns:repeat(2,1fr);row-gap:16px;padding-block:15px}
+ dl>div{padding-inline:14px}dl>div:nth-child(3){border:0}
+ th,td{padding:10px}
+ th:first-child{width:31%}
+}
+@media(max-width:590px){
+ .frame{width:92%}
+ header{padding:18px 0}header p{font-size:.91rem}
+ thead{position:absolute;left:0;clip-path:inset(50%);overflow:hidden;width:100%;height:1px}
+ thead th{padding:0;overflow-wrap:anywhere}
+ table,tbody,tr,td,th{display:block}
+ table{background:transparent;overflow:visible}
+ tbody tr,tbody tr:nth-child(even){display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));padding:11px 10px;background:#fff;border-radius:9px;border:1px solid var(--line);gap:6px;margin-bottom:10px;text-align:left}
+ tbody th:first-child,tbody td{width:auto;border:0;padding:0}
+ tbody th:first-child{grid-column:1/-1;line-height:1.25}
+ th small{margin-top:3px}
+ td:before{content:attr(data-mode);font-size:.79rem;color:var(--muted)}
+ td b{margin-left:0}
+ td small{font-size:.75rem;line-height:1.18}
+ td small,td span{overflow-wrap:anywhere}
+ label{font-size:.8rem}
+ .controls,.control{gap:8px}
+ .controls label:first-child{grid-column:span 2}
+ #download{grid-column:span 2}
+ select{padding-inline:6px}
+ dt{font-size:.7rem}
+ dl>div{padding-inline:10px}
+}
+@media print{header{color:#000;background:none}header p,.cap{color:#333}button{visibility:hidden}tr{break-inside:avoid}th,td{padding:6px}thead th{color:black}details{display:none}}
+</style>
+</head>
+<body>
+<header><div class="frame"><div class="cap" id="label">Pokémon Tactics · Kanto 2.0</div>
+<h1>Where trainers needed another try</h1>
+<p>Automated journeys from Oak’s lab to the Championship. Follow a starter through Kanto and compare the fights that took more than one attempt.</p></div></header>
+<main class="frame">
+<div class="control">
+<label>Starter<select id="starter"><option value="">All starters</option></select></label>
+<label>First Gym<select id="leader"><option value="">All seven</option></select></label>
+<label>Difficulty<select id="mode"><option value="">All difficulties</option></select></label>
+<button type="button" id="clear">Reset filters</button>
+</div>
+<dl><div><dt>Titles earned</dt><dd id="titles"></dd></div><div><dt>Battles played</dt><dd id="battles"></dd></div><div><dt>Defeats</dt><dd id="losses"></dd></div><div><dt>League runs</dt><dd id="leagues"></dd></div></dl>
+<p id="sample" aria-live="polite"></p>
+<section aria-labelledby="heading">
+<h2 id="heading">Defeats by encounter</h2>
+<p class="small">Each column shows defeats as a share of attempts, including retries. These figures describe automated strategies. Human players may find different fights challenging.</p>
+<div class="controls">
+<label>Find a fight<input id="query" type="search" placeholder="Leader, mission or location"></label>
+<label>Group<select id="group"><option value="">All encounters</option></select></label>
+<label>Sort by<select id="sort"><option value="share">Defeat share</option><option value="count">Most losses</option><option value="route">Campaign list</option></select></label>
+<button type="button" id="download">Save table as CSV</button>
+</div>
+<p id="ratio" role="status"></p>
+<table aria-label="Defeats and attempts in each encounter"><thead id="head"></thead><tbody id="rows"></tbody></table>
+</section>
+<details id="plans"><summary id="strategy"></summary><p>These are the specific routes where the first plan failed. The simulator returned to the earned save at the fork and tried a different legal strategy. A shorter sequence means that the change preceded several different Badge orders.</p><ol id="changes"></ol></details>
+<details id="notes"><summary>How the tests work</summary>
+<p>Each starter and first Gym gives 720 possible orders for the other six open Gyms. Giovanni comes eighth. At a fork, each choice begins from the same earned save. A shared first Gym win therefore counts once, even when hundreds of paths share it.</p>
+<p>Figures include defeats and retries in the completed routes. Failed plans replaced by a different strategy are listed separately. Wild encounters include retreats. A retreat is neither a defeat nor a victory. The League restarts at Lorelei after each defeat, including losses to the Champion.</p>
+<p>Different paths can also vary in their random seed, team, order of Rocket missions and story decisions. Use this report to choose fights to play yourself. A difference between two starters alone does not establish a balance problem. Tiny samples can produce extreme percentages.</p>
+</details>
+<footer>Local playtest report · No trainer saves or account details included</footer>
+</main>
+<script>
+const data=/* DATA */
+/* CONTROLS */
+</script>
+</body>
+</html>

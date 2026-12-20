@@ -1,7 +1,9 @@
+import {exercise} from './kanto-states.mjs'
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import {difficulties} from '../src/challenges.js'
 import {createMon,getLearn} from '../src/roster.js'
-import {newCampaign,encounter} from '../src/campaign.js'
+import {encounter} from '../src/campaign.js'
 import {storyline,requests} from '../src/story.js'
 import {auto,plan} from '../src/ai.js'
 import {active,unit,affected,validTarget,affordable,actions} from '../src/combat.js'
@@ -49,22 +51,20 @@ function observeMove(b,u,m,offset,weather){
 }
 for(const difficulty of difficulties){
  for(const [index,levels] of variants.entries())for(const [key,list] of [['main',storyline],['side',requests]])for(const q of list){
-  const ctx={[key]:q.n}
-  const c=newCampaign(483)
-  c.region=q.region;c.seed+=index*123
-  const team=levels[q.level<9?0:q.level<18?1:2]
-  c.caught=[...team];c.seen=[...team]
-  c.box=team.map((id,i)=>{
-   const m=createMon(id,q.level+1,i*13+9+index)
+  const {c,ctx}=exercise(q,{levels,seed:483+index*123})
+  if(!q.tutorial)for(const i of c.order){
+    const m=c.box[i]
    if(index>0){
-    const priorities=index===1?['Surf','Thunderbolt','Thunder Shock']:index===2?['Sunny Day','Solar Beam']:
+    const priorities=index===1?['Skull Bash','Surf','Thunderbolt','Thunder Shock']:index===2?['Sunny Day','Solar Beam']:
      index===3?['Helping Hand','Surf','Thunderbolt']:['Rock Smash','Acid Spray','Tail Whip','Trailblaze','Thunderbolt','Quick Attack']
     const learned=getLearn(m)
     m.moves=[...new Set([...priorities.filter(k=>learned.includes(k)),...m.moves])].slice(0,4)
    }
-   return m
-  })
-  c.order=team.map((_,i)=>i)
+  }
+  if(index===1)for(const i of c.order){
+   const m=c.box[i]
+   if(m.id===9&&getLearn(m).includes('Skull Bash'))m.moves=['Skull Bash','Withdraw','Tail Whip','Rain Dance']
+  }
   let b=encounter(c,ctx,difficulty)
   let steps=0
   while(!b.end&&steps++<900){
@@ -72,7 +72,7 @@ for(const difficulty of difficulties){
    if(options.length){
     checkpoints++
     if(steps%3===0||!saves){
-     const data={version:2,home:false,c,b,ctx}
+     const data={...saveTag,home:false,c,b,ctx}
      const copy=restoreSave(JSON.parse(JSON.stringify(data)))
      assert.ok(copy,[difficulty,index,key,q.n,steps])
      assert.deepEqual(teamPlays(copy.b),options)
@@ -136,6 +136,6 @@ assert.ok(timings.solarInSun>0&&timings.solarOutOfSun>0)
 assert.ok(timings.instant>timings.charged+timings.recharge)
 assert.deepEqual(Object.keys(recovery).sort(),['Blast Burn','Giga Impact','Hyper Beam'])
 for(const name of ['Skull Bash','Sky Attack','Solar Beam'])assert.ok(delays[name]>0,name)
-assert.equal(total,1320)
+assert.equal(total,(storyline.length+requests.length)*difficulties.length*variants.length)
 assert.ok(offers>0&&used>0&&saves>0)
 

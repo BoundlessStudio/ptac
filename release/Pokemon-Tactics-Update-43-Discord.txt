@@ -1,0 +1,20 @@
+**Pokémon Tactics · Update 43**
+https://ptac.rgbknights.com/
+
+Keep playing your Update 41 save. Your Challenge Cards still work. Coming back from an older beta? Start a new journey in Pallet Town. Your earlier saves stay on your device.
+
+**Oak knows your team**
+• Oak now teaches Pikachu’s Iron Tail in the lab. Ask about Gastly and he’ll explain why False Swipe misses. Your rival remembers whether you played the first duel.
+• At the League, Nurse Joy checks your current team and the supplies left in your League Bag.
+
+**Find the next step**
+• Follow a quest before you can reach it. The map points to the first missing step and keeps your goal pinned. Check the Journal to see which Team Rocket reports you’ve found.
+• Rescues tell you how to free your friend, then which flag they’ll walk toward. At a control flag, a contested round pauses your count. You keep the rounds you’ve earned.
+
+**Keep your boosts or switch?**
+• Stat changes stack from −6 to +6. Swords Dance gives +2 Attack. One Growl from your foe brings it to +1. Even a Full Restore leaves that change in place.
+• Switch out to clear boosts and drops. Baton Pass hands both to your next Pokémon. Try the two new moves. Clear Smog resets one target’s stat changes on a direct hit. Haze resets both teams.
+
+**Check the forecast**
+• Higher Speed can bring your next turn forward. Your movement range stays the same. Seismic Toss now explains its level-based damage. Volt Switch warns when electricity can spread through water and hit your own team.
+• Stuck at a Gym? Check the advice after a loss for a move, party change or item you can try.

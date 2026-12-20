@@ -3,7 +3,7 @@ import {V,arc,sat,pulse,span,ease,PI,TAU,ribbon,batch} from './fx-parts.js'
 import {plume,paint,halo} from './fx-paint.js'
 
 // Folded leaf with a raised midrib and two planes of colour like the
-// cut leaves on the trees and grass clumps around Sunbrook.
+// cut leaves on the trees and grass clumps by Route 1.
 export function leaves(group,items,pose,blade=false){
  const xyz=[],colors=[],indices=[],geo=new T.BufferGeometry()
  const profile=blade?[-1,-.73,-.21,0,.21,.8,1]:[-1,-.137,0,.13,1]

@@ -53,8 +53,11 @@ require('./launch.cjs')(async({page,wait,assert})=>{
   assert.deepEqual(r.issues,[],id+' '+JSON.stringify(r))
   return r
  }
+ if(process.argv.includes('--compact')){
+  await tap('menu');await tap('settings');await tap('switch:compact');await tap('back');await tap('close')
+  await wait(()=>document.body.classList.contains('compact-field')&&!game.page)
+ }
  const start=await state()
- await tap('dismissWelcome')
  for(const pair of sizes){
   for(const [width,height] of [pair,[...pair].reverse()]){
    await size(width,height)
@@ -142,4 +145,4 @@ require('./launch.cjs')(async({page,wait,assert})=>{
  assert.ok(await page.evaluate(()=>game.b.units.find(v=>v.uid===7).hp)<JSON.parse(before).units.find(v=>v.uid===7).hp)
  await check('next-turn')
  console.log('Touch pan, pinch, rotate, tactical view, reset, outside dismissal, hold, walk, undo, aim and confirm passed.')
-},390,844,require('./seeded.cjs')(483),true)
+},390,844,require('./seeded.cjs')(483),true,'route')

@@ -5,11 +5,13 @@ import {planPositions,comparePositions} from '../src/positions.js'
 import {preview} from '../src/planning.js'
 import {ids} from '../src/roster.js'
 import {skies} from '../src/rules.js'
-const totals={boards:40,choices:0,walk:0,direct:0,throws:0,blocked:0,support:0}
+import {battlefields} from '../src/boards.js'
+const totals={boards:battlefields.length,choices:0,walk:0,direct:0,throws:0,blocked:0,support:0}
 const boards=new Set()
-for(let i=0;i<320;i++){
- const map=i%40,id=i>=280?6:ids[i%ids.length],foe=ids[(i*37+13)%ids.length]
- const b=battle({map,team:[id,7],enemy:[foe,4],level:19,fieldLimit:2,weather:skies[(i+Math.floor(i/40))%6],wild:true,seed:i*31+1})
+for(const {id:map} of battlefields)for(let pass=0;pass<8;pass++){
+ const i=map<40?pass*40+map:320+8*(map-40)+pass
+ const id=pass===7?6:ids[i%ids.length],foe=ids[(i*37+13)%ids.length]
+ const b=battle({map,team:[id,7],enemy:[foe,4],level:19,fieldLimit:2,weather:skies[(i+pass)%6],wild:true,seed:i*31+1})
  const [a,g,v,w]=b.units
  b.cur=a.uid;b.time=0;a.at=0;a.turns=1;a.energy=a.cap
  g.at=69;v.at=72;w.at=85
@@ -47,6 +49,6 @@ for(let i=0;i<320;i++){
 }
 assert.ok(totals.walk>100)
 assert.ok(totals.throws>15)
-assert.equal(boards.size,40)
-console.log({...totals,boardsWithApproaches:boards.size,missing:[...Array(40).keys()].filter(k=>!boards.has(k))})
+assert.equal(boards.size,battlefields.length)
+console.log({...totals,boardsWithApproaches:boards.size,missing:battlefields.map(m=>m.id).filter(k=>!boards.has(k))})
 

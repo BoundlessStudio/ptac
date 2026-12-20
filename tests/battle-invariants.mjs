@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {active,alive,fieldCap,unit,footprint} from '../src/combat.js'
 import {valid} from '../src/boards.js'
 import {moves,statusText,skies} from '../src/rules.js'
-import {stageKeys,changes} from '../src/battle-stats.js'
+import {stageKeys,statKeys} from '../src/battle-stats.js'
 import {validAssist} from '../src/assists.js'
 
 export function invariant(b){
@@ -22,7 +22,7 @@ export function invariant(b){
  assert.ok(occupied.every(valid),'occupied tile must be playable')
  assert.equal(new Set(b.units.map(v=>v.uid)).size,b.units.length)
  if(b.fieldLimit)for(const side of [0,1]){
-  const team=live.filter(v=>v.side===side&&!v.npc&&!v.wisp&&v.index!=null)
+  const team=live.filter(v=>v.side===side&&!v.npc&&v.index!=null)
   assert.ok(team.length<=fieldCap(b,side),'field cap')
  }
  for(const v of b.units){
@@ -32,7 +32,9 @@ export function invariant(b){
   assert.ok(v.moves.length>0&&v.moves.length<=4&&v.moves.every(k=>Object.hasOwn(moves,k)),v.name+' invalid moves')
   assert.equal(new Set(v.moves).size,v.moves.length,v.name+' repeated moves')
   assert.ok(validAssist(b,v),'invalid assist')
-  if(v.reserve)assert.ok(v.hp>0)
+  // A partner that entered the encounter already fainted may stay in its
+  // ball. No new knockout, hostile or deployed partner can use this state.
+  if(v.reserve&&!v.hp)assert.ok(!v.side&&!v.deployed&&!v.npc&&v.condition===0&&v.index!=null)
   for(const [key,ticks] of Object.entries(v.status)){
    assert.ok(Object.hasOwn(statusText,key)&&Number.isInteger(ticks)&&ticks>0,key+' clock')
    if(key==='alert')assert.equal(ticks,1)
@@ -40,10 +42,11 @@ export function invariant(b){
     assert.equal(ticks,1)
     assert.ok(v.hp&&!v.reserve,'recharge belongs to a living Pokémon on the field')
    }
-   if(stageKeys.includes(key)){
-    assert.ok(!v.status[changes[key].opposite],v.name+' opposite changes')
-    assert.ok(v.hp&&!v.reserve,v.name+' retained a temporary stat in reserve or after fainting')
-   }
+   assert.ok(!stageKeys.includes(key),'A stat must not have a turn counter')
+  }
+  for(const [key,n] of Object.entries(v.stages||{})){
+   assert.ok(statKeys.includes(key)&&Number.isInteger(n)&&n!==0&&Math.abs(n)<=6,key+' stage')
+   assert.ok(v.hp&&!v.reserve&&!b.end,v.name+' kept stat changes after leaving the field')
   }
  }
  for(const c of b.casts){

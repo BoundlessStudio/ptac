@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import {preview} from '../tools/server.mjs'
 const fromFile=process.argv.includes('--offline')
 const source=process.argv.find(a=>/^https:\/\//.test(a))
-const origin=fromFile||source?null:await preview(resolve('sites/legends-of-the-wild/dist'))
+const origin=fromFile||source?null:await preview(resolve(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist'))
 const base=source||(fromFile?pathToFileURL(resolve('index.html')).href:'http://127.0.0.1:'+origin.address().port+'/')
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']})
 try{
@@ -52,8 +52,10 @@ try{
  })
  const cmd=k=>page.locator('[data-act="'+k+'"]').last().click()
  await page.goto(base+'#test')
- await cmd('firstGame');await cmd('beginJourney');await cmd('storySkip');await cmd('skipLesson')
- await page.waitForSelector('.dock')
+ await cmd('firstGame');await cmd('storySkip')
+ await page.locator('#trainerName').fill('River')
+ await cmd('meetStarters');await cmd('partnerPick:1');await cmd('beginJourney')
+ await cmd('enterBattle');await page.waitForSelector('.oak-coach')
  await cmd('menu');await cmd('dex')
  const view=async(id,active)=>{
   await page.evaluate(({id,active})=>{window.decodeChecks.active=active;game.entry(id)},{id,active})

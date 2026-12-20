@@ -154,7 +154,11 @@ test('The lesson, opponents, urgency and result choose the appropriate music',()
  const choose=(b,ctx={},gym=false,critical=false)=>encounterMusic(b,ctx,gym,critical,riverSteps.length)
  for(let i=0;i<riverSteps.length;i++)assert.equal(choose({practice:true,lesson:i,wild:true}),'lesson')
  assert.equal(choose({practice:true,lesson:riverSteps.length}),'victory')
- for(let i=0;i<=riverSteps.length;i++)assert.equal(choose({practice:true,lesson:i,wild:true},{opening:true},false,true),titleTheme)
+ for(const tutorial of ['duel','catch','catch2','relay'])for(const end of [undefined,'win','loss']){
+  assert.equal(choose({tutorial,end,wild:true},{intro:true},false,true),titleTheme)
+ }
+ assert.equal(titleTheme,'route209')
+ assert.equal(choose({tutorial:'forest'}),'battle')
  assert.equal(choose({wild:true}),'wild')
  assert.equal(choose({wild:false}),'battle')
  assert.equal(choose({},{intro:true}),'prep')
@@ -166,20 +170,49 @@ test('The lesson, opponents, urgency and result choose the appropriate music',()
  assert.equal(choose({end:'loss',wild:true}),'defeat')
 })
 
-test('The last chapter holds the same clock until Worldheart 3 and respects results and other guardians',()=>{
- const q={main:31},champion={boss:true,phase:1}
- const b={objective:'boss',edict:'mirror',units:[{phase:3},champion]}
+test('The rival’s anthem changes key for the last two partners and respects results and other encounters',()=>{
+ const q={league:4},team=Array.from({length:6},()=>({side:1,hp:90}))
+ const b={objective:'duel',units:[{side:0,hp:20},...team]}
  const song=(ctx=q)=>encounterMusic(b,ctx,false,true,riverSteps.length)
  assert.equal(song({...q,intro:true}),'prep')
- assert.equal(song(),'showdown')
- champion.phase=2
- assert.equal(song(),'showdown')
- champion.phase=3
- assert.equal(song(),'encore')
+ for(const [n,u] of team.entries()){
+  assert.equal(song(),n<4?'showdown':'encore')
+  u.hp=0
+ }
+ b.objective='boss'
  assert.equal(song({side:25}),'boss')
  assert.equal(song({kind:'sandbox'}),'boss')
  b.end='loss'
  assert.equal(song(),'defeat')
  b.end='win'
  assert.equal(song(),'victory')
+})
+
+test('Both arrangements use Kanto artwork. Studio names stay available to the importers only',async()=>{
+ const {studioTitle,releaseTitle}=await import('../tools/studio.mjs')
+ const {coverArt}=await import('../src/music/covers.js')
+ const {landmarks}=await import('../src/kanto/atlas.js')
+ const {statSync}=await import('node:fs')
+ const relabel={strand:'Vermilion',range:'Mt. Moon',fen:'Lavender',isles:'Cinnabar',reach:'Indigo',crown:'Saffron',winter:'Seafoam',vale:'Pallet',encore:'Champion',showdown:'Champion',boss:'Legend',gym:'Badges'}
+ const oldNames=new Set(),names=new Set()
+ for(const [id,r] of Object.entries(recordings)){
+  const stem=id.replace(/-night$/,'')
+  const source=studioTitle(id,r.title)
+  assert.equal(releaseTitle(id,source),r.title)
+  oldNames.add(source)
+  names.add(r.title)
+  if(relabel[stem])assert.ok(r.title.includes(relabel[stem]),id+' '+r.title)
+  assert.doesNotMatch(r.title,/saltglass|redspire|lantern fen|ember island|the hollow crown|empty throne|keeper wakes|worldheart/i)
+  const {art,x,y,no,night}=coverArt(id)
+  assert.ok(no>=1&&no<=151&&statSync('assets/'+art+'.webp').size>10000)
+  assert.ok(x>=0&&x<=100&&y>=0&&y<=100)
+  if(night)assert.equal(art,'atlas-night')
+  if(id==='range-night')assert.equal(x,landmarks.moon.x/12.6)
+  if(id==='fen-night')assert.equal(y,landmarks.lavender.y/8.4)
+ }
+ assert.equal(oldNames.size,37)
+ assert.equal(names.size,37)
+ assert.equal(studioTitle('showdown',piece('showdown').title),'Worldheart')
+ assert.throws(()=>releaseTitle('fen','Missing'))
+ assert.throws(()=>studioTitle('boss','Incorrect'))
 })

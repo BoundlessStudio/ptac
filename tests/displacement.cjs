@@ -1,10 +1,13 @@
 require('./launch.cjs')(async({page,wait,cmd,cell,assert})=>{
  const {battle}=await import('../src/combat.js'),{at}=await import('../src/boards.js')
- for(const [name,cover,d] of [['Transpose',true,3],['Transpose',false,3],['Shoulder roll',false,1],['Anchor',false,4],['Water Gun',false,2]]){
-  const b=battle({manual:true,practice:true,team:[name==='Transpose'?65:name==='Water Gun'?9:68],enemy:[20],level:27})
+ const {getLearn}=await import('../src/roster.js')
+ const {moves}=await import('../src/rules.js')
+ for(const [name,id,cover,d,level=27] of [['Transpose',65,true,3],['Transpose',65,false,3],['Circle Throw',62,false,1],['Power Whip',69,false,3,50],['Water Gun',9,false,2]]){
+  assert.ok(getLearn({id,level}).includes(name)&&d<=moves[name].r,name)
+  const b=battle({manual:true,practice:true,team:[id],enemy:[20],level})
   for(const t of b.tiles)Object.assign(t,{kind:'grass',h:1,prop:''})
   const [u,v]=b.units,src=at(b,3,4),target=at(b,3+d,4)
-  Object.assign(u,{i:src.i,moves:[name,'Tackle'],at:0})
+  Object.assign(u,{i:src.i,moves:[name],at:0})
   Object.assign(v,{i:cover?at(b,9,4).i:target.i,at:75})
   b.cur=u.uid;b.time=0
   if(cover)Object.assign(target,{prop:'wall',wallType:'Ice',duration:3})
@@ -19,6 +22,7 @@ require('./launch.cjs')(async({page,wait,cmd,cell,assert})=>{
   await wait(i=>game.target===i,target.i)
   const land=await page.evaluate(()=>game.projection.landings)
   assert.ok(land.length>0)
+  if(name==='Power Whip')assert.equal(d,moves[name].r)
   await page.evaluate(i=>{
    const f=game.stage,[a,v]=game.b.units.map(u=>f.models.get(u.uid)),cover=f.garden.blockers.find(o=>o.t.i===i)
    game.track=[]
@@ -43,7 +47,9 @@ require('./launch.cjs')(async({page,wait,cmd,cell,assert})=>{
    assert.ok(samples.filter(s=>s.a>left+.1&&s.a<right-.1&&s[other]<right-.1&&s[other]>left+.1).length>=2)
    if(cover){assert.deepEqual(wall,[left]);assert.deepEqual(types,['Ice'])}
   }else{
-   if(name==='Shoulder roll')assert.ok(Math.max(...samples.map(s=>s.h))-samples[0].h>1.15)
+   if(name==='Circle Throw')assert.ok(Math.max(...samples.map(s=>s.h))-samples[0].h>1.15)
+   if(name==='Power Whip')assert.equal(final[1],right-2)
+   if(name==='Water Gun')assert.equal(final[1],right+1)
    assert.ok(samples.some(s=>Math.abs(s.b-right)>.01&&Math.abs(s.b-final[1])>.01))
   }
   assert.deepEqual(final,goals)

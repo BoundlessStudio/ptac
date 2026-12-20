@@ -1,6 +1,6 @@
 const fs=require('node:fs')
-// A repeatable new game with Oddish in the third slot. Use the public controls.
-require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
+// A repeatable Viridian outing with Pidgey in the third slot. Use the public controls.
+require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap,cell})=>{
  fs.mkdirSync('.work/trainer',{recursive:true})
  const is=name=>wait(k=>game.page===k,name)
  const state=()=>page.evaluate(()=>JSON.stringify({c:game.c,b:game.b}))
@@ -32,12 +32,25 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  assert.match(await page.locator('.wild-return').innerText(),/haven’t caught/)
  await page.keyboard.press('Enter');await wait(()=>!game.page)
  assert.deepEqual(JSON.parse(await state()),start)
+ // The new opening formation leaves Pidgey outside throwing range.
+ // Move across the actual board and confirm a legal R5 throw.
+ const {active,validTarget,itemMove,unit,where}=await import('../src/combat.js')
+ const b=start.b
+ assert.equal(unit(b,7).id,16)
+ assert.ok(!validTarget(b,active(b),itemMove('Ultra Ball'),where(b,unit(b,7))))
+ assert.ok(validTarget(b,active(b),itemMove('Ultra Ball'),where(b,unit(b,7)),b.tiles[60]))
+ await cell(60);await wait(()=>game.mode==='skills'&&!game.acting)
  await cmd('capture');await cmd('aim:Ultra Ball');await cmd('aimAt:7')
  assert.match(await page.locator('.aim-panel').innerText(),/victory or Run/)
  await cmd('confirm')
+ await is('firstReturn')
+ assert.match(await page.locator('.dialog-body').innerText(),/bring Pidgey home now with Run/)
+ await cmd('back');await is('')
  await wait(()=>game.player()&&!game.acting&&game.b.captured.length===1)
+ assert.match(await page.locator('.escape-wild').innerText(),/Run · Keep 1/i)
  await fit('run-hud')
  await page.reload();await ready()
+ assert.match(await page.locator('.escape-wild').innerText(),/Run · Keep 1/i)
  const before=await state()
  await cmd('menu');await cmd('retire')
  assert.match(await page.locator('.dialog-body').innerText(),/lose all catches/)
@@ -46,7 +59,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  await page.keyboard.press('Escape');await is('menu');await cmd('close')
  assert.equal(await state(),before)
  await cmd('runWild');await is('runWild')
- assert.match(await page.locator('.wild-return').innerText(),/Oddish/)
+ assert.match(await page.locator('.wild-return').innerText(),/Pidgey/)
  assert.match(await page.locator('.wild-return').innerText(),/1 × Ultra Ball/)
  await fit('run-review')
  await cmd('confirmRun');await is('result')
@@ -55,7 +68,7 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  assert.equal(after.c.bag['Ultra Ball'],0)
  assert.equal(after.c.coins,start.c.coins)
  assert.equal(after.c.order.length,5)
- assert.equal(after.c.box[4].id,43)
+ assert.equal(after.c.box[4].id,16)
  assert.equal(after.c.box[4].met.ball,'Ultra Ball')
  assert.equal(after.c.expeditions,1)
  assert.equal(after.c.hour,start.c.hour+1)
@@ -63,16 +76,17 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert,snap})=>{
  assert.equal(await page.locator('[data-act="retry"]').count(),0)
  await fit('run-result')
  await cmd('newDex:4');await is('dexEntry');await page.keyboard.press('Escape');await is('result')
- await cmd('newName:4');await page.fill('#nickname','Root');await cmd('catchName:4')
+ await cmd('newName:4');await page.fill('#nickname','Wing');await cmd('catchName:4')
  await is('result');await page.reload();await ready();await is('result')
  const restored=JSON.parse(await state())
- after.c.box[4].nickname='Root'
+ after.c.box[4].nickname='Wing'
  assert.deepEqual(restored.c,after.c)
  await cmd('world');await is('world');await page.reload();await ready();await is('world')
  const {prepareExpedition}=await import('../src/campaign.js')
  const next=prepareExpedition(after.c)
- assert.deepEqual(await page.locator('[data-act="explore"] small').textContent(),(next.rare?'Rare trail · ':'Tracks of ')+(await import('../src/roster.js')).species[next.enemy[0]].name)
+ await require('./kanto-open-group.cjs')(page,'explore')
+ assert.deepEqual(await page.locator('[data-act="explore"] b').textContent(),(next.rare?'Rare trail · ':'Tracks of ')+(await import('../src/roster.js')).species[next.enemy[0]].name)
  assert.deepEqual(JSON.parse(await state()).c,after.c)
- console.log('Real expedition caught Oddish, checked both ways out, returned, named it, and restored two correct saves. Eight layouts clear.')
-},1500,920,require('./seeded.cjs')(483))
+ console.log('Real expedition caught Pidgey, checked both ways out, returned, named it, and restored two correct saves. Eight layouts clear.')
+},1500,920,null,false,67)
 

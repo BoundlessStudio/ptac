@@ -94,6 +94,10 @@ aside{position:sticky;top:16px;display:flex;flex-direction:column;max-height:cal
 .lesson li::marker{color:var(--gold);font-weight:800}
 #glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px;align-items:start}
 #glossary section{padding:22px}
+#glossary dt,#glossary dd{min-width:0;overflow-wrap:anywhere}
+#rules .lookup{margin-top:20px;padding:16px 20px}
+#rules .lookup label{display:block}
+#ruleCount{display:block;color:var(--hint);font-size:14px;margin-top:6px}
 dl{margin:15px 0 0}
 dl div{display:grid;grid-template-columns:32% 1fr;gap:11px;border-top:1px solid #345063;padding:10px 0}
 dt{color:var(--gold);font-weight:800}
@@ -145,3 +149,13 @@ footer span{color:var(--gold);margin:0 8px}
  .tools{gap:6px}
  dl div{grid-template-columns:1fr;gap:3px}
 }
+
+.changes{margin-top:20px}
+#archive{margin-top:1.1rem}
+#archive summary{cursor:pointer;color:var(--gold);padding:.8rem 0;font-weight:700}
+#archive input{display:block;max-width:100%;width:25rem;margin:.5rem 0}
+#found,#retired small{display:block;color:var(--hint);font-weight:500;font-size:.85rem}
+#retired dt,#retired dd{min-width:0;overflow-wrap:anywhere}
+#retired p{margin-top:.25rem}
+#retired a{display:inline-block;padding:.25rem 0}
+@media(max-width:520px){#retired div{grid-template-columns:1fr;gap:.25rem}#retired small{display:inline-block;margin-left:.7rem}}

@@ -1,10 +1,11 @@
+import {fieldParty} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createMon,ids,species,getLearn,evolve,derive} from '../src/roster.js'
 import {newCampaign} from '../src/campaign.js'
 import {effectiveness} from '../src/combat.js'
 import {moves,skies} from '../src/rules.js'
-import {storyline,requests} from '../src/story.js'
+import {storyline,requests,catalogByKey} from '../src/story.js'
 import {recallTip,teamTips,recallMove,initialSlot,applyLineup} from '../src/move-reminder.js'
 
 test('Every move suggestion is known, affordable from full EP, super effective and optional',()=>{
@@ -30,11 +31,11 @@ test('Every move suggestion is known, affordable from full EP, super effective a
  assert.ok(total>1000)
 })
 test('An evolved Eevee can recover a Water attack for the Fire Gym while keeping the rest of its four',()=>{
- const c=newCampaign(),m=createMon(133,25)
+ const c=fieldParty(),m=createMon(133,25)
  c.bag['Water Stone']=1
  assert.ok(evolve(m,species[133].evolutions[0],c))
  c.box.push(m);c.order.push(4)
- const foes=storyline[19].enemy.map(id=>createMon(id,22))
+ const foes=catalogByKey.gym6.enemy.map(id=>createMon(id,22))
  const before=structuredClone(c)
  const t=teamTips(c,foes,'Sun').find(o=>o.index===4)
  assert.ok(t)
@@ -63,3 +64,31 @@ test('An evolved Eevee can recover a Water attack for the Fire Gym while keeping
  assert.ok(m.moves.every(k=>moves[k]))
 })
 
+
+test('First Gym tips protect a cheaper, longer-range Fire option but still add physical Flying coverage',()=>{
+ const m=createMon(4,7),team=[81,100].map(id=>createMon(id,6))
+ assert.ok(m.moves.includes('Ember')&&getLearn(m).includes('Flame Burst'))
+ const before=structuredClone(m)
+ assert.equal(recallTip(m,team),undefined)
+ const replacement=recallMove(m,m.moves.indexOf('Tackle'),'Flame Burst')
+ assert.ok(replacement.moves.includes('Flame Burst')&&replacement.moves.includes('Ember'))
+ assert.deepEqual(m,before)
+ const p=createMon(16,4)
+ assert.ok(p.moves.includes('Gust'))
+ assert.equal(recallTip(p,[41,48].map(id=>createMon(id,6))).move.name,'Fly')
+})
+
+test('A briefing upgrade keeps a cheap attack and a second type for the next opponent',()=>{
+ const m=createMon(38,40),next=moves['Fire Blast']
+ const foes=[createMon(114,35)]
+ m.moves=['Ember','Sunny Day','Confuse Ray','Dark Pulse']
+ const slot=initialSlot(m,next,foes)
+ assert.equal(slot,2)
+ const safer=recallMove(m,slot,next.name)
+ assert.deepEqual(safer.moves,['Ember','Sunny Day','Fire Blast','Dark Pulse'])
+ const vulpix=species[37]
+ assert.equal(effectiveness(next,vulpix),0)
+ assert.ok(safer.moves.some(k=>moves[k].p>0&&effectiveness(moves[k],vulpix)))
+ // The slot is a suggestion. A deliberate player choice must still work.
+ assert.equal(recallMove(m,3,next.name).moves[3],next.name)
+})

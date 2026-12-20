@@ -4,7 +4,7 @@ import {Undine11} from './skill-paths.js'
 import {V,arc,TAU,PI,sat,span,ease,pulse,batch,dropShape,ribbon} from './fx-parts.js'
 import {plume,paint,sheet,expose,halo,pigment,brush} from './fx-paint.js'
 
-// Sunbrook water runs from a deep blue-green under the bridge through
+// The river on Route 1 runs from a deep blue-green under the bridge through
 // turquoise in full sun. Foam picks up the same warm light as the river.
 export const river=[0x096a98,0x12a8c4,0x62edeb,0xf3ffff]
 const waveSkin=()=>paint(river,`
@@ -81,7 +81,7 @@ function splash(c,scale){
 export function surf(c){
  const {g,r,s,actor,ground,side,ahead,surface,floor,name,cam,illuminate}=c
  const waterfall=name==='Waterfall',ferry=name==='Ferry'
- const size=ferry?.53:name==='Seaquake'?1.21:waterfall?.8:1
+ const size=ferry?.53:waterfall?.8:1
  const widthFactor=waterfall?.71:1
  const origin=(actor?.root.position||s).clone().setY(surface)
  const wave=sheet(g,waveSkin(),28,48)

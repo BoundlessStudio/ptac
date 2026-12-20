@@ -8,7 +8,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
- await page.goto(pathToFileURL(resolve('preview/model-review.html')).href)
+ await page.goto(pathToFileURL(resolve('preview/kanto/model-review.html')).href)
  await page.evaluate(()=>document.fonts.ready)
  const check=async()=>page.evaluate(async()=>{
   const images=Array.from(document.querySelectorAll('img'))

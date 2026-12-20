@@ -43,7 +43,7 @@ export function flare({g,d,r,eye,ahead},palette,scale=1){
 
 export function blaze(c){
  const {g,s,d,side,ahead,eye,r,name,el,illuminate}=c
- const sun=name==='Falling sun',ember=name==='Ember',stream=!sun&&!ember
+ const sun=name==='Fire Blast',ember=name==='Ember',stream=!sun&&!ember
  const colors=el==='Dragon'?dragon:flame
  const wide=name==='Flame Burst'||sun
  const body=plume(g,fireSkin(colors),42,18)

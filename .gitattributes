@@ -1,6 +1,8 @@
 # Keep the exact source bytes across platforms. The CSS bundle is built by
 # concatenation and the published assets have content-based version hashes.
-* -text
+# Windows sources and generated CSV records use CRLF. Check trailing spaces on both line endings.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.docx binary
 *.png binary
 *.jpg binary
 *.webp binary
@@ -22,3 +24,9 @@ preview/tactics.mp4 filter=lfs diff=lfs merge=lfs -text
 preview/skills/*.mp4 filter=lfs diff=lfs merge=lfs -text
 preview/model-review.html filter=lfs diff=lfs merge=lfs -text
 preview/terrain-review.html filter=lfs diff=lfs merge=lfs -text
+
+preview/kanto/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+preview/kanto/*-review.html filter=lfs diff=lfs merge=lfs -text
+preview/history/kanto-moves/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+preview/trailer/*.mp4 filter=lfs diff=lfs merge=lfs -text
+release/Feature-Trailer-*/*.mp4 filter=lfs diff=lfs merge=lfs -text

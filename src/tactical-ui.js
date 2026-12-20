@@ -1,4 +1,4 @@
-import {isStat,conditionName,statSummary,shortCondition} from './battle-stats.js'
+import {isStat,conditionName,statSummary,shortCondition,currentStages} from './battle-stats.js'
 import {statExample} from './stat-preview.js'
 import {riverInsight} from './lesson.js'
 import {betterHit,typeReading} from './move-reading.js'
@@ -7,10 +7,10 @@ import {barrierUp,layerLabel,layerHP} from './barriers.js'
 import {ico,esc,btn,ib,artFace,fieldFace,originalFace,cost,weatherIcon} from './icons.js'
 import {captureMessage} from './campaign.js'
 import {explain} from './terms.js'
-import {types,color,iconNames,items,moveInfo,moves} from './rules.js'
+import {sameTypeBonus,types,color,iconNames,items,moveInfo,moves,weatherShift,dangerousWeather} from './rules.js'
 import {species,movementNames} from './roster.js'
 import {ballIcon} from './balls.js'
-import {missedTurn,launchStats,beaconGuard,beaconHit,medicinePlan,ballChoices,active,alive,unit,where,passengers,range,speedDelay} from './combat.js'
+import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,medicinePlan,ballChoices,active,alive,unit,where,passengers,range,speedDelay} from './combat.js'
 import {canCompare} from './positions.js'
 import {needsWarning} from './planning.js'
 import {possibleBreaks} from './orders.js'
@@ -33,9 +33,10 @@ function interruptionHint(q){
 }
 function effects(b,u,m,p,guided=false,replies=null,linked=false){
  let output=''
+ if(p.phase)output+=flag('TriangleAlert',esc(p.phase.warning),'risk phase-warning')
  const risk=p.turn?.interruption
  if(risk){
-  const cause={knockout:'Knockout',displacement:'Forced movement',sleep:'Sleep',stun:'Stun'}[risk.cause]
+  const cause={knockout:'Knockout',displacement:'Forced movement',sleep:'Sleep',flinch:'Flinch'}[risk.cause]
   output+=flag('TriangleAlert',esc(risk.name)+' in '+risk.tick+' ticks could break this charge.'+(cause?' '+cause+' risk.':''),'risk')
  }
  for(const e of p.berries||[])output+=flag('Leaf',name(unit(b,e.uid))+' · '+esc(e.name)+' · '+esc(e.effect),'combo')
@@ -44,7 +45,16 @@ function effects(b,u,m,p,guided=false,replies=null,linked=false){
  if(p.shinyRisk?.length)output+=flag('Sparkles','This will knock out '+p.shinyRisk.map(id=>'Shiny '+name(unit(b,id))).join(' and ')+' before you can catch it.','risk')
  if(p.trailRisk&&!p.shinyRisk?.includes(b.trailUid))output+=flag('Footprints','This will knock out '+name(unit(b,b.trailUid))+' before you can catch it.','risk')
  for(const row of p.rows.filter(r=>r.danger))output+=flag('TriangleAlert',name(unit(b,row.uid))+' could faint from status or terrain at the start of its turn.','risk')
- if(p.risks.length)output+=flag('TriangleAlert','Friendly fire · '+p.risks.map(id=>name(unit(b,id))).join(', '),'risk')
+ if(p.reaction)output+=flag('TriangleAlert',name(u)+' · '+p.reaction+' after this move.','risk')
+ if(p.risks.length){
+  const causes=new Map()
+  for(const id of p.risks){
+   const key=p.rows.find(r=>r.uid===id)?.hazard||'Friendly fire'
+   if(!causes.has(key))causes.set(key,[])
+   causes.get(key).push(name(unit(b,id)))
+  }
+  for(const [reason,names] of causes)output+=flag('TriangleAlert',reason+' · '+names.join(', '),'risk')
+ }
  if(p.rows.some(r=>r.recoil&&r.ko))output+=flag('TriangleAlert','Recoil will knock out '+name(u)+'.','risk')
  if(p.delay){
   const before=p.turn.before.length
@@ -75,7 +85,7 @@ function effects(b,u,m,p,guided=false,replies=null,linked=false){
  if(p.entry)output+=flag('ChevronsDown',p.entry==='blocked'?'Blocks the next reinforcement':'Reopens the entry',p.entry==='blocked'?'combo':'risk')
  if(p.shelter)output+=flag('Shield',p.shelter==='open'?'Leaves the beacon exposed':'Beacon protected · half damage',p.shelter==='open'?'risk':'combo')
  if(p.banner)output+=flag('Flag','Banner · '+p.banner,p.banner==='Holding'?'combo':'')
- if(p.weather)output+=flag(weatherIcon[p.weather],b.weather+' → '+p.weather)
+ if(p.weather)output+=flag(weatherIcon[p.weather],'<b>'+b.weather+' → '+p.weather+'</b> · '+weatherShift[p.weather],dangerousWeather(p.weather)?'weather-change danger':'weather-change')
  const groups=Object.entries(p.changes)
  if(groups.length)output+='<div class="field-outcome">'+groups.map(([key,cells])=>{
   const [icon,verb]=fields[key]||['Layers',title(key)]
@@ -126,14 +136,19 @@ function previewRow(b,u,m,r,sample){
  if(r.phase)facts.push('Phase '+r.phase)
  if(r.copied)facts.push('Becomes '+species[r.form.id].name)
  if(r.recoil)facts.push('Recoil')
+ if(r.passing)facts.push('Returns to its Poké Ball')
  if(r.source)facts.push('Form to copy')
  if(r.energy&&(!actor||r.energy>0||m.item))facts.push(signed(r.energy)+' EP'+(actor&&m.delay?' at impact':''))
  if(r.landing!=null)facts.push((m.effect==='ferry'&&!actor?'Passenger → ':'Lands at ')+coord(b.tiles[r.landing]))
  if(r.ko)facts.push('Knockout')
  else if(!j){
-  if(r.stats)facts.push(...r.stats.map(q=>explain(statSummary(q))))
+  if(r.stats&&!r.passing)facts.push(...r.stats.map(q=>explain(statSummary(q))))
   if(r.added.length)facts.push(...r.added.filter(k=>!isStat(k)).map(conditionName))
-  if(r.removed.length)facts.push(...r.removed.filter(k=>!isStat(k)).map(k=>conditionName(k)+' cleared'))
+  if(r.removed.length)facts.push(...r.removed.filter(k=>!isStat(k)).map(k=>k==='paralysis'?'Paralysis cleared':conditionName(k)+' cleared'))
+  if(!r.stats?.length&&!r.passing){
+   if(v.stages&&(r.delta>0||m.item&&r.removed.length))facts.push('Keeps '+currentStages(v))
+   if(m.effect==='haze'||m.effect==='smog'&&!r.immune&&r.delta<0&&!v.stages)facts.push('No stat stages to reset')
+  }
   if(!facts.length&&!r.delta)facts.push('No change')
  }
  if(r.afterCatch)facts.push(esc(r.afterCatch.name)+' after hit · '+r.afterCatch.chance+'% if conditions hold')
@@ -160,33 +175,63 @@ function formPreview(u,v,f){
  <div class="form-moves">${f.moves.map(k=>'<span style="--type:'+color(moves[k].type)+'">'+esc(k)+(k==='Transform'?' · locked':'')+'</span>').join('')}</div>
  <div class="form-stats">${stats.map(([label,value])=>'<span>'+label+'<b>'+value+'</b></span>').join('')}</div>
  <small>${movementNames[f.mode]} · ${f.steps} steps · Jump ${f.jump} · ${u.hp} / ${u.max} HP</small>
- <small>Keep your HP, item and status. Recall to revert.</small></div>`
+ <small>Keep your HP, item, conditions and stat stages. Recall to revert.</small></div>`
+}
+// List the whole area separately from the aim picker. Picking a forecast
+// only scrolls the explanation. It never changes the selected square.
+export function affectedLinks(b,u,p){
+ if(!p||p.rows.length<2)return ''
+ const links=p.rows.map(r=>{
+  const v=unit(b,r.uid)
+  const risk=p.risks.includes(v.uid),role=u===v?'User':u.side===v.side?'Ally':'Foe'
+  const delta=r.delta?signed(r.delta):r.immune?'0':r.stopped?'×':'•'
+  const help=r.delta?signed(r.delta)+' HP':r.immune?'Immune':r.stopped?'Blocked':'Status'
+  const label=role+' · '+v.name+' · '+help+(risk?' · '+(r.hazard||'Friendly fire'):'')+' · Show forecast'
+  const mark=risk?ico('TriangleAlert',13):''
+  return btn('impact:'+v.uid,artFace(v,25)+'<span>'+mark+delta+'</span>',
+   'hit-link '+(risk?'danger':r.delta>0?'gain':u.side===v.side?'friend':'foe'),label,'data-notice aria-pressed="false"')
+ }).join('')
+ return '<div class="hit-links" role="group" aria-label="Inspect affected Pokémon">'+links+'</div>'
+}
+function pivotPanel(app,p){
+ const {b,skill:m}=app,u=active(b),options=pivotOptions(b,u,m)
+ if(!options.length)return flag('Ball',u.status.bind||u.status.ingrain?'Trapped · Attack only':'No reserve ready · Attack only')
+ const selected=app.passenger??options[0].uid,entry=p?.turn?.pivot
+ const members=options.map((v,index)=>{
+  const current=selected===v.uid
+  return btn('passenger:'+v.uid,artFace(v,30)+'<span>'+name(v)+'<small>'+v.hp+' HP · '+v.energy+' EP</small></span>',
+   'mini '+(current?'lit':''),'Reserve '+(index+1)+' · '+v.name+' · '+v.hp+' HP · '+v.energy+' EP','aria-pressed="'+current+'"')
+ }).join('')
+ const forecast=entry?name(unit(b,entry.uid))+' · '+(entry.hp?'Acts in '+entry.ticks+' ticks'+(entry.hp!==entry.prior?' · '+entry.hp+' HP on entry':''):'Would faint before acting'):
+  p?'No switch on this hit':'Choose a reserve to send out'
+ const relay=entry?.pass?'<span class="relay-detail">'+(entry.stages.length?entry.stages.map(s=>esc(statSummary(s))).join(' · '):'No stat changes to pass')+'</span>':''
+ return '<div class="boarding pivot"><small>'+forecast+'</small>'+relay+'<div class="row">'+members+'</div></div>'
 }
 export function aimHUD(app,t,p){
  const b=app.b,u=active(b),m=app.skill,odds=m.target==='wild',picks=app.optionsInRange
- const note=m.item?items[m.name][0]:moveInfo(m)+(m.p>0&&m.effect!=='struggle'&&u.types.includes(m.type)?' • Same type +18%':'')
+ const note=m.item?items[m.name][0]:moveInfo(m)+(sameTypeBonus(u,m)?' • Same type +18%':'')
  const form=p?.rows.find(r=>r.copied)?.form
  const allies=m.effect==='ferry'?passengers(b,u):[]
  const guided=app.ctx?.opening&&b.lesson!=null
- const boarding=guided&&m.effect==='ferry'?flag('PawPrint','Passenger · '+(allies[0]?name(allies[0]):'None')):m.effect!=='ferry'?'':'<div class="boarding">'+(allies.length?'<small>Passenger</small><div class="row">'+allies.map(v=>btn('passenger:'+v.uid,artFace(v,26)+name(v),'mini '+(v.uid===(app.passenger||allies[0].uid)?'lit':''))).join('')+'</div>':'<p>Move next to an ally before using Ferry.</p>')+'</div>'
+ const boarding=switchingMove(m)?pivotPanel(app,p):guided&&m.effect==='ferry'?flag('PawPrint','Passenger · '+(allies[0]?name(allies[0]):'None')):m.effect!=='ferry'?'':'<div class="boarding">'+(allies.length?'<small>Passenger</small><div class="row">'+allies.map(v=>btn('passenger:'+v.uid,artFace(v,26)+name(v),'mini '+(v.uid===(app.passenger||allies[0].uid)?'lit':''))).join('')+'</div>':'<p>Move next to an ally before using Ferry.</p>')+'</div>'
  const quick=!guided&&picks.length&&m.r?'<div class="target-choices"><small>Target</small>'+picks.map(v=>btn('aimAt:'+v.uid,fieldFace(v,30),'aim-unit'+(app.target===app.points.get(v.uid)?' chosen':''),'Target '+v.name+(v.transformed?' as '+species[v.transformed].name:'')+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
  const reserve=m.item&&!odds&&!guided?b.units.filter(v=>medicinePlan(b,v.uid,m.name)):[]
  const party=reserve.length?'<div class="target-choices reserve-targets"><small>In Poké Balls</small>'+reserve.map(v=>btn('remedy:'+v.uid,artFace(v,32),'aim-unit','Check '+m.name+' for '+v.name+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
  const noTarget=reserve.length?'Choose a partner in its Poké Ball':m.target==='fallen'?'No fallen ally on an open tile in range':odds?'No wild Pokémon in range':m.item?'No ally needs this item in range':'No valid target in range'
  const hint=m.effect==='copy'?(picks.length?'Choose an ally or foe':'Move closer to an ally or foe to copy its form'):m.effect==='swap'&&!m.p&&!t?'Aim at a foe or loose cover':!picks.length&&['ally','wild','fallen','enemy'].includes(m.target)?noTarget:t?'Out of range or invalid target':'Choose '+(m.target==='empty'?'an empty tile':m.target==='tile'?'a tile or portrait':'a target')
  const replies=!guided&&p?.delay&&!p.turn.interruption&&t?.i===app.target?possibleBreaks(b,u.uid,m,t.i):null
- const examples=p&&!m.p&&!guided?p.rows.map(r=>statExample(b,r,p.follow)):[]
- const notes=p?effects(b,u,m,p,guided,replies,examples.some(s=>s?.linked)):''
+ const examples=p&&!m.p&&!guided&&!p.turn?.pivot?p.rows.map(r=>statExample(b,r,p.follow)):[]
+ const notes=p?.wish?flag('HeartPulse','Wish · Tile '+coord(t)+' · Up to '+p.wish.hp+' HP in 50 ticks for whoever stands here.'):p?effects(b,u,m,p,guided,replies,examples.some(s=>s?.linked)):''
  const lead=p&&!m.item&&!guided&&app.target!=null&&p.rows.length?
   p.rows.find(r=>r.uid===app.versus?.uid)||p.rows.find(r=>app.points.get(r.uid)===t.i)||p.rows.find(r=>unit(b,r.uid).i===t.i)||p.rows[0]:null
  const hits=p?p.rows.map((r,i)=>r===lead?'':previewRow(b,u,m,r,examples[i])).join(''):''
  const wild=odds&&p&&unit(b,p.rows[0]?.uid)
  const record=wild?flag('Ball',(wild.transformed?'Catch '+species[wild.id].name+' in its original form. ':'')+captureMessage(app.c,b,app.ctx,wild.id)):''
  const risky=needsWarning(p)
- const boardChoice=m.target!=='fallen'||!reserve.length||b.units.some(v=>!v.hp&&!v.side&&!v.left&&!v.replaced&&!v.wisp)
+ const boardChoice=m.target!=='fallen'||!reserve.length||b.units.some(v=>!v.hp&&!v.side&&!v.left&&!v.replaced)
  const compare=!guided&&boardChoice&&canCompare(b,u,m)?btn('compare',ico('Route',16)+'Compare positions'+ico('ChevronRight',15),'compare-link','Compare positions before moving'):''
  const info=wild&&app.target!=null?btn('catchDetails',ico('Info',17),'catch-info plain','How to improve the catch chance'):''
- const recovery=p?.turn?.ticks&&!guided&&!m.item&&(!b.practice||m.recharge)?
+ const recovery=p?.turn?.pivot?flag('Ball',p.turn.ep+' EP left · '+(p.turn.pivot.pass?'Pass stat changes':u.stages?'Recall clears '+currentStages(u):'Return to Poké Ball')):p?.turn?.ticks&&!guided&&!m.item&&(!b.practice||m.recharge)?
   `<div class="turn-cost"><span class="${p.turn.ep?'':'empty-ep'}">${ico('Zap',13)} ${p.turn.ep} / ${u.cap} ${explain('EP')} left</span>${p.turn.skip?'<span class="missed-turn">'+ico('Hourglass',13)+' Skip +'+p.turn.skip+' · Act +'+p.turn.ticks+'</span>':'<span>'+ico('Clock',13)+' '+explain('Recovery')+' +'+p.turn.ticks+'</span>'}</div>`:''
  const stock=odds?'<small class="catch-stock">×'+b.bag[m.name]+'</small>':''
  const friendlyCount=p?.risks.filter(uid=>uid!==u.uid).length
@@ -198,11 +243,12 @@ export function aimHUD(app,t,p){
  // the chosen target's HP change. Put immediate risks ahead of the numbers.
  const alt=lead&&betterHit(b,m,p,lead.uid)
  const advice=alt?btn('stronger:'+lead.uid,ico('ChevronsUp',17)+'<span>Stronger · '+esc(alt.m.name)+(alt.m.delay?' · charge':alt.m.recharge?' · recharge':'')+'</span><b>−'+(-alt.hit.delta)+' HP</b>'+ico('ChevronRight',14),'better-hit','Preview '+alt.m.name+' against '+unit(b,lead.uid).name+' · '+(-alt.hit.delta)+' damage'):''
- const contents=form?recovery+notes+formPreview(u,unit(b,p.rows.find(r=>r.source).uid),form)+quick+compare:
+ const contents=switchingMove(m)?boarding+recovery+notes+(lead?previewRow(b,u,m,lead,examples[p.rows.indexOf(lead)]):'')+hits+quick+compare+summary:form?recovery+notes+formPreview(u,unit(b,p.rows.find(r=>r.source).uid),form)+quick+compare:
   lead?recovery+(risky?notes:'')+previewRow(b,u,m,lead,examples[p.rows.indexOf(lead)])+advice+(risky?'':notes)+hits+boarding+quick+compare+summary:
   summary+recovery+boarding+quick+party+compare+record+(p?(notes+hits)||flag('Target','Tile '+coord(t)+' · No immediate effect'):flag(reserve.length&&!picks.length?'Ball':'Crosshair',hint+(reserve.length&&!picks.length?'':' · Range '+range(b,u,m))))
  return `<div class="aim-panel panel tactics-card${odds?' aiming-ball':''}" aria-label="Action forecast">
  <div class="panel-head">${typeStamp(m)}<strong>${esc(m.name)}${stock}</strong>${info}${m.c?cost(m.c):''}${app.versus?ib('back','ChevronLeft','Compare moves','plain',18):ib('back','X','Cancel action','plain',18)}</div>
+ ${!guided&&!form&&app.target!=null?affectedLinks(b,u,p):''}
  <div class="tactics-scroll">
  ${contents}
  </div>

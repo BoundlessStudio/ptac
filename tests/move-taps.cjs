@@ -1,3 +1,4 @@
+const checkStats=require('./kanto-stat-check.cjs')
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,assert,wait,snap})=>{
  fs.mkdirSync('.work/moves',{recursive:true})
@@ -14,7 +15,7 @@ require('./launch.cjs')(async({page,assert,wait,snap})=>{
  },testMoves)
  const original=await get()
  await tap('skills')
- const facts=[/7% of max HP/i,/two other enemies/i,/nearest free tile/i,/Speed by 35%/i]
+ const facts=[/7% of max HP/i,/two other enemies/i,/nearest free tile/i,/Speed \+1 · until switched or reset[\s\S]+Stages stack from −6 to \+6[\s\S]+Healing keeps them/i]
  assert.equal(await page.locator('.palette .skill-info').count(),4)
  for(const [width,height] of [[412,892],[320,568],[390,844],[820,1180],[844,390],[568,320]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(115)
@@ -51,6 +52,28 @@ require('./launch.cjs')(async({page,assert,wait,snap})=>{
  await tap('moveGuide:0')
  assert.equal(await el('guideAim:0').count(),0)
  assert.match(await page.locator('.move-ledger').innerText(),/Needs 1 EP/)
+ await tap('close');await tap('back')
+ await page.setViewportSize({width:390,height:844})
+ await tap('menu');await tap('retire');await tap('leave');await tap('partyHome')
+ await tap('detail:0');await tap('profile:moves')
+ const originalMoves=await page.evaluate(()=>game.c.box[0].moves)
+ for(const [width,height] of [[390,844],[844,390]]){
+  await page.setViewportSize({width,height})
+  await el('moveSlot:0').locator('.term').first().tap()
+  const selection=page.locator('button[data-act^="teach:"]').last()
+  await selection.locator('.term').first().tap()
+  await wait(()=>game.page==='moveCompare')
+  assert.equal(await page.locator('.term-tip:visible').count(),0)
+  assert.ok(await el('confirmTeach').isEnabled())
+  await checkStats(page,0,true)
+  await page.locator('.move-facts .term').first().tap()
+  assert.ok(await page.locator('.term-tip:visible').count())
+  const cancel=page.locator('.foot [data-act="moveSlot:0"]')
+  await cancel.tap()
+  await el('profile:moves').tap()
+  assert.deepEqual(await page.evaluate(()=>game.c.box[0].moves),originalMoves)
+ }
+ console.log('Party moves preview on a tap over any word. Comparisons keep touch definitions and respect Cancel.')
  console.log('Touch aim and separate definitions for Burn, Arc, Leap and Speed. Six sizes, disabled moves, no state changes.')
 },412,892,undefined,true)
 

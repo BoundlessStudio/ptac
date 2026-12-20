@@ -1,6 +1,7 @@
+import {fieldParty,fieldSave} from './kanto-fixtures.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {levelMoves} from '../src/level-moves.js'
+import {levelMoves,unlockLevels} from '../src/level-moves.js'
 import {dex} from '../src/species.js'
 import {species,ids,createMon,derive,getLearn,learnedAt,evolutionPlan,evolve,canEvolve,skillPoints} from '../src/roster.js'
 import {trainingTypes,trainingOptions,statKeys} from '../src/training.js'
@@ -9,15 +10,17 @@ import {newCampaign,openField,encounter} from '../src/campaign.js'
 import {actions,act,alive,occupant,battle,forecast,active,move,wait,where,fieldSize,reserves,switchPlan,switchPokemon,restTicks,recallTicks,speedDelay,itemMove,affordable,undo} from '../src/combat.js'
 import {plan,auto} from '../src/ai.js'
 import {preview,targetPoints} from '../src/planning.js'
-import {validSave,restoreSave,previousMoves} from '../src/saves.js'
+import {validSave,restoreSave,saveTag} from '../src/saves.js'
 import {bannerState,missionUnit,occupies} from '../src/objectives.js'
 import {template} from '../src/workshop.js'
 import {storyline} from '../src/story.js'
 
 const copy=v=>JSON.parse(JSON.stringify(v))
 function fresh(){
- const c=newCampaign(),ctx={main:0},b=openField(c)
- return {version:2,c,b,ctx,home:false}
+ const c=fieldParty(483)
+ const b=battle({team:c.order.map(i=>c.box[i]),enemy:[19,16,133],fieldLimit:2,level:5,wild:false,bag:c.bag})
+ b.cur=b.units[0].uid;b.units[0].at=b.time
+ return fieldSave(b,c)
 }
 function blank(){
  const map=template(-1).map
@@ -38,12 +41,12 @@ test('Pokédex facts, all base stats, move order and level gates agree across 15
   assert.deepEqual(s.base,dex[id-1].slice(6))
   assert.equal(m.iv.length,6)
   assert.deepEqual(m.moves,s.learn.slice(0,4))
-  assert.equal(new Set(m.moves).size,id===132?1:4)
+  assert.equal(new Set(m.moves).size,Math.min(4,s.learn.length))
   assert.ok(s.learn.every(k=>moves[k]&&moves[k].c>0))
   assert.ok(s.evolutions.every(([v])=>species[v].parent===id))
   for(let level=1;level<=55;level++){
    m.level=level
-   const previous=levelMoves[id].split('/').slice(0,5+Math.floor(level/2))
+   const previous=levelMoves[id].split('/').filter((_,i)=>unlockLevels[id][i]<=level)
    const known=getLearn(m)
    assert.deepEqual(known,s.learn.filter((_,i)=>s.levels[i]<=level))
    for(const k of previous)assert.ok(known.includes(k),s.name+' lost '+k+' at Lv. '+level)
@@ -92,9 +95,13 @@ test('Damage uses only the specified attacking and defending stat pair',()=>{
  }
  assert.equal(moves['Thunder Wave'].category,'Status')
  const m=createMon(25)
- for(const [item,key,bonus] of [['Wise glasses','spAttack',4],['Silk vest','spDefense',3],['Fang bead','attack',4],['Iron band','defense',3]]){
-  assert.equal(derive({...m,held:item})[key],derive(m)[key]+bonus)
+ for(const [item,key,rate] of [['Wise Glasses','spAttack',1.1],['Assault Vest','spDefense',1],['Muscle Band','attack',1.1],['Eviolite','defense',1.5],['Eviolite','spDefense',1.5]]){
+  assert.equal(derive({...m,held:item})[key],Math.round(derive(m)[key]*rate))
  }
+ const full={...m,moves:m.moves.filter(k=>moves[k].p>0)}
+ assert.equal(derive({...full,held:'Assault Vest'}).spDefense,Math.round(derive(full).spDefense*1.5))
+ const evolved=createMon(26)
+ assert.deepEqual(derive({...evolved,held:'Eviolite'}),derive(evolved))
 })
 test('Switch is a single committed action with separate recall and send costs. Bench can only restore EP',()=>{
  const s=fresh(),{b}=s,[a,g,v]=b.units
@@ -135,7 +142,7 @@ test('No reserve can be attacked, conduct a chain, score on a flag, or be switch
  assert.equal(targetPoints(b,a,m).has(v.uid),false)
  b.objective='control';b.goal=13;v.i=w.i=b.goal
  assert.equal(bannerState(b).held,false)
- b.casts=[{uid:a.uid,i:t.i,at:12,name:'Storm Bolt'}]
+ b.casts=[{uid:a.uid,i:t.i,at:12,name:'Thunder Wave'}]
  assert.match(switchPlan(b,a,v).reason,/charge/)
  assert.ok(!switchPokemon(b,v.uid));b.casts=[]
  assert.ok(move(b,47))
@@ -172,15 +179,17 @@ test('No surprise fifth action, even with empty energy. AI swaps a tired partner
  assert.equal(u.energy,2)
 })
 test('Every story encounter limits leads by mission level and keeps all six accessible',()=>{
- const c=newCampaign()
- c.box.push(createMon(95),createMon(150));c.order.push(4,5)
- for(const q of storyline){
-  const b=encounter(c,{main:q.n})
-  const front=alive(b).filter(missionUnit)
-  assert.equal(front.length,q.level>=12?3:2)
-  assert.equal(fieldSize(q.level),front.length)
-  assert.equal(front.length+reserves(b,front[0]).length,6)
-  assert.ok(alive(b).filter(u=>u.side).length<=3)
+ for(const count of [0,1,4,7]){
+  const c=fieldParty(43,[25,4,7,1,95,133])
+  c.badges=Array.from({length:count},(_,i)=>i)
+  for(const q of storyline){
+   const b=encounter(c,{main:q.n})
+   const front=alive(b).filter(missionUnit)
+   const intro=q.tutorial==='duel'
+   assert.equal(front.length,intro?1:fieldSize(b.level),q.title)
+   assert.equal(front.length+reserves(b,front[0]).length,intro?1:6,q.title)
+   assert.ok(alive(b).filter(u=>u.side).length<=3)
+  }
  }
 })
 
@@ -199,20 +208,17 @@ test('Held stones support every Eevee branch. Preview and cancellation keep the 
   assert.ok(getLearn(old).every(k=>getLearn(m).includes(k)))
  }
 })
-test('Legacy role saves return training points, keep equipped and unlocked options, and validate after conversion',()=>{
+test('Old role saves are rejected even if relabeled as a new journey',()=>{
  const {c}=fresh()
  for(const m of c.box){
   m.role='Striker';m.mastery={Scout:3};m.inherit='Scout';m.skills=[1];m.iv=m.iv.slice(0,3)
  }
  const old={version:2,c,home:true}
- assert.ok(validSave(old))
- const migrated=restoreSave(copy(old)),m=migrated.c.box[0]
- assert.ok(validSave(migrated))
- assert.ok(!m.role&&!m.inherit&&!m.mastery)
- assert.equal(m.iv.length,6);assert.equal(skillPoints(m),1)
- assert.deepEqual(m.moves,c.box[0].moves);assert.equal(actions(m).length,4)
- for(const k of ['Swift Rush','Tailwind',...previousMoves(c.box[0])])assert.ok(getLearn(m).includes(k))
- assert.deepEqual(restoreSave(copy(migrated)),migrated)
+ const before=copy(old)
+ assert.equal(validSave(old),false)
+ assert.equal(restoreSave(old),null)
+ assert.deepEqual(copy(old),before)
+ assert.equal(restoreSave({...old,...saveTag}),null)
  for(const bad of [{role:'Other'},{mastery:{Scout:4}},{inherit:'Guardian'},{iv:[0,1,2,3]}]){
   const s=copy(old);Object.assign(s.c.box[0],bad);assert.equal(restoreSave(s),null)
  }

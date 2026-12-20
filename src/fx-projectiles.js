@@ -76,9 +76,9 @@ function moonbeam(c){
 }
 
 export function stars(c){
- if(c.name==='Moonbeam')return moonbeam(c)
+ if(c.name==='Future Sight')return moonbeam(c)
  const {g,pts,s,d,r,name,el,cam,side,up,illuminate}=c
- const falling=name==='Starfall'||name==='Astral storm',single=name==='Iron star'
+ const falling=name==='Dazzling Gleam',single=name==='Power Gem'
  const colors=single?iron:el==='Normal'?gold:fairy
  const tracks=array(single?1:falling?Math.min(14,pts.length+2):7,i=>({
   q:i%3&&pts[i%pts.length]?pts[i%pts.length].clone().add(V(0,.36,0)):d,
@@ -172,7 +172,7 @@ function glob(g){
 }
 export function venom(c){
  const {g,pts,s,d,r,side,cam,name,illuminate}=c
- const rain=name==='Toxic rain',bomb=name==='Sludge Bomb',mist=name==='Caustic mist'
+ const rain=name==='Toxic',bomb=name==='Sludge Bomb',mist=name==='Sludge Wave'
  const beads=array(rain?Math.min(15,pts.length+2):bomb?8:5,i=>({
   q:i&&rain?pts[i%pts.length].clone().add(V(0,.23,0)):d,i,m:glob(g),a:i*2.4,
   w:!i&&bomb?.278:.068+.067*r(),lag:i?r()*.169:0
@@ -240,9 +240,9 @@ export function thorn(c){
  const {g,d,s,r,side,up,el,name,pts}=c
  const toxic=el==='Poison',stone=el==='Rock'
  const palette=toxic?poison:stone?[0x503c31,0x997b65,0xe9c581,0xfdf7cd]:iron
- const strikes=array(name==='Shrapnel'?Math.max(5,pts.length):name==='Poison Sting'?3:1,i=>({
+ const strikes=array(name==='Pin Missile'?Math.max(5,pts.length):name==='Poison Sting'?3:1,i=>({
   i,k:r()*.4+.73,
-  dest:i&&name==='Shrapnel'?pts[i%pts.length].clone().add(V(0,.31,0)):d,
+  dest:i&&name==='Pin Missile'?pts[i%pts.length].clone().add(V(0,.31,0)):d,
   line:plume(g,paint(palette,`
    col=paint(.24+.42*lit+.16*face+.23*st.x);col+=tip*.12;
   `),11,6),

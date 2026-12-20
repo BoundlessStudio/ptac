@@ -1,9 +1,10 @@
+import {freeSpaces,setCatchLimit,rewardSpace} from './capacity.js'
 // One run owns everything on the ascent. Only the entry ledger, best floor
 // and the single prize cross into the campaign. Never advance the wild seed.
 import {battlefields} from './boards.js'
-import {party,record,register} from './campaign.js'
+import {party,record,register,contract} from './campaign.js'
 import {completeDex,guardians} from './collection.js'
-import {createMon,derive,getLearn,species,wildMon} from './roster.js'
+import {createMon,derive,getLearn,species,trainerGear,wildMon} from './roster.js'
 import {mixSeed,rollShiny,shinyDenominator} from './wild-odds.js'
 import {rng} from './rules.js'
 
@@ -31,13 +32,33 @@ export const rentalPools=[
  [6,38,59,78,85,126,136,142], [9,62,80,87,91,121,130,131,134,139,141],
  [3,26,71,82,101,103,125,135], [12,18,47,55,89,94,97,107,123,127,149]
 ]
+// Selected Tower defenders need an answer to Levitate and the three
+// absorbing abilities. Recruits keep the moves while climbing.
+const coverage={
+ 8:['Surf','Icy Wind','Whirlpool','Bubble'],
+ 9:['Hydro Pump','Surf','Water Gun','Ice Beam'],
+ 28:['Fault line','Smack Down','Mud Shot','Slash'],
+ 34:['Earthquake','Mud Shot','Poison Tail','Brick Break'],
+ 38:['Fire Spin','Sunny Day','Snarl','Ember'],
+ 55:['Water Pulse','Water Gun','Whirlpool','Confusion'],
+ 78:['Ember','Flame Wheel','Mystical Fire','Stomp'],
+ 90:['Water Gun','Ferry','Surf','Icy Wind'],
+ 93:['Shadow Ball','Acid Spray','Shadow Sneak','Will-O-Wisp'],
+ 101:['Thunder','Volt Switch','Swift','Thunder Shock'],
+ 111:['Horn Attack','Rock Wall','Smack Down','Mud Shot'],
+ 116:['Water Gun','Surf','Icy Wind','Whirlpool'],
+ 126:['Flamethrower','Ember','Thunder Punch','Fire Punch'],
+ 134:['Ferry','Hydro Pump','Icy Wind','Bubble'],
+ 136:['Flame Charge','Bite','Sunny Day','Fire Fang']
+}
 export const loanMoves={
+ ...coverage,
  135:['Thunderbolt','Shadow Ball','Trailblaze','Quick Attack'],
- 94:['Shadow Step','Shadow Ball','Hypnosis','Rock Smash'],
- 131:['Ferry','Surf','Ice Beam','Rime'],
+ 94:['Shadow Sneak','Shadow Ball','Hypnosis','Thunderbolt'],
+ 131:['Ferry','Surf','Ice Beam','Disarming Voice'],
  6:['Flamethrower','Fly','Slash','Fire Fang'],
- 113:['Soft-Boiled','Chorus','Sing','Disarming Voice'],
- 68:['Rock Smash','Rupture','Ice Punch','Karate Chop'],
+ 113:['Soft-Boiled','Swift','Sing','Disarming Voice'],
+ 68:['Rock Smash','Seismic Toss','Ice Punch','Karate Chop'],
  143:['Rest','Body Slam','Ice Punch','Tackle']
 }
 const draw=(pool,random)=>pool[Math.floor(random()*pool.length)]
@@ -86,8 +107,8 @@ export function opponentsAt(run,n=run.n){
   // Floor 8 already has lightning strikes. Give the guardian speed control
   // instead of stacking two instant area attacks with the storm.
   if(stage.edict==='storm'&&id===145)m.moves=['Storm Call','Thunder Wave','Thunder Shock','Drill Peck']
-  if(id===143)m.moves=loanMoves[id].slice()
-  if(stage.difficulty==='Expert')m.held=['Fang bead','Iron band','Dawn ribbon'][i%3]
+  if(id===143||coverage[id])m.moves=loanMoves[id].slice()
+  if(stage.difficulty==='Expert')m.held=trainerGear(m,['Muscle Band','Eviolite','Choice Scarf'][i%3])
   return m
  })
 }
@@ -100,6 +121,7 @@ export function pickRental(run,slot){
  return true
 }
 export function beginTower(c,run){
+ if(!c.ending||c.league||!run)return false
  const draft=towerDraft(c)
  if(c.towerEntry?.closed===false||run.phase!=='preview'||run.attempt!==draft.attempt||run.seed!==draft.seed||run.squad.length!==2||c.coins<towerFee(c))return false
  for(const m of run.squad)if(!pickRental(draft,m.slot))return false
@@ -111,7 +133,7 @@ export function beginTower(c,run){
 }
 export function activeTower(c,run){
  const entry=c.towerEntry
- return !!entry&&!entry.closed&&run?.kind==='tower'&&run.format===2&&entry.id===run.attempt&&entry.cleared===run.n&&run.seed===towerSeed(c,entry.id)
+ return !!c.ending&&!c.league&&!!entry&&!entry.closed&&run?.kind==='tower'&&run.format===2&&entry.id===run.attempt&&entry.cleared===run.n&&run.seed===towerSeed(c,entry.id)
 }
 export function leaveTower(c,run){
  if(!activeTower(c,run))return false
@@ -177,7 +199,7 @@ export function towerVictory(c,b,run){
  let index=0
  for(const m of next.squad){
   if(m.condition){
-   const k=index++,v=b.units.find(u=>!u.side&&!u.npc&&!u.wisp&&u.index===k)
+   const k=index++,v=b.units.find(u=>!u.side&&!u.npc&&u.index===k)
    m.condition=v?v.hp/v.max:0
    if(v&&v.held==='')m.held=''
   }
@@ -239,7 +261,15 @@ export function campaignPartner(c,run,index){
  partner.met={day:c.day,map:towerFloors[m.floor-1].map,level,ball:'',tower:m.floor}
  return partner
 }
-export function claimTower(c,run,index){
+// A suspended expedition or pending one-time prize owns its last space.
+export function roomForPrize(c,resume){
+ let held=0
+ if(resume?.b&&!resume.b.reward&&!resume.ctx?.replay){
+  held=Math.max(resume.b.captured.length,rewardSpace(contract(c,resume.ctx)))
+ }
+ return freeSpaces(c)>held
+}
+export function claimTower(c,run,index,resume){
  if(!activeTower(c,run)||run.phase!=='prize'||run.n!==towerFloors.length||!Number.isInteger(index))return
  let text
  if(index===-1){
@@ -247,9 +277,10 @@ export function claimTower(c,run,index){
   text='Battle Tower cleared! +'+towerPurse+' ₽'
  }else{
   const m=campaignPartner(c,run,index)
-  if(!m||c.box.length>=5000)return
+  if(!m||!roomForPrize(c,resume))return
   const position=c.box.length,inParty=c.order.length<6
   c.box.push(m)
+  if(resume?.ctx?.expedition)setCatchLimit(c,resume.b)
   if(inParty)c.order.push(position)
   register(c,m.id)
   text='Battle Tower cleared! '+(m.luminous?'Shiny ':'')+species[m.id].name+' joined at Lv. '+m.level+' · '+(inParty?'Party':'PC Storage')

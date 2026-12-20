@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict'
 import {ids,species} from '../src/roster.js'
 import {setup,customBattle} from '../src/challenges.js'
-import {newCampaign} from '../src/campaign.js'
+import {fieldParty} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import {battleRun} from './battle-runner.mjs'
 import {restoreSave} from '../src/saves.js'
 import {skies} from '../src/rules.js'
@@ -32,7 +33,7 @@ for(const id of [132,151])for(const size of [1,2]){
   assert.equal(new Set(b.units.map(v=>v.id)).size,size*2)
   assert.equal(b.level,25)
   picked=null
-  play({version:2,c:newCampaign(rules.seed),b,ctx:{kind:'skirmish',rules},home:false},'auto')
+  play({...saveTag,c:fieldParty(rules.seed),b,ctx:{kind:'skirmish',rules},home:false},'auto')
   row[picked||'noCopy']++
   if(b.end===(side?'loss':'win'))row.wins++
  }
@@ -55,7 +56,7 @@ for(const weather of skies){
   rules.teams=side?[[foe],[132]]:[[132],[foe]]
   const b=customBattle(rules)
   try{
-   play({version:2,c:newCampaign(rules.seed),b,ctx:{kind:'skirmish',rules},home:false},'auto')
+   play({...saveTag,c:fieldParty(rules.seed),b,ctx:{kind:'skirmish',rules},home:false},'auto')
   }catch(error){
    throw new Error([weather,species[foe].name,side].join(' · '),{cause:error})
   }

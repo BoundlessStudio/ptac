@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102c42">
+<title>Pokémon Tactics · Combat update checklist</title>
+<link rel="icon" href="{{CREST}}">
+<style>
+{{FONTS}}
+*{box-sizing:border-box}
+:root{--ink:#132e40;--soft:#465e6b;--green:#096954;--navy:#102c42;--gold:#ffdb8a;--paper:#f6f4eb;--line:#d6dacc;--sup:0 1px 2px #1427370b;--sticky:138px}
+html{scroll-padding-top:var(--sticky)}
+body{font:600 16px/1.48 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+h1,h2,h3,p{margin:0}
+a{color:#0b6862;text-decoration-thickness:1px;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit;line-height:1.25}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ca6900;outline-offset:3px}
+button,summary,select{cursor:pointer}
+button{background:none;border:0;padding:0}
+button,select,.ref,.tab{touch-action:manipulation}
+button:hover,summary:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+.wrap{width:min(1220px,92%);margin-inline:auto}
+.hero{background:var(--navy);isolation:isolate;position:relative;color:#fcf8e9;border-bottom:3px solid #e6bd70;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0 0 0 37%;background:url({{ATLAS}}) center 46%/cover no-repeat;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 37%,#102c42ef 45%,#102c4266 64%,#102c4200 81%),linear-gradient(0deg,#102c4255,transparent 48%);z-index:-1}
+.hero .wrap{min-height:274px;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;padding-block:32px 36px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:14px;color:var(--gold)}
+.brand img{width:35px;height:35px}
+h1{font:600 clamp(36px,5vw,63px)/1.15 Lora,Georgia,serif;letter-spacing:-.04em;margin:12px 0}
+.lead{font-size:17px;color:#ecf3ed;max-width:min(53%,558px);text-wrap:pretty}
+.label{margin-top:19px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
+.label strong{display:inline-flex;align-items:center;letter-spacing:.05em;text-transform:uppercase;font:800 12px/1 Nunito;color:#abf4d9;border:1px solid #82d7c36e;padding:7px 10px;border-radius:4px;background:#0b403fba;gap:7px}
+.label strong:before{content:"";width:7px;height:7px;background:#83edc5;border-radius:50%}
+.label span{color:#ffe0a0;font-weight:800}
+.metrics{background:#fffef9;border-bottom:1px solid var(--line)}
+.metrics .wrap{display:grid;grid-template-columns:repeat(6,1fr);padding:20px 0}
+.stat{display:flex;flex-direction:column;align-items:center;text-align:center}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{font:600 29px/1.2 Lora,Georgia,serif;letter-spacing:-.02em;color:#133e54}
+.stat span{color:var(--soft);font-size:14px}
+.overview{display:grid;grid-template-columns:1fr auto;gap:12px 40px;padding-block:23px 19px;align-items:center}
+.overview h2{font:600 21px/1.4 Lora,Georgia,serif}
+.overview p{font-size:15px;max-width:76ch;color:var(--soft);margin-top:4px}
+.open{border:1px solid #aab7a8;background:#fffef8;box-shadow:var(--sup);font-weight:800;font-size:15px;color:#18534f;border-radius:7px;padding:12px 16px;display:inline-flex;gap:16px;align-items:center;justify-content:center}
+.controls{position:sticky;top:0;background:#f6f4ebfa;z-index:4;border-bottom:1px solid #abbda9;box-shadow:0 3px 7px #243f5010}
+nav{display:flex;gap:clamp(14px,3vw,40px);border-bottom:1px solid #bec9c5;align-items:stretch}
+.tab{color:#3e596b;display:flex;align-items:center;gap:7px;padding:13px 1px 10px;border-bottom:3px solid transparent;font-weight:800;margin-bottom:-1px}
+.tab em{font:800 13px Nunito;min-width:24px;border-radius:5px;background:#e4e8df;padding:2px 6px;color:#355064}
+.tab[aria-pressed=true]{border-color:#137464;color:var(--green)}
+.tab[aria-pressed=true] em{background:#cee9d9;color:#115b47}
+.filter{display:flex;align-items:center;gap:12px;padding:13px 0}
+.search{position:relative;flex:1;background:#fffefb;max-width:440px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.search input,select{border:1px solid #b8c6bf;border-radius:7px;background:#fffefb;height:43px}
+.search input{width:100%;padding:6px 9px 6px 42px;min-width:0}
+select{font-weight:800;font-size:15px;padding:7px 24px 7px 12px;max-width:280px}
+.filter output{font-size:14px;color:var(--soft);font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
+.reset{font-size:15px;color:var(--green);font-weight:800;min-height:42px}
+[hidden]{display:none!important}
+.hint{font-size:14px;margin:16px 0 12px;color:var(--soft)}
+#summary{font-weight:800;color:#234f59}
+.group{margin-bottom:20px}
+.group h2{display:flex;gap:10px;align-items:center;padding:15px 0 11px;font:600 22px/1.35 Lora,Georgia,serif}
+.group h2 span{font:800 14px Nunito;color:#78531e;padding-right:10px;border-right:1px solid #af9f77}
+.group h2 small{color:#516577;font:800 14px Nunito}
+.group h2:after{content:"";height:1px;background:#bcc8bd;flex:1}
+.list{border:1px solid #cfd6ca;border-radius:9px;box-shadow:var(--sup);background:#fffefa;overflow:hidden}
+.item{display:grid;grid-template-columns:minmax(0,1.03fr) 104px minmax(0,2.55fr) minmax(135px,.65fr);gap:18px;align-items:start;padding:15px 19px}
+.item+.item{border-top:1px solid #dce0d7}
+.item:hover{background:#f8fcf7}
+h3{font:800 16px/1.4 Nunito,system-ui,sans-serif}
+.tag{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:800 13px Nunito,sans-serif;color:#3b5568;background:#eaf0f5;border-radius:5px;line-height:1.4;width:fit-content;padding:4px 9px}
+.tag[data-kind=Built],.tag[data-kind=Verified]{color:#075a44;background:#dff4e9}
+.tag[data-kind=Kept]{background:#e5f0ff;color:#284f80}
+.tag[data-kind=Retired]{color:#5b5469;background:#f0edf4}
+.tag[data-kind=Planned],.tag[data-kind=Running],.tag[data-kind=Untested],.tag[data-kind="On hold"],.tag[data-kind=Investigating]{color:#7a4212;background:#fff0cf}
+.body{color:#354d59;font-size:15px}
+.evidence{display:flex;gap:7px;flex-wrap:wrap}
+.ref{font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.ref:after{content:" ↗";font-size:.85em}
+
+.record{grid-template-columns:minmax(200px,1.2fr) minmax(145px,.8fr) minmax(0,2.2fr);gap:20px}
+.record h3{display:flex;align-items:center;gap:13px}
+.record h3 small,.sub{display:block;margin-top:3px;font:600 14px/1.45 Nunito;color:var(--soft)}
+.speaker{display:block;width:54px;height:54px;background-color:#e4f0ef;border-radius:50%;background-image:url({{CAST}});background-size:600% 400%;flex:none;border:1px solid #d3ddd7}
+.location{font-size:15px}
+.record strong{color:#155463;font-weight:800}
+.detail{margin-top:5px;font-size:14px}
+.alternate{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.alternate+.alternate{margin-top:12px;padding-top:12px;border-top:1px solid #d6dacc}
+.alternate b,.alternate small{display:block}
+.alternate b{color:#143854}
+.alternate small{font-size:14px;font-weight:700}
+.detail b{color:#1e4855}
+summary{color:#116554;font-weight:800;padding:6px 0}
+details{margin-top:4px}
+table{font-size:14px;border-collapse:collapse;margin-top:5px;width:100%}
+th,td{text-align:left;padding:5px;vertical-align:top;border-top:1px solid #ccd8d0}
+td:first-child,th:first-child{width:18%;font-weight:800}
+.empty{text-align:center;padding:64px 8px}
+.empty button{margin-top:16px}
+footer{margin-top:33px;padding:23px 0 31px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px}
+footer a{white-space:nowrap}
+@media(max-width:1000px){
+ .item:not(.record){grid-template-columns:1fr 100px 2.2fr;gap:5px 12px}
+ .evidence{grid-column:3;gap:8px 20px}
+ .record{grid-template-columns:minmax(175px,1fr) .9fr 1.65fr;gap:14px}
+ .record .speaker{width:42px;height:42px}
+ .lead{max-width:58%}.hero:after{background:linear-gradient(90deg,var(--navy) 37%,#102c42e6 48%,#102c4205 99%)}
+ .stat span{font-size:13px}
+ .filter{gap:9px}.filter select{font-size:14px;padding-right:5px}.filter select#section{max-width:205px}
+ .search{min-width:134px}.filter output{font-size:13px}
+}
+@media(max-width:760px){
+ :root{--sticky:176px}
+ .wrap{width:93%}
+ .hero:after{background:linear-gradient(90deg,#102c42f7,#102c42c9 56%,#102c4278 100%),linear-gradient(0deg,#102c42bd,transparent 65%)}
+ .hero:before{left:0}
+ .hero .wrap{padding-block:26px 24px;min-height:0}
+ .lead{max-width:94%;font-size:16px}
+ .brand{font-size:13px}.brand img{width:31px;height:31px}
+ .label{margin-top:15px;gap:7px}
+ .metrics .wrap{grid-template-columns:repeat(3,1fr);padding-block:15px;row-gap:15px}
+ .stat:nth-child(4){border:0}
+ .stat b{font-size:24px}
+ .overview{display:block;padding:17px 0 5px}
+ .overview h2{font-size:20px}
+ .open{margin-top:9px;font-size:14px;padding:10px 14px}
+ .tab{padding-top:12px;font-size:15px;line-height:1.2}
+ .tab em{display:none}
+ nav{gap:0;justify-content:space-between}
+ .filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:7px;padding:9px 0}
+ .search{grid-column:1/3;min-width:0;max-width:none}
+ .filter .search input{height:40px}
+ .filter output{grid-column:3;grid-row:1}
+ .filter select,.filter select#section{width:100%;max-width:100%;min-width:0;font-size:16px;padding:6px 4px;height:40px}
+ .reset{font-size:14px}
+ .hint{font-size:14px;margin-top:12px}
+ .group{margin-bottom:12px}
+ .group h2{font-size:19px;gap:8px;padding:11px 0}
+ .group h2 span{padding-right:8px}
+ .item,.item:not(.record){grid-template-columns:1fr auto;gap:7px 12px;padding:15px}
+ .item .body,.evidence,.record>*{grid-column:1/-1}
+ .record .location{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+ .record .sub{margin-top:0}
+ .item h3{font-size:16px;align-self:center}
+ .tag{font-size:12px}
+ .evidence{gap:7px 19px}
+ .ref{display:inline-block;padding:4px 0}
+ .record .speaker{width:48px;height:48px}
+ footer .wrap{display:block}footer a{display:inline-block;margin-top:9px}
+}
+@media(max-width:420px){
+ .label{font-size:13px}.label strong{font-size:11px}
+ .tab{font-size:14px}
+ .tab span{display:none}
+ .item,.item:not(.record){padding:14px 12px}
+ .overview p,.body{font-size:15px}
+ .search svg{left:8px}.search input{padding-left:34px}
+ .filter output{font-size:12px}
+}
+@media(max-height:515px){.controls{position:relative}:root{--sticky:8px}}
+@media print{
+ body{font-size:10pt;background:white}
+ .hero{border-bottom:1px solid #777}.hero:after,.hero:before,.hero img,.label strong:before,.controls,.open,footer a{display:none}
+ .hero .wrap{padding:0;min-height:0}.hero,.lead,.label *, .brand{color:black!important;background:white!important}
+ .lead{max-width:none;font-size:11pt}
+ .wrap{width:100%}
+ h1{font-size:22pt}
+ .group .list{border:none;overflow:visible}
+ .group h2{break-after:avoid}
+ .item,.item:not(.record){display:block;break-inside:avoid;padding:8px 0}
+ .item h3,.tag{display:inline-block;margin-right:8px}
+ .body{font-size:10pt}.speaker,.evidence{display:none}
+ .hero .label{margin:0}.overview{padding:8px 0}
+}
+</style>
+</head>
+<body id="top">
+<header class="hero">
+ <div class="wrap">
+  <div class="brand"><img alt="" src="{{CREST}}">Pokémon Tactics &nbsp;·&nbsp; Local review</div>
+  <h1>The Kanto Journey</h1>
+  <p class="lead">Follow the campaign from Pallet Town to the League, then share a battlefield with friends. Search the release checklist, missions, destinations and opponents.</p>
+  <div class="label"><strong>Combat update</strong> <span>New campaign and Challenge Cards</span></div>
+ </div>
+</header>
+<section class="metrics" aria-label="Project scope"><div class="wrap" id="metrics"></div></section>
+<section class="wrap overview">
+ <div><h2>What changed</h2><p id="summary"></p><p id="scope"></p></div>
+ <button class="open" id="release">View release checks <span aria-hidden="true">↓</span></button>
+</section>
+<div class="controls">
+ <div class="wrap">
+  <nav aria-label="Review sections">
+   <button class="tab" data-page="entries">Checklist<em></em></button>
+   <button class="tab" data-page="missions">Missions<em></em></button>
+   <button class="tab" data-page="stops">Places<em></em></button>
+   <button class="tab" data-page="leaders">Gyms<span> &amp; League</span><em></em></button>
+  </nav>
+  <div class="filter">
+   <label class="search"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" stroke="#53727d" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+    <input type="search" id="search" aria-label="Search current section" autocomplete="off" placeholder="Search changes">
+   </label>
+   <select id="kind" aria-label="Filter status or category"></select>
+   <select id="section" aria-label="Filter section or location"></select>
+   <button class="reset" id="reset">Reset</button>
+   <output id="matches" aria-live="polite"></output>
+  </div>
+ </div>
+</div>
+<main class="wrap" id="content">
+ <p id="hint" class="hint"></p>
+ <div id="list"></div>
+ <div class="empty" hidden><h2>No matches here</h2><p>Try a different name or clear the filters.</p><button class="open" id="clear">Show everything</button></div>
+ <noscript>Open <a href="KANTO_STATUS.md">the text checklist</a> to review the changes without JavaScript.</noscript>
+</main>
+<footer><div class="wrap"><div>Pokémon Tactics · Local review copy. Source links open alongside the project files.<br>Continue Update 41 saves and Challenge Cards. Earlier betas need a new journey. Saves use format 4 and Challenge Cards use format 2. Audio, graphics and accessibility preferences stay on the device.</div><a href="#top">Back to top ↑</a></div></footer>
+<script>
+'use strict'
+const data={{DATA}}
+const {scale:s,statuses:t}=data
+const find=k=>document.getElementById(k)
+const norm=s=>s.normalize('NFD').replace(/\p{Mark}/gu,'').replace(/[’']/g,'').toLowerCase().trim()
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const chips=[[s.destinations,'Destinations'],[s.story,'Story battles'],[s.requests,'Requests'],[s.fields,'Battlefields'],[s.species,'Pokémon'],[s.moves,'Moves']]
+find('metrics').innerHTML=chips.map(([n,title])=>`<div class="stat"><b>${n}</b><span>${title}</span></div>`).join('')
+find('summary').textContent=`${data.entries.length} items · ${t.Verified} verified · ${t.Built} built · ${t.Kept} kept · ${t.Retired} retired · ${t.Untested} untested · ${t.Deferred} deferred`
+find('scope').textContent=`${s.roads} connections across Kanto · ${s.towns} towns · ${s.habitats} wild locations · ${s.people} speaking characters. Challenge the first seven Gyms in any order. Giovanni is eighth, followed by five League matches.`
+const tabs=[...document.querySelectorAll('.tab')]
+const search=find('search'),filter=find('kind'),select=find('section')
+const release='Release checks'
+const isRelease=r=>/^(10|22|23|24|25|26|27|28|29) /.test(r.section)
+const hints={
+ entries:'Sections 24–29 cover the local combat update. Filter by Outstanding for unfinished checks. Links open the supporting project files.',
+ missions:'Includes story spoilers. The story, requests and their starting requirements are listed below. Some routes also require travel techniques. Dialogue and battlefields can change with your decisions.',
+ stops:'Connections show neighboring stops. Wild Pokémon vary on each trip. Search a Pokémon’s name to find habitats.',
+ leaders:'Includes story spoilers. Open a Gym roster to compare badge tiers. The ace fights one level above the rest of its team. The League is a separate five-match challenge.'
+}
+const placeholder={entries:'Search changes',missions:'Find a mission or character',stops:'Find a place or species',leaders:'Find a Leader, type or move'}
+const groupBy={entries:'section',missions:'loc',stops:'centerName',leaders:'type'}
+const groupText={entries:'All sections',missions:'All locations',stops:'All facilities',leaders:'All types'}
+const groupTags={entries:'All statuses',missions:'All missions',stops:'All places',leaders:'All matches'}
+const pageNames=Object.keys(hints)
+let page='entries'
+const pending=r=>['On hold','Untested','Running','Investigating','Planned','Testing'].includes(r.kind)
+for(const r of data.stops)r.centerName=r.center?'Pokémon Center':'No Center'
+for(const id of pageNames)for(const r of data[id])r.terms=norm(Object.values(r).map(x=>typeof x==='object'?JSON.stringify(x):x).join(' '))
+const values=(list,k)=>[...new Set(list.map(r=>r[k]))]
+const portrait=r=>`<span aria-hidden="true" class="speaker" style="background-position:${r.npc%6*20}% ${Math.floor(r.npc/6)*100/3}%"></span>`
+const info=(label,value)=>value?`<div class="detail"><b>${esc(label)}</b> &nbsp;${esc(value)}</div>`:''
+const tag=kind=>`<span class="tag" data-kind="${esc(kind)}">${esc(kind)}</span>`
+const overview=r=>`<article class="item">
+ <h3>${esc(r.name)}</h3>${tag(r.kind)}
+ <p class="body">${esc(r.body)}</p>
+ <div class="evidence">${r.links.map(([l,p])=>`<a class="ref" href="${esc(p)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></article>`
+function record(r){
+ const stop=page==='stops',mission=page==='missions'
+ let title=esc(r.name),detail='',sub='',side=''
+ if(stop){
+  sub=esc(r.centerName)
+  side=tag(r.pool.length?r.pool.length+' wild species':'No wild pool')+info('Access',r.gate)
+  detail=info('Connections',r.roads.join(', '))+info('Missions',r.jobs.join(' · '))+
+    (r.pool.length?`<details class="habitat"><summary>Wild Pokémon</summary>${esc(r.pool.join(', '))}</details>`:'')
+ }else if(mission){
+  sub=esc(r.by)
+  side=`<strong>${esc(r.loc)}</strong><span class="sub">${esc(r.objective)} · ${esc(r.field)}</span>`
+  detail=info('Requires',r.requires.join(' · '))+(r.info.length?`<div class="detail">${esc(r.info.join(' · '))}</div>`:'')
+ }else{
+  sub=esc(r.type+' · '+r.loc)
+  side=`<strong>${esc(r.badge||'Lv. '+r.level)}</strong><span class="sub">${esc(r.field)} · ${esc(r.weather)}</span>`
+  detail=info('Signature TM',r.move)
+  if(r.teams)detail+=`<details><summary>Gym teams by Badge</summary>
+   <table><thead><tr><th>Badge</th><th>Ace</th><th>Team, ace last</th></tr></thead><tbody>
+   ${r.teams.map(t=>`<tr><td>${t.order}</td><td>${t.ace}</td><td>${esc(t.party.join(', '))}</td></tr>`).join('')}
+   </tbody></table></details>`
+ }
+ const body=r.branches?r.branches.map(v=>`<div class="alternate">${portrait(v)}<div><b>${esc(v.label)}</b>“${esc(v.line)}”${v.extra?'<small>'+esc(v.extra)+'</small>':''}</div></div>`).join(''):
+  stop?esc(r.body):'“'+esc(r.body)+'”'
+ return `<article class="item record" data-key="${esc(r.key||'')}"><h3>${stop||r.branches?'':portrait(r)} <span>${title}<small>${sub}</small></span></h3>
+ <div class="location">${side}</div><div class="body">${body}${detail}</div></article>`
+}
+function choices(el,items,all){
+ el.replaceChildren(new Option(all,''))
+ for(const i of items)el.add(new Option(i,i))
+}
+function draw(){
+ const terms=norm(search.value).split(/\s+/)
+ const selected=data[page].filter(r=>
+  (!filter.value||(filter.value==='Outstanding'?pending(r):r.kind===filter.value))&&
+  (!select.value||(page==='entries'&&select.value===release?isRelease(r):r[groupBy[page]]===select.value))&&terms.every(k=>r.terms.includes(k)))
+ const container=find('list')
+ const render=page==='entries'?overview:record
+ container.innerHTML=values(selected,'section').map(name=>{
+  const rows=selected.filter(r=>r.section===name)
+  const title=esc(name).replace(/^(\d+) · /,'<span>$1</span>')
+  return `<section class="group"><h2>${title} <small>${rows.length}</small></h2><div class="list">${rows.map(render).join('')}</div></section>`
+ }).join('')
+ if(terms[0])for(const d of container.querySelectorAll('details'))d.open=true
+ find('matches').textContent=selected.length+' of '+data[page].length
+ document.querySelector('.empty').hidden=selected.length>0
+}
+function topOfList(){
+ if(window.scrollY||find('hint').getBoundingClientRect().top>innerHeight*.74)
+  find('content').scrollIntoView()
+}
+function change(id,group='',jump=true){
+ page=id
+ for(const tab of tabs){
+  tab.setAttribute('aria-pressed',String(tab.dataset.page===page))
+  tab.querySelector('em').textContent=data[tab.dataset.page].length
+ }
+ find('hint').textContent=hints[page]
+ search.value=''
+ search.placeholder=placeholder[page]
+ const kinds=values(data[page],'kind')
+ if(page==='entries')kinds.unshift('Outstanding')
+ choices(filter,kinds,groupTags[page])
+ const groups=values(data[page],groupBy[page])
+ if(page!=='entries')groups.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+ if(page==='entries')groups.unshift(release)
+ choices(select,groups,groupText[page])
+ select.value=group
+ draw()
+ if(jump)find('content').scrollIntoView()
+}
+for(const tab of tabs)tab.onclick=()=>change(tab.dataset.page)
+for(const field of [search,filter,select])field.addEventListener('input',()=>{draw();topOfList()})
+find('release').onclick=()=>change('entries',release)
+find('clear').onclick=find('reset').onclick=()=>{change(page);search.focus({preventScroll:true})}
+change('entries','',false)
+</script>
+</body>
+</html>

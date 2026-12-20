@@ -9,7 +9,7 @@ import {repliesSetup} from './charge-fixture.mjs'
 const totals={cases:0,suggestions:0,walks:0,stayed:0,cause:{},elapsed:[]}
 const conditions=['Clear','Sun','Rain','Thunder','Snow','Sandstorm']
 for(const id of ids)for(const [index,weather] of conditions.entries()){
- const {b,u,v}=repliesSetup(id,'Magnetic Tug',1+(id*67+index*53)%151)
+ const {b,u,v}=repliesSetup(id,'Vine Whip',1+(id*67+index*53)%151)
  const foe=createMon(id,20,id*17)
  v.moves=foe.moves.slice()
  const m=moves['Sky Attack']
@@ -21,7 +21,7 @@ for(const id of ids)for(const [index,weather] of conditions.entries()){
  if(index%3===0)u.hp=5
  // A fresh Ditto has no second or fourth slot. It cannot interrupt a
  // charge until it has taken a form with an actual counter.
- if(id!==132&&index===1)v.moves[3]='Magnetic Tug'
+ if(id!==132&&index===1)v.moves[3]='Vine Whip'
  if(id!==132&&index===5)v.moves[1]='Flame Burst'
  const target=50
  const start=performance.now(),prior=JSON.stringify(b)

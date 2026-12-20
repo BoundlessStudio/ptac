@@ -1,3 +1,5 @@
+import {saveTag} from '../src/saves.js'
+import {fieldParty as newCampaign} from './kanto-fixtures.mjs'
 // Skirmish accepts one to six partners per side. Test every pair of
 // roster lengths on every map and mission, including a single Pokémon
 // facing a full team, empty benches and reserve-only party members.
@@ -5,7 +7,6 @@ import assert from 'node:assert/strict'
 import {battleRun} from './battle-runner.mjs'
 import {selection,random,shuffled} from './battle-coverage.mjs'
 import {setup,customBattle,difficulties,skirmishLevels} from '../src/challenges.js'
-import {newCampaign} from '../src/campaign.js'
 import {battlefields} from '../src/boards.js'
 import {objectives,fieldCap} from '../src/combat.js'
 import {ids} from '../src/roster.js'
@@ -16,9 +17,10 @@ const setups=[]
 for(let left=1;left<=6;left++)for(let right=1;right<=6;right++){
  for(const objective of Object.keys(objectives))for(const {id} of battlefields)setups.push({left,right,objective,map:id})
 }
-assert.equal(setups.length,18720)
+assert.equal(setups.length,22464)
 // Venomoth kept Wartortle asleep. Nidoran could not find a route past the guards.
-const trials=process.argv.includes('--regressions')?[498,4658,12475]:selection(setups.length)
+// On Route 20, Goldeen must flank while Shellder contests the banner.
+const trials=process.argv.includes('--regressions')?[498,4658,12475,14090]:selection(setups.length)
 const tested=new Set(),failed=[]
 const {play,report,history}=battleRun({full:true,trace:process.argv.includes('--trace')})
 const rosters=[new Set(),new Set()]
@@ -45,7 +47,7 @@ for(const i of trials){
   })
   const code=[...groups,b.objective,b.id].join('/')
   assert.ok(!tested.has(code))
-  play({version:2,c,b,ctx:{kind:'skirmish',rules},home:false},pick(['auto','first','last','quickest']))
+  play({...saveTag,c,b,ctx:{kind:'skirmish',rules},home:false},pick(['auto','first','last','quickest']))
   tested.add(code)
  }catch(e){
   console.error('node tests/battle-lineups.mjs --case='+i,JSON.stringify(setups[i]),rules.weather,rules.difficulty,rules.level,rules.wild,e.message,JSON.stringify(history))

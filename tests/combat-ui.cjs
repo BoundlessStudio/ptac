@@ -7,14 +7,17 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  const {at}=await import('../src/boards.js')
  const {battleStat}=await import('../src/battle-stats.js')
  const {forecast,speedDelay}=await import('../src/combat.js')
- const {getLearn}=await import('../src/roster.js')
+ const {getLearn,createMon}=await import('../src/roster.js')
  const {moves}=await import('../src/rules.js')
  const {b,c,ctx,u,v,y}=partnerSetup('Helping Hand')
  u.moves=['Tail Whip','Calm Mind','Growl','Trailblaze']
- v.moves=['Quick Attack','Thunder Shock','Trailblaze','Nasty Plot']
+ v.moves=['Thunder Wave','Thunder Shock','Trailblaze','Nasty Plot']
+ // Party and Skirmish teams are independent. Equip the same
+ // partner-specific move sets in the saved practice roster.
  for(const [index,a] of [u,v].entries()){
-  assert.ok(a.moves.every(k=>getLearn(c.box[index]).includes(k)))
-  c.box[index].moves=a.moves
+  ctx.rules.custom['0-'+index]=createMon(a.id,a.level)
+  assert.ok(a.moves.every(k=>getLearn(ctx.rules.custom['0-'+index]).includes(k)))
+  ctx.rules.custom['0-'+index].moves=a.moves
  }
  y.i=at(b,3,3).i
  const state=()=>page.evaluate(()=>JSON.stringify(game.b))
@@ -58,13 +61,13 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  await tap('moveGuide:0')
  assert.match(await content('.move-ledger'),/Defense/)
  await tap('close')
- for(const [name,check] of [['Calm Mind',/Sp\. Atk \d+ → \d+ for 2 turns · Sp\. Def \d+ → \d+ for 2 turns/],['Growl',/Attack \d+ → \d+ for 2 turns/],['Trailblaze',/Speed \d+ → \d+ for 2 turns/]]){
+ for(const [name,check] of [['Calm Mind',/Sp\. Atk \d+ → \d+ \(0 → \+1\) · Sp\. Def \d+ → \d+ \(0 → \+1\)/],['Growl',/Attack \d+ → \d+ \(0 → −1\)/],['Trailblaze',/Speed \d+ → \d+ \(0 → \+1\)/]]){
   await tap('aim:'+name)
   if(moves[name].r)await tap('aimAt:'+y.uid)
   await wait(()=>game.projection?.rows?.some(r=>r.stats))
   assert.match(await content('.aim-panel'),check,name)
   if(name==='Trailblaze'){
-   const tick=speedDelay(b,{...u,status:{haste:2}})
+   const tick=speedDelay(b,{...u,stages:{speed:1}})
    const listed=(await order()).filter(label=>label.startsWith(u.name+' · '))
    assert.equal(listed.length,2,'Trailblaze brings Eevee’s second turn into view')
    assert.ok(listed[1].endsWith(tick+' ticks'),listed[1])
@@ -77,7 +80,7 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  }
  await tap('aim:Tail Whip');await tap('aimAt:'+y.uid)
  await wait(()=>game.projection?.follow?.bonus==='defenseDown')
- const changed={...y,status:{defenseDown:2}}
+ const changed={...y,stages:{defense:-1}}
  const newDef=battleStat(changed,'defense',b)
  const damage=a=>forecast(b,v,moves.Trailblaze,a).power
  const victim=page.locator('.hit-row[data-hit="'+y.uid+'"]')
@@ -86,7 +89,7 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  await victim.locator('.term').filter({hasText:'Defense'}).first().tap()
  assert.match(await content('.term-tip:visible'),/physical moves/)
  await victim.locator('b').tap()
- assert.ok(row.includes('Defense '+y.defense+' → '+newDef+' for 2 turns'),row)
+ assert.ok(row.includes('Defense '+y.defense+' → '+newDef+' (0 → −1)'),row)
  assert.ok(row.includes('Pikachu’s Trailblaze')&&row.includes(damage(y)+' → '+damage(changed)+' damage here'),row)
  const same=forecast(b,v,moves['Thunder Shock'],y).power
  assert.equal(same,forecast(b,v,moves['Thunder Shock'],changed).power)
@@ -97,7 +100,7 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  await wait(uid=>game.player()&&game.b.cur===uid,v.uid)
  const after=JSON.parse(await state())
  assert.equal(after.units.find(a=>a.uid===u.uid).energy,u.energy-moves['Tail Whip'].c)
- assert.equal(after.units.find(a=>a.uid===y.uid).status.defenseDown,2)
+ assert.equal(after.units.find(a=>a.uid===y.uid).stages.defense,-1)
  await tap('skills');await views('follow')
  assert.match(await content('.follow-row'),/After Tail Whip/)
  await tap('orders');await tap('followMove')
@@ -105,14 +108,21 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  const target=await content('.hit-row[data-hit="'+y.uid+'"]')
  assert.ok(target.includes('Def '+newDef)&&target.includes('−'+damage(changed)+' HP'),target)
  await tap('confirm')
- await wait(()=>!game.acting&&game.b.units[1].status.haste>0)
+ await wait(()=>!game.acting&&game.b.units[1].stages?.speed===1)
  assert.equal(await page.evaluate(()=>game.b.units[1].steps),v.steps)
- // A fast Pokémon cannot keep denying turns by alternating sleep
- // with stun. Show why Thunder Wave would fail before paying its EP.
+ // Hypno can demonstrate Alert and interrupt a cast. Thunder Wave
+ // now changes Speed, so it cannot cost a target its activation.
  u.at=100;v.at=b.time;b.cur=v.uid
- v.moves[3]='Thunder Wave';y.status.alert=1
- assert.ok(getLearn(c.box[1]).includes(v.moves[3]))
- c.box[1].moves=v.moves
+ const hypno=b.units[4],lead=structuredClone(v)
+ Object.assign(v,hypno,{uid:lead.uid,i:lead.i,at:b.time,index:lead.index,moves:['Psychic','Confusion','Reflect','Hypnosis']})
+ delete v.reserve;delete v.restAt
+ Object.assign(hypno,lead,{uid:hypno.uid,i:hypno.i,at:hypno.at,index:4,reserve:true,restAt:b.time})
+ ctx.rules.teams[0][1]=97;ctx.rules.teams[0][4]=25
+ ctx.rules.custom['0-4']=ctx.rules.custom['0-1']
+ ctx.rules.custom['0-1']=createMon(v.id,v.level)
+ y.status.alert=1
+ assert.ok(getLearn(ctx.rules.custom['0-1']).includes(v.moves[3]))
+ ctx.rules.custom['0-1'].moves=v.moves
  await page.evaluate(async d=>{
   game.c=d.c;await game.start(d.b,{...d.ctx,read:true},true)
  },{b,c,ctx})
@@ -120,44 +130,46 @@ require('./launch.cjs')(async({page,wait,snap,assert})=>{
  const recovery=await state()
  await tap('skills')
  await tap('moveGuide:3')
- assert.match(await content('.move-ledger'),/A turn lost to stun grants Alert, blocking sleep and stun until it acts\./)
+ assert.match(await content('.move-ledger'),/A turn lost to sleep grants Alert, blocking sleep and flinching until it acts\./)
  await tap('close')
- await tap('aim:Thunder Wave')
+ await tap('aim:Hypnosis')
  await tap('aimAt:'+y.uid)
  await wait(uid=>game.projection?.rows?.some(r=>r.uid===uid&&r.immune),y.uid)
  const blocked=await content('.hit-row[data-hit="'+y.uid+'"]')
- assert.match(blocked,/Alert blocks stun/)
+ assert.match(blocked,/Alert blocks sleep/)
  assert.match(blocked,/Blocked/)
  assert.doesNotMatch(blocked,/Immune/)
  await page.locator('.hit-row .term').filter({hasText:'Alert'}).first().tap()
- assert.match(await content('.term-tip:visible'),/Blocks new sleep and stun/)
+ assert.match(await content('.term-tip:visible'),/Blocks new sleep and flinching/)
  await page.locator('.hit-row b').first().tap()
  await views('recovery')
  assert.equal(await state(),recovery)
  // Now give the target a pending cast and no Alert. The strip and
  // expanded order must both remove the interrupted attack on preview.
  delete y.status.alert
- b.casts=[{uid:y.uid,name:'Thunder',i:u.i,at:b.time+35,full:true,first:true}]
+ b.casts=[{uid:y.uid,name:'Future Sight',i:u.i,at:b.time+35,full:true,first:true}]
  await page.evaluate(async d=>{
   game.c=d.c;await game.start(d.b,{...d.ctx,read:true},true)
  },{b,c,ctx})
  await wait(uid=>game.player()&&game.ready&&game.b.cur===uid&&!game.page,v.uid)
  await page.setViewportSize({width:390,height:844})
- const beforeStun=await state()
+ const beforeSleep=await state()
  const beforeStrip=await order()
- assert.equal(await page.locator('.order-strip .impact-token').count(),1)
- await tap('skills');await tap('aim:Thunder Wave');await tap('aimAt:'+y.uid)
+ assert.equal(await page.locator('.order-strip .impact-token:not(.status-token)').count(),1)
+ await tap('skills');await tap('aim:Hypnosis');await tap('aimAt:'+y.uid)
  await wait(uid=>game.projection?.rows.some(r=>r.uid===uid&&r.interrupted),y.uid)
- assert.equal(await page.locator('.order-strip .impact-token').count(),0)
+ await page.locator('.order-strip .impact-token:not(.status-token)').waitFor({state:'hidden'})
+ assert.equal(await page.locator('.order-strip .impact-token:not(.status-token)').count(),0)
+ assert.match(await page.locator('.order-strip .status-token').getAttribute('aria-label'),/Alakazam · Asleep in 44 ticks/)
  assert.notDeepEqual(await order(),beforeStrip)
  await tap('orders')
- assert.match(await content('.skipped-order'),/Stunned · Misses this turn/)
+ assert.match(await content('.skipped-order'),/Asleep · Misses this turn/)
  assert.equal(await page.locator('.impact-order').count(),0)
- await snap('stat-ui/stun-order-390')
+ await snap('stat-ui/sleep-order-390')
  await tap('close')
  await tap('back')
  await wait(()=>game.mode==='skills')
  assert.deepEqual(await order(),beforeStrip)
- assert.equal(await state(),beforeStun)
+ assert.equal(await state(),beforeSleep)
  console.log('Four moves, cancel, stat previews, linked attack, energy, Alert, charge interruption and Speed vs Steps verified.')
 },1440,900,undefined,true)

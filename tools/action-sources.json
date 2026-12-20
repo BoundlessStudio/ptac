@@ -1,0 +1,2749 @@
+{
+ "1": {
+  "file": "assets/motions/001.js",
+  "bytes": 91402,
+  "sources": {
+   "walk": "pm0001_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0001_00_00_00155_land02.gfbanm",
+   "eat": "pm0001_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0001_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0001_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0001_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0001_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0001_00_00_00300_roar01.gfbanm",
+   "shake": "pm0001_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0001_00_00_00320_refresh01.gfbanm",
+   "look": "pm0001_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0001_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0001_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0001_00_00_00410_attack02.gfbanm",
+   "release": "pm0001_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0001_00_00_00501_damage02.gfbanm",
+   "spring": "pm0001_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "2": {
+  "file": "assets/motions/002.js",
+  "bytes": 127024,
+  "sources": {
+   "walk": "pm0002_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0002_00_00_00155_land02.gfbanm",
+   "eat": "pm0002_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0002_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0002_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0002_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0002_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0002_00_00_00300_roar01.gfbanm",
+   "shake": "pm0002_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0002_00_00_00320_refresh01.gfbanm",
+   "look": "pm0002_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0002_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0002_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0002_00_00_00410_attack02.gfbanm",
+   "release": "pm0002_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0002_00_00_00501_damage02.gfbanm",
+   "spring": "pm0002_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "3": {
+  "file": "assets/motions/003.js",
+  "bytes": 154630,
+  "sources": {
+   "walk": "pm0003_00_00_00030_walk01_loop",
+   "land": "pm0003_00_00_00155_land02",
+   "eat": "pm0003_00_00_00291_eat01_loop",
+   "doze": "pm0003_00_00_00281_sleep01_loop",
+   "nap": "pm0003_00_00_00271_rest01_loop",
+   "daze": "pm0003_00_00_00511_stun01_loop",
+   "notice": "pm0003_00_00_00560_notice01",
+   "shake": "pm0003_00_00_00563_hate01",
+   "refresh": "pm0003_00_00_00320_refresh01",
+   "look": "pm0003_00_00_00010_defaultidle01",
+   "curious": "pm0003_00_00_00011_defaultidle02",
+   "windup": "pm0003_00_00_00461_rangeattack02_loop",
+   "strike": "pm0003_00_00_00410_attack02",
+   "release": "pm0003_00_00_00462_rangeattack02_end",
+   "flinch": "pm0003_00_00_00501_damage02",
+   "spring": "pm0003_00_00_00150_jumpup01_start"
+  }
+ },
+ "4": {
+  "file": "assets/motions/004.js",
+  "bytes": 132549,
+  "sources": {
+   "walk": "pm0004_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0004_00_00_00155_land02.gfbanm",
+   "eat": "pm0004_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0004_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0004_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0004_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0004_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0004_00_00_00300_roar01.gfbanm",
+   "shake": "pm0004_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0004_00_00_00320_refresh01.gfbanm",
+   "look": "pm0004_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0004_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0004_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0004_00_00_00410_attack02.gfbanm",
+   "release": "pm0004_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0004_00_00_00501_damage02.gfbanm",
+   "spring": "pm0004_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "5": {
+  "file": "assets/motions/005.js",
+  "bytes": 99042,
+  "sources": {
+   "walk": "pm0005_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0005_00_00_00155_land02.gfbanm",
+   "eat": "pm0005_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0005_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0005_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0005_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0005_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0005_00_00_00300_roar01.gfbanm",
+   "shake": "pm0005_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0005_00_00_00320_refresh01.gfbanm",
+   "look": "pm0005_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0005_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0005_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0005_00_00_00410_attack02.gfbanm",
+   "release": "pm0005_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0005_00_00_00501_damage02.gfbanm",
+   "spring": "pm0005_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "6": {
+  "file": "assets/motions/006.js",
+  "bytes": 236310,
+  "sources": {
+   "walk": "pm0006_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0006_00_00_00155_land02.gfbanm",
+   "eat": "pm0006_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0006_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0006_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0006_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0006_00_00_00300_roar01.gfbanm",
+   "shake": "pm0006_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0006_00_00_00320_refresh01.gfbanm",
+   "look": "pm0006_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0006_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0006_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0006_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0006_00_00_00501_damage02.gfbanm",
+   "spring": "pm0006_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "7": {
+  "file": "assets/motions/007.js",
+  "bytes": 82782,
+  "sources": {
+   "walk": "pm0007_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0007_00_00_00155_land02.gfbanm",
+   "eat": "pm0007_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0007_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0007_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0007_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0007_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0007_00_00_00300_roar01.gfbanm",
+   "shake": "pm0007_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0007_00_00_00320_refresh01.gfbanm",
+   "look": "pm0007_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0007_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0007_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0007_00_00_00410_attack02.gfbanm",
+   "release": "pm0007_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0007_00_00_00501_damage02.gfbanm",
+   "spring": "pm0007_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "8": {
+  "file": "assets/motions/008.js",
+  "bytes": 91045,
+  "sources": {
+   "walk": "pm0008_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0008_00_00_00155_land02.gfbanm",
+   "eat": "pm0008_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0008_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0008_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0008_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0008_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0008_00_00_00300_roar01.gfbanm",
+   "shake": "pm0008_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0008_00_00_00320_refresh01.gfbanm",
+   "look": "pm0008_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0008_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0008_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0008_00_00_00410_attack02.gfbanm",
+   "release": "pm0008_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0008_00_00_00501_damage02.gfbanm",
+   "spring": "pm0008_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "9": {
+  "file": "assets/motions/009.js",
+  "bytes": 150133,
+  "sources": {
+   "walk": "pm0009_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0009_00_00_00155_land02.gfbanm",
+   "eat": "pm0009_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0009_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0009_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0009_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0009_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0009_00_00_00300_roar01.gfbanm",
+   "shake": "pm0009_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0009_00_00_00320_refresh01.gfbanm",
+   "look": "pm0009_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0009_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0009_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0009_00_00_00410_attack02.gfbanm",
+   "release": "pm0009_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0009_00_00_00501_damage02.gfbanm",
+   "spring": "pm0009_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "10": {
+  "file": "assets/motions/010.js",
+  "bytes": 14341,
+  "sources": {
+   "walk": "pm0010_00_fi20_walk01.gfbanm",
+   "land": "pm0010_00_ba01_landA01.gfbanm",
+   "eat": "pm0010_00_kw50_eatB01.gfbanm",
+   "doze": "pm0010_00_kw20_drowseB01.gfbanm",
+   "snarl": "pm0010_00_ba02_roar01.gfbanm",
+   "shake": "pm0010_00_kw30_hate01.gfbanm"
+  }
+ },
+ "11": {
+  "file": "assets/motions/011.js",
+  "bytes": 4943,
+  "sources": {
+   "walk": "pm0011_00_fi20_walk01.gfbanm",
+   "land": "pm0011_00_ba01_landA01.gfbanm",
+   "snarl": "pm0011_00_ba02_roar01.gfbanm",
+   "shake": "pm0011_00_kw30_hate01.gfbanm"
+  }
+ },
+ "12": {
+  "file": "assets/motions/012.js",
+  "bytes": 31625,
+  "sources": {
+   "walk": "pm0012_00_fi20_walk01.gfbanm",
+   "land": "pm0012_00_ba01_land01.gfbanm",
+   "eat": "pm0012_00_kw50_eatB01.gfbanm",
+   "doze": "pm0012_00_kw20_drowseB01.gfbanm",
+   "snarl": "pm0012_00_ba02_roar01.gfbanm",
+   "shake": "pm0012_00_kw30_hate01.gfbanm"
+  }
+ },
+ "13": {
+  "file": "assets/motions/013.js",
+  "bytes": 15403,
+  "sources": {
+   "walk": "pm0013_00_fi20_walk01.gfbanm",
+   "land": "pm0013_00_ba01_landA01.gfbanm",
+   "eat": "pm0013_00_kw50_eatB01.gfbanm",
+   "shake": "pm0013_00_kw30_hate01.gfbanm"
+  }
+ },
+ "14": {
+  "file": "assets/motions/014.js",
+  "bytes": 2754,
+  "sources": {
+   "walk": "pm0014_00_fi20_walk01.gfbanm",
+   "land": "pm0014_00_ba01_landA01.gfbanm",
+   "shake": "pm0014_00_kw30_hate01.gfbanm"
+  }
+ },
+ "15": {
+  "file": "assets/motions/015.js",
+  "bytes": 17705,
+  "sources": {
+   "walk": "pm0015_00_fi20_walk01.gfbanm",
+   "land": "pm0015_00_ba01_land01.gfbanm",
+   "eat": "pm0015_00_kw50_eatB01.gfbanm",
+   "shake": "pm0015_00_kw30_hate01.gfbanm"
+  }
+ },
+ "16": {
+  "file": "assets/motions/016.js",
+  "bytes": 25130,
+  "sources": {
+   "walk": "pm0016_00_fi20_walk01.gfbanm",
+   "land": "pm0016_00_ba01_landA01.gfbanm",
+   "eat": "pm0016_00_kw50_eatB01.gfbanm",
+   "doze": "pm0016_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0016_00_kw30_hate01.gfbanm",
+   "look": "pm0016_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "17": {
+  "file": "assets/motions/017.js",
+  "bytes": 23738,
+  "sources": {
+   "walk": "pm0017_00_fi20_walk01.gfbanm",
+   "land": "pm0017_00_ba01_land01.gfbanm",
+   "eat": "pm0017_00_kw50_eatB01.gfbanm",
+   "shake": "pm0017_00_kw30_hate01.gfbanm"
+  }
+ },
+ "18": {
+  "file": "assets/motions/018.js",
+  "bytes": 39032,
+  "sources": {
+   "walk": "pm0018_00_fi20_walk01.gfbanm",
+   "land": "pm0018_00_ba01_land01.gfbanm",
+   "eat": "pm0018_00_kw50_eatB01.gfbanm",
+   "shake": "pm0018_00_kw30_hate01.gfbanm"
+  }
+ },
+ "19": {
+  "file": "assets/motions/019.js",
+  "bytes": 23005,
+  "sources": {
+   "walk": "pm0019_00_fi20_walk01.gfbanm",
+   "land": "pm0019_00_ba01_landA01.gfbanm",
+   "eat": "pm0019_00_kw50_eatB01.gfbanm",
+   "shake": "pm0019_00_kw30_hate01.gfbanm"
+  }
+ },
+ "20": {
+  "file": "assets/motions/020.js",
+  "bytes": 32733,
+  "sources": {
+   "walk": "pm0020_00_fi20_walk01.gfbanm",
+   "land": "pm0020_00_ba01_landA01.gfbanm",
+   "eat": "pm0020_00_kw50_eatB01.gfbanm",
+   "doze": "pm0020_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0020_00_kw30_hate01.gfbanm"
+  }
+ },
+ "21": {
+  "file": "assets/motions/021.js",
+  "bytes": 20419,
+  "sources": {
+   "walk": "pm0021_00_fi20_walk01.gfbanm",
+   "land": "pm0021_00_ba01_landA01.gfbanm",
+   "eat": "pm0021_00_kw50_eatB01.gfbanm",
+   "shake": "pm0021_00_kw30_hate01.gfbanm"
+  }
+ },
+ "22": {
+  "file": "assets/motions/022.js",
+  "bytes": 49692,
+  "sources": {
+   "walk": "pm0022_00_fi20_walk01.gfbanm",
+   "land": "pm0022_00_ba01_land01.gfbanm",
+   "eat": "pm0022_00_kw50_eatB01.gfbanm",
+   "shake": "pm0022_00_kw30_hate01.gfbanm"
+  }
+ },
+ "23": {
+  "file": "assets/motions/023.js",
+  "bytes": 134068,
+  "sources": {
+   "land": "pm0023_00_00_00155_land02.gfbanm",
+   "eat": "pm0023_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0023_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0023_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0023_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0023_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0023_00_00_00300_roar01.gfbanm",
+   "shake": "pm0023_00_00_00563_hate01.gfbanm",
+   "look": "pm0023_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0023_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0023_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0023_00_00_00410_attack02.gfbanm",
+   "release": "pm0023_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0023_00_00_00501_damage02.gfbanm",
+   "spring": "pm0023_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "24": {
+  "file": "assets/motions/024.js",
+  "bytes": 90550,
+  "sources": {
+   "walk": "pm0024_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0024_00_00_00155_land02.gfbanm",
+   "eat": "pm0024_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0024_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0024_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0024_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0024_00_00_00300_roar01.gfbanm",
+   "shake": "pm0024_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0024_00_00_00320_refresh01.gfbanm",
+   "look": "pm0024_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0024_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0024_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0024_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0024_00_00_00501_damage02.gfbanm",
+   "spring": "pm0024_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "25": {
+  "file": "assets/motions/025.js",
+  "bytes": 141825,
+  "sources": {
+   "walk": "pm0025_00_00_00030_walk01_loop",
+   "land": "pm0025_00_00_00155_land02",
+   "eat": "pm0025_00_00_00291_eat01_loop",
+   "doze": "pm0025_00_00_00281_sleep01_loop",
+   "nap": "pm0025_00_00_00271_rest01_loop",
+   "daze": "pm0025_00_00_00511_stun01_loop",
+   "notice": "pm0025_00_00_00560_notice01",
+   "snarl": "pm0025_00_00_00300_roar01",
+   "shake": "pm0025_00_00_00563_hate01",
+   "refresh": "pm0025_00_00_00320_refresh01",
+   "look": "pm0025_00_00_00010_defaultidle01",
+   "curious": "pm0025_00_00_00011_defaultidle02",
+   "windup": "pm0025_00_00_00461_rangeattack02_loop",
+   "strike": "pm0025_00_00_00410_attack02",
+   "release": "pm0025_00_00_00462_rangeattack02_end",
+   "flinch": "pm0025_00_00_00501_damage02",
+   "spring": "pm0025_00_00_00150_jumpup01_start"
+  }
+ },
+ "26": {
+  "file": "assets/motions/026.js",
+  "bytes": 98309,
+  "sources": {
+   "walk": "pm0026_00_00_00030_walk01_loop",
+   "land": "pm0026_00_00_00155_land02",
+   "eat": "pm0026_00_00_00291_eat01_loop",
+   "doze": "pm0026_00_00_00281_sleep01_loop",
+   "nap": "pm0026_00_00_00271_rest01_loop",
+   "daze": "pm0026_00_00_00511_stun01_loop",
+   "notice": "pm0026_00_00_00560_notice01",
+   "snarl": "pm0026_00_00_10300_roar01",
+   "shake": "pm0026_00_00_00563_hate01",
+   "refresh": "pm0026_00_00_00320_refresh01",
+   "look": "pm0026_00_00_00010_defaultidle01",
+   "curious": "pm0026_00_00_00011_defaultidle02",
+   "windup": "pm0026_00_00_00461_rangeattack02_loop",
+   "strike": "pm0026_00_00_00410_attack02",
+   "release": "pm0026_00_00_00462_rangeattack02_end",
+   "flinch": "pm0026_00_00_00501_damage02",
+   "spring": "pm0026_00_00_00150_jumpup01_start"
+  }
+ },
+ "27": {
+  "file": "assets/motions/027.js",
+  "bytes": 93104,
+  "sources": {
+   "walk": "pm0027_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0027_00_00_00155_land02.gfbanm",
+   "eat": "pm0027_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0027_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0027_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0027_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0027_00_00_00300_roar01.gfbanm",
+   "shake": "pm0027_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0027_00_00_00320_refresh01.gfbanm",
+   "look": "pm0027_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0027_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0027_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0027_00_00_00410_attack02.gfbanm",
+   "release": "pm0027_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0027_00_00_00501_damage02.gfbanm",
+   "spring": "pm0027_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "28": {
+  "file": "assets/motions/028.js",
+  "bytes": 162111,
+  "sources": {
+   "walk": "pm0028_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0028_00_00_00155_land02.gfbanm",
+   "eat": "pm0028_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0028_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0028_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0028_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0028_00_00_00300_roar01.gfbanm",
+   "shake": "pm0028_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0028_00_00_00320_refresh01.gfbanm",
+   "look": "pm0028_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0028_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0028_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0028_00_00_00410_attack02.gfbanm",
+   "release": "pm0028_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0028_00_00_00501_damage02.gfbanm",
+   "spring": "pm0028_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "29": {
+  "file": "assets/motions/029.js",
+  "bytes": 22231,
+  "sources": {
+   "walk": "pm0029_00_fi20_walk01.gfbanm",
+   "land": "pm0029_00_ba01_landA01.gfbanm",
+   "eat": "pm0029_00_kw50_eatB01.gfbanm",
+   "doze": "pm0029_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0029_00_kw30_hate01.gfbanm"
+  }
+ },
+ "30": {
+  "file": "assets/motions/030.js",
+  "bytes": 18426,
+  "sources": {
+   "walk": "pm0030_00_fi20_walk01.gfbanm",
+   "land": "pm0030_00_ba01_landA01.gfbanm",
+   "eat": "pm0030_00_kw50_eatB01.gfbanm",
+   "shake": "pm0030_00_kw30_hate01.gfbanm"
+  }
+ },
+ "31": {
+  "file": "assets/motions/031.js",
+  "bytes": 22810,
+  "sources": {
+   "walk": "pm0031_00_fi20_walk01.gfbanm",
+   "land": "pm0031_00_ba01_landA01.gfbanm",
+   "eat": "pm0031_00_kw50_eatB01.gfbanm",
+   "shake": "pm0031_00_kw30_hate01.gfbanm"
+  }
+ },
+ "32": {
+  "file": "assets/motions/032.js",
+  "bytes": 23347,
+  "sources": {
+   "walk": "pm0032_00_fi20_walk01.gfbanm",
+   "land": "pm0032_00_ba01_landA01.gfbanm",
+   "eat": "pm0032_00_kw50_eatB01.gfbanm",
+   "doze": "pm0032_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0032_00_kw30_hate01.gfbanm"
+  }
+ },
+ "33": {
+  "file": "assets/motions/033.js",
+  "bytes": 22153,
+  "sources": {
+   "walk": "pm0033_00_fi20_walk01.gfbanm",
+   "land": "pm0033_00_ba01_landA01.gfbanm",
+   "eat": "pm0033_00_kw50_eatB01.gfbanm",
+   "shake": "pm0033_00_kw30_hate01.gfbanm"
+  }
+ },
+ "34": {
+  "file": "assets/motions/034.js",
+  "bytes": 28238,
+  "sources": {
+   "walk": "pm0034_00_fi20_walk01.gfbanm",
+   "land": "pm0034_00_ba01_landA01.gfbanm",
+   "eat": "pm0034_00_kw50_eatB01.gfbanm",
+   "shake": "pm0034_00_kw30_hate01.gfbanm"
+  }
+ },
+ "35": {
+  "file": "assets/motions/035.js",
+  "bytes": 98002,
+  "sources": {
+   "walk": "pm0035_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0035_00_00_00155_land02.gfbanm",
+   "eat": "pm0035_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0035_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0035_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0035_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0035_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0035_00_00_00300_roar01.gfbanm",
+   "shake": "pm0035_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0035_00_00_00320_refresh01.gfbanm",
+   "look": "pm0035_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0035_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0035_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0035_00_00_00410_attack02.gfbanm",
+   "release": "pm0035_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0035_00_00_00501_damage02.gfbanm",
+   "spring": "pm0035_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "36": {
+  "file": "assets/motions/036.js",
+  "bytes": 121523,
+  "sources": {
+   "walk": "pm0036_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0036_00_00_00155_land02.gfbanm",
+   "eat": "pm0036_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0036_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0036_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0036_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0036_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0036_00_00_00300_roar01.gfbanm",
+   "shake": "pm0036_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0036_00_00_00320_refresh01.gfbanm",
+   "look": "pm0036_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0036_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0036_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0036_00_00_00410_attack02.gfbanm",
+   "release": "pm0036_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0036_00_00_00501_damage02.gfbanm",
+   "spring": "pm0036_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "37": {
+  "file": "assets/motions/037.js",
+  "bytes": 148950,
+  "sources": {
+   "walk": "pm0037_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0037_00_00_00155_land02.gfbanm",
+   "eat": "pm0037_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0037_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0037_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0037_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0037_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0037_00_00_00300_roar01.gfbanm",
+   "shake": "pm0037_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0037_00_00_00320_refresh01.gfbanm",
+   "look": "pm0037_00_00_00010_defaultidle01.gfbanm",
+   "windup": "pm0037_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0037_00_00_00410_attack02.gfbanm",
+   "release": "pm0037_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0037_00_00_00501_damage02.gfbanm",
+   "spring": "pm0037_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "38": {
+  "file": "assets/motions/038.js",
+  "bytes": 355591,
+  "sources": {
+   "walk": "pm0038_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0038_00_00_00155_land02.gfbanm",
+   "eat": "pm0038_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0038_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0038_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0038_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0038_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0038_00_00_00300_roar01.gfbanm",
+   "shake": "pm0038_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0038_00_00_00320_refresh01.gfbanm",
+   "look": "pm0038_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0038_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0038_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0038_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0038_00_00_00501_damage02.gfbanm",
+   "spring": "pm0038_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "39": {
+  "file": "assets/motions/039.js",
+  "bytes": 66760,
+  "sources": {
+   "walk": "pm0039_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0039_00_00_00155_land02.gfbanm",
+   "eat": "pm0039_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0039_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0039_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0039_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0039_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0039_00_00_00300_roar01.gfbanm",
+   "shake": "pm0039_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0039_00_00_00320_refresh01.gfbanm",
+   "look": "pm0039_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0039_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0039_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0039_00_00_00410_attack02.gfbanm",
+   "release": "pm0039_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0039_00_00_00501_damage02.gfbanm",
+   "spring": "pm0039_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "40": {
+  "file": "assets/motions/040.js",
+  "bytes": 100008,
+  "sources": {
+   "walk": "pm0040_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0040_00_00_00155_land02.gfbanm",
+   "eat": "pm0040_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0040_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0040_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0040_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0040_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0040_00_00_00300_roar01.gfbanm",
+   "shake": "pm0040_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0040_00_00_00320_refresh01.gfbanm",
+   "look": "pm0040_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0040_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0040_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0040_00_00_00410_attack02.gfbanm",
+   "release": "pm0040_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0040_00_00_00501_damage02.gfbanm",
+   "spring": "pm0040_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "41": {
+  "file": "assets/motions/041.js",
+  "bytes": 12108,
+  "sources": {
+   "walk": "pm0041_00_fi20_walk01.gfbanm",
+   "land": "pm0041_00_ba01_land01.gfbanm",
+   "eat": "pm0041_00_kw50_eatB01.gfbanm",
+   "shake": "pm0041_00_kw30_hate01.gfbanm"
+  }
+ },
+ "42": {
+  "file": "assets/motions/042.js",
+  "bytes": 16659,
+  "sources": {
+   "walk": "pm0042_00_fi20_walk01.gfbanm",
+   "land": "pm0042_00_ba01_land01.gfbanm",
+   "eat": "pm0042_00_kw50_eatB01.gfbanm",
+   "shake": "pm0042_00_kw30_hate01.gfbanm"
+  }
+ },
+ "43": {
+  "file": "assets/motions/043.js",
+  "bytes": 108992,
+  "sources": {
+   "walk": "pm0043_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0043_00_00_00155_land02.gfbanm",
+   "eat": "pm0043_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0043_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0043_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0043_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0043_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0043_00_00_00300_roar01.gfbanm",
+   "shake": "pm0043_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0043_00_00_00320_refresh01.gfbanm",
+   "look": "pm0043_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0043_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0043_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0043_00_00_00410_attack02.gfbanm",
+   "release": "pm0043_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0043_00_00_00501_damage02.gfbanm",
+   "spring": "pm0043_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "44": {
+  "file": "assets/motions/044.js",
+  "bytes": 131852,
+  "sources": {
+   "walk": "pm0044_00_00_00030_walk01_loop",
+   "land": "pm0044_00_00_00155_land02",
+   "eat": "pm0044_00_00_00291_eat01_loop",
+   "doze": "pm0044_00_00_00281_sleep01_loop",
+   "nap": "pm0044_00_00_00271_rest01_loop",
+   "daze": "pm0044_00_00_00511_stun01_loop",
+   "notice": "pm0044_00_00_00560_notice01",
+   "snarl": "pm0044_00_00_00300_roar01",
+   "shake": "pm0044_00_00_00563_hate01",
+   "refresh": "pm0044_00_00_00320_refresh01",
+   "look": "pm0044_00_00_00010_defaultidle01",
+   "curious": "pm0044_00_00_00011_defaultidle02",
+   "windup": "pm0044_00_00_00461_rangeattack02_loop",
+   "strike": "pm0044_00_00_00410_attack02",
+   "release": "pm0044_00_00_00462_rangeattack02_end",
+   "flinch": "pm0044_00_00_00501_damage02",
+   "spring": "pm0044_00_00_00150_jumpup01_start"
+  }
+ },
+ "45": {
+  "file": "assets/motions/045.js",
+  "bytes": 86041,
+  "sources": {
+   "walk": "pm0045_00_00_00030_walk01_loop",
+   "land": "pm0045_00_00_00155_land02",
+   "eat": "pm0045_00_00_00291_eat01_loop",
+   "doze": "pm0045_00_00_00281_sleep01_loop",
+   "nap": "pm0045_00_00_00271_rest01_loop",
+   "daze": "pm0045_00_00_00511_stun01_loop",
+   "notice": "pm0045_00_00_00560_notice01",
+   "snarl": "pm0045_00_00_00300_roar01",
+   "shake": "pm0045_00_00_00563_hate01",
+   "refresh": "pm0045_00_00_00320_refresh01",
+   "look": "pm0045_00_00_00010_defaultidle01",
+   "curious": "pm0045_00_00_00011_defaultidle02",
+   "windup": "pm0045_00_00_00461_rangeattack02_loop",
+   "strike": "pm0045_00_00_00410_attack02",
+   "release": "pm0045_00_00_00462_rangeattack02_end",
+   "flinch": "pm0045_00_00_00501_damage02",
+   "spring": "pm0045_00_00_00150_jumpup01_start"
+  }
+ },
+ "46": {
+  "file": "assets/motions/046.js",
+  "bytes": 28844,
+  "sources": {
+   "walk": "pm0046_00_fi20_walk01.gfbanm",
+   "land": "pm0046_00_ba01_landA01.gfbanm",
+   "eat": "pm0046_00_kw50_eatB01.gfbanm",
+   "doze": "pm0046_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0046_00_kw30_hate01.gfbanm",
+   "look": "pm0046_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "47": {
+  "file": "assets/motions/047.js",
+  "bytes": 24317,
+  "sources": {
+   "walk": "pm0047_00_fi20_walk01.gfbanm",
+   "land": "pm0047_00_ba01_landA01.gfbanm",
+   "eat": "pm0047_00_kw50_eatB01.gfbanm",
+   "doze": "pm0047_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0047_00_kw30_hate01.gfbanm"
+  }
+ },
+ "48": {
+  "file": "assets/motions/048.js",
+  "bytes": 196537,
+  "sources": {
+   "walk": "pm0048_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0048_00_00_00155_land02.gfbanm",
+   "eat": "pm0048_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0048_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0048_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0048_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0048_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0048_00_00_00300_roar01.gfbanm",
+   "shake": "pm0048_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0048_00_00_00320_refresh01.gfbanm",
+   "look": "pm0048_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0048_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0048_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0048_00_00_00410_attack02.gfbanm",
+   "release": "pm0048_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0048_00_00_00501_damage02.gfbanm",
+   "spring": "pm0048_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "49": {
+  "file": "assets/motions/049.js",
+  "bytes": 89252,
+  "sources": {
+   "walk": "pm0049_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0049_00_00_20155_land02.gfbanm",
+   "eat": "pm0049_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0049_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0049_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0049_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0049_00_00_20300_roar01.gfbanm",
+   "shake": "pm0049_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0049_00_00_20320_refresh01.gfbanm",
+   "look": "pm0049_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0049_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0049_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0049_00_00_20410_attack02.gfbanm",
+   "release": "pm0049_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0049_00_00_20501_damage02.gfbanm",
+   "spring": "pm0049_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "50": {
+  "file": "assets/motions/050.js",
+  "bytes": 17223,
+  "sources": {
+   "walk": "pm0050_00_00_00030_walk01_loop.gfbanm",
+   "eat": "pm0050_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0050_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0050_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0050_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0050_00_00_00300_roar01.gfbanm",
+   "shake": "pm0050_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0050_00_00_00320_refresh01.gfbanm",
+   "look": "pm0050_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0050_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0050_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0050_00_00_00410_attack02.gfbanm",
+   "release": "pm0050_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0050_00_00_00501_damage02.gfbanm"
+  }
+ },
+ "51": {
+  "file": "assets/motions/051.js",
+  "bytes": 56113,
+  "sources": {
+   "walk": "pm0051_00_00_00030_walk01_loop.gfbanm",
+   "eat": "pm0051_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0051_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0051_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0051_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0051_00_00_00300_roar01.gfbanm",
+   "shake": "pm0051_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0051_00_00_00320_refresh01.gfbanm",
+   "look": "pm0051_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0051_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0051_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0051_00_00_00410_attack02.gfbanm",
+   "release": "pm0051_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0051_00_00_00501_damage02.gfbanm"
+  }
+ },
+ "52": {
+  "file": "assets/motions/052.js",
+  "bytes": 126862,
+  "sources": {
+   "walk": "pm0052_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0052_00_00_00155_land02.gfbanm",
+   "eat": "pm0052_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0052_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0052_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0052_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0052_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0052_00_00_00300_roar01.gfbanm",
+   "shake": "pm0052_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0052_00_00_00320_refresh01.gfbanm",
+   "look": "pm0052_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0052_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0052_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0052_00_00_00410_attack02.gfbanm",
+   "release": "pm0052_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0052_00_00_00501_damage02.gfbanm",
+   "spring": "pm0052_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "53": {
+  "file": "assets/motions/053.js",
+  "bytes": 184057,
+  "sources": {
+   "walk": "pm0053_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0053_00_00_00155_land02.gfbanm",
+   "eat": "pm0053_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0053_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0053_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0053_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0053_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0053_00_00_00300_roar01.gfbanm",
+   "shake": "pm0053_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0053_00_00_00320_refresh01.gfbanm",
+   "look": "pm0053_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0053_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0053_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0053_00_00_00410_attack02.gfbanm",
+   "release": "pm0053_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0053_00_00_00501_damage02.gfbanm",
+   "spring": "pm0053_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "54": {
+  "file": "assets/motions/054.js",
+  "bytes": 121342,
+  "sources": {
+   "walk": "pm0054_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0054_00_00_00155_land02.gfbanm",
+   "eat": "pm0054_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0054_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0054_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0054_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0054_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0054_00_00_00300_roar01.gfbanm",
+   "shake": "pm0054_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0054_00_00_00320_refresh01.gfbanm",
+   "look": "pm0054_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0054_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0054_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0054_00_00_00410_attack02.gfbanm",
+   "release": "pm0054_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0054_00_00_00501_damage02.gfbanm",
+   "spring": "pm0054_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "55": {
+  "file": "assets/motions/055.js",
+  "bytes": 116396,
+  "sources": {
+   "walk": "pm0055_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0055_00_00_00155_land02.gfbanm",
+   "eat": "pm0055_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0055_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0055_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0055_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0055_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0055_00_00_00300_roar01.gfbanm",
+   "shake": "pm0055_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0055_00_00_00320_refresh01.gfbanm",
+   "look": "pm0055_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0055_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0055_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0055_00_00_00410_attack02.gfbanm",
+   "release": "pm0055_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0055_00_00_00501_damage02.gfbanm",
+   "spring": "pm0055_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "56": {
+  "file": "assets/motions/056.js",
+  "bytes": 125983,
+  "sources": {
+   "walk": "pm0056_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0056_00_00_00155_land02.gfbanm",
+   "eat": "pm0056_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0056_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0056_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0056_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0056_00_00_00300_roar01.gfbanm",
+   "shake": "pm0056_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0056_00_00_00320_refresh01.gfbanm",
+   "look": "pm0056_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0056_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0056_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0056_00_00_00410_attack02.gfbanm",
+   "release": "pm0056_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0056_00_00_00501_damage02.gfbanm",
+   "spring": "pm0056_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "57": {
+  "file": "assets/motions/057.js",
+  "bytes": 75726,
+  "sources": {
+   "walk": "pm0057_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0057_00_00_00155_land02.gfbanm",
+   "eat": "pm0057_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0057_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0057_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0057_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0057_00_00_00300_roar01.gfbanm",
+   "shake": "pm0057_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0057_00_00_00320_refresh01.gfbanm",
+   "look": "pm0057_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0057_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0057_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0057_00_00_00410_attack02.gfbanm",
+   "release": "pm0057_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0057_00_00_00501_damage02.gfbanm",
+   "spring": "pm0057_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "58": {
+  "file": "assets/motions/058.js",
+  "bytes": 122319,
+  "sources": {
+   "walk": "pm0058_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0058_00_00_00155_land02.gfbanm",
+   "eat": "pm0058_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0058_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0058_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0058_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0058_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0058_00_00_00300_roar01.gfbanm",
+   "shake": "pm0058_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0058_00_00_00320_refresh01.gfbanm",
+   "look": "pm0058_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0058_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0058_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0058_00_00_00410_attack02.gfbanm",
+   "release": "pm0058_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0058_00_00_00501_damage02.gfbanm",
+   "spring": "pm0058_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "59": {
+  "file": "assets/motions/059.js",
+  "bytes": 144785,
+  "sources": {
+   "walk": "pm0059_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0059_00_00_00155_land02.gfbanm",
+   "eat": "pm0059_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0059_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0059_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0059_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0059_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0059_00_00_00300_roar01.gfbanm",
+   "shake": "pm0059_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0059_00_00_00320_refresh01.gfbanm",
+   "look": "pm0059_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0059_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0059_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0059_00_00_00410_attack02.gfbanm",
+   "release": "pm0059_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0059_00_00_00501_damage02.gfbanm",
+   "spring": "pm0059_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "60": {
+  "file": "assets/motions/060.js",
+  "bytes": 58005,
+  "sources": {
+   "walk": "pm0060_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0060_00_00_00155_land02.gfbanm",
+   "eat": "pm0060_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0060_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0060_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0060_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0060_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0060_00_00_00300_roar01.gfbanm",
+   "shake": "pm0060_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0060_00_00_00320_refresh01.gfbanm",
+   "look": "pm0060_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0060_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0060_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0060_00_00_00410_attack02.gfbanm",
+   "release": "pm0060_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0060_00_00_00501_damage02.gfbanm",
+   "spring": "pm0060_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "61": {
+  "file": "assets/motions/061.js",
+  "bytes": 81569,
+  "sources": {
+   "walk": "pm0061_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0061_00_00_00155_land02.gfbanm",
+   "eat": "pm0061_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0061_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0061_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0061_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0061_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0061_00_00_00300_roar01.gfbanm",
+   "shake": "pm0061_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0061_00_00_00320_refresh01.gfbanm",
+   "look": "pm0061_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0061_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0061_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0061_00_00_00410_attack02.gfbanm",
+   "release": "pm0061_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0061_00_00_00501_damage02.gfbanm",
+   "spring": "pm0061_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "62": {
+  "file": "assets/motions/062.js",
+  "bytes": 72449,
+  "sources": {
+   "walk": "pm0062_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0062_00_00_00155_land02.gfbanm",
+   "eat": "pm0062_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0062_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0062_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0062_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0062_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0062_00_00_00300_roar01.gfbanm",
+   "shake": "pm0062_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0062_00_00_00320_refresh01.gfbanm",
+   "look": "pm0062_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0062_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0062_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0062_00_00_00410_attack02.gfbanm",
+   "release": "pm0062_00_00_00462_rangeattack02_end.gfbanm",
+   "spring": "pm0062_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "63": {
+  "file": "assets/motions/063.js",
+  "bytes": 26643,
+  "sources": {
+   "walk": "pm0063_00_fi20_walk01.gfbanm",
+   "land": "pm0063_00_ba01_land01.gfbanm",
+   "eat": "pm0063_00_kw50_eatB01.gfbanm",
+   "shake": "pm0063_00_kw30_hate01.gfbanm"
+  }
+ },
+ "64": {
+  "file": "assets/motions/064.js",
+  "bytes": 27803,
+  "sources": {
+   "walk": "pm0064_00_fi20_walk01.gfbanm",
+   "land": "pm0064_00_ba01_landA01.gfbanm",
+   "eat": "pm0064_00_kw50_eatB01.gfbanm",
+   "shake": "pm0064_00_kw30_hate01.gfbanm"
+  }
+ },
+ "65": {
+  "file": "assets/motions/065.js",
+  "bytes": 49726,
+  "sources": {
+   "walk": "pm0065_00_fi20_walk01.gfbanm",
+   "land": "pm0065_00_ba01_landA01.gfbanm",
+   "eat": "pm0065_00_kw50_eatB01.gfbanm",
+   "shake": "pm0065_00_kw30_hate01.gfbanm",
+   "look": "pm0065_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "66": {
+  "file": "assets/motions/066.js",
+  "bytes": 23086,
+  "sources": {
+   "walk": "pm0066_00_fi20_walk01.gfbanm",
+   "land": "pm0066_00_ba01_landA01.gfbanm",
+   "eat": "pm0066_00_kw50_eatB01.gfbanm",
+   "shake": "pm0066_00_kw30_hate01.gfbanm"
+  }
+ },
+ "67": {
+  "file": "assets/motions/067.js",
+  "bytes": 26116,
+  "sources": {
+   "walk": "pm0067_00_fi20_walk01.gfbanm",
+   "land": "pm0067_00_ba01_landA01.gfbanm",
+   "eat": "pm0067_00_kw50_eatB01.gfbanm",
+   "shake": "pm0067_00_kw30_hate01.gfbanm"
+  }
+ },
+ "68": {
+  "file": "assets/motions/068.js",
+  "bytes": 51551,
+  "sources": {
+   "walk": "pm0068_00_fi20_walk01.gfbanm",
+   "land": "pm0068_00_ba01_landA01.gfbanm",
+   "eat": "pm0068_00_kw50_eatB01.gfbanm",
+   "shake": "pm0068_00_kw30_hate01.gfbanm",
+   "look": "pm0068_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "69": {
+  "file": "assets/motions/069.js",
+  "bytes": 196004,
+  "sources": {
+   "walk": "pm0069_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0069_00_00_00155_land02.gfbanm",
+   "eat": "pm0069_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0069_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0069_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0069_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0069_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0069_00_00_00300_roar01.gfbanm",
+   "shake": "pm0069_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0069_00_00_00320_refresh01.gfbanm",
+   "look": "pm0069_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0069_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0069_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0069_00_00_00410_attack02.gfbanm",
+   "release": "pm0069_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0069_00_00_00501_damage02.gfbanm",
+   "spring": "pm0069_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "70": {
+  "file": "assets/motions/070.js",
+  "bytes": 55774,
+  "sources": {
+   "walk": "pm0070_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0070_00_00_20155_land02.gfbanm",
+   "eat": "pm0070_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0070_00_00_20281_sleep01_loop.gfbanm",
+   "nap": "pm0070_00_00_20271_rest01_loop.gfbanm",
+   "daze": "pm0070_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0070_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0070_00_00_20300_roar01.gfbanm",
+   "shake": "pm0070_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0070_00_00_20320_refresh01.gfbanm",
+   "look": "pm0070_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0070_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0070_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0070_00_00_20410_attack02.gfbanm",
+   "release": "pm0070_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0070_00_00_20501_damage02.gfbanm",
+   "spring": "pm0070_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "71": {
+  "file": "assets/motions/071.js",
+  "bytes": 126843,
+  "sources": {
+   "walk": "pm0071_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0071_00_00_20155_land02.gfbanm",
+   "eat": "pm0071_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0071_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0071_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0071_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0071_00_00_20300_roar01.gfbanm",
+   "shake": "pm0071_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0071_00_00_20320_refresh01.gfbanm",
+   "look": "pm0071_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0071_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0071_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0071_00_00_20410_attack02.gfbanm",
+   "release": "pm0071_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0071_00_00_20501_damage02.gfbanm",
+   "spring": "pm0071_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "72": {
+  "file": "assets/motions/072.js",
+  "bytes": 11061,
+  "sources": {
+   "walk": "pm0072_00_fi20_walk01.gfbanm",
+   "land": "pm0072_00_ba01_land01.gfbanm",
+   "eat": "pm0072_00_kw50_eatB01.gfbanm",
+   "shake": "pm0072_00_kw30_hate01.gfbanm"
+  }
+ },
+ "73": {
+  "file": "assets/motions/073.js",
+  "bytes": 37769,
+  "sources": {
+   "walk": "pm0073_00_fi20_walk01.gfbanm",
+   "land": "pm0073_00_ba01_land01.gfbanm",
+   "eat": "pm0073_00_kw50_eatB01.gfbanm",
+   "shake": "pm0073_00_kw30_hate01.gfbanm",
+   "look": "pm0073_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "74": {
+  "file": "assets/motions/074.js",
+  "bytes": 85444,
+  "sources": {
+   "walk": "pm0074_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0074_00_00_20155_land02.gfbanm",
+   "eat": "pm0074_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0074_00_00_20281_sleep01_loop.gfbanm",
+   "nap": "pm0074_00_00_20271_rest01_loop.gfbanm",
+   "daze": "pm0074_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0074_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0074_00_00_20300_roar01.gfbanm",
+   "shake": "pm0074_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0074_00_00_20320_refresh01.gfbanm",
+   "look": "pm0074_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0074_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0074_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0074_00_00_20410_attack02.gfbanm",
+   "release": "pm0074_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0074_00_00_20501_damage02.gfbanm",
+   "spring": "pm0074_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "75": {
+  "file": "assets/motions/075.js",
+  "bytes": 114902,
+  "sources": {
+   "walk": "pm0075_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0075_00_00_00155_land02.gfbanm",
+   "eat": "pm0075_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0075_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0075_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0075_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0075_00_00_00300_roar01.gfbanm",
+   "shake": "pm0075_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0075_00_00_00320_refresh01.gfbanm",
+   "look": "pm0075_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0075_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0075_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0075_00_00_00410_attack02.gfbanm",
+   "release": "pm0075_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0075_00_00_00501_damage02.gfbanm",
+   "spring": "pm0075_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "76": {
+  "file": "assets/motions/076.js",
+  "bytes": 108302,
+  "sources": {
+   "walk": "pm0076_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0076_00_00_00155_land02.gfbanm",
+   "eat": "pm0076_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0076_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0076_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0076_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0076_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0076_00_00_00300_roar01.gfbanm",
+   "shake": "pm0076_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0076_00_00_00320_refresh01.gfbanm",
+   "look": "pm0076_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0076_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0076_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0076_00_00_00410_attack02.gfbanm",
+   "release": "pm0076_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0076_00_00_00501_damage02.gfbanm",
+   "spring": "pm0076_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "77": {
+  "file": "assets/motions/077.js",
+  "bytes": 99510,
+  "sources": {
+   "walk": "pm0077_00_fi20_walk01.gfbanm",
+   "land": "pm0077_00_ba01_landA01.gfbanm",
+   "eat": "pm0077_00_kw50_eatB01.gfbanm",
+   "doze": "pm0077_00_kw20_drowseB01.gfbanm",
+   "snarl": "pm0077_00_ba02_roar01.gfbanm",
+   "shake": "pm0077_00_kw30_hate01.gfbanm"
+  }
+ },
+ "78": {
+  "file": "assets/motions/078.js",
+  "bytes": 127048,
+  "sources": {
+   "walk": "pm0078_00_fi20_walk01.gfbanm",
+   "land": "pm0078_00_ba01_landA01.gfbanm",
+   "eat": "pm0078_00_kw50_eatB01.gfbanm",
+   "doze": "pm0078_00_kw20_drowseB01.gfbanm",
+   "snarl": "pm0078_00_ba02_roar01.gfbanm",
+   "shake": "pm0078_00_kw30_hate01.gfbanm"
+  }
+ },
+ "79": {
+  "file": "assets/motions/079.js",
+  "bytes": 105511,
+  "sources": {
+   "walk": "pm0079_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0079_00_00_00155_land02.gfbanm",
+   "eat": "pm0079_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0079_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0079_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0079_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0079_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0079_00_00_00300_roar01.gfbanm",
+   "shake": "pm0079_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0079_00_00_00320_refresh01.gfbanm",
+   "look": "pm0079_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0079_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0079_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0079_00_00_00410_attack02.gfbanm",
+   "release": "pm0079_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0079_00_00_00501_damage02.gfbanm",
+   "spring": "pm0079_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "80": {
+  "file": "assets/motions/080.js",
+  "bytes": 88120,
+  "sources": {
+   "walk": "pm0080_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0080_00_00_00155_land02.gfbanm",
+   "eat": "pm0080_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0080_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0080_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0080_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0080_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0080_00_00_00300_roar01.gfbanm",
+   "shake": "pm0080_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0080_00_00_00320_refresh01.gfbanm",
+   "look": "pm0080_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0080_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0080_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0080_00_00_00410_attack02.gfbanm",
+   "release": "pm0080_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0080_00_00_00501_damage02.gfbanm",
+   "spring": "pm0080_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "81": {
+  "file": "assets/motions/081.js",
+  "bytes": 28617,
+  "sources": {
+   "walk": "pm0081_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0081_00_00_20155_land02.gfbanm",
+   "eat": "pm0081_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0081_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0081_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0081_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0081_00_00_20300_roar01.gfbanm",
+   "shake": "pm0081_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0081_00_00_20320_refresh01.gfbanm",
+   "look": "pm0081_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0081_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0081_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0081_00_00_20410_attack02.gfbanm",
+   "release": "pm0081_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0081_00_00_20501_damage02.gfbanm",
+   "spring": "pm0081_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "82": {
+  "file": "assets/motions/082.js",
+  "bytes": 78493,
+  "sources": {
+   "walk": "pm0082_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0082_00_00_20155_land02.gfbanm",
+   "eat": "pm0082_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0082_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0082_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0082_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0082_00_00_20300_roar01.gfbanm",
+   "shake": "pm0082_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0082_00_00_20320_refresh01.gfbanm",
+   "look": "pm0082_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0082_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0082_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0082_00_00_20410_attack02.gfbanm",
+   "release": "pm0082_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0082_00_00_20501_damage02.gfbanm",
+   "spring": "pm0082_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "83": {
+  "file": "assets/motions/083.js",
+  "bytes": 37024,
+  "sources": {
+   "walk": "pm0083_00_fi20_walk01.gfbanm",
+   "land": "pm0083_00_ba01_landA01.gfbanm",
+   "eat": "pm0083_00_kw50_eatB01.gfbanm",
+   "doze": "pm0083_00_kw20_drowseB01.gfbanm",
+   "snarl": "pm0083_00_ba02_roar01.gfbanm",
+   "shake": "pm0083_00_kw30_hate01.gfbanm"
+  }
+ },
+ "84": {
+  "file": "assets/motions/084.js",
+  "bytes": 109320,
+  "sources": {
+   "walk": "pm0084_00_00_00030_walk01_loop",
+   "land": "pm0084_00_00_00155_land02",
+   "eat": "pm0084_00_00_00291_eat01_loop",
+   "doze": "pm0084_00_00_00281_sleep01_loop",
+   "nap": "pm0084_00_00_00271_rest01_loop",
+   "daze": "pm0084_00_00_00511_stun01_loop",
+   "notice": "pm0084_00_00_00560_notice01",
+   "snarl": "pm0084_00_00_00300_roar01",
+   "shake": "pm0084_00_00_00563_hate01",
+   "refresh": "pm0084_00_00_00320_refresh01",
+   "look": "pm0084_00_00_00010_defaultidle01",
+   "curious": "pm0084_00_00_00011_defaultidle02",
+   "windup": "pm0084_00_00_00461_rangeattack02_loop",
+   "strike": "pm0084_00_00_00410_attack02",
+   "release": "pm0084_00_00_00462_rangeattack02_end",
+   "flinch": "pm0084_00_00_00501_damage02",
+   "spring": "pm0084_00_00_00150_jumpup01_start"
+  }
+ },
+ "85": {
+  "file": "assets/motions/085.js",
+  "bytes": 142280,
+  "sources": {
+   "walk": "pm0085_00_00_00030_walk01_loop",
+   "land": "pm0085_00_00_00155_land02",
+   "eat": "pm0085_00_00_00291_eat01_loop",
+   "doze": "pm0085_00_00_00281_sleep01_loop",
+   "nap": "pm0085_00_00_00271_rest01_loop",
+   "daze": "pm0085_00_00_00511_stun01_loop",
+   "notice": "pm0085_00_00_00560_notice01",
+   "snarl": "pm0085_00_00_00300_roar01",
+   "shake": "pm0085_00_00_00563_hate01",
+   "refresh": "pm0085_00_00_00320_refresh01",
+   "look": "pm0085_00_00_00010_defaultidle01",
+   "curious": "pm0085_00_00_00011_defaultidle02",
+   "windup": "pm0085_00_00_00461_rangeattack02_loop",
+   "strike": "pm0085_00_00_00410_attack02",
+   "release": "pm0085_00_00_00462_rangeattack02_end",
+   "flinch": "pm0085_00_00_00501_damage02",
+   "spring": "pm0085_00_00_00150_jumpup01_start"
+  }
+ },
+ "86": {
+  "file": "assets/motions/086.js",
+  "bytes": 93627,
+  "sources": {
+   "walk": "pm0086_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0086_00_00_00155_land02.gfbanm",
+   "eat": "pm0086_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0086_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0086_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0086_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0086_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0086_00_00_00300_roar01.gfbanm",
+   "shake": "pm0086_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0086_00_00_00320_refresh01.gfbanm",
+   "look": "pm0086_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0086_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0086_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0086_00_00_00410_attack02.gfbanm",
+   "release": "pm0086_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0086_00_00_00501_damage02.gfbanm",
+   "spring": "pm0086_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "87": {
+  "file": "assets/motions/087.js",
+  "bytes": 85495,
+  "sources": {
+   "walk": "pm0087_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0087_00_00_00155_land02.gfbanm",
+   "eat": "pm0087_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0087_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0087_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0087_00_00_10511_stun01_loop.gfbanm",
+   "notice": "pm0087_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0087_00_00_00300_roar01.gfbanm",
+   "shake": "pm0087_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0087_00_00_00320_refresh01.gfbanm",
+   "look": "pm0087_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0087_00_00_10011_defaultidle02.gfbanm",
+   "windup": "pm0087_00_00_10461_rangeattack02_loop.gfbanm",
+   "release": "pm0087_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0087_00_00_10501_damage02.gfbanm",
+   "spring": "pm0087_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "88": {
+  "file": "assets/motions/088.js",
+  "bytes": 220874,
+  "sources": {
+   "walk": "pm0088_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0088_00_00_00155_land02.gfbanm",
+   "eat": "pm0088_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0088_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0088_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0088_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0088_00_00_00300_roar01.gfbanm",
+   "shake": "pm0088_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0088_00_00_00320_refresh01.gfbanm",
+   "look": "pm0088_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0088_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0088_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0088_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0088_00_00_00501_damage02.gfbanm",
+   "spring": "pm0088_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "89": {
+  "file": "assets/motions/089.js",
+  "bytes": 229215,
+  "sources": {
+   "walk": "pm0089_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0089_00_00_00155_land02.gfbanm",
+   "eat": "pm0089_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0089_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0089_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0089_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0089_00_00_00300_roar01.gfbanm",
+   "shake": "pm0089_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0089_00_00_00320_refresh01.gfbanm",
+   "look": "pm0089_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0089_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0089_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0089_00_00_00462_rangeattack02_end.gfbanm",
+   "spring": "pm0089_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "90": {
+  "file": "assets/motions/090.js",
+  "bytes": 23657,
+  "sources": {
+   "walk": "pm0090_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0090_00_00_00155_land02.gfbanm",
+   "eat": "pm0090_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0090_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0090_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0090_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0090_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0090_00_00_00300_roar01.gfbanm",
+   "shake": "pm0090_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0090_00_00_00320_refresh01.gfbanm",
+   "look": "pm0090_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0090_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0090_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0090_00_00_00410_attack02.gfbanm",
+   "release": "pm0090_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0090_00_00_00501_damage02.gfbanm",
+   "spring": "pm0090_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "91": {
+  "file": "assets/motions/091.js",
+  "bytes": 28958,
+  "sources": {
+   "walk": "pm0091_00_00_10030_walk01_loop.gfbanm",
+   "land": "pm0091_00_00_10155_land02.gfbanm",
+   "eat": "pm0091_00_00_10291_eat01_loop.gfbanm",
+   "doze": "pm0091_00_00_10281_sleep01_loop.gfbanm",
+   "nap": "pm0091_00_00_10271_rest01_loop.gfbanm",
+   "daze": "pm0091_00_00_10511_stun01_loop.gfbanm",
+   "notice": "pm0091_00_00_10560_notice01.gfbanm",
+   "snarl": "pm0091_00_00_10300_roar01.gfbanm",
+   "shake": "pm0091_00_00_10563_hate01.gfbanm",
+   "refresh": "pm0091_00_00_10320_refresh01.gfbanm",
+   "look": "pm0091_00_00_10010_defaultidle01.gfbanm",
+   "curious": "pm0091_00_00_10011_defaultidle02.gfbanm",
+   "windup": "pm0091_00_00_10461_rangeattack02_loop.gfbanm",
+   "strike": "pm0091_00_00_10410_attack02.gfbanm",
+   "release": "pm0091_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0091_00_00_10501_damage02.gfbanm",
+   "spring": "pm0091_00_00_10150_jumpup01_start.gfbanm"
+  }
+ },
+ "92": {
+  "file": "assets/motions/092.js",
+  "bytes": 36280,
+  "sources": {
+   "walk": "pm0092_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0092_00_00_20155_land02.gfbanm",
+   "eat": "pm0092_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0092_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0092_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0092_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0092_00_00_20300_roar01.gfbanm",
+   "shake": "pm0092_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0092_00_00_20320_refresh01.gfbanm",
+   "look": "pm0092_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0092_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0092_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0092_00_00_20410_attack02.gfbanm",
+   "release": "pm0092_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0092_00_00_20501_damage02.gfbanm",
+   "spring": "pm0092_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "93": {
+  "file": "assets/motions/093.js",
+  "bytes": 126648,
+  "sources": {
+   "walk": "pm0093_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0093_00_00_20155_land02.gfbanm",
+   "eat": "pm0093_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0093_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0093_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0093_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0093_00_00_20300_roar01.gfbanm",
+   "shake": "pm0093_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0093_00_00_20320_refresh01.gfbanm",
+   "look": "pm0093_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0093_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0093_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0093_00_00_20410_attack02.gfbanm",
+   "release": "pm0093_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0093_00_00_20501_damage02.gfbanm",
+   "spring": "pm0093_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "94": {
+  "file": "assets/motions/094.js",
+  "bytes": 68735,
+  "sources": {
+   "walk": "pm0094_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0094_00_00_00155_land02.gfbanm",
+   "eat": "pm0094_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0094_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0094_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0094_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0094_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0094_00_00_00300_roar01.gfbanm",
+   "shake": "pm0094_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0094_00_00_00320_refresh01.gfbanm",
+   "look": "pm0094_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0094_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0094_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0094_00_00_00410_attack02.gfbanm",
+   "release": "pm0094_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0094_00_00_00501_damage02.gfbanm",
+   "spring": "pm0094_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "95": {
+  "file": "assets/motions/095.js",
+  "bytes": 15757,
+  "sources": {
+   "walk": "pm0095_00_fi20_walk01.gfbanm",
+   "land": "pm0095_00_ba01_landA01.gfbanm",
+   "eat": "pm0095_00_kw50_eatB01.gfbanm",
+   "shake": "pm0095_00_kw30_hate01.gfbanm"
+  }
+ },
+ "96": {
+  "file": "assets/motions/096.js",
+  "bytes": 124161,
+  "sources": {
+   "walk": "pm0096_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0096_00_00_00155_land02.gfbanm",
+   "eat": "pm0096_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0096_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0096_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0096_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0096_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0096_00_00_00300_roar01.gfbanm",
+   "shake": "pm0096_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0096_00_00_00320_refresh01.gfbanm",
+   "look": "pm0096_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0096_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0096_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0096_00_00_00410_attack02.gfbanm",
+   "release": "pm0096_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0096_00_00_00501_damage02.gfbanm",
+   "spring": "pm0096_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "97": {
+  "file": "assets/motions/097.js",
+  "bytes": 146841,
+  "sources": {
+   "walk": "pm0097_00_00_00030_walk01_loop",
+   "land": "pm0097_00_00_00155_land02",
+   "eat": "pm0097_00_00_00291_eat01_loop",
+   "doze": "pm0097_00_00_00281_sleep01_loop",
+   "nap": "pm0097_00_00_00271_rest01_loop",
+   "daze": "pm0097_00_00_00511_stun01_loop",
+   "notice": "pm0097_00_00_00560_notice01",
+   "snarl": "pm0097_00_00_00300_roar01",
+   "shake": "pm0097_00_00_00563_hate01",
+   "refresh": "pm0097_00_00_00320_refresh01",
+   "look": "pm0097_00_00_00010_defaultidle01",
+   "curious": "pm0097_00_00_00011_defaultidle02",
+   "windup": "pm0097_00_00_00461_rangeattack02_loop",
+   "strike": "pm0097_00_00_00410_attack02",
+   "release": "pm0097_00_00_00462_rangeattack02_end",
+   "flinch": "pm0097_00_00_00501_damage02",
+   "spring": "pm0097_00_00_00150_jumpup01_start"
+  }
+ },
+ "98": {
+  "file": "assets/motions/098.js",
+  "bytes": 16528,
+  "sources": {
+   "walk": "pm0098_00_fi20_walk01.gfbanm",
+   "land": "pm0098_00_ba01_landA01.gfbanm",
+   "eat": "pm0098_00_kw50_eatB01.gfbanm",
+   "shake": "pm0098_00_kw30_hate01.gfbanm"
+  }
+ },
+ "99": {
+  "file": "assets/motions/099.js",
+  "bytes": 19492,
+  "sources": {
+   "walk": "pm0099_00_fi20_walk01.gfbanm",
+   "land": "pm0099_00_ba01_landA01.gfbanm",
+   "eat": "pm0099_00_kw50_eatB01.gfbanm",
+   "shake": "pm0099_00_kw30_hate01.gfbanm"
+  }
+ },
+ "100": {
+  "file": "assets/motions/100.js",
+  "bytes": 12703,
+  "sources": {
+   "walk": "pm0100_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0100_00_00_00155_land02.gfbanm",
+   "eat": "pm0100_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0100_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0100_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0100_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0100_00_00_00300_roar01.gfbanm",
+   "shake": "pm0100_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0100_00_00_00320_refresh01.gfbanm",
+   "look": "pm0100_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0100_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0100_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0100_00_00_00410_attack02.gfbanm",
+   "release": "pm0100_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0100_00_00_00501_damage02.gfbanm",
+   "spring": "pm0100_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "101": {
+  "file": "assets/motions/101.js",
+  "bytes": 23665,
+  "sources": {
+   "walk": "pm0101_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0101_00_00_00155_land02.gfbanm",
+   "eat": "pm0101_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0101_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0101_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0101_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0101_00_00_00300_roar01.gfbanm",
+   "shake": "pm0101_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0101_00_00_00320_refresh01.gfbanm",
+   "look": "pm0101_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0101_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0101_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0101_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0101_00_00_00501_damage02.gfbanm",
+   "spring": "pm0101_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "102": {
+  "file": "assets/motions/102.js",
+  "bytes": 66991,
+  "sources": {
+   "walk": "pm0102_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0102_00_00_00155_land02.gfbanm",
+   "eat": "pm0102_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0102_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0102_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0102_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0102_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0102_00_00_00300_roar01.gfbanm",
+   "shake": "pm0102_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0102_00_00_00320_refresh01.gfbanm",
+   "look": "pm0102_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0102_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0102_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0102_00_00_00410_attack02.gfbanm",
+   "release": "pm0102_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0102_00_00_00501_damage02.gfbanm",
+   "spring": "pm0102_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "103": {
+  "file": "assets/motions/103.js",
+  "bytes": 208650,
+  "sources": {
+   "walk": "pm0103_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0103_00_00_00155_land02.gfbanm",
+   "eat": "pm0103_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0103_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0103_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0103_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0103_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0103_00_00_00300_roar01.gfbanm",
+   "shake": "pm0103_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0103_00_00_00320_refresh01.gfbanm",
+   "look": "pm0103_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0103_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0103_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0103_00_00_00410_attack02.gfbanm",
+   "release": "pm0103_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0103_00_00_00501_damage02.gfbanm",
+   "spring": "pm0103_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "104": {
+  "file": "assets/motions/104.js",
+  "bytes": 23351,
+  "sources": {
+   "walk": "pm0104_00_fi20_walk01.gfbanm",
+   "land": "pm0104_00_ba01_landA01.gfbanm",
+   "eat": "pm0104_00_kw50_eatB01.gfbanm",
+   "doze": "pm0104_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0104_00_kw30_hate01.gfbanm"
+  }
+ },
+ "105": {
+  "file": "assets/motions/105.js",
+  "bytes": 19802,
+  "sources": {
+   "walk": "pm0105_00_fi20_walk01.gfbanm",
+   "land": "pm0105_00_ba01_landA01.gfbanm",
+   "eat": "pm0105_00_kw50_eatB01.gfbanm",
+   "doze": "pm0105_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0105_00_kw30_hate01.gfbanm"
+  }
+ },
+ "106": {
+  "file": "assets/motions/106.js",
+  "bytes": 98519,
+  "sources": {
+   "walk": "pm0106_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0106_00_00_00155_land02.gfbanm",
+   "eat": "pm0106_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0106_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0106_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0106_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0106_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0106_00_00_00300_roar01.gfbanm",
+   "shake": "pm0106_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0106_00_00_00320_refresh01.gfbanm",
+   "look": "pm0106_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0106_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0106_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0106_00_00_00410_attack02.gfbanm",
+   "release": "pm0106_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0106_00_00_00501_damage02.gfbanm",
+   "spring": "pm0106_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "107": {
+  "file": "assets/motions/107.js",
+  "bytes": 85436,
+  "sources": {
+   "walk": "pm0107_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0107_00_00_00155_land02.gfbanm",
+   "eat": "pm0107_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0107_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0107_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0107_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0107_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0107_00_00_00300_roar01.gfbanm",
+   "shake": "pm0107_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0107_00_00_00320_refresh01.gfbanm",
+   "look": "pm0107_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0107_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0107_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0107_00_00_00410_attack02.gfbanm",
+   "release": "pm0107_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0107_00_00_00501_damage02.gfbanm",
+   "spring": "pm0107_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "108": {
+  "file": "assets/motions/108.js",
+  "bytes": 31945,
+  "sources": {
+   "walk": "pm0108_00_fi20_walk01.gfbanm",
+   "land": "pm0108_00_ba01_landA01.gfbanm",
+   "eat": "pm0108_00_kw50_eatB01.gfbanm",
+   "doze": "pm0108_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0108_00_kw30_hate01.gfbanm"
+  }
+ },
+ "109": {
+  "file": "assets/motions/109.js",
+  "bytes": 47380,
+  "sources": {
+   "walk": "pm0109_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0109_00_00_20155_land02.gfbanm",
+   "eat": "pm0109_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0109_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0109_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0109_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0109_00_00_20300_roar01.gfbanm",
+   "shake": "pm0109_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0109_00_00_20320_refresh01.gfbanm",
+   "look": "pm0109_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0109_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0109_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0109_00_00_20410_attack02.gfbanm",
+   "release": "pm0109_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0109_00_00_20501_damage02.gfbanm",
+   "spring": "pm0109_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "110": {
+  "file": "assets/motions/110.js",
+  "bytes": 88832,
+  "sources": {
+   "walk": "pm0110_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0110_00_00_20155_land02.gfbanm",
+   "eat": "pm0110_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0110_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0110_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0110_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0110_00_00_20300_roar01.gfbanm",
+   "shake": "pm0110_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0110_00_00_20320_refresh01.gfbanm",
+   "look": "pm0110_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0110_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0110_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0110_00_00_20410_attack02.gfbanm",
+   "release": "pm0110_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0110_00_00_20501_damage02.gfbanm",
+   "spring": "pm0110_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "111": {
+  "file": "assets/motions/111.js",
+  "bytes": 109643,
+  "sources": {
+   "walk": "pm0111_00_00_00030_walk01_loop",
+   "land": "pm0111_00_00_00155_land02",
+   "eat": "pm0111_00_00_00291_eat01_loop",
+   "doze": "pm0111_00_00_00281_sleep01_loop",
+   "nap": "pm0111_00_00_00271_rest01_loop",
+   "daze": "pm0111_00_00_00511_stun01_loop",
+   "notice": "pm0111_00_00_00560_notice01",
+   "snarl": "pm0111_00_00_00300_roar01",
+   "shake": "pm0111_00_00_00563_hate01",
+   "refresh": "pm0111_00_00_00320_refresh01",
+   "look": "pm0111_00_00_00010_defaultidle01",
+   "curious": "pm0111_00_00_00011_defaultidle02",
+   "windup": "pm0111_00_00_00461_rangeattack02_loop",
+   "strike": "pm0111_00_00_00410_attack02",
+   "release": "pm0111_00_00_00462_rangeattack02_end",
+   "flinch": "pm0111_00_00_00501_damage02",
+   "spring": "pm0111_00_00_00150_jumpup01_start"
+  }
+ },
+ "112": {
+  "file": "assets/motions/112.js",
+  "bytes": 111690,
+  "sources": {
+   "walk": "pm0112_00_00_00030_walk01_loop",
+   "land": "pm0112_00_00_00155_land02",
+   "eat": "pm0112_00_00_00291_eat01_loop",
+   "doze": "pm0112_00_00_00281_sleep01_loop",
+   "nap": "pm0112_00_00_00271_rest01_loop",
+   "daze": "pm0112_00_00_00511_stun01_loop",
+   "notice": "pm0112_00_00_00560_notice01",
+   "snarl": "pm0112_00_00_00300_roar01",
+   "shake": "pm0112_00_00_00563_hate01",
+   "refresh": "pm0112_00_00_00320_refresh01",
+   "look": "pm0112_00_00_00010_defaultidle01",
+   "curious": "pm0112_00_00_00011_defaultidle02",
+   "windup": "pm0112_00_00_00461_rangeattack02_loop",
+   "strike": "pm0112_00_00_00410_attack02",
+   "release": "pm0112_00_00_00462_rangeattack02_end",
+   "flinch": "pm0112_00_00_00501_damage02",
+   "spring": "pm0112_00_00_00150_jumpup01_start"
+  }
+ },
+ "113": {
+  "file": "assets/motions/113.js",
+  "bytes": 139501,
+  "sources": {
+   "walk": "pm0113_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0113_00_00_00155_land02.gfbanm",
+   "eat": "pm0113_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0113_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0113_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0113_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0113_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0113_00_00_00300_roar01.gfbanm",
+   "shake": "pm0113_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0113_00_00_00320_refresh01.gfbanm",
+   "look": "pm0113_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0113_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0113_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0113_00_00_00410_attack02.gfbanm",
+   "release": "pm0113_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0113_00_00_00501_damage02.gfbanm",
+   "spring": "pm0113_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "114": {
+  "file": "assets/motions/114.js",
+  "bytes": 25742,
+  "sources": {
+   "walk": "pm0114_00_fi20_walk01.gfbanm",
+   "land": "pm0114_00_ba01_landA01.gfbanm",
+   "eat": "pm0114_00_kw50_eatB01.gfbanm",
+   "doze": "pm0114_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0114_00_kw30_hate01.gfbanm"
+  }
+ },
+ "115": {
+  "file": "assets/motions/115.js",
+  "bytes": 51723,
+  "sources": {
+   "walk": "pm0115_00_fi20_walk01.gfbanm",
+   "land": "pm0115_00_ba01_landA01.gfbanm",
+   "eat": "pm0115_00_kw50_eatB01.gfbanm",
+   "shake": "pm0115_00_kw30_hate01.gfbanm",
+   "look": "pm0115_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "116": {
+  "file": "assets/motions/116.js",
+  "bytes": 69732,
+  "sources": {
+   "walk": "pm0116_00_00_10030_walk01_loop.gfbanm",
+   "land": "pm0116_00_00_10155_land02.gfbanm",
+   "eat": "pm0116_00_00_10291_eat01_loop.gfbanm",
+   "doze": "pm0116_00_00_10281_sleep01_loop.gfbanm",
+   "nap": "pm0116_00_00_10271_rest01_loop.gfbanm",
+   "daze": "pm0116_00_00_10511_stun01_loop.gfbanm",
+   "notice": "pm0116_00_00_10560_notice01.gfbanm",
+   "snarl": "pm0116_00_00_10300_roar01.gfbanm",
+   "shake": "pm0116_00_00_10563_hate01.gfbanm",
+   "refresh": "pm0116_00_00_10320_refresh01.gfbanm",
+   "look": "pm0116_00_00_10010_defaultidle01.gfbanm",
+   "curious": "pm0116_00_00_10011_defaultidle02.gfbanm",
+   "windup": "pm0116_00_00_10461_rangeattack02_loop.gfbanm",
+   "strike": "pm0116_00_00_10410_attack02.gfbanm",
+   "release": "pm0116_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0116_00_00_10501_damage02.gfbanm",
+   "spring": "pm0116_00_00_10150_jumpup01_start.gfbanm"
+  }
+ },
+ "117": {
+  "file": "assets/motions/117.js",
+  "bytes": 74017,
+  "sources": {
+   "walk": "pm0117_00_00_10030_walk01_loop.gfbanm",
+   "land": "pm0117_00_00_10155_land02.gfbanm",
+   "eat": "pm0117_00_00_10291_eat01_loop.gfbanm",
+   "doze": "pm0117_00_00_10281_sleep01_loop.gfbanm",
+   "nap": "pm0117_00_00_10271_rest01_loop.gfbanm",
+   "daze": "pm0117_00_00_10511_stun01_loop.gfbanm",
+   "notice": "pm0117_00_00_10560_notice01.gfbanm",
+   "snarl": "pm0117_00_00_10300_roar01.gfbanm",
+   "shake": "pm0117_00_00_10563_hate01.gfbanm",
+   "refresh": "pm0117_00_00_10320_refresh01.gfbanm",
+   "look": "pm0117_00_00_10010_defaultidle01.gfbanm",
+   "curious": "pm0117_00_00_10011_defaultidle02.gfbanm",
+   "windup": "pm0117_00_00_10461_rangeattack02_loop.gfbanm",
+   "strike": "pm0117_00_00_10410_attack02.gfbanm",
+   "release": "pm0117_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0117_00_00_10501_damage02.gfbanm",
+   "spring": "pm0117_00_00_10150_jumpup01_start.gfbanm"
+  }
+ },
+ "118": {
+  "file": "assets/motions/118.js",
+  "bytes": 25562,
+  "sources": {
+   "walk": "pm0118_00_fi20_walk01.gfbanm",
+   "land": "pm0118_00_ba01_land01.gfbanm",
+   "eat": "pm0118_00_kw50_eatB01.gfbanm",
+   "doze": "pm0118_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0118_00_kw30_hate01.gfbanm"
+  }
+ },
+ "119": {
+  "file": "assets/motions/119.js",
+  "bytes": 23564,
+  "sources": {
+   "walk": "pm0119_00_fi20_walk01.gfbanm",
+   "land": "pm0119_00_ba01_land01.gfbanm",
+   "eat": "pm0119_00_kw50_eatB01.gfbanm",
+   "shake": "pm0119_00_kw30_hate01.gfbanm"
+  }
+ },
+ "120": {
+  "file": "assets/motions/120.js",
+  "bytes": 18976,
+  "sources": {
+   "walk": "pm0120_00_fi20_walk01.gfbanm",
+   "land": "pm0120_00_ba01_landA01.gfbanm",
+   "eat": "pm0120_00_kw50_eatB01.gfbanm",
+   "doze": "pm0120_00_kw20_drowseB01.gfbanm",
+   "shake": "pm0120_00_kw30_hate01.gfbanm",
+   "look": "pm0120_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "121": {
+  "file": "assets/motions/121.js",
+  "bytes": 21296,
+  "sources": {
+   "walk": "pm0121_00_fi20_walk01.gfbanm",
+   "land": "pm0121_00_ba01_landA01.gfbanm",
+   "eat": "pm0121_00_kw50_eatB01.gfbanm",
+   "shake": "pm0121_00_kw30_hate01.gfbanm",
+   "look": "pm0121_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "122": {
+  "file": "assets/motions/122.js",
+  "bytes": 16161,
+  "sources": {
+   "walk": "pm0122_00_fi20_walk01.gfbanm",
+   "land": "pm0122_00_ba01_landA01.gfbanm",
+   "eat": "pm0122_00_kw50_eatB01.gfbanm",
+   "shake": "pm0122_00_kw30_hate01.gfbanm"
+  }
+ },
+ "123": {
+  "file": "assets/motions/123.js",
+  "bytes": 79714,
+  "sources": {
+   "walk": "pm0123_00_00_00030_walk01_loop",
+   "land": "pm0123_00_00_00155_land02",
+   "eat": "pm0123_00_00_00291_eat01_loop",
+   "doze": "pm0123_00_00_00281_sleep01_loop",
+   "nap": "pm0123_00_00_00271_rest01_loop",
+   "daze": "pm0123_00_00_00511_stun01_loop",
+   "notice": "pm0123_00_00_00560_notice01",
+   "snarl": "pm0123_00_00_00300_roar01",
+   "shake": "pm0123_00_00_00563_hate01",
+   "refresh": "pm0123_00_00_00320_refresh01",
+   "look": "pm0123_00_00_00010_defaultidle01",
+   "curious": "pm0123_00_00_00011_defaultidle02",
+   "windup": "pm0123_00_00_00461_rangeattack02_loop",
+   "strike": "pm0123_00_00_00410_attack02",
+   "release": "pm0123_00_00_00462_rangeattack02_end",
+   "flinch": "pm0123_00_00_00501_damage02",
+   "spring": "pm0123_00_00_00150_jumpup01_start"
+  }
+ },
+ "124": {
+  "file": "assets/motions/124.js",
+  "bytes": 87454,
+  "sources": {
+   "walk": "pm0124_00_fi20_walk01.gfbanm",
+   "land": "pm0124_00_ba01_landA01.gfbanm",
+   "eat": "pm0124_00_kw50_eatB01.gfbanm",
+   "shake": "pm0124_00_kw30_hate01.gfbanm"
+  }
+ },
+ "125": {
+  "file": "assets/motions/125.js",
+  "bytes": 139125,
+  "sources": {
+   "walk": "pm0125_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0125_00_00_00155_land02.gfbanm",
+   "eat": "pm0125_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0125_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0125_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0125_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0125_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0125_00_00_00300_roar01.gfbanm",
+   "shake": "pm0125_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0125_00_00_00320_refresh01.gfbanm",
+   "look": "pm0125_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0125_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0125_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0125_00_00_00410_attack02.gfbanm",
+   "release": "pm0125_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0125_00_00_00501_damage02.gfbanm",
+   "spring": "pm0125_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "126": {
+  "file": "assets/motions/126.js",
+  "bytes": 165758,
+  "sources": {
+   "walk": "pm0126_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0126_00_00_00155_land02.gfbanm",
+   "eat": "pm0126_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0126_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0126_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0126_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0126_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0126_00_00_00300_roar01.gfbanm",
+   "shake": "pm0126_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0126_00_00_00320_refresh01.gfbanm",
+   "look": "pm0126_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0126_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0126_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0126_00_00_00410_attack02.gfbanm",
+   "release": "pm0126_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0126_00_00_00501_damage02.gfbanm",
+   "spring": "pm0126_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "127": {
+  "file": "assets/motions/127.js",
+  "bytes": 28880,
+  "sources": {
+   "walk": "pm0127_00_fi20_walk01.gfbanm",
+   "land": "pm0127_00_ba01_landA01.gfbanm",
+   "eat": "pm0127_00_kw50_eatB01.gfbanm",
+   "shake": "pm0127_00_kw30_hate01.gfbanm"
+  }
+ },
+ "128": {
+  "file": "assets/motions/128.js",
+  "bytes": 183424,
+  "sources": {
+   "walk": "pm0128_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0128_00_00_00155_land02.gfbanm",
+   "eat": "pm0128_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0128_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0128_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0128_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0128_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0128_00_00_00300_roar01.gfbanm",
+   "shake": "pm0128_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0128_00_00_00320_refresh01.gfbanm",
+   "look": "pm0128_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0128_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0128_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0128_00_00_00410_attack02.gfbanm",
+   "release": "pm0128_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0128_00_00_00501_damage02.gfbanm",
+   "spring": "pm0128_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "129": {
+  "file": "assets/motions/129.js",
+  "bytes": 118513,
+  "sources": {
+   "walk": "pm0129_00_00_00030_walk01_loop",
+   "land": "pm0129_00_00_00155_land02",
+   "eat": "pm0129_00_00_10291_eat01_loop",
+   "doze": "pm0129_00_00_10281_sleep01_loop",
+   "daze": "pm0129_00_00_00511_stun01_loop",
+   "notice": "pm0129_00_00_00560_notice01",
+   "snarl": "pm0129_00_00_10300_roar01",
+   "shake": "pm0129_00_00_10563_hate01",
+   "refresh": "pm0129_00_00_10320_refresh01",
+   "look": "pm0129_00_00_00010_defaultidle01",
+   "curious": "pm0129_00_00_10011_defaultidle02",
+   "windup": "pm0129_00_00_00461_rangeattack02_loop",
+   "strike": "pm0129_00_00_10410_attack02",
+   "release": "pm0129_00_00_10450_rangeattack01",
+   "flinch": "pm0129_00_00_00501_damage02",
+   "spring": "pm0129_00_00_00150_jumpup01_start"
+  }
+ },
+ "130": {
+  "file": "assets/motions/130.js",
+  "bytes": 151111,
+  "sources": {
+   "walk": "pm0130_00_00_10030_walk01_loop",
+   "land": "pm0130_00_00_10155_land02",
+   "eat": "pm0130_00_00_10291_eat01_loop",
+   "doze": "pm0130_00_00_10281_sleep01_loop",
+   "daze": "pm0130_00_00_10511_stun01_loop",
+   "notice": "pm0130_00_00_10560_notice01",
+   "snarl": "pm0130_00_00_10300_roar01",
+   "shake": "pm0130_00_00_10563_hate01",
+   "refresh": "pm0130_00_00_10320_refresh01",
+   "look": "pm0130_00_00_10010_defaultidle01",
+   "curious": "pm0130_00_00_10011_defaultidle02",
+   "windup": "pm0130_00_00_10461_rangeattack02_loop",
+   "strike": "pm0130_00_00_10410_attack02",
+   "release": "pm0130_00_00_10450_rangeattack01",
+   "spring": "pm0130_00_00_10150_jumpup01_start"
+  }
+ },
+ "131": {
+  "file": "assets/motions/131.js",
+  "bytes": 86443,
+  "sources": {
+   "walk": "pm0131_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0131_00_00_00155_land02.gfbanm",
+   "eat": "pm0131_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0131_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0131_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0131_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0131_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0131_00_00_00300_roar01.gfbanm",
+   "shake": "pm0131_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0131_00_00_00320_refresh01.gfbanm",
+   "look": "pm0131_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0131_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0131_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0131_00_00_00410_attack02.gfbanm",
+   "release": "pm0131_00_00_10450_rangeattack01.gfbanm",
+   "flinch": "pm0131_00_00_00501_damage02.gfbanm",
+   "spring": "pm0131_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "132": {
+  "file": "assets/motions/132.js",
+  "bytes": 103896,
+  "sources": {
+   "walk": "pm0132_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0132_00_00_00155_land02.gfbanm",
+   "eat": "pm0132_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0132_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0132_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0132_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0132_00_00_00300_roar01.gfbanm",
+   "shake": "pm0132_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0132_00_00_00320_refresh01.gfbanm",
+   "look": "pm0132_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0132_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0132_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0132_00_00_00410_attack02.gfbanm",
+   "release": "pm0132_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0132_00_00_00501_damage02.gfbanm",
+   "spring": "pm0132_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "133": {
+  "file": "assets/motions/133.js",
+  "bytes": 121844,
+  "sources": {
+   "walk": "pm0133_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0133_00_00_00155_land02.gfbanm",
+   "eat": "pm0133_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0133_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0133_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0133_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0133_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0133_00_00_00300_roar01.gfbanm",
+   "shake": "pm0133_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0133_00_00_00320_refresh01.gfbanm",
+   "look": "pm0133_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0133_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0133_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0133_00_00_00410_attack02.gfbanm",
+   "release": "pm0133_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0133_00_00_00501_damage02.gfbanm",
+   "spring": "pm0133_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "134": {
+  "file": "assets/motions/134.js",
+  "bytes": 127575,
+  "sources": {
+   "walk": "pm0134_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0134_00_00_00155_land02.gfbanm",
+   "eat": "pm0134_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0134_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0134_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0134_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0134_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0134_00_00_00300_roar01.gfbanm",
+   "shake": "pm0134_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0134_00_00_00320_refresh01.gfbanm",
+   "look": "pm0134_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0134_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0134_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0134_00_00_00410_attack02.gfbanm",
+   "release": "pm0134_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0134_00_00_00501_damage02.gfbanm",
+   "spring": "pm0134_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "135": {
+  "file": "assets/motions/135.js",
+  "bytes": 150953,
+  "sources": {
+   "walk": "pm0135_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0135_00_00_00155_land02.gfbanm",
+   "eat": "pm0135_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0135_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0135_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0135_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0135_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0135_00_00_00300_roar01.gfbanm",
+   "shake": "pm0135_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0135_00_00_00320_refresh01.gfbanm",
+   "look": "pm0135_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0135_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0135_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0135_00_00_00410_attack02.gfbanm",
+   "release": "pm0135_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0135_00_00_00501_damage02.gfbanm",
+   "spring": "pm0135_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "136": {
+  "file": "assets/motions/136.js",
+  "bytes": 138872,
+  "sources": {
+   "walk": "pm0136_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0136_00_00_00155_land02.gfbanm",
+   "eat": "pm0136_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0136_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0136_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0136_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0136_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0136_00_00_00300_roar01.gfbanm",
+   "shake": "pm0136_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0136_00_00_00320_refresh01.gfbanm",
+   "look": "pm0136_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0136_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0136_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0136_00_00_00410_attack02.gfbanm",
+   "release": "pm0136_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0136_00_00_00501_damage02.gfbanm",
+   "spring": "pm0136_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "137": {
+  "file": "assets/motions/137.js",
+  "bytes": 29112,
+  "sources": {
+   "walk": "pm0137_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0137_00_00_20155_land02.gfbanm",
+   "eat": "pm0137_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0137_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0137_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0137_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0137_00_00_20300_roar01.gfbanm",
+   "shake": "pm0137_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0137_00_00_20320_refresh01.gfbanm",
+   "look": "pm0137_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0137_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0137_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0137_00_00_20410_attack02.gfbanm",
+   "release": "pm0137_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0137_00_00_20501_damage02.gfbanm",
+   "spring": "pm0137_00_00_20150_jumpup01_start.gfbanm"
+  }
+ },
+ "138": {
+  "file": "assets/motions/138.js",
+  "bytes": 17250,
+  "sources": {
+   "walk": "pm0138_00_fi20_walk01.gfbanm",
+   "land": "pm0138_00_ba01_landA01.gfbanm",
+   "eat": "pm0138_00_kw50_eatB01.gfbanm",
+   "shake": "pm0138_00_kw30_hate01.gfbanm"
+  }
+ },
+ "139": {
+  "file": "assets/motions/139.js",
+  "bytes": 22829,
+  "sources": {
+   "walk": "pm0139_00_fi20_walk01.gfbanm",
+   "land": "pm0139_00_ba01_landA01.gfbanm",
+   "eat": "pm0139_00_kw50_eatB01.gfbanm"
+  }
+ },
+ "140": {
+  "file": "assets/motions/140.js",
+  "bytes": 10807,
+  "sources": {
+   "walk": "pm0140_00_fi20_walk01.gfbanm",
+   "land": "pm0140_00_ba01_landA01.gfbanm",
+   "eat": "pm0140_00_kw50_eatB01.gfbanm",
+   "shake": "pm0140_00_kw30_hate01.gfbanm"
+  }
+ },
+ "141": {
+  "file": "assets/motions/141.js",
+  "bytes": 14372,
+  "sources": {
+   "walk": "pm0141_00_fi20_walk01.gfbanm",
+   "land": "pm0141_00_ba01_landA01.gfbanm",
+   "eat": "pm0141_00_kw50_eatB01.gfbanm",
+   "shake": "pm0141_00_kw30_hate01.gfbanm"
+  }
+ },
+ "142": {
+  "file": "assets/motions/142.js",
+  "bytes": 43063,
+  "sources": {
+   "walk": "pm0142_00_fi20_walk01.gfbanm",
+   "land": "pm0142_00_ba01_land01.gfbanm",
+   "eat": "pm0142_00_kw50_eatB01.gfbanm",
+   "shake": "pm0142_00_kw30_hate01.gfbanm",
+   "look": "pm0142_00_ba10_waitB01.gfbanm"
+  }
+ },
+ "143": {
+  "file": "assets/motions/143.js",
+  "bytes": 107183,
+  "sources": {
+   "walk": "pm0143_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0143_00_00_00155_land02.gfbanm",
+   "eat": "pm0143_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0143_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0143_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0143_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0143_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0143_00_00_00300_roar01.gfbanm",
+   "shake": "pm0143_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0143_00_00_00320_refresh01.gfbanm",
+   "look": "pm0143_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0143_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0143_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0143_00_00_00410_attack02.gfbanm",
+   "release": "pm0143_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0143_00_00_00501_damage02.gfbanm",
+   "spring": "pm0143_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "144": {
+  "file": "assets/motions/144.js",
+  "bytes": 187291,
+  "sources": {
+   "walk": "pm0144_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0144_00_00_00155_land02.gfbanm",
+   "eat": "pm0144_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0144_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0144_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0144_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0144_00_00_00300_roar01.gfbanm",
+   "shake": "pm0144_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0144_00_00_00320_refresh01.gfbanm",
+   "look": "pm0144_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0144_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0144_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0144_00_00_20410_attack02.gfbanm",
+   "release": "pm0144_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0144_00_00_20501_damage02.gfbanm",
+   "spring": "pm0144_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "145": {
+  "file": "assets/motions/145.js",
+  "bytes": 154779,
+  "sources": {
+   "walk": "pm0145_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0145_00_00_00155_land02.gfbanm",
+   "eat": "pm0145_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0145_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0145_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0145_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0145_00_00_00300_roar01.gfbanm",
+   "shake": "pm0145_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0145_00_00_00320_refresh01.gfbanm",
+   "look": "pm0145_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0145_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0145_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0145_00_00_20410_attack02.gfbanm",
+   "release": "pm0145_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0145_00_00_20501_damage02.gfbanm",
+   "spring": "pm0145_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "146": {
+  "file": "assets/motions/146.js",
+  "bytes": 258649,
+  "sources": {
+   "walk": "pm0146_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0146_00_00_00155_land02.gfbanm",
+   "eat": "pm0146_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0146_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0146_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0146_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0146_00_00_00300_roar01.gfbanm",
+   "shake": "pm0146_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0146_00_00_00320_refresh01.gfbanm",
+   "look": "pm0146_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0146_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0146_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0146_00_00_20410_attack02.gfbanm",
+   "release": "pm0146_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0146_00_00_20501_damage02.gfbanm",
+   "spring": "pm0146_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "147": {
+  "file": "assets/motions/147.js",
+  "bytes": 52981,
+  "sources": {
+   "walk": "pm0147_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0147_00_00_00155_land02.gfbanm",
+   "eat": "pm0147_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0147_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0147_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0147_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0147_00_00_00300_roar01.gfbanm",
+   "shake": "pm0147_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0147_00_00_00320_refresh01.gfbanm",
+   "look": "pm0147_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0147_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0147_00_00_00461_rangeattack02_loop.gfbanm",
+   "release": "pm0147_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0147_00_00_00501_damage02.gfbanm",
+   "spring": "pm0147_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "148": {
+  "file": "assets/motions/148.js",
+  "bytes": 81310,
+  "sources": {
+   "land": "pm0148_00_00_00155_land02.gfbanm",
+   "eat": "pm0148_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0148_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0148_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0148_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0148_00_00_00300_roar01.gfbanm",
+   "shake": "pm0148_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0148_00_00_00320_refresh01.gfbanm",
+   "look": "pm0148_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0148_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0148_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0148_00_00_00410_attack02.gfbanm",
+   "release": "pm0148_00_00_00462_rangeattack02_end.gfbanm",
+   "spring": "pm0148_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "149": {
+  "file": "assets/motions/149.js",
+  "bytes": 177151,
+  "sources": {
+   "walk": "pm0149_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0149_00_00_00155_land02.gfbanm",
+   "eat": "pm0149_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0149_00_00_00281_sleep01_loop.gfbanm",
+   "nap": "pm0149_00_00_00271_rest01_loop.gfbanm",
+   "daze": "pm0149_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0149_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0149_00_00_00300_roar01.gfbanm",
+   "shake": "pm0149_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0149_00_00_00320_refresh01.gfbanm",
+   "look": "pm0149_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0149_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0149_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0149_00_00_20410_attack02.gfbanm",
+   "release": "pm0149_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0149_00_00_20501_damage02.gfbanm",
+   "spring": "pm0149_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "150": {
+  "file": "assets/motions/150.js",
+  "bytes": 180142,
+  "sources": {
+   "walk": "pm0150_00_00_00030_walk01_loop.gfbanm",
+   "land": "pm0150_00_00_00155_land02.gfbanm",
+   "eat": "pm0150_00_00_00291_eat01_loop.gfbanm",
+   "doze": "pm0150_00_00_00281_sleep01_loop.gfbanm",
+   "daze": "pm0150_00_00_00511_stun01_loop.gfbanm",
+   "notice": "pm0150_00_00_00560_notice01.gfbanm",
+   "snarl": "pm0150_00_00_00300_roar01.gfbanm",
+   "shake": "pm0150_00_00_00563_hate01.gfbanm",
+   "refresh": "pm0150_00_00_00320_refresh01.gfbanm",
+   "look": "pm0150_00_00_00010_defaultidle01.gfbanm",
+   "curious": "pm0150_00_00_00011_defaultidle02.gfbanm",
+   "windup": "pm0150_00_00_00461_rangeattack02_loop.gfbanm",
+   "strike": "pm0150_00_00_00410_attack02.gfbanm",
+   "release": "pm0150_00_00_00462_rangeattack02_end.gfbanm",
+   "flinch": "pm0150_00_00_00501_damage02.gfbanm",
+   "spring": "pm0150_00_00_00150_jumpup01_start.gfbanm"
+  }
+ },
+ "151": {
+  "file": "assets/motions/151.js",
+  "bytes": 101942,
+  "sources": {
+   "walk": "pm0151_00_00_20030_walk01_loop.gfbanm",
+   "land": "pm0151_00_00_20155_land02.gfbanm",
+   "eat": "pm0151_00_00_20291_eat01_loop.gfbanm",
+   "doze": "pm0151_00_00_20281_sleep01_loop.gfbanm",
+   "daze": "pm0151_00_00_20511_stun01_loop.gfbanm",
+   "notice": "pm0151_00_00_20560_notice01.gfbanm",
+   "snarl": "pm0151_00_00_20300_roar01.gfbanm",
+   "shake": "pm0151_00_00_20563_hate01.gfbanm",
+   "refresh": "pm0151_00_00_20320_refresh01.gfbanm",
+   "look": "pm0151_00_00_20010_defaultidle01.gfbanm",
+   "curious": "pm0151_00_00_20011_defaultidle02.gfbanm",
+   "windup": "pm0151_00_00_20461_rangeattack02_loop.gfbanm",
+   "strike": "pm0151_00_00_20410_attack02.gfbanm",
+   "release": "pm0151_00_00_20450_rangeattack01.gfbanm",
+   "flinch": "pm0151_00_00_20501_damage02.gfbanm",
+   "spring": "pm0151_00_00_20150_jumpup01_start.gfbanm"
+  }
+ }
+}

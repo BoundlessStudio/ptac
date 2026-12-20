@@ -1,9 +1,11 @@
+import {exercise} from './kanto-states.mjs'
+import {saveTag} from '../src/saves.js'
 // Test what actually ended a battle. The banner text alone isn't evidence.
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {alive,footprint} from '../src/combat.js'
 import {plan,auto} from '../src/ai.js'
-import {newCampaign,encounter} from '../src/campaign.js'
+import {encounter} from '../src/campaign.js'
 import {storyline,requests} from '../src/story.js'
 import {createMon} from '../src/roster.js'
 import {dist} from '../src/boards.js'
@@ -12,17 +14,12 @@ const groups={},rows=[]
 const objectives=['escort','guard','block','control','siege','survive','sneak','rescue','escape']
 for(const [kind,missions] of [['main',storyline],['side',requests]])for(const q of missions){
  if(!objectives.includes(q.objective))continue
- const c=newCampaign(483)
- c.region=q.region
- const party=q.level<9?[25,4,7,1,16,133]:q.level<18?[26,5,8,2,17,134]:[26,6,9,3,18,134]
- c.box=party.map((id,i)=>createMon(id,q.level+1,i*13+9))
- c.order=party.map((_,i)=>i)
- const ctx={[kind]:q.n},b=encounter(c,ctx)
+ const {c,ctx}=exercise(q),b=encounter(c,ctx)
  let n=0
  while(!b.end&&n++<600){
   auto(b,plan(b))
   b.events=[]
-  assert.ok(validSave({version:2,c,b,ctx,home:false}),b.label+' · turn '+n)
+  assert.ok(validSave({...saveTag,c,b,ctx,home:false}),b.label+' · turn '+n)
  }
  assert.ok(b.end&&b.round<48,'Stalled · '+b.label)
  const person=b.units.find(v=>v.escort)
@@ -37,5 +34,6 @@ mkdirSync('.work/combat',{recursive:true})
 writeFileSync('.work/combat/latest-objectives.json',JSON.stringify(rows,null,1))
 console.table(groups)
 console.log(rows.length,'battles,',rows.filter(r=>r.result==='win'&&!r.satisfied).length,'wins without completing the goal')
-assert.equal(rows.length,48)
+assert.equal(rows.length,[...storyline,...requests].filter(q=>objectives.includes(q.objective)).length)
+assert.equal(Object.keys(groups).length,objectives.length)
 assert.deepEqual(rows.filter(r=>r.result==='win'&&!r.satisfied),[])

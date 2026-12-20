@@ -1,13 +1,14 @@
 // A bonus is an additive number of percentage points. Keep the three
 // original values stable so a suspended throw keeps its previous odds.
 export const capsuleStyles={
- 'Poké Ball':{shell:'#ed3a34',trim:'#ead39a',base:'#fff8e7',price:12,desc:'Catch a wild Pokémon. Lower HP and status conditions help.'},
+ 'Poké Ball':{shell:'#ed3a34',trim:'#ead39a',base:'#fff8e7',price:12,desc:'Catch a wild Pokémon. Low HP, an ailment or a Speed drop helps.'},
  'Great Ball':{shell:'#1572d5',trim:'#f24c28',base:'#fff8e7',price:35,desc:'Adds 13 points to the catch chance.'},
- 'Ultra Ball':{shell:'#1b2843',trim:'#ffbd39',base:'#fff8e7',price:90,desc:'Adds 26 points in any conditions.'},
+ 'Ultra Ball':{shell:'#1b2843',trim:'#ffbd39',base:'#fff8e7',price:90,desc:'Adds 26 catch points before the 99% limit.'},
  'Quick Ball':{shell:'#138cca',trim:'#ffe345',base:'#8bcfeb',price:70,desc:'Adds 32 points in round 1. Throw early.'},
  'Net Ball':{shell:'#13978c',trim:'#18293e',base:'#e4fff6',price:60,desc:'Adds 35 points for Water or Bug Pokémon.'},
  'Dusk Ball':{shell:'#193447',trim:'#80ea70',base:'#58b978',price:70,desc:'Adds 34 points at night, from 18:00 to 06:00.'},
  'Timer Ball':{shell:'#f6edde',trim:'#d94736',base:'#faf8f3',price:55,desc:'Adds 7 points per completed round, up to 35 in round 6.'},
+ 'Master Ball':{shell:'#7646b3',trim:'#ef7cc1',base:'#fff8e7',price:1000000,desc:'A gift from Silph Co. Catches any wild Pokémon you can throw at. Throw it yourself.'},
  'Premier Ball':{shell:'#fffaf3',trim:'#df354a',base:'#ffffff',seam:'#df354a',price:12,desc:'A gift from the Poké Mart. Same catch chance as a Poké Ball.'}
 }
 export const balls=Object.keys(capsuleStyles)
@@ -26,6 +27,7 @@ export function ballBonus(b,v,name){
 }
 export const specialBall=k=>!['Poké Ball','Great Ball','Ultra Ball'].includes(k)
 const patterns={
+ 'Master Ball':'M10 10V6L14 9L18 6V10',
  'Great Ball':'M6 10 8 6 10 8 M22 10 20 6 18 8',
  'Ultra Ball':'M8 11V6 M20 11V6 M9 7H19',
  'Quick Ball':'M6 6 14 11 22 6 M14 10V3',

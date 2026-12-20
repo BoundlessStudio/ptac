@@ -1,27 +1,28 @@
+const openGroup=require('./kanto-open-group.cjs')
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,wait,snap,cell,assert,ready})=>{
  fs.mkdirSync('.work/ditto',{recursive:true})
  const {field}=await import('./combat-fixture.mjs')
- const {newCampaign,expedition,encounter}=await import('../src/campaign.js')
+ const {prepareExpedition,encounter}=await import('../src/campaign.js')
+ const {fieldParty,fieldSave,withParty}=await import('./kanto-fixtures.mjs')
+ const {viridian,visit}=await import('./kanto-path.mjs')
  const {act,alive}=await import('../src/combat.js')
  const {moves}=await import('../src/rules.js')
  const {createMon}=await import('../src/roster.js')
  const {validSave}=await import('../src/saves.js')
  const button=key=>page.locator('[data-act="'+key+'"]:visible').last()
- const tap=key=>button(key).tap()
+ const tap=async key=>{await openGroup(page,key,true);return button(key).tap()}
  const state=()=>page.evaluate(()=>JSON.stringify(game.b))
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify(game.snapshot())))
  const start=async(team,enemy,reduced=false)=>{
-  const c=newCampaign(934)
-  c.caught=c.seen=[...new Set(team)]
-  c.box=team.map(id=>createMon(id,30));c.order=c.box.map((_,i)=>i)
-  const f=field({team:c.box,enemy,fieldLimit:2,level:30})
+  const c=fieldParty(934,[132,7,1],30)
+  const f=field({team:team.map(id=>createMon(id,30)),enemy,fieldLimit:2,level:30})
   const {b,u,g,v,w}=f
   for(const a of b.units)if(a!==u&&!a.reserve)a.at=190
   if(g&&!g.side)g.i=46
   v.i=team.length===1?49:51
   if(w)w.i=29
-  const data={version:2,c,b,ctx:{main:0,read:true},home:false,reduced}
+  const data={...fieldSave(b,c),reduced}
   assert.ok(validSave(data))
   await page.evaluate(async d=>{
    game.settings.reduced=d.reduced;game.settings.sound=false;game.settings.speed=1.5
@@ -78,7 +79,7 @@ require('./launch.cjs')(async({page,wait,snap,cell,assert,ready})=>{
   assert.equal(saved.b.units[0].id,132)
   assert.equal(saved.b.units[0].transformed,6)
   assert.deepEqual(saved.b.units[0].moves,g.moves)
-  assert.deepEqual(saved.c.box[0].moves,['Transform'])
+  assert.deepEqual(saved.c.box[1].moves,['Transform'])
   const actors=await page.evaluate(([uid,source])=>{
    const models=game.stage.models,a=models.get(uid),other=models.get(source)
    return [models.size,document.querySelectorAll('.unit-hp').length,a.model,other.model,a.body!==other.body,
@@ -143,12 +144,16 @@ require('./launch.cjs')(async({page,wait,snap,cell,assert,ready})=>{
  await wait(()=>!game.acting&&game.player()&&game.b.units[0].transformed===151,null,25000)
  await tap('skills')
  assert.ok(await button('aim:Transform').isDisabled())
- assert.match(await button('aim:Transform').innerText(),/Recall to change form/)
+ const lock=await button('aim:Transform').innerText()
+ assert.match(lock,/Already transformed\. Recall this Pokémon before choosing a different form\./)
+ assert.equal(lock.match(/Already transformed/g)?.length,1)
  assert.ok(await button('aim:Thunderbolt').isEnabled())
 
- const c=newCampaign(123)
- c.box=[7,151,132].map(id=>createMon(id,24));c.order=[0,1,2];c.caught=[7,151,132];c.seen=c.caught.slice()
- const q=expedition(c);q.enemy=[132,4]
+ const c=withParty(viridian(7,70),[7,25,132],24)
+ visit(c,'cinnabar')
+ c.cityStep=5
+ const q=prepareExpedition(c)
+ assert.deepEqual(q.enemy,[132,37])
  const ctx={expedition:q,read:true},wild=encounter(c,ctx)
  const player=wild.units[0],foe=wild.units.find(v=>v.side&&v.id===132)
  for(const [mon,i] of [[player,48],[foe,49]]){
@@ -168,7 +173,7 @@ require('./launch.cjs')(async({page,wait,snap,cell,assert,ready})=>{
  await tap('close');await tap('capture');await tap('aim:Poké Ball');await tap('aimAt:'+foe.uid)
  assert.match(await page.locator('.aim-panel').innerText(),/Catch Ditto in its original form/)
  assert.match(await button('aimAt:'+foe.uid).getAttribute('aria-label'),/Ditto as Squirtle/)
- const portrait=selector=>page.locator('.aim-panel '+selector).evaluate(e=>e.style.getPropertyValue('--ix')+','+e.style.getPropertyValue('--iy'))
+ const portrait=selector=>page.locator('.aim-panel '+selector).locator('.sheet-image').evaluate(e=>e.style.left+','+e.style.top)
  assert.equal(await portrait('.hit-row .face'),await portrait('.aim-unit.chosen .form-owner'))
  assert.notEqual(await portrait('.hit-row .face'),await portrait('.aim-unit.chosen .face:first-child'))
  assert.ok(validSave(await snapshot()))
@@ -186,9 +191,15 @@ require('./launch.cjs')(async({page,wait,snap,cell,assert,ready})=>{
  assert.match(await page.locator('.dex-hint').innerText(),/Ditto knows only Transform/)
  await snap('ditto/dex')
  await page.evaluate(()=>game.entry(151,'moves'))
- assert.equal(await page.locator('.dex-moves .move-row').count(),37)
+ const {species}=await import('../src/roster.js')
+ const mewMoves=species[151].learn
+ assert.equal(mewMoves.filter(name=>name!=='Haze').length,57)
+ assert.ok(mewMoves.includes('Haze')&&mewMoves.includes('Transform'))
+ const dexText=await page.locator('.dex-moves').innerText()
+ for(const name of mewMoves)assert.ok(dexText.includes(name),'Missing from Mew’s Pokédex entry · '+name)
+ assert.equal(await page.locator('.dex-moves .move-row').count(),species[151].learn.length)
  await page.evaluate(()=>game.world())
- await tap('brief:main:0');await tap('matchups')
+ await tap('explore');await tap('matchups')
  const row=button('orderPick:2')
  assert.match(await row.getAttribute('aria-label'),/Ditto · Transform/)
  assert.equal(await row.locator('.match-hit').first().innerText(),'Transform')

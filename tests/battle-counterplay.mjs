@@ -6,7 +6,7 @@ import {plainFight} from './combat-fixture.mjs'
 import {invariant} from './battle-invariants.mjs'
 import {selection} from './battle-coverage.mjs'
 import {moves,moveInWeather,skies} from '../src/rules.js'
-import {active,act,where,unit,validTarget} from '../src/combat.js'
+import {active,act,where,unit,validTarget,restTicks} from '../src/combat.js'
 import {preview,orderImpact,needsWarning} from '../src/planning.js'
 import {aimedOrders} from '../src/orders.js'
 
@@ -17,22 +17,25 @@ for(const sky of skies)for(const a of list){
  if(!first.delay)continue
  for(const m of list)trials.push([sky,first,moveInWeather(m,sky)])
 }
-assert.equal(trials.length,8995)
+assert.equal(trials.length,4416)
 const totals={cases:0,instant:0,competing:0,tied:0,broken:0,prevented:0,lands:0,statChange:0}
 const kit=m=>[m.name,...['Tackle','Growl','Harden','Calm Mind'].filter(k=>k!==m.name).slice(0,3)]
 const point=(b,u,foe,ally,m)=>m.r===0?where(b,u):m.target==='empty'?b.tiles[37]:where(b,m.target==='ally'?ally:foe)
 const pick=(q,v)=>q.rows.find(r=>r.uid===v.uid)
 function run(i,sky,first,response){
- const {b,u,v,g,w,observer}=plainFight({fieldLimit:3,weather:sky})
+ const {b,u,v,g,w,observer}=plainFight({fieldLimit:3,weather:sky,enemy:response.effect==='baton'||response.effect==='pivot'?[133,35,19,1]:undefined})
  u.moves=kit(first);v.moves=kit(response)
  u.speed=72;v.speed=75
  // Sample weakened and protected targets, include ties in both-move cases.
  if(i%9===2)u.hp=8
  if(i%13===7)v.hp=7
+ if(response.effect==='rest')v.hp=Math.min(v.hp,v.max-1)
+ if(response.effect==='substitute')v.hp=Math.max(v.hp,1+v.max/4)
+ if(response.effect==='wish'||response.effect==='baton'||response.effect==='pivot')observer.at=first.delay+2
  if(i%5===0)v.held='Lum Berry'
  if(i%9===4)u.held='Sitrus Berry'
  if(i%11===1)v.status.alert=1
- if(i%3===0)u.status.attackUp=1
+ if(i%3===0)u.stages={attack:1}
  const tie=response.delay&&first.delay>=response.delay&&i%3!==1
  v.at=tie?first.delay-response.delay:1
  const start=point(b,u,v,g,first)
@@ -93,7 +96,8 @@ function run(i,sky,first,response){
    assert.equal(after.hp,before.hp-(hit?.damage||0),'projected HP '+before.name)
    if(hit)assert.equal(hit.ko,after.hp===0,'projected KO '+before.name)
    assert.equal(after.i,hit?.moved??before.i,'projected landing '+before.name)
-   assert.equal(after.energy,before.energy+(hit?.energy||0),'projected EP '+before.name)
+   const rest=before.reserve?Math.floor((b.time-before.restAt)/restTicks):0
+   assert.equal(after.energy,Math.min(before.cap,before.energy+(hit?.energy||0)+rest),'projected EP '+before.name)
   }
  }
  totals.cases++

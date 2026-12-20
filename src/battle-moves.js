@@ -1,39 +1,38 @@
-import {battleStat,statRule,statGroups} from './battle-stats.js'
-import {actions,active,affordable,range,tooLate,weatherPower} from './combat.js'
+import {actionRestriction} from './combat.js'
+import {battleStat,statRule} from './battle-stats.js'
+import {actions,active,affordable,switchPlan,reserves,range,tooLate,weatherPower} from './combat.js'
 import {finalTick} from './objectives.js'
-import {moveInfo,color,typeItems,moveTiming} from './rules.js'
+import {altersStats,fixedDamage,sameTypeBonus,moveInfo,color,typeItems,moveTiming} from './rules.js'
 import {termList} from './terms.js'
 import {moveNote} from './move-guide.js'
 import {btn,ico,esc,artFace} from './icons.js'
 import {badge} from './ui.js'
 
 function blocked(b,u,m){
- if(u.original&&m.effect==='copy')return 'Already transformed. Recall this Pokémon before choosing a different form.'
+ const reason=actionRestriction(b,u,m)
+ if(reason)return reason
  if(tooLate(b,m))return 'Only '+(finalTick(b)-b.time)+' ticks left. This move needs '+m.delay+' ticks to land.'
- if(!affordable(u,m))return 'Needs '+m.c+' EP. End a turn or switch to recover energy.'
+ if(!affordable(u,m)){
+  const swap=reserves(b,u).some(v=>switchPlan(b,u,v)?.reason==='')
+  return 'Needs '+m.c+' EP. You have '+u.energy+'. '+(swap?'End a turn or switch to recover energy.':'Use End Turn to recover energy.')
+ }
  return ''
-}
-function extra(m,level){
- if(m.name==='Quick Attack')return 'The short recovery uses the same timing as End Turn.'
- if(m.effect==='pull')return 'Moving a target breaks its charge.'
- if(m.effect==='chain')return m.type==='Electric'?'Connected water can carry the hit to allies.':''
- if(m.effect==='push'&&m.type==='Water')return 'Douses flames. Low ground can flood, setting up an Electric move.'
- if(['dash','push','ferry','interrupt'].includes(m.effect))return ''
- return moveNote(m,level)
 }
 export function guideText(b,u,m){
  const reach=range(b,u,m),hit=m.p>0
- const same=hit&&m.effect!=='struggle'&&u.types.includes(m.type),sky=hit?weatherPower(b.weather,m.type):1
- const why=blocked(b,u,m),note=[extra(m,u.level),(statGroups[m.effect]||m.afterHit)?statRule:''].filter(Boolean).join(' ')
+ const same=sameTypeBonus(u,m),sky=hit&&!(u.held==='Utility Umbrella'&&['Sun','Rain'].includes(b.weather))?weatherPower(b.weather,m.type):1
+ const why=blocked(b,u,m),note=[moveNote(m,u.level),altersStats(m)?statRule:''].filter(Boolean).join(' ')
  const fact=moveInfo(m)
  const benefits=[
   same?'Same type +18%':'',
   sky!==1?b.weather+' '+(sky<1?'−':'+')+Math.round(Math.abs(sky-1)*100)+'%':'',
-  hit&&typeItems[u.held]===m.type?esc(u.held)+' +15%':''
+  hit&&!fixedDamage(m)&&typeItems[u.held]===m.type?esc(u.held)+' +15%':''
  ].filter(Boolean)
- const terms=termList(fact)
- const stat=m.category==='Physical'?'Attack '+battleStat(u,'attack',b)+' vs Defense':m.category==='Special'?'Sp. Atk '+battleStat(u,'spAttack',b)+' vs Sp. Def':'Status'
- const reachText=!m.r?'Self':reach+' tile'+(reach===1?'':'s')
+ // Multi-stat moves may link several terms to the same rule. Keep the
+ // individual stat effects, but explain persistence only once per guide.
+ const terms=termList(fact,m).map(([word,def])=>[word,altersStats(m)?def.replace(statRule,'').trim():def]).filter(([,def])=>def)
+ const stat=fixedDamage(m)?'Fixed damage · Lv. '+u.level:m.category==='Physical'?'Attack '+battleStat(u,'attack',b)+' vs Defense':m.category==='Special'?'Sp. Atk '+battleStat(u,'spAttack',b)+' vs Sp. Def':'Status'
+ const reachText=m.effect==='haze'?'Entire field':!m.r?'Self':reach+' tile'+(reach===1?'':'s')
  const timing=m.delay?'Hits in '+m.delay+' ticks':moveTiming(m)
  return `<article class="move-ledger" style="--tone:${color(m.type)}">
  <header>${artFace(u,48)}<div><b>${esc(u.name)}</b><span>${stat}</span></div>

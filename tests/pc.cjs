@@ -10,15 +10,22 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  const order=()=>page.locator('#pc-list .mon-card').evaluateAll(elements=>elements.map(el=>Number(el.dataset.act.split(':')[1])))
  const back=()=>page.keyboard.press('Escape')
  await cmd('menu');await cmd('retire');await cmd('leave');await is('world')
+ // Start with all five trust battles cleared. Catch history for
+ // legendary partners is validated when resuming a Kanto save.
+ const {postgame}=await import('./kanto-fixtures.mjs')
+ const {allContent,visit,verify}=await import('./kanto-path.mjs')
+ const c=allContent(postgame(),{check:false})
+ visit(c,'viridian')
+ const four=await state()
+ Object.assign(c,{box:four.box,order:four.order,cityStep:5})
  const list=ids.map(id=>createMon(id,5+id%44,id+4,id%18===0))
  list[24].nickname='Special Spark'
  list[24].held='Thunder Stone'
- await page.evaluate(list=>{
-  game.c.box.push(...list)
-  game.c.order.push(4,5)
-  game.c.seen=game.c.caught=list.map(m=>m.id)
-  game.world()
- },list)
+ c.box.push(...list)
+ c.order.push(4,5)
+ c.caught=list.map(m=>m.id);c.seen=c.caught.slice()
+ verify(c)
+ await page.evaluate(c=>{game.c=c;game.world();game.save()},c)
  const baseline=await state()
  await cmd('centre');await cmd('team:box')
  await is('team')

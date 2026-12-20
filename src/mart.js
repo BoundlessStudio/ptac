@@ -2,14 +2,14 @@ import {price,add} from './campaign.js'
 import {items,balls} from './rules.js'
 
 export const souvenir='Premier Ball'
-export const forSale=k=>typeof k==='string'&&Object.hasOwn(items,k)&&k!==souvenir
+export const forSale=k=>typeof k==='string'&&Object.hasOwn(items,k)&&k!==souvenir&&k!=='Master Ball'
 export const earnsBall=k=>k!==souvenir&&balls.includes(k)
 export const sellPrice=k=>Math.floor(items[k][1]/2)
 
 // Wallet and Bag counts must stay within the range supported by save files.
 const ceiling=100_000_000
 export function capacity(c,k,buy){
- if(typeof k!=='string'||!Object.hasOwn(items,k)||buy&&!forSale(k))return 0
+ if(k==='Master Ball'||typeof k!=='string'||!Object.hasOwn(items,k)||buy&&!forSale(k))return 0
  const owned=c.bag[k]||0
  if(!buy)return Math.min(owned,Math.floor((ceiling-c.coins)/sellPrice(k)))
  const space=earnsBall(k)?(ceiling-(c.bag[souvenir]||0))*10+9:ceiling

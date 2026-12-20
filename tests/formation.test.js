@@ -1,3 +1,6 @@
+import {fieldParty} from './kanto-fixtures.mjs'
+import {expedition} from '../src/campaign.js'
+import {saveTag} from '../src/saves.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {battlefields,valid} from '../src/boards.js'
@@ -7,7 +10,7 @@ import {template} from '../src/workshop.js'
 import {validSave} from '../src/saves.js'
 import {newCampaign,encounter} from '../src/campaign.js'
 
-test('Formation keeps every footprint separate on all 40 fields, with six partners, an ally and a guardian',()=>{
+test('Formation keeps every footprint separate on all built-in fields, with six partners, an ally and a guardian',()=>{
  let count=0
  for(const map of battlefields){
   const b=battle({map,team:[25,95,9,6,131,143],enemy:[145,95,4,7,132,130],ally:113,objective:'boss'})
@@ -51,9 +54,9 @@ test('Blocked swaps, stolen objectives, and hostile or NPC placements are refuse
  assert.deepEqual(lineup(b),init)
 })
 test('A valid campaign deployment can be saved without a new schema or a second initiative roll',()=>{
- const c=newCampaign(),ctx={main:0},b=encounter(c,ctx),seed=b.seed
+ const c=fieldParty(483),ctx={expedition:expedition(c)},b=encounter(c,ctx),seed=b.seed
  applyLineup(b,placement(b,b.units[0],b.tiles[25],lineup(b)))
  assert.equal(b.units[0].i,25);assert.equal(b.units[1].i,47)
  assert.equal(seed,b.seed)
- assert.ok(validSave({version:2,c,ctx,b,home:false}))
+ assert.ok(validSave({...saveTag,c,ctx,b,home:false}))
 })

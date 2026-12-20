@@ -7,17 +7,18 @@ import {fieldOrder} from '../src/orders.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {battlefield,incomingBattle} from './field-fixture.mjs'
 
-test('Overlapping sleep, haste and stun expire on the correct turns, even for tied turns',()=>{
+test('Flinch expires and Speed stages persist through skipped activations, even for tied turns',()=>{
  const {a,g,v,w,b}=battlefield()
- g.status={stun:2,haste:1};g.at=21
- a.status.haste=1
+ g.status={flinch:2};g.stages={speed:1};g.at=21
+ a.stages={speed:1}
  v.at=21;w.at=21
  const before=structuredClone(b)
  const list=fieldOrder(b)
  assert.deepEqual(list.filter(e=>e.tick===21).map(e=>[e.kind,e.uid]),[['skip',g.uid],['turn',v.uid],['turn',w.uid]])
  assert.deepEqual(list.filter(e=>e.kind==='skip').map(e=>e.tick),[21,21+speedDelay(b,g)])
  assert.deepEqual(before,b)
- const tick=21+speedDelay(b,g)+speedDelay(b,{...g,status:{}})
+ assert.ok(speedDelay(b,g)<speedDelay(b,{...g,stages:undefined}))
+ const tick=21+2*speedDelay(b,g)
  assert.equal(list.find(e=>e.uid===g.uid&&e.kind==='turn').tick,tick)
  for(const turn of list.filter(e=>e.kind==='turn')){
   assert.deepEqual([active(b).uid,b.time],[turn.uid,turn.tick])
@@ -68,7 +69,9 @@ test('The action forecast shows EP and actual recovery time for a fast hit, weat
   assert.equal(order.find(e=>e.uid===a.uid&&e.kind==='turn'&&e.tick>0).tick,a.at,skill)
   if(skill==='Sky Attack'){
    assert.equal(p.turn.ep,3)
+   assert.equal(p.turn.ticks,speedDelay(b,a))
    assert.ok(p.turn.ticks<m.delay)
+   assert.equal(b.casts[0].at,m.delay)
    assert.equal(b.casts.length,1)
   }
  }
@@ -100,7 +103,7 @@ test('Charge warnings include sequential hits and consume only one projected Lum
   const {b,a,g,v,w}=incomingBattle()
   a.held='Lum Berry';a.moves=['Sky Attack'];a.max=a.hp=500
   g.at=w.at=v.at=90
-  b.casts=[v,w].slice(0,casts).map((x,i)=>({uid:x.uid,name:'Winter hush',i:a.i,at:12+6*i}))
+  b.casts=[v,w].slice(0,casts).map((x,i)=>({uid:x.uid,name:'Sleep Powder',i:a.i,at:12+6*i}))
   const p=preview(b,a,moves['Sky Attack'],where(b,v))
   assert.equal(p.turn.interruption?.tick,casts===2?18:undefined)
   assert.equal(a.held,'Lum Berry')

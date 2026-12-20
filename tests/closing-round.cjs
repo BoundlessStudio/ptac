@@ -1,3 +1,4 @@
+const checkPortraitLayout=require('./portrait-layout.cjs')
 const fs=require('node:fs')
 require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  const {battlefield}=await import('./field-fixture.mjs')
@@ -6,28 +7,31 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  const sizes=async group=>{
   for(const [width,height] of [[1440,900],[390,844],[320,568],[844,390]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(150)
-   const bad=await page.evaluate(()=>[...document.querySelectorAll('.weak-lead,.weak-lead span,.brief-team,.dialog-body,.match-row,.match-hit,.foot,.obj,.field-order,.switch-forecast,.palette,.move-text')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>[el.className,el.clientWidth,el.scrollWidth]))
+   const bad=await page.evaluate(checkPortraitLayout,'.weak-lead,.weak-lead span,.brief-team,.dialog-body,.match-row,.match-hit,.foot,.obj,.field-order,.switch-forecast,.palette,.move-text')
    assert.deepEqual(bad,[],group+' '+width+JSON.stringify(bad))
    if([390,1440].includes(width))await snap('closing/'+group+'-'+width)
   }
   await page.setViewportSize({width:1440,height:900})
  }
- await page.evaluate(()=>{
-  game.c.done=[0,1]
-  game.c.box[0].nickname='Bolt'
-  game.settings.reduced=true
-  game.world();game.brief({main:2},'world')
- })
+ const {visit,verify,helper}=await import('./kanto-path.mjs')
+ const c=JSON.parse(await state())
+ visit(c,'pewter')
+ helper(c,56)
+ c.order=[0,4,3,1]
+ c.box[3].nickname='Bolt'
+ verify(c)
+ await page.evaluate(c=>{game.c=c;game.settings.reduced=true;game.world()},c)
+ await cmd('mission:beacon')
  const before=await state()
  const link=page.locator('.weak-lead')
- assert.match(await link.innerText(),/Both leads.*Sandshrew.*Ground.*Squirtle.*Water Gun/s)
+ assert.match(await link.innerText(),/Both leads.*Zubat.*Flying.*Bolt.*Thunderbolt/s)
  await link.scrollIntoViewIfNeeded()
  await sizes('hint')
- await cmd('matchups:1')
- assert.match(await page.locator('.match-opponent').innerText(),/Sandshrew/)
+ await cmd('matchups:0')
+ assert.match(await page.locator('.match-opponent').innerText(),/Zubat/)
  await cmd('orderPick:0');await cmd('orderPick:2')
  await cmd('orderSave');await wait(()=>game.page==='brief')
- const expected=JSON.parse(before);expected.order=[2,1,0,3]
+ const expected=JSON.parse(before);expected.order=[3,4,0,1]
  assert.deepEqual(JSON.parse(await state()),expected)
  assert.equal(await link.count(),0)
  await cmd('deploy');await cmd('enterBattle')

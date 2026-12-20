@@ -1,6 +1,6 @@
 /* Battle Tower • reuse the game's foil, atlas colors and circular portraits. */
 .tower-room .dialog-body{padding:17px 22px 20px}
-.tower-room .dialog-head{background:linear-gradient(90deg,#0f293ee6,#0d2538c9 68%,#0e263a4d),url(skyreach.webp) center 41%/cover;padding:16px 22px;text-shadow:0 2px 5px #071323}
+.tower-room .dialog-head{background:linear-gradient(90deg,#0f293ee6,#0d2538c9 68%,#0e263a4d),url(sky-indigo.webp) center 41%/cover;padding:16px 22px;text-shadow:0 2px 5px #071323}
 .tower-room .dialog-head h2{line-height:1.22}
 .tower-room .foot{padding:12px 21px}
 .tower-room .tw-count{margin-right:auto;color:var(--gold)}

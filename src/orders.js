@@ -1,18 +1,18 @@
-import {conditionName} from './battle-stats.js'
+import {conditionName,isStat,stageLabel} from './battle-stats.js'
 import {roleOf} from './field-cues.js'
 import {teamNote} from './play-notes.js'
 import {barriers,barrierUp,layerLabel,layerHP} from './barriers.js'
 import {moveInWeather} from './rules.js'
 import {tooLate,active,unit,actions,targets,affordable,affected,timeline,projectedTurn,move as walk,movement,validTarget,footprint,chargeTurns} from './combat.js'
 import {preview,needsWarning,incoming,orderImpact,routeInfo} from './planning.js'
-import {finalTick,waveNote,bannerState} from './objectives.js'
+import {timed,finalTick,waveNote,bannerState} from './objectives.js'
 import {ico,artFace,esc,btn} from './icons.js'
 
 // Only offer a counter that will actually break the charge before it lands.
 // Environmental chains, forced movement, status immunities, a wall behind
 // the caster, and even an ally caught by the same blast matter here.
 const instant=(actor,m)=>!m.delay&&affordable(actor,m)&&m.target!=='ally'&&m.target!=='fallen'&&
- (m.p>0||['sleep','stun','interrupt','swap','push','pull','throw'].includes(m.effect))
+ (m.p>0||['sleep','flinch','interrupt','swap','push','pull','throw'].includes(m.effect))
 export function counter(b,uid,first=false){
  const actor=active(b),foe=unit(b,uid)
  if(!foe?.hp||actor.side===foe.side||b.end||b.lesson!=null||!b.casts.some(c=>c.uid===uid))return
@@ -27,7 +27,7 @@ export function counter(b,uid,first=false){
    if(!p||needsWarning(p))continue
    const hit=p.rows.find(r=>r.uid===uid)
    if(!hit?.interrupted)continue
-   if(first)return {m,i:t.i,ko:hit.ko,cause:hit.ko?'KO':hit.landing!=null?'move':hit.added.includes('sleep')?'sleep':hit.added.includes('stun')?'stun':'interrupt'}
+   if(first)return {m,i:t.i,ko:hit.ko,cause:hit.ko?'KO':hit.landing!=null?'move':hit.added.includes('sleep')?'sleep':hit.added.includes('flinch')?'flinch':'interrupt'}
    const score=p.rows.reduce((s,r)=>s+(r.interrupted?60:0)-r.delta,0)-m.c*5+(t.i===foe.i?2:0)
    if(!best||score>best.score)best={m,i:t.i,score,ko:hit.ko}
   }
@@ -86,6 +86,11 @@ export function aimedOrders(b,move,aim,passenger){
  const projected=projectedTurn(b,move,aim,passenger)??null
  const field=projected??b
  const orders=incoming(field).filter(o=>o.name!=='Lightning'||!projected||field.seed===b.seed)
+ for(const w of field.wishes||[]){
+  const tick=w.at-b.time
+  if(w.at<=finalTick(b))orders.push({...w,name:'Wish',tick,heal:true,cells:[w.i],preview:!!projected&&!b.wishes?.some(p=>p.i===w.i)})
+ }
+ orders.sort((a,c)=>a.tick-c.tick||Number(!!c.heal)-Number(!!a.heal))
  return {field,projected,orders}
 }
 export function fieldOrder(b,move,aim,passenger){
@@ -95,12 +100,13 @@ export function fieldOrder(b,move,aim,passenger){
  const last=entries.at(-1)?.tick??0
  for(const e of skips)if(e.tick<=last||e.reason==='Recharging')entries.push({...e,kind:'skip',priority:3})
  const conditions=[],end=finalTick(b)-b.time,finalRound=end===b.nextRound-b.time
- if(finalRound)conditions.push(b.objective==='escape'?'Reach the exit before this point':'Keep defending through this point')
+ if(finalRound)conditions.push(b.objective==='escape'?'Reach the exit before this point':timed(b)?'Keep defending through this point':'Last chance to finish the objective')
  if(field.wave)conditions.push(waveNote(field).split(' · ')[0])
  if(field.objective==='control')conditions.push(bannerState(field).text+' · '+field.progress+'/3')
  if(field.weather==='Sandstorm')conditions.push('Sandstorm · 4 damage to vulnerable Pokémon')
  entries.push({kind:'round',finalRound,tick:b.nextRound-b.time,priority:0,conditions})
  for(const order of orders){
+  if(order.heal){entries.push({kind:'wish',tick:order.tick,priority:-.5,order});continue}
   const impact=orderImpact(field,order)
   if(projected)impact.hits=impact.hits.filter(hit=>unit(b,hit.uid))
   if(impact.goal>0)impact.layer=layerLabel(field)+' −'+impact.goal+' HP'+
@@ -120,7 +126,8 @@ function impactText(b,hit){
  if(hit.damage)result.push(hit.ko?'KO':(hit.damage>0?'−':'+')+Math.abs(hit.damage)+' HP')
  if(hit.energy)result.push((hit.energy>0?'+':'')+hit.energy+' EP')
  if(hit.berry)result.push(hit.berry)
- if(hit.added.length)result.push(hit.added.map(conditionName).join(', '))
+ for(const key of hit.added)if(!hit.stats||!isStat(key))result.push(conditionName(key))
+ if(hit.stats)for(const q of hit.stats)result.push(stageLabel(q.key,q.stage))
  if(hit.moved!=null)result.push('→ '+tile(b.tiles[hit.moved]))
  return esc(u.name)+' '+(result.join(' · ')||'unharmed')
 }
@@ -133,6 +140,10 @@ export function orderPanel(b,move,aim,step=null,passenger=null){
  for(const uid of new Set(b.casts.map(c=>c.uid)))if(focus&&unit(b,uid)?.side===focus.side)threats.push(...possibleBreaks(b,uid))
  const rows=list.map(e=>{
   const time=`<time>${e.priority===-1?'Now':'+'+e.tick}</time>`
+  if(e.kind==='wish'){
+   const t=b.tiles[e.order.i]
+   return '<li class="pulse-order">'+time+ico('HeartPulse',19)+'<div><b>Wish · '+(e.order.preview?'Preview':'Tile '+(t.x+1)+', '+(t.z+1))+'</b><small>Restore up to '+e.order.hp+' HP to whoever occupies the tile.</small></div></li>'
+  }
   if(e.kind==='round'){
    return `<li class="pulse-order">${time}${ico('Flag',19)}<div><b>${e.finalRound?'End of round '+b.round:'Round '+(b.round+1)}</b>${e.conditions.length?'<small>'+esc(e.conditions.join(' · '))+'</small>':''}</div></li>`
   }

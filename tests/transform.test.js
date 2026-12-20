@@ -1,3 +1,5 @@
+import {fieldParty,fieldSave} from './kanto-fixtures.mjs'
+import {visit,save} from './kanto-path.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {field} from './combat-fixture.mjs'
@@ -26,24 +28,24 @@ const controlled=(b,u)=>{
  b.cur=u.uid
  for(const v of alive(b))v.at=b.time+(v===u?0:5)
 }
-const saved=(b,c=newCampaign())=>json({version:2,c,b,ctx:{main:1,read:true},home:false})
+const saved=(b,c)=>json(fieldSave(b,c))
 const snapshot=u=>Object.fromEntries(['id','uid','i','name','nickname','level','iv','nature','hp','max','cap','held','side','luminous','bond','wild','index'].map(key=>[key,u[key]]))
 const base=u=>Object.fromEntries(['types','moves','mode','passive',...formStats].map(key=>[key,u[key]]))
 
-test('Only Ditto is a one-move species. It keeps Transform at every level and Mew still knows 37 moves',()=>{
+test('Only Ditto is a one-move species. It keeps Transform at every level and Mew knows 58 moves',()=>{
  for(const id of ids)for(const level of [1,5,8,12,25,55]){
   const m=createMon(id,level)
-  assert.equal(m.moves.length,id===132?1:4)
+  assert.equal(m.moves.length,Math.min(4,species[id].learn.length))
   if(id===132){
    assert.deepEqual(m.moves,['Transform'])
-   assert.deepEqual(getLearn({...m,legacy:['Vault','Drive']}),['Transform'])
+   assert.deepEqual(getLearn({...m,legacy:['Quick Attack','Tackle']}),['Transform'])
    assert.deepEqual(wildMon(132,level,.777,true,.95).moves,m.moves)
   }
  }
  assert.deepEqual(species[132].levels,[1])
- assert.equal(getLearn(createMon(151,55)).length,37)
+ assert.equal(getLearn(createMon(151,55)).length,58)
  assert.deepEqual(createMon(151).moves,['Transform','Teleport','Life Dew','Thunderbolt'])
- assert.equal(innateBlock(species[132],'stun'),'Limber')
+ assert.equal(innateBlock(species[132],'paralysis'),'Limber')
 })
 
 test('Ditto and Mew can become every eligible ally and foe. Forecasts, models, stats, energy and save round trips agree',()=>{
@@ -51,8 +53,8 @@ test('Ditto and Mew can become every eligible ally and foe. Forecasts, models, s
  for(const id of [132,151])for(const target of ids)for(const ally of [false,true]){
   const {b,u,g,v}=field({team:[id,ally?target:7,4],enemy:[ally?7:target,6],level:27})
   const other=ally?g:v
-  u.hp-=12;u.energy=4;u.name=u.nickname='Mochi';u.luminous=true;u.status.attackUp=3
-  other.hp=4;other.energy=1;other.status.defenseUp=2
+  u.hp-=12;u.energy=4;u.name=u.nickname='Mochi';u.luminous=true;u.stages={attack:3}
+  other.hp=4;other.energy=1;other.stages={defense:2}
   b.units[2].at=1
   const t=where(b,other),initial=structuredClone(b)
   const p=preview(b,u,T,t)
@@ -83,7 +85,9 @@ test('Ditto and Mew can become every eligible ally and foe. Forecasts, models, s
   assert.deepEqual(u.original,kit)
   assert.notEqual(u.types,other.types)
   assert.notEqual(u.moves,other.moves)
-  assert.deepEqual(u.status,{attackUp:2})
+  assert.deepEqual(u.status,{})
+  assert.deepEqual(u.stages,{attack:3})
+  assert.deepEqual(other.stages,{defense:2})
   assert.ok(b.events.some(e=>e.type==='transform'&&e.id===target&&e.uid===u.uid))
   const data=saved(b)
   assert.ok(validSave(data),[id,target,ally])
@@ -121,7 +125,7 @@ test('Direct aim, quick targets, position comparison and opponent cards obey dis
  b.tiles[50].prop='tree'
  assert.ok(!validTarget(b,u,T,where(b,w)))
  b.tiles[50].prop=''
- for(const invalid of [{hp:0},{reserve:true},{left:true},{wisp:true},{id:132},{original:{moves:['Transform']}},{moves:['Transform']}]){
+ for(const invalid of [{hp:0},{reserve:true},{left:true},{id:132},{original:{moves:['Transform']}},{moves:['Transform']}]){
   const copy=structuredClone(b),pick=Object.assign(unit(copy,v.uid),invalid)
   const first=structuredClone(copy)
   assert.equal(preview(copy,active(copy),T,where(copy,pick)),undefined)
@@ -137,12 +141,12 @@ test('Direct aim, quick targets, position comparison and opponent cards obey dis
 
 test('No time limit, no chain copies and no copied boss rights, status, HP, EP, gear or trainer progress',()=>{
  const {b,u,v,g}=field({team:[132,151,7],enemy:[151,150],level:20,fieldLimit:2,objective:'boss'})
- v.status={shell:3,guard:1};v.phase=2;v.energy=0
- u.held='Fang bead';u.attack+=4;v.held='Dawn ribbon';v.speed+=10
+ v.status={reflect:3,guard:1};v.phase=2;v.energy=0
+ u.held='Muscle Band';u.attack=derive(u).attack;v.held='Choice Scarf';v.speed=derive(v).speed
  const old=snapshot(u),stats=base(u),target=derive({...v,held:u.held})
  assert.ok(act(b,T,v.i))
  assert.deepEqual(snapshot(u),old)
- assert.equal(u.passive,'Mender')
+ assert.equal(u.passive,'Synchronize')
  assert.equal(u.speed,target.speed)
  assert.equal(u.attack,target.attack)
  assert.equal(u.boss,false)
@@ -332,28 +336,30 @@ test('Both trainers can pick the allied counter instead of mirroring a resistant
   const {b,u,g,v,w}=field({team:side?[6]:[132,9],enemy:side?[132,9]:[6],difficulty})
   const user=side?v:u,ally=side?w:g
   controlled(b,user)
-  assert.equal(innateBlock(user,'stun'),'Limber')
+  assert.equal(innateBlock(user,'paralysis'),'Limber')
   const a=plan(b)
   assert.equal(a.m.name,'Transform')
   assert.equal(a.target,ally.i)
   auto(b,a)
   assert.equal(formNameOf(user),'Blastoise')
   assert.equal(user.passive,ally.passive)
-  assert.ok(!innateBlock(user,'stun'))
+  assert.ok(!innateBlock(user,'paralysis'))
   assert.ok(!affordable(user,T))
   revert(user)
-  assert.equal(innateBlock(user,'stun'),'Limber')
+  assert.equal(innateBlock(user,'paralysis'),'Limber')
  }
 })
 
 test('Catching a disguised wild Ditto uses actual species, ball bonus, personality and shiny flag on return or victory',()=>{
- for(const leave of [false,true])for(const shiny of [false,true]){
-  const c=newCampaign(123);c.order=[2,0,1,3];c.bag['Ultra Ball']=2
-  const q=expedition(c);q.enemy=[132,4]
+ for(const scarf of [false,true])for(const leave of [false,true])for(const shiny of [false,true]){
+  const c=fieldParty(123,[7,25,4,1]);c.bag['Ultra Ball']=2
+  visit(c,'lavender')
+  const q=expedition(c);q.enemy=[132,92]
   const ctx={expedition:q},b=encounter(c,ctx)
   const u=b.units[0],v=b.units.find(v=>v.id===132)
   if(!leave)b.units.at(-1).hp=0
   v.luminous=shiny
+  if(scarf){v.held='Choice Scarf';u.moves=['Water Gun']}
   for(const [unit,i] of [[u,48],[v,49]]){
    unit.i=i
    Object.assign(b.tiles[i],{prop:'',kind:'grass',h:1,burn:0,cloud:0})
@@ -364,10 +370,18 @@ test('Catching a disguised wild Ditto uses actual species, ball bonus, personali
   assert.deepEqual(v.types,['Water'])
   assert.equal(ballBonus(b,v,'Net Ball'),0)
   assert.ok(ballBonus(b,u,'Net Ball')>0)
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.ok(validSave(save(c,b,ctx)))
+  if(scarf){
+   controlled(b,v)
+   assert.ok(act(b,moves['Water Gun'],u.i))
+   assert.equal(v.locked,'Water Gun')
+   assert.ok(restoreSave(json(save(c,b,ctx))))
+  }
   controlled(b,u);v.hp=1;b.seed=0
   assert.ok(act(b,itemMove('Ultra Ball'),v.i))
   assert.deepEqual(b.captured,[v.uid])
+  assert.equal(v.locked,undefined)
+  assert.ok(restoreSave(json(save(c,b,ctx))))
   assert.equal(v.transformed,undefined)
   assert.equal(v.original,undefined)
   assert.equal(modelId(v),132)
@@ -386,7 +400,7 @@ test('Catching a disguised wild Ditto uses actual species, ball bonus, personali
   assert.equal(caught.nature,v.nature)
   assert.deepEqual(caught.moves,['Transform'])
   assert.ok(c.caught.includes(132))
-  assert.ok(validSave({version:2,c,b,ctx,home:false}))
+  assert.ok(validSave(save(c,b,ctx)))
  }
 })
 
@@ -402,52 +416,33 @@ test('The trail scouting bonus uses the deployed owner’s Speed even while tran
  }
 })
 
-test('Older party, active and suspended Ditto sets migrate once. Existing timed copies finish without guessing a model',()=>{
- const c=newCampaign(123),old=['Transform','Vault','Fortify','Transpose']
- const mon=createMon(132,30)
- Object.assign(mon,{moves:old.slice(),legacy:['Drive'],nickname:'Jelly',luminous:true,held:'Dawn ribbon'})
- c.box.push(mon);c.caught.push(132);c.seen.push(132)
+test('No pre-Kanto Ditto set is imported and current custom partners resume intact',()=>{
+ const c=fieldParty(123)
+ const partner={...createMon(132,9),nickname:'Jelly',luminous:true,held:'Choice Scarf'}
+ c.box.push(partner);c.caught.push(132);c.seen.push(132)
  const rules=setup('skirmish')
- rules.teams=[[132,6],[151,9]];rules.custom['0-0']=mon
- const d=saved(customBattle(rules),c)
- d.ctx={kind:'skirmish',rules:json(rules)}
- const {b,u,g}=field({team:[132,6,1],enemy:[151,9]})
- d.b.units[0].passive='Adapt';d.b.units[0].copy=0
- u.original={types:u.types,moves:old}
- u.passive='Adapt';u.copy=2;u.types=g.types.slice();u.moves=g.moves.slice()
- d.resume={b:json(b),ctx:{main:1,read:true}}
- assert.ok(validSave(d))
+ rules.teams=[[132,6],[151,9]];rules.custom['0-0']=partner
+ const d=save(c,customBattle(rules),{kind:'skirmish',rules})
  const loaded=restoreSave(json(d))
- assert.ok(validSave(loaded))
+ assert.ok(loaded)
  assert.deepEqual(restoreSave(json(loaded)),loaded)
  for(const m of [loaded.c.box.at(-1),loaded.b.units[0],loaded.ctx.rules.custom['0-0']]){
   assert.deepEqual(m.moves,['Transform'])
-  assert.equal(m.legacy,undefined)
   assert.equal(m.nickname,'Jelly')
   assert.ok(m.luminous)
-  assert.equal(m.held,'Dawn ribbon')
+  assert.equal(m.held,'Choice Scarf')
  }
  const actor=loaded.b.units[0]
  assert.equal(actor.passive,'Limber')
  assert.ok(transform(actor,loaded.b.units[1]))
  assert.equal(actor.copy,undefined)
  assert.ok(validSave(loaded))
- const resume=loaded.resume.b,legacy=resume.units[0]
- assert.deepEqual(legacy.moves,g.moves)
- assert.equal(legacy.copy,2)
- assert.equal(modelId(legacy),132)
- for(const n of [1,0]){
-  controlled(resume,legacy)
-  assert.ok(wait(resume,false))
-  assert.equal(legacy.copy??0,n)
-  assert.deepEqual(legacy.moves,n?g.moves:['Transform'])
- }
- assert.equal(legacy.passive,'Limber')
- assert.deepEqual(legacy.types,['Normal'])
- assert.equal(legacy.original,undefined)
- assert.ok(validSave(loaded))
+ assert.deepEqual(restoreSave(json(loaded)).b.units[0],json(actor))
+ const invalid=json(d)
+ invalid.c.box.at(-1).moves.push('Quick Attack','Harden','Transpose')
+ assert.equal(restoreSave(invalid),null)
+ assert.equal(restoreSave({...d,version:2}),null)
 })
-
 test('A field disguise cannot grant locked meshes, corrupt a save or leak into the PC',()=>{
  const {b,u,g}=field({team:[132,6,7],enemy:[9]})
  assert.ok(act(b,T,g.i))

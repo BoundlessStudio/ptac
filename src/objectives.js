@@ -1,25 +1,37 @@
 // Shared rules for the battle engine, forecast, trainer decisions and HUD.
 import {dist,valid} from './boards.js'
-import {layerHP} from './barriers.js'
+import {barriers,layerHP} from './barriers.js'
 import {species} from './roster.js'
 
 export const timed=b=>['guard','block','survive'].includes(b.objective)
-// A round boundary fires before any turn or charged move tied with it.
-// At the fifth boundary the defense is over and escape routes close.
-export const finalTick=b=>timed(b)||b.objective==='escape'?b.nextRound+(5-b.round)*105:Infinity
-export const battleRounds=b=>b.end==='win'&&(timed(b)||b.objective==='control')?Math.max(1,b.round-1):b.round
-export function victoryDetail(b){
+// A card may give an escape fewer than five rounds. A longer card limit
+// never extends a defense. Tied attacks land after the round boundary.
+export const roundLimit=q=>timed(q)?5:Math.min(q.community?.limit??q.limit??48,q.objective==='escape'?5:48)
+export const finalTick=b=>b.nextRound+(roundLimit(b)-b.round)*105
+export const battleRounds=b=>b.end==='win'&&(timed(b)||b.objective==='control')?Math.max(1,b.round-1):Math.min(b.round,roundLimit(b))
+export function victoryDetail(b,ctx={}){
  const rounds=battleRounds(b)
+ const boss=b.objective==='boss'&&b.units.find(u=>u.uid===b.mark)
+ const partner=b.objective==='escort'&&travelPartner(b)
  const result={
-  rescue:b.rescue?.uid?species[b.rescue.id].name+' brought home':null,
+  boss:boss&&(b.mode==='Legendary'?'Earned '+species[boss.id].name+'’s '+(b.firstEdict?'trust':'respect'):'Defeated '+boss.name),
+  duel:b.tutorial?b.reason:ctx.league===4?ctx.rematch?'Title defended':'Kanto Champion':
+   ctx.league!=null?'Elite Four · '+(ctx.league+1)+' / 4':'Won the Trainer battle',
+  defeat:b.wild?'Wild encounter complete':'Opposing team defeated',
+  capture:'Caught the marked Pokémon',
+  siege:barriers[b.barrier]?.result||'Beacon disabled',
+  escort:partner&&partner.name+' reached safety',
+  rescue:b.rescue?.uid?species[b.rescue.id].name+' brought home':'Pokémon rescued',
+  sneak:b.progress?'Crossed before the third alarm':'Crossed undetected',
+  escape:'Reached the exit',
   guard:'Beacon protected · '+b.goalHP+'/'+b.goalMax+' HP',
   survive:'Your team held out',
   block:'Gate defended',
   control:'Banner secured'
- }[b.objective]||b.reason
+ }[b.objective]||b.reason||'Victory'
  return result+' · '+rounds+(rounds===1?' round':' rounds')
 }
-export const missionUnit=u=>u.hp>0&&!u.reserve&&!u.side&&!u.npc&&!u.escort&&!u.wisp
+export const missionUnit=u=>u.hp>0&&!u.reserve&&!u.side&&!u.npc&&!u.escort
 export const gate=b=>b.tiles[b.goal]
 export const escorting=b=>b.objective==='escort'||!!b.rescue?.uid
 export const travelPartner=b=>b.units.find(u=>u.escort)
@@ -65,7 +77,7 @@ export function waveTiles(b,w=b.wave){
  const t=b.tiles[w.i]
  return t?[t]:[]
 }
-export const waveFull=b=>!!b.fieldLimit&&b.units.filter(u=>u.side&&u.hp>0&&!u.reserve&&!u.wisp).length>=(b.wild?3:b.fieldLimit)
+export const waveFull=b=>!!b.fieldLimit&&b.units.filter(u=>u.side&&u.hp>0&&!u.reserve).length>=(b.wild?3:b.fieldLimit)
 export function waveBlocked(b,w=b.wave){
  if(!w)return false
  if(waveFull(b))return true
@@ -84,10 +96,11 @@ export function canRally(b){
 export function progressText(b){
  if(b.objective==='control')return b.progress+'/3'
  if(b.objective==='sneak')return b.progress+'/3'
+ if(b.objective==='guard')return Math.max(0,b.goalHP)+' HP · '+Math.min(5,b.round-1)+'/5'
  if(b.goalMax)return layerHP(b)+' HP'
  if(timed(b))return Math.min(5,b.round-1)+'/5'
  if(b.rescue&&!b.rescue.uid)return '1 / 2'
  if(escorting(b))return (travelPartner(b)?.hp||0)+' HP'
- if(b.objective==='defeat')return b.units.filter(f=>f.side&&f.hp&&!f.wisp).length+' left'
+ if(b.objective==='defeat')return b.units.filter(f=>f.side&&f.hp).length+' left'
  return ''
 }

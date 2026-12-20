@@ -7,6 +7,21 @@ require('./launch.cjs')(async({page,cmd,wait,snap,ready,assert,cell})=>{
  for(let i=0;i<5;i++){
   assert.equal(last.lesson,i)
   await cmd('lessonAim')
+  if(i===1){
+   // The design book shows the real Route 1 forecast. Never leave Surf's
+   // previous hit numbers in the callouts for the next attack.
+   await page.locator('#float [data-act="confirm"]:visible').waitFor()
+   const text=(await page.locator('#float').innerText()).replace(/\s+/g,' ')
+   assert.match(text,/Snorlax .*?−26 HP/)
+   assert.match(text,/Golduck .*?−62 HP/)
+   const markers=await page.locator('.field-result').evaluateAll(rows=>rows.map(r=>r.getAttribute('aria-label')))
+   assert.ok(markers.some(label=>/Snorlax · −26 HP/.test(label)))
+   assert.ok(markers.some(label=>/Golduck · −62 HP/.test(label)))
+   assert.deepEqual(await page.evaluate(()=>{
+    const marked=new Set([...document.querySelectorAll('.field-result')].map(r=>r.dataset.result))
+    return [...document.querySelectorAll('.field-receipt')].filter(r=>marked.has(r.dataset.actor)).map(r=>r.innerText)
+   }),[])
+  }
   if(i===1||i===2)await snap('lessonAim'+i)
   await cmd('confirm')
   if(i===2){await page.waitForTimeout(713);await snap('riding')}
@@ -16,6 +31,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,ready,assert,cell})=>{
   if(i===0)assert.equal(next.wet,'water')
   if(i===1){
    assert.ok(next.hp.every((n,j)=>n<last.hp[j]))
+   assert.deepEqual(next.hp.map((n,j)=>last.hp[j]-n),[26,62])
    await page.reload();await ready()
    assert.deepEqual(await status(),next)
   }

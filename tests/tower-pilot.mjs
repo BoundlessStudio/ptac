@@ -1,7 +1,8 @@
+import {saveTag} from '../src/saves.js'
+import {postgame as newCampaign} from './kanto-fixtures.mjs'
 // A deterministic player for unattended Tower playthroughs. Uses the
 // visible next-floor species. It cannot see AI moves or retry a lost fight.
 import assert from 'node:assert/strict'
-import {newCampaign} from '../src/campaign.js'
 import {stageFor,newRun,runBattle,prizeFor} from '../src/challenges.js'
 import {rentalsFor,pickRental,beginTower,recruitTower,offersFor,campHeal,takeSupply,towerEquip,swapTower,claimTower} from '../src/tower.js'
 import {auto} from '../src/ai.js'
@@ -10,12 +11,15 @@ import {effectiveness} from '../src/combat.js'
 import {derive,species} from '../src/roster.js'
 import {validSave,restoreSave} from '../src/saves.js'
 
-const score=(m,foes)=>{
+const score=(m,foes,strategy)=>{
  const d=derive(m)
  const coverage=foes.map(id=>Math.max(...m.moves.map(k=>moves[k].p>0?effectiveness(moves[k],species[id]):0)))
+ // All styles use only the next floor's visible species and our team.
+ if(strategy==='lead')return m.condition*(d.speed+100*coverage[0]+100*Math.max(...coverage))
+ if(strategy==='sweep')return m.condition*(1+d.speed/120+Math.max(d.attack,d.spAttack)/100+Math.max(...coverage))
  return m.condition*(1+d.speed/300+Math.max(d.attack,d.spAttack)/100+coverage.reduce((a,b)=>a+b,0)/foes.length)
 }
-function planTeam(r,actions){
+function planTeam(r,actions,strategy){
  if(!r.n)return
  const foes=stageFor(r).foes
  const heal=(i,k)=>{
@@ -27,7 +31,7 @@ function planTeam(r,actions){
   if(k!==-1)heal(k,'Full Restore')
  }
  for(const [i,m] of r.squad.entries())if(m.condition>.08&&m.condition<.65)heal(i,'Potion')
- const target=r.squad.filter(m=>m.condition).sort((a,b)=>score(b,foes)-score(a,foes))
+ const target=r.squad.filter(m=>m.condition).sort((a,b)=>score(b,foes,strategy)-score(a,foes,strategy))
  for(const [i,m] of r.squad.entries())if(m.condition){
   const next=target.shift()
   if(next!==m){
@@ -41,7 +45,7 @@ function planTeam(r,actions){
   }
  }
 }
-function decide(r,actions){
+function decide(r,actions,strategy){
  function recruit(slot,replace){
   assert.ok(recruitTower(r,slot,replace))
   if(slot<0)actions?.push('twSkip')
@@ -50,10 +54,10 @@ function decide(r,actions){
  }
  if(r.n===12)return recruit(offersFor(r)[0].slot,r.squad.length===6?0:undefined)
  const foes=stageFor(r).foes
- const choice=offersFor(r).sort((a,b)=>score(b,foes)-score(a,foes))[0]
+ const choice=offersFor(r).sort((a,b)=>score(b,foes,strategy)-score(a,foes,strategy))[0]
  if(r.squad.length===6){
-  const worst=r.squad.slice().sort((a,b)=>score(a,foes)-score(b,foes))[0]
-  if(score(worst,foes)<score(choice,foes))recruit(choice.slot,r.squad.indexOf(worst))
+  const worst=r.squad.slice().sort((a,b)=>score(a,foes,strategy)-score(b,foes,strategy))[0]
+  if(score(worst,foes,strategy)<score(choice,foes,strategy))recruit(choice.slot,r.squad.indexOf(worst))
   else recruit(-1)
  }else recruit(choice.slot)
  if(r.phase==='supply'){
@@ -63,12 +67,12 @@ function decide(r,actions){
  }
 }
 // The touch and engine playthroughs should draft the same two rentals.
-// Venusaur and Dragonite can handle the new Guardian Mew matchup.
-export const demoPicks=seed=>seed===623?[1,0]:undefined
-export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTurn}={}){
+export const demoPicks=seed=>({535:[2,3],623:[1,3],627:[0,5],637:[2,3],713:[1,3]})[seed]
+export const demoStyle=seed=>({623:'lead',637:'sweep'})[seed]
+export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTurn,strategy}={}){
  let c=newCampaign(seed),r=newRun(c,'tower')
  const initial=structuredClone(c)
- const foes=stageFor(r).foes,loans=rentalsFor(r).sort((a,b)=>score(b,foes)-score(a,foes))
+ const foes=stageFor(r).foes,loans=rentalsFor(r).sort((a,b)=>score(b,foes,strategy)-score(a,foes,strategy))
  const picks=pair||loans.slice(0,2).map(m=>m.slot)
  for(const slot of picks)assert.ok(pickRental(r,slot))
  route?.push([...picks.map(slot=>'twPick:'+slot),'twReview'])
@@ -76,10 +80,10 @@ export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTu
  let turns=0
  const lineups=[]
  for(let i=0;i<12;i++){
-  planTeam(r,route?.at(-1))
+  planTeam(r,route?.at(-1),strategy)
   const b=runBattle(r)
   lineups.push(r.squad.map(m=>m.id))
-  const state={version:2,c,b,ctx:{kind:'tower',run:r},home:false}
+  const state={...saveTag,c,b,ctx:{kind:'tower',run:r},home:false}
   let t=0
   while(!b.end&&t++<500){
    auto(b)
@@ -94,7 +98,7 @@ export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTu
   if(check)assert.ok(validSave(state))
   if(!reward.next)break
   route?.push([])
-  decide(reward.next,route?.at(-1))
+  decide(reward.next,route?.at(-1),strategy)
   if(check){
    const restored=restoreSave(JSON.parse(JSON.stringify(state)))
    assert.ok(restored,'Failed to reload at '+b.label)

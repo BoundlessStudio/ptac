@@ -1,4 +1,10 @@
-.person{display:inline-block;width:min(var(--p),32vw);aspect-ratio:1;flex:none;background:#231f25 url(cast.webp) var(--x) var(--y)/400% 300%;border:1px solid var(--brass);box-shadow:0 0 0 3px #102234,0 0 0 4px #ffe7934f,0 5px 15px #0418265c,inset 0 -18px 25px #13212e30;border-radius:13px}
+.person[data-role=research]{--tint:#69bfc1;--rim:#286b7b}
+.person[data-role=rescue]{--tint:#ea9f97;--rim:#c46969}
+.person[data-role=rocket]{--tint:#bd7179;--rim:#5d3554}
+.person[data-role=gym]{--tint:#e6b664;--rim:#99553b}
+.person[data-role=league]{--tint:#a494df;--rim:#585099}
+.person{display:inline-block;width:min(var(--p),32vw);aspect-ratio:1;flex:none;background:radial-gradient(ellipse at 40% 35%,#ecdeac,var(--tint,#5ab1bb) 68%,var(--rim,#24597a));border:1px solid var(--brass);box-shadow:0 0 0 3px #102234,0 0 0 4px #ffe7934f,0 5px 15px #0418265c;border-radius:13px}
+.person::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -18px 25px #13212e30;pointer-events:none}
 .money,.time,.rank,.map-title,.map-title>*,.forecast,.station-row,.faces,.travel-nav,.branch,.map-badges,.map-party,.region-title,.epilogue>div{display:flex;align-items:center;gap:9px}
 .money,.time,.rank,.forecast,.branch,.map-badges,.gain{color:var(--gold)}
 .gain{color:var(--green)}.money,.time,.rank,.forecast{white-space:nowrap}

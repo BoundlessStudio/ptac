@@ -1,0 +1,60 @@
+/* Brief impact readouts share one anchor per partner. No part captures taps. */
+.field-receipt{
+ position:absolute;display:grid;justify-items:start;align-content:center;gap:1px;max-width:min(235px,58vw);
+ pointer-events:none;padding:5px 9px;border-radius:10px;border:1px solid #f2d495ac;
+ background:linear-gradient(112deg,#0a1b30f5,#102f46ed);color:#ffe2a5;
+ box-shadow:0 3px 12px #0618224d,inset 0 1px #fff1;
+ font:800 13px/1.15 var(--sans);text-shadow:0 1px #001728;
+ animation:receipt-in .12s ease-out both;
+}
+.field-receipt.still{animation:none}
+.field-receipt small{color:#9fe2ff;font:800 11px/1.16 var(--sans);opacity:.95}
+.receipt-line{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
+.receipt-line svg{flex:none}
+.receipt-line b{font:800 18px/1.08 var(--sans);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.receipt-line.cue-damage{color:#fff6e2}
+.receipt-line.cue-strong,.receipt-line.cue-warn{color:#ffaf82}
+.receipt-line.cue-strong b{font-size:21px}
+.receipt-line.cue-heal,.receipt-line.cue-new{color:#a8ffc9}
+.receipt-line.cue-block,.receipt-line.cue-resist,.receipt-line.cue-notice{color:#a9e6ff}
+.receipt-line.cue-skip{color:#dcceff}
+.receipt-line.cue-detail{color:#f0f8fd;font-size:12px}
+.receipt-line:is(.cue-combo,.cue-shiny,.cue-first){color:#ffdc83;font-size:16px}
+.field-receipt:has(.cue-shiny){border-color:#fff4b3;background:linear-gradient(130deg,#392558fa,#48264df5);box-shadow:0 0 16px #ffce4799}
+.field-receipt:has(.cue-new,.cue-first){border-color:#71ffbc}
+@keyframes receipt-in{0%{opacity:.66;transform:scale(.95)}to{opacity:1;transform:none}}
+.obj.catch-watch,.phone-field #hud .mission-block .obj.catch-watch{color:#a4efff}
+.obj.catch-watch.risk,.phone-field #hud .mission-block .obj.catch-watch.risk{color:#ffcd89}
+.catch-watch svg{flex:none}
+.brief .catch-detail{border-left:2px solid var(--gold);padding:5px 10px;background:#14384c}
+@media(max-width:700px),(max-height:520px){
+ .field-receipt{font-size:12px;max-width:min(182px,53vw);padding:4px 6px}
+ .receipt-line b{font-size:16px}
+ .receipt-line.cue-strong b{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.field-receipt{animation:none}}
+
+.field-receipt.for-foe small{color:#ffbaae}
+
+/* The phone objective and location normally share a tile. When a catch
+   needs attention, use both lines for the actionable alert. */
+#hud .catch-watch b{display:block;font-weight:800}
+#hud .catch-watch .watch-phone{display:none}
+#hud .catch-watch .watch-wide b+b{margin-top:3px;color:#ffd59f}
+#hud .catch-watch .watch-wide b:first-child:not(:last-child){color:#aff1ff}
+.phone-field #hud .mission-block:has(.catch-watch) .mission-title,
+.phone-field #hud .mission-block .catch-watch .watch-wide{display:none!important}
+.phone-field #hud .mission-block .obj.catch-watch{
+ height:39px!important;align-items:center;overflow:visible;gap:4px!important
+}
+.phone-field #hud .mission-block .catch-watch .watch-phone{
+ display:grid;gap:2px;min-width:0;white-space:normal;text-align:left
+}
+.phone-field #hud .mission-block .catch-watch .watch-phone b{
+ font-size:12px;line-height:1.05;text-wrap:balance
+}
+.phone-field #hud .mission-block .catch-watch .watch-phone b:first-child{color:#e6f7ff}
+@media(max-width:356px){
+ .phone-field #hud .mission-block .catch-watch .watch-phone b{font-size:11.5px;letter-spacing:-.015em}
+ .phone-field #hud .mission-block .catch-watch svg{display:none}
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {stageApplies} from '../src/battle-stats.js'
 import {plainFight} from './combat-fixture.mjs'
 import {incomingBattle} from './field-fixture.mjs'
 import {moves,moveInWeather} from '../src/rules.js'
@@ -23,15 +24,15 @@ function read(b,m,t){
 test('All instant and recharge moves forecast turn order after impact, including a KO or waking a sleeper',()=>{
  let cases=0
  for(const raw of Object.values(moves))for(const hp of [1,320]){
-  const {b,u,v,g,w,y}=plainFight({weather:'Sun',fieldLimit:3})
+  const {b,u,v,g,w,y}=plainFight({weather:'Sun',team:[25,7,4,1],fieldLimit:3})
   const m=moveInWeather(raw,b.weather)
   if(m.delay)continue
   b.nextRound=10000
   u.moves=[m.name,...['Tackle','Growl','Swift','Agility'].filter(k=>k!==m.name).slice(0,3)]
   v.hp=hp;v.at=18;w.at=25;y.at=40
   if(hp>1)v.status.sleep=2
-  g.hp-=35
-  const t=!m.r?where(b,u):m.target==='ally'?where(b,g):m.target==='empty'?b.tiles[37]:where(b,v)
+  g.hp-=35;u.hp-=20
+  const t=!m.r?where(b,u):m.target==='wish'||m.target==='ally'?where(b,g):m.target==='empty'?b.tiles[37]:where(b,v)
   assert.ok(validTarget(b,u,m,t),m.name)
   const original=structuredClone(b)
   const {turns}=read(b,m,t)
@@ -46,12 +47,13 @@ test('All instant and recharge moves forecast turn order after impact, including
   assert.deepEqual(turns,now,m.name+' '+hp+' HP')
   cases++
  }
- assert.ok(cases>420)
+ assert.equal(cases,2*Object.values(moves).filter(m=>!moveInWeather(m,'Sun').delay).length)
 })
 
-test('Thunder Wave removes a charge and pushes the missed turn back. Cancelling restores both',()=>{
+test('Hypnosis removes a charge and pushes the missed turn back. Cancelling restores both',()=>{
  const {b,a,v,w}=incomingBattle()
- const m=moves['Thunder Wave'],t=where(b,v)
+ a.moves[1]='Hypnosis'
+ const m=moves.Hypnosis,t=where(b,v)
  const start=structuredClone(b),ordinary=read(b)
  const aimed=read(b,m,t)
  assert.deepEqual(b,start)
@@ -167,20 +169,22 @@ test('Healing, a Speed change and a legal interruption in turn order agree with 
   const {b,u,v,g}=plainFight()
   const source=healing?g:v
   u.hp-=100
-  u.moves=['Thunder Wave','Agility','Growl','Harden']
-  b.casts=[{uid:source.uid,name:healing?'Dawn chorus':'Blizzard',at:22,i:u.i,first:true,full:true}]
+  u.moves=['Feint','Agility','Growl','Harden']
+  if(healing)b.wishes=[{uid:g.uid,i:u.i,at:22,hp:80}]
+  else while(!stageApplies(b,source,u,moves.Blizzard))b.seed++
+  if(!healing)b.casts=[{uid:source.uid,name:'Blizzard',at:22,i:u.i,first:true,full:true}]
   const before=structuredClone(b),html=orderPanel(b)
-  const order=fieldOrder(b).find(e=>e.kind==='impact')
-  const hit=order.hits.find(h=>h.uid===u.uid)
+  const order=fieldOrder(b).find(e=>e.kind===(healing?'wish':'impact'))
+  const hit=healing?{damage:-order.order.hp,ko:false}:order.hits.find(h=>h.uid===u.uid)
   assert.equal(hit.ko,false)
-  assert.ok(html.includes('Pikachu '+(healing?'+':'−')+Math.abs(hit.damage)+' HP · '+(healing?'Regen':'Speed −32%')))
-  assert.equal(html.includes('Preview Thunder Wave'),!healing)
+  assert.ok(html.includes(healing?'Restore up to 80 HP':'Pikachu −'+hit.damage+' HP · Speed −1'))
+  assert.equal(html.includes('Preview Feint'),!healing)
   assert.deepEqual(b,before)
-  // Wait without Guard so the charge is the same one shown in the panel.
   const hp=u.hp
   assert.ok(wait(b,false))
   assert.equal(u.hp,hp-hit.damage)
-  assert.ok(u.status[healing?'regen':'slow'])
+  if(healing)assert.ok(!b.wishes?.length)
+  else assert.equal(u.stages.speed,-1)
  }
 })
 

@@ -52,6 +52,6 @@ export async function giveMedicine(app,id){
  if(app.page!=='medicine'||id!==target||!name||!app.player()||!medicinePlan(app.b,id,name))return
  delete app.remedy
  app.close()
- await app.execute(()=>useReserveMedicine(app.b,id,name))
+ await app.execute(()=>useReserveMedicine(app.b,id,name),'medicine',id,name)
 }
 

@@ -1,8 +1,9 @@
+import {fresh} from './kanto-path.mjs'
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {species,ids,createMon,getLearn} from '../src/roster.js'
 import {moves} from '../src/rules.js'
-import {newCampaign} from '../src/campaign.js'
 import {customBattle,setup} from '../src/challenges.js'
 import {reviewMoves} from '../src/move-guide.js'
 import {recallMove} from '../src/move-reminder.js'
@@ -37,7 +38,7 @@ test('Warn before the last attack leaves a deck. Four support moves and False Sw
    assert.deepEqual(recallMove(next,i,attack),m)
   }
  }
- assert.equal(pure,124)
+ assert.equal(pure,131)
  assert.equal(catching,27)
 })
 
@@ -54,8 +55,8 @@ test('With no attacks on either side, positioning can win. A duel still ends, wi
    assert.ok(kit.every(k=>getLearn(m).includes(k)))
    rules.custom[side+'-0']={...m,moves:kit.slice()}
   }
-  const b=customBattle(rules),c=newCampaign(rules.seed)
-  const d={version:2,c,b,ctx:{kind:'skirmish',rules},home:false}
+  const b=customBattle(rules),c=fresh(1,rules.seed)
+  const d={...saveTag,c,b,ctx:{kind:'skirmish',rules},home:false}
   for(let n=0;!b.end;n++){
    assert.ok(n<500)
    const a=plan(b)
@@ -75,7 +76,7 @@ test('With no attacks on either side, positioning can win. A duel still ends, wi
   if(objective==='duel'){
    assert.equal(b.end,'loss')
    assert.equal(b.round,49)
-   assert.match(b.reason,/Night fell/)
+   assert.match(b.reason,/The battle ended after 48 rounds/)
   }else{
    assert.equal(b.end,'win',objective)
    assert.ok(b.round<6)

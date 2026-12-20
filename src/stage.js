@@ -1,4 +1,11 @@
+import {burst,eatBerry,livingIdle,statusFX,stepFX} from './pose-fx.js'
+import {attackMotion,hitMotion,stepPose} from './action-motion.js'
+import {signalCard,resetSignals,clearResultSignal,impactSignals,placeSignals} from './field-feedback.js'
+import {witnesses} from './catch-feedback.js'
+import {berryIcon} from './berry-icons.js'
+import {ico,esc} from './icons.js'
 import * as T from 'three'
+import {RenderSurface} from './render-surface.js'
 import {roleOf,roleBadge,ink,markHTML,resultMark,protectiveLinks,showLinks,placeLinks,placeResults} from './field-cues.js'
 import {conditionMarks} from './status-ui.js'
 import {fadeScene} from './sightline.js'
@@ -9,7 +16,7 @@ import {groundPoint,makeFooting} from './footing.js'
 import {stand,poseAt,placeStance} from './stance.js'
 import {incoming} from './planning.js'
 import {shieldTiles,bannerZone,waveTiles,waveBlocked} from './objectives.js'
-import {protectsBeacon,travelerGuard,active,where,alive,skyborn,unit,footprint,watched} from './combat.js'
+import {protectsBeacon,travelerGuard,active,where,alive,unit,footprint,watched} from './combat.js'
 import {modelId} from './forms.js'
 import {fieldSetup,floatsAtRest,fieldCrown,stackLabels} from './framing.js'
 import {barrierUp} from './barriers.js'
@@ -17,15 +24,24 @@ import {makePin,pointToGoal,pinAt,previewGoal} from './objective-pin.js'
 import {clamp,color} from './rules.js'
 import {Finish} from './finish.js'
 import {captureFX,switchFX} from './capture.js'
-import {PhoneField} from './phone-field.js'
+import {PhoneField,phoneSize} from './phone-field.js'
+import {startView} from './view-settings.js'
 import {choreography} from './skill-style.js'
 import {skillArt} from './fx-paint.js'
 import {elementFX,chargeAura,crossingWake,shinyEntrance} from './effects.js'
 import {WeatherLayer} from './weather.js'
-import {modelFor,releaseModels} from './models.js'
+import {modelFor,releaseModels,releaseGraphics} from './models.js'
 const terrainKey=t=>t.kind+t.h+t.prop+(t.wallType||'')+(t.burn?'b':'')+(t.cloud?'c':'')
 const mix=(a,b,k)=>a+(b-a)*k
 const turnAngle=dir=>[Math.PI*.5,0,-Math.PI*.5,Math.PI][dir]
+function setHealth(a,hp){
+ const bar=a.hp.querySelector('.health')
+ if(!bar)return
+ const {name,max}=a.u,low=hp>0&&hp<=max*.22
+ bar.toggleAttribute('data-low',low)
+ bar.setAttribute('aria-label',name+' · '+(low?'Low HP · ':'')+hp+' / '+max+' HP')
+ bar.firstElementChild.style.width=clamp(hp/max*100,0,100)+'%'
+}
 const v3=(...v)=>new T.Vector3(...v)
 const TAU=Math.PI*2
 function wrap(a){return Math.atan2(Math.sin(a),Math.cos(a))}
@@ -75,7 +91,7 @@ export function surfaceTexture(mode){
   target:['#fff8c4','#ff9f31','#ed571e'],hover:['#fffefa','#ffec9f','#ffc536'],origin:['#fffdef','#ffea91','#ffd133'],
   reach:['#ffaf98','#f65d51','#9e334c'],approach:['#ffe49c','#ffc356','#ffaa4a'],
   flood:['#abffff','#0be1f2','#067aee'],conduct:['#ffefa6','#8c7afb','#214daa'],
-  freeze:['#dcffff','#5cdbff','#088ecb'],landing:['#dbffc5','#73fa9b','#1aba8b'],
+  growth:['#dbffbb','#70db52','#30844f'],freeze:['#dcffff','#5cdbff','#088ecb'],landing:['#dbffc5','#73fa9b','#1aba8b'],
   seal:['#fff6ae','#ffc322','#985021'],beacon:['#fff0a8','#55d7f6','#004d81'],redBeacon:['#ffe9b4','#ff7763','#8e261d'],shield:['#fff7cd','#6df7ea','#063a57'],wave:['#ffecb3','#ff7952','#89162b'],barred:['#cdffdf','#42d8b0','#103f55'],banner:['#fff5af','#ffcf51','#8e5916'],escort:['#ffe9a9','#eac461','#754715'],
   alarm:['#ffffbe','#fc4836','#851b44'],path:['#ffffff','#66faff','#0acce6'],danger:['#fff5b1','#ff3d63','#da436b'],grid:['#fff9c9','#ffffff','#ffffff']
  }[mode]
@@ -175,7 +191,7 @@ export function surfaceTexture(mode){
   ctx.stroke();ctx.fillStyle='#601634';ctx.beginPath();ctx.arc(96,96,38,0,TAU);ctx.fill()
   ctx.font='bold 64px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff5b9';ctx.fillText('!',96,120)
  }
- if(['flood','conduct','freeze','landing'].includes(mode)){
+ if(['flood','conduct','freeze','growth','landing'].includes(mode)){
   ctx.shadowBlur=5;ctx.shadowColor=pal[2];ctx.strokeStyle=pal[0];ctx.fillStyle=pal[0]
   ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath()
   if(mode==='conduct'){
@@ -183,6 +199,9 @@ export function surfaceTexture(mode){
    ctx.lineTo(134,84);ctx.lineTo(100,84);ctx.closePath();ctx.fill()
   }else if(mode==='flood'){
    for(const y of [71,96,121]){ctx.moveTo(45,y);ctx.bezierCurveTo(78,y-29,111,y+29,147,y)}
+  }else if(mode==='growth'){
+   ctx.moveTo(55,139);ctx.lineTo(106,88);ctx.moveTo(71,123)
+   ctx.bezierCurveTo(46,68,116,69,137,47);ctx.bezierCurveTo(131,91,130,136,71,123)
   }else if(mode==='freeze'){
    ctx.translate(96,96)
    for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.moveTo(0,0);ctx.lineTo(0,51);ctx.moveTo(-12,37);ctx.lineTo(0,27);ctx.lineTo(12,37)}
@@ -207,6 +226,7 @@ export class Field{
  constructor(canvas,labels,options={}){
   this.canvas=canvas;this.labels=labels;this.settings=options
   const gfx=this.gfx=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
+  this.surface=new RenderSurface(gfx)
   gfx.shadowMap.enabled=true;gfx.shadowMap.type=T.PCFSoftShadowMap
   this.scene=new T.Scene();this.post=new Finish()
   this.camera=new T.OrthographicCamera(-9,9,5,-5,.1,135)
@@ -223,6 +243,11 @@ export class Field{
   this.skillLight=new T.PointLight(0xffffff,0,2.6,1.45)
   this.scene.add(this.sun,this.hemi,this.fill,this.skillLight)
   this.selectionFade=new SelectionFade()
+  canvas.addEventListener('webglcontextlost',()=>{
+   this.post.target.dispose()
+   this.selectionFade.buffer?.dispose()
+   releaseGraphics(this.scene,this.post.scene)
+  })
   for(const lamp of [this.sun,this.hemi,this.fill,this.skillLight])lamp.layers.enable(2)
   this.ray=new T.Raycaster();this.models=new Map()
   this.layer=new T.Group();this.over=new T.Group();this.scene.add(this.layer,this.over)
@@ -234,12 +259,19 @@ export class Field{
   this.particles=new WeatherLayer(this.scene)
   this.resize();this.draw=this.draw.bind(this)
   this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(canvas)
+  // A WebView can foreground in its launch orientation for a single layout.
+  // When the settled bounds equal the last observed size, ResizeObserver
+  // won't fire. Recheck against the visible canvas during the transition.
+  this.watchSize=()=>{this.checkSizeUntil=performance.now()+650}
+  window.addEventListener('resize',this.watchSize)
+  window.visualViewport?.addEventListener('resize',this.watchSize)
   this.draw(performance.now())
  }
- resetCamera(instant=false){
+ resetCamera(instant=false,remember=false){
   this.phone.overview=this.phone.manual=false
   if(this.phone.enabled)this.phone.label()
-  this.view={angle:.507,pitch:.58,zoom:1,x:0,y:0}
+  this.lastPitch=null
+  this.view=startView(this.settings,phoneSize(this.w,this.h),!remember||this.editor||this.guided||this.rehearsal)
   if(instant)this.pose={...this.view}
  }
  refreshPhone(){
@@ -250,9 +282,8 @@ export class Field{
  resize(){
   this.w=this.canvas.clientWidth;this.h=this.canvas.clientHeight
   if(!this.w||!this.h)return
-  this.gfx.setPixelRatio(Math.min(window.devicePixelRatio||1,this.settings.quality==='High'?2:this.settings.quality==='Low'?.85:1.4))
+  this.surface.size(this.w,this.h,Math.min(window.devicePixelRatio||1,this.settings.quality==='High'?2:this.settings.quality==='Low'?.85:1.4))
   this.gfx.shadowMap.enabled=this.settings.quality!=='Low'
-  this.gfx.setSize(this.w,this.h,false)
   this.phone.measure(this)
   this.layout()
  }
@@ -284,16 +315,18 @@ export class Field{
  }
  layout(){
   const c=this.camera,p=this.pose,w=this.w,h=this.h,tall=h>w
-  const phone=this.phone.enabled&&!this.shot&&!this.editor
-  const frame=phone?this.phone.frame(this,p):this.planningFrame(p)
-  const size=phone?frame.size:Math.max(this.widthAt(p),frame.size),v=size*h/w
+  const lab=this.rehearsal&&!this.shot&&!this.editor
+  const phone=this.phone.enabled&&!this.shot&&!this.editor&&!lab
+  const frame=lab?practiceFrame(w,h,p):phone?this.phone.frame(this,p):this.planningFrame(p)
+  const size=phone||lab?frame.size:Math.max(this.widthAt(p),frame.size),v=size*h/w
   c.left=-size/2;c.right=size/2;c.top=v/2;c.bottom=-v/2
   const f=v3(0,.69,0)
   c.position.set(Math.sin(p.angle)*Math.cos(p.pitch)*25,Math.sin(p.pitch)*25+.69,Math.cos(p.angle)*Math.cos(p.pitch)*25)
-  c.lookAt(f);c.translateX((p.x+frame.x)*size);c.translateY((p.y+frame.y+(phone?0:(tall?-.02:-.017)*Math.min(1,1.25*Math.cos(p.pitch))))*v)
+  c.lookAt(f);c.translateX((p.x+frame.x)*size);c.translateY((p.y+frame.y+(phone||lab?0:(tall?-.02:-.017)*Math.min(1,1.25*Math.cos(p.pitch))))*v)
   c.updateProjectionMatrix();c.updateMatrixWorld()
   c.dispatchEvent({type:'change'})
   this.pix=w/size
+  this.repositionSignals=true
   if(phone&&this.phone.report)this.phone.placeReport(this)
   // Keep all facing controls aligned with the projected axes of the board.
   for(let d=0;d<4;d++){
@@ -367,11 +400,12 @@ export class Field{
  bind(b,editor=false){
   this.b=b;this.editor=editor;this.playing=false
   this.phone.reset()
-  if(editor)this.guided=false
+  resetSignals(this)
+  if(editor)this.guided=this.rehearsal=false
   document.getElementById('fx').replaceChildren()
   this.stageToken++;this.fxToken++;this.inCapture=null
   this.skillLight.intensity=0;this.skillLight.userData.cast=null
-  this.clearUnits();this.resetCamera(true)
+  this.clearUnits();this.resetCamera(true,true)
   // An instant reset changes both pose and view. With no easing left, the
   // draw loop won't otherwise reproject a new field after a cinematic.
   this.planning=false
@@ -389,14 +423,14 @@ export class Field{
   this.key=this.terrains()
   this.tileKeys=this.b.tiles.map(terrainKey)
  }
- terrains(){const b=this.b;return b.tiles.map(terrainKey).join('')+!!b.goalHP+b.goal+b.feature+(barrierUp(b)?b.barrier:'')}
+ terrains(){const b=this.b;return b.tiles.map(terrainKey).join('')+!!b.goalHP+b.goal+b.feature+b.place+b.region+b.id+(barrierUp(b)?b.barrier:'')}
  clearUnits(){
   this.selectionFade.reset()
   for(const a of this.models.values())this.remove(a)
   this.models.clear()
-  this.labels.innerHTML='';this.goalPin=null;this.links=null;this.linkKey=null;this.resultLayout=null
+  this.labels.innerHTML='';this.oakPin=null;this.goalPin=null;this.links=null;this.linkKey=null;this.resultLayout=null
  }
- remove(a){a.glint?.dispose();a.aura?.dispose();a.dispose();a.hp?.remove();disposeGroup(a.shadow);disposeGroup(a.ring)}
+ remove(a){a.accents?.dispose();a.glint?.dispose();a.aura?.dispose();a.dispose();a.hp?.remove();disposeGroup(a.shadow);disposeGroup(a.ring)}
  climate(){
   const weather=this.b.weather,night=this.b.night
   this.weather=weather;this.night=night
@@ -443,6 +477,7 @@ export class Field{
    a.root.position.copy(pos)
    stand(b,a,pos)
    const charging=b.casts.find(c=>c.uid===u.uid)
+   statusFX(a,charging)
    if(a.aura?.name!==charging?.name){
     a.aura?.dispose()
     a.aura=charging?chargeAura(a,charging):null
@@ -466,11 +501,14 @@ export class Field{
   a.hp.className='unit-hp '+(u.side?'red':'blue')+(is?' active':'')+(u.npc&&!u.side?' ally':'')
   const statuses=(u.transformed?'<span class="form-tag" title="Transformed until recalled">◆ '+(u.id===132?'Ditto':u.id===151?'Mew':'Copy')+'</span> ':'')+conditionMarks(u)
   const protectedGuest=u.escort&&travelerGuard(b,u)
-  const note=(u.luminous?u.wild?'✦ Shiny ':'✧ ':'')+(u.uid===b.trailUid?'◎ Tracked ':u.boss?'◆ '+u.phase+' ':u.uid===b.mark&&b.objective==='capture'?'◎ ':'')+(b.casts.some(c=>c.uid===u.uid)?'◷ ':'')+statuses
+  const queue=b.casts.filter(c=>c.uid===u.uid).sort((v,w)=>v.at-w.at)
+  const clock=queue.length?'<span class="charge-clock" data-caster="'+u.uid+'" aria-label="'+esc(queue.map(v=>v.name+' in '+(v.at-b.time)+' ticks').join(', '))+'">'+ico('Clock',12)+' '+(queue[0].at-b.time)+' ticks'+(queue.length>1?' +'+(queue.length-1):'')+'</span>':''
+  const note=(u.luminous?u.wild?'✦ Shiny ':'✧ ':'')+(u.uid===b.trailUid?'◎ Tracked ':u.boss?'◆ '+u.phase+' ':u.uid===b.mark&&b.objective==='capture'?'◎ ':'')+statuses
   a.hp.classList.toggle('shielding',!!protectedGuest||protectsBeacon(b,u))
   a.hp.classList.toggle('rare-wild',!!(u.wild&&u.luminous))
   a.forecast=null;a.resultNode=null
-  a.hp.innerHTML='<div class="field-tags">'+roleBadge(roleOf(u))+(note?'<span class="ailment">'+note+'</span>':'')+'</div><div class="health"><i style="width:'+clamp(u.hp/u.max*100,0,100)+'%"></i></div>'+(is?'<b class="pointer"></b>':'')
+  a.hp.innerHTML='<div class="field-tags">'+roleBadge(roleOf(u))+clock+(note?'<span class="ailment">'+note+'</span>':'')+'</div><div class="health" role="img"><i></i></div>'+(is?'<b class="pointer"></b>':'')
+  setHealth(a,u.hp)
  }
  cellMaterial(type){
   if(type.startsWith('dim-')){
@@ -507,6 +545,27 @@ export class Field{
   const dim=projection&&['attack','support'].includes(mode)
   for(const i of indices)if(b.tiles[i])draw(b.tiles[i],dim?'dim-'+mode:mode,this.layer,3)
   if(b.objective==='sneak'&&u&&!u.side&&mode!=='attack'&&!this.editor)for(const t of b.tiles)if(t.kind!=='void'&&!t.prop&&watched(b,u,t))draw(t,'alarm',this.layer,4)
+  const cue=plan.lessonCell!=null?b.tiles[plan.lessonCell]:null
+  if(cue)draw(cue,'target',this.over,7)
+  if(cue?.i!==this.oakPin?.i){
+   this.oakPin?.node.remove()
+   this.oakPin=null
+   if(cue){
+    const node=document.createElement('span')
+    const who=alive(b).find(v=>v.i===cue.i)
+    node.className='oak-pin'+(who?' aim':'')
+    node.dataset.lessonTile=cue.i
+    node.setAttribute('aria-hidden','true')
+    node.innerHTML=ico(who?'ChevronDown':'Footprints',20)
+    this.labels.append(node)
+    this.oakPin={node,i:cue.i,who:who?.uid}
+   }
+  }
+  for(const uid of plan.threatUids||[]){
+   const danger=this.models.get(uid)
+   if(danger)draw(b.tiles[danger.u.i],'danger',this.layer,4)
+  }
+  for(const a of this.models.values())a.hp.classList.toggle('can-reach',!!plan.threatUids?.includes(a.u.uid))
   if(plan.reading)draw(b.tiles[plan.reading.i],'target',this.over,7)
   if(coverage){
    for(const [i,k] of coverage)draw(b.tiles[i],k.moving?'approach':'reach',this.layer,3)
@@ -526,6 +585,12 @@ export class Field{
   }
   if(projection){
    for(const k of ['flood','conduct','freeze'])for(const i of projection.changes[k]||[])draw(b.tiles[i],k,this.over,6)
+   // Keep secondary arena effects separate from the player's attack footprint.
+   const phase=projection.phase
+   if(phase&&phase.edict!=='echo')for(const i of phase.cells){
+    if(projection.changes.flood?.includes(i)||projection.changes.freeze?.includes(i))continue
+    draw(b.tiles[i],phase.edict==='seed'?'growth':'danger',this.over,6)
+   }
    for(const i of projection.landings)draw(b.tiles[i],'landing',this.over,7)
    const cells=new Set(projection.cells)
    const unsafe=new Set(projection.risks.map(id=>unit(b,id)?.i))
@@ -549,6 +614,7 @@ export class Field{
   for(const a of this.models.values()){
    const r=projection?.rows.find(q=>q.uid===a.u.uid)
    const mark=resultMark(r,!!projection?.delay,a.u.side!==u?.side)
+   if(mark&&(mode==='attack'||mode==='support'))clearResultSignal(this,a.u.uid)
    if(a.forecast?.label!==mark?.label||a.forecast?.kind!==mark?.kind){
     a.forecast=mark;a.labelBox=null;this.resultLayout=null
     a.resultNode?.previousElementSibling.remove()
@@ -580,6 +646,7 @@ export class Field{
  pick(x,y,units=true,focus=null){
   if(!this.b)return
   const b=this.b
+  if(this.oakPin&&!this.editor&&Math.hypot(this.oakPin.x-x,this.oakPin.y-y)<Math.min(18,this.pix*.37))return b.tiles[this.oakPin.i]
   const onPin=units&&!this.editor&&pinAt(this.goalPin,x,y)
   // A legal landing, an HP bar and a unit can all project onto one
   // patch of screen. Compare their centers before testing silhouettes.
@@ -641,6 +708,7 @@ export class Field{
    const top=Math.max(fieldCrown(a,this.pose),.42*Math.sin(this.pose.pitch))
    // Read the actual responsive CSS dimensions after a resize or status change.
    if(!a.labelBox||a.labelBox.w!==this.w||a.labelBox.h!==this.h){
+    this.repositionSignals=true
     const bar=a.hp.querySelector('.health').getBoundingClientRect(),badge=a.hp.querySelector('.field-tags'),pointer=a.hp.querySelector('.pointer')
     const width=Math.ceil(Math.max(bar.width,badge?.offsetWidth||0))
     if(pointer)pointer.style.setProperty('--label-lift',(badge?.offsetHeight||0)+'px')
@@ -658,6 +726,22 @@ export class Field{
    const a=this.models.get(id)
    a.labelPoint={x,y:y-(a.labelBox?.bar||6)/2}
   }
+  // Projection and status changes can both move the stack. Receipts
+  // need its new coordinates, including after the turn's final sync.
+  if(this.repositionSignals){
+   this.repositionSignals=false
+   if(this.feedback?.size)placeSignals(this)
+  }
+  if(this.oakPin){
+   const {node,i,who}=this.oakPin
+   const actor=who&&this.models.get(who)
+   const pos=this.point(this.b.tiles[i],.04)
+   const x=actor?.labelPoint?.x??pos.x
+   const y=actor?.labelPoint?actor.labelPoint.y-(actor.labelBox?.height||6)-17:pos.y
+   node.style.left=Math.round(x)+'px'
+   node.style.top=Math.round(y)+'px'
+   this.oakPin.x=x;this.oakPin.y=y
+  }
   placeLinks(this,labels)
   placeResults(this,labels)
   if(this.goalPin)pointToGoal(this,this.goalPin,labels)
@@ -665,7 +749,12 @@ export class Field{
  }
  draw(ts){
   requestAnimationFrame(this.draw)
-  if(!this.b||document.hidden||!this.w||!this.h)return
+  if(document.hidden||this.lost)return
+  if(this.checkSizeUntil){
+   if(this.w!==this.canvas.clientWidth||this.h!==this.canvas.clientHeight)this.resize()
+   if(ts>=this.checkSizeUntil)this.checkSizeUntil=0
+  }
+  if(!this.b||!this.w||!this.h)return
   if(ts-this.last<(this.covered&&!this.playing?155:this.settings.quality==='Low'?30:12))return
   const dt=Math.min(.1,(ts-this.last)*.001);this.last=ts
   let time=ts*.001
@@ -688,9 +777,11 @@ export class Field{
    const match=focus&&this.reading===a.u.uid
    a.select(a===focus||!!mark||!!match,clamp((mark||match?2.8:1.6)/this.pix,.008,(mark||match) ? .075 : .036),mark?ink[mark.kind]:undefined)
    a.aura?.paint(this.settings.reduced?.36:time)
+   a.accents?.paint(this.settings.reduced?.36:time,this.camera)
+   livingIdle(a,time,this)
    a.glint?.tick(dt,this.camera,this.covered||this.playing,this.settings.reduced)
    a.update(dt*(this.settings.reduced&&!this.playing?.5:1))
-   if(!a.walking&&!a.root.userData.fainted){
+   if(!a.walking&&!a.turning&&!a.root.userData.fainted){
     a.root.rotation.y=a.stance.yaw
     if(floatsAtRest(a.u,a.model))a.root.position.y=this.anchor(a.u).y+a.stance.lift+.105+Math.sin(time*2.6+a.u.uid)*.038
    }
@@ -703,6 +794,7 @@ export class Field{
   this.selectionFade.render(this,focus&&(this.models.get(this.focusTarget)||focus),dt)
   if(this.settings.quality==='Low')this.gfx.render(this.scene,this.camera)
   else this.post.draw(this.gfx,this.scene,this.camera,p.pitch)
+  this.surface.present()
  }
 }
 
@@ -710,7 +802,8 @@ Field.prototype.flyText=function(i,text,cls='',offset=0){
  const t=this.b.tiles[i];if(!t)return
  const n=document.createElement('div');n.className='fly-text '+cls;n.textContent=text
  const p=this.point(t,.71);n.style.left=p.x+'px';n.style.top=(p.y-20*offset)+'px'
- document.querySelector('#fx').appendChild(n);setTimeout(()=>n.remove(),1250)
+ document.querySelector('#fx').appendChild(n);setTimeout(()=>{n.remove();this.feedback?.delete(n)},1250)
+ return n
 }
 // For a single impact, let the permanent terrain catch up while the
 // particles are still playing. If the turn also ticks a weather change,
@@ -799,12 +892,23 @@ function exchange(field,ev,a,path,dig){
  }
 }
 Field.prototype.castFX=function(ev,len,playback=tw){return elementFX(this,ev,len,playback)}
-Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
+Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},before=this.b){
  this.playing=true
  this.phone.action(this,events)
  const b=this.b,token=this.fxToken,pace=this.settings.reduced?.12:1/(this.settings.speed||1)
- let offset=0
  const effects=[]
+ const reduced=this.settings.reduced
+ const throws=events.filter(e=>e.type==='capture')
+ const procs=new Set()
+ const counts=new Map(before.units.map(v=>[v.uid,v.hp]))
+ const displayHP=(a,hp)=>{
+  if(!a||hp==null)return
+  counts.set(a.u.uid,hp)
+  setHealth(a,hp)
+ }
+ const fx=(a,kind,ms=390,reverse=false)=>{
+  if(a&&!reduced)effects.push(burst(this,a,kind,ms*pace,tw,reverse))
+ }
  // A voluntary switch already has a return and release. Forced send-outs
  // and a guest emerging from the seal get the same release on their own.
  const arrivals=new Set()
@@ -820,7 +924,52 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
  for(const ev of events){
   if(token!==this.fxToken)break
   const a=this.models.get(ev.uid)
-  if(ev.type==='walk'&&a){
+  if(ev.type==='response'&&a){
+   const travel=events.find(e=>e.type==='walk'&&e.uid===ev.uid)
+   const waiting=events.find(e=>e.type==='instinct'&&e.uid===ev.uid)
+   // Foraging belongs at the grass where the animal stops, after
+   // walking. Don't start it under a run or over a Guard command.
+   if(ev.pose==='eat'&&waiting)continue
+   // A movement or attack can otherwise overwrite a reaction before the
+   // first frame. Rest is already animated by its cast after the walk.
+   const resting=ev.pose==='nap'&&events.some(e=>e.type==='cast'&&e.uid===ev.uid&&e.name==='Rest')
+   if(resting)continue
+   if(ev.text===b.weather)a.skySeen=b.weather
+   const explain=ev.text!==waiting?.text?.split(' · ')[0]&&ev.text!=='Spotted you'
+   if(explain)signalCard(this,ev)
+   if(reduced)continue
+   const reacting=['notice','snarl','shake','look'].includes(ev.pose)
+   const brace=ev.pose==='windup'&&!a.actions.windup
+   const curious=ev.pose==='curious'&&!a.actions.curious
+   const special=['curious','windup','look','snarl','shake'].includes(ev.pose)
+   const heard=unit(before,ev.uid)?.notice
+   const source=heard&&unit(before,heard.uid)
+   const look=heard&&b.tiles[source?.hp&&!source.reserve?source.i:heard.tile]
+   const from=b.tiles[ev.i]
+   const turnTo=(reacting||brace)&&look&&from&&look.i!==ev.i
+   const beat=special?ev.pose==='curious'?280:218:turnTo?198:travel&&reacting?98:0
+   if(!brace&&!curious&&(reacting||a.actions[ev.pose]))a.play(ev.pose,(special?.39:.48)*pace)
+   if(beat){
+    const start=a.root.rotation.y,tilt=a.show.rotation.x,bank=a.show.rotation.z
+    const turn=turnTo?clamp(wrap(Math.atan2(look.x-from.x,look.z-from.z)-start),-1.13,1.13):0
+    // The fallback only rocks the visible model, leaving the ring,
+    // facing arrow, hit tests and real position exactly where they were.
+    a.turning=true
+    try{
+     await tw(beat*pace,t=>{
+      const ease=Math.sin(Math.PI*t)
+      a.root.rotation.y=start+turn*ease
+      if(brace)a.show.rotation.x=tilt-.125*ease
+      if(curious)a.show.rotation.z=bank+.14*ease
+     })
+    }finally{
+     a.root.rotation.y=start
+     a.show.rotation.x=tilt
+     a.show.rotation.z=bank
+     a.turning=false
+    }
+   }
+  }else if(ev.type==='walk'&&a){
    a.walking=true
    const path=ev.path.map(i=>groundPoint(b,a.u,b.tiles[i]))
    const steps=path.length-1
@@ -837,15 +986,25 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
    const transfer=ev.style==='warp'?exchange(this,ev,a,path,dig):null
    const len=(hop?568:passenger?1140:lift?564:transfer?477:Math.min(970,(153*steps+108)))*pace
    const cadence=clamp((a.stride||2)*.16,.24,.54)*pace
-   if(!transfer&&!forced)a.play('run',cadence,true,Math.min(.07,pace*.09))
-   const fly=skyborn(a.u)
-   const wake=passenger||ev.style==='dash'?crossingWake(this,a,path[0],path.at(-1),!passenger):null
+   const gait=stepPose(b,a.u,ev)
+   const trail=stepFX(this,gait.trails,path,a)
+   const bank=a.show.rotation.z
+   if(!transfer&&!reduced){
+    if(forced)a.play('flinch',len/1000)
+    else a.play(gait.pose,gait.jump?len/1000:gait.pose==='walk'?Math.min(.44*pace,len*.00135):cadence,!gait.jump,Math.min(.07,pace*.09))
+   }
+   const fly=gait.fly
+   const wake=!reduced&&(passenger||ev.style==='dash'||gait.swim)?crossingWake(this,a,path[0],path.at(-1),!passenger):null
    await tw(len,p=>{
     const travel=passenger?clamp((p-.17)/.66,0,1):transfer||lift?p*p*(3-2*p):forced?1-(1-p)**1.6:p
     const j=Math.min(steps-1,Math.floor(travel*steps)),t=travel*steps-j
     const prev=path[j],to=path[j+1]
     const target=Math.atan2(to.x-prev.x,to.z-prev.z)
-    if(!forced&&!transfer)a.root.rotation.y+=wrap(target-a.root.rotation.y)*.48
+    if(!forced&&!transfer){
+     const turn=wrap(target-a.root.rotation.y)
+     if(fly&&!reduced)a.show.rotation.z=bank-clamp(turn*.22,-.28,.28)*Math.sin(Math.PI*p)
+     a.root.rotation.y+=turn*.48
+    }
     a.root.position.lerpVectors(prev,to,t)
     placeStance(a,a.stance,goal,travel)
     a.placeMarker(a.root.position,a.root.rotation.y)
@@ -857,8 +1016,8 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
      a.show.rotation.x=rest.x+.39*rise*(2*p-1)
      a.show.rotation.z=rest.z+.24*rise*Math.sin(4*p*Math.PI)
     }else a.root.position.y+=fly?.13+.44*Math.sin(p*Math.PI):(.041+Math.abs(to.y-prev.y)*.54)*Math.sin(t*Math.PI)
-    wake?.paint(travel)
     if(lift)a.root.position.y+=Math.sin(p*Math.PI)*(ev.style==='throw'?1.46:.89)
+    wake?.paint(travel);trail?.paint(travel)
     transfer?.(travel)
     if(passenger){
      const saddle=carapace?carapace.getWorldPosition(v3()):a.root.position.clone()
@@ -871,10 +1030,13 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
     }
    })
    if(hop)a.show.rotation.copy(rest)
-   wake?.dispose()
+   a.show.rotation.z=bank
+   wake?.dispose();trail?.dispose()
    if(token!==this.fxToken)break
    a.stance=goal;a.root.rotation.y=goal.yaw;placeStance(a,goal)
-   a.walking=false;a.play('idle',null,true)
+   a.walking=false
+   if(!reduced&&(gait.land||hop||lift)&&a.actions.land)a.play('land',.23*pace)
+   else a.settle()
    if(passenger){
     passenger.root.scale.setScalar(1);passenger.walking=false
     passenger.ring.visible=passenger.shadow.visible=true
@@ -895,21 +1057,43 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
   }else if(ev.type==='capture'){
    announce(ev)
    await captureFX(this,ev,2020*pace,tw,sound)
-  }else if(ev.type==='cast'){
-   if(a){
-    if(a.aura?.name===ev.name){a.aura.dispose();a.aura=null}
-    const from=b.tiles[ev.i],to=b.tiles[ev.to]
-    // An attack can change a unit's facing without taking a step.
-    const pos=groundPoint(b,a.u,from)
-    const stance=poseAt(b,a,ev.i,pos.y)
-    a.stance=stance;a.root.rotation.y=stance.yaw;placeStance(a,stance)
-    a.placeMarker(pos,turnAngle(a.u.dir))
-    const style=choreography(ev)
-    const close=!style.support&&from!==to&&Math.abs(from.x-to.x)+Math.abs(from.z-to.z)<2
-    a.play(close?'melee':'cast',((style.duration+123)/1000)*pace)
+   if(token!==this.fxToken)break
+   const target=this.models.get(ev.target)
+   signalCard(this,{...ev,i:ev.to,uid:ev.target})
+   if(ev.success){
+    if(ev.shiny||ev.moment?.kind==='first'||ev.moment?.kind==='new')fx(target,ev.shiny?'shiny':ev.moment.kind==='first'?'combo':'item',438)
+    for(const peer of witnesses(before,ev)){
+     const mate=this.models.get(peer.uid)
+     if(!reduced&&mate&&!mate.root.userData.fainted)mate.play(peer.style==='keeper'?'snarl':'notice',.43*pace)
+    }
    }
-   announce(ev)
-   await wait(176*pace)
+  }else if(ev.type==='cast'){
+   procs.clear()
+   if(a){
+    if(ev.name==='Rest'){
+     const nap=events.find(e=>e.type==='response'&&e.uid===ev.uid&&e.pose==='nap')
+     if(nap)signalCard(this,{...nap,i:ev.i})
+    }
+    if(a.aura?.name===ev.name){a.aura.dispose();a.aura=null}
+    const from=b.tiles[ev.i]
+    const pos=groundPoint(b,a.u,from)
+    const stance=poseAt(b,a,ev.i,pos.y),start=a.root.rotation.y
+    const style=choreography(ev),turn=wrap(stance.yaw-start)
+    a.turning=true
+    if(!reduced&&Math.abs(turn)>.065){
+     await tw(86*pace,p=>{a.root.rotation.y=start+turn*p*(2-p)})
+     if(token!==this.fxToken)break
+    }
+    a.turning=false;a.stance=stance;a.root.rotation.y=stance.yaw;placeStance(a,stance)
+    a.placeMarker(pos,turnAngle(a.u.dir))
+    const take=attackMotion(a,ev,!!(a.u.turns%2))
+    a.play(take,((style.duration+123)/1000)*pace)
+    announce(ev)
+    await wait((!reduced&&Math.abs(turn)>.065?90:176)*pace)
+   }else{
+    announce(ev)
+    await wait(176*pace)
+   }
    if(token!==this.fxToken)break
    const {duration,reaction}=choreography(ev)
    effects.push(this.castFX(ev,duration*pace))
@@ -929,18 +1113,87 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
    }
   }else if(ev.type==='faint'&&a){
    a.root.userData.fainted=true
+   // Kabuto and Kakuna have one source pose for hit and faint. Roll
+   // toward the ground before withdrawing to distinguish the knockout.
+   const drop=!reduced&&(a.model===14||a.model===140)
    a.play('faint',.64*pace)
-   effects.push(tw(655*pace,p=>{a.root.scale.setScalar(1-Math.pow(p,4));a.hp.style.opacity=1-p;a.ring.visible=false}))
+   effects.push(tw(655*pace,p=>{
+    if(drop)a.root.rotation.z=-.84*p*p
+    a.root.scale.setScalar(1-Math.pow(p,4));a.hp.style.opacity=1-p;a.ring.visible=false
+   }))
   }else if(ev.type==='hp'){
-   if(a&&ev.amount>0)a.play('hit',.38*pace)
-   if(a)this.hp(a)
-   this.flyText(ev.i,(ev.amount>0?'−':'+')+Math.abs(ev.amount),ev.amount>0?'damage':'heal')
-   offset=1
+   if(a){
+    if(!reduced&&ev.amount>0)a.play(hitMotion(ev,a.u.turns%2),.38*pace)
+    const hp=ev.hp??(counts.get(ev.uid)??a.u.hp)-ev.amount
+    displayHP(a,hp)
+    if(ev.amount<0)fx(a,'regen')
+    else if(ev.assist)fx(a,'combo')
+    else if(ev.prevented>=ev.amount)fx(a,'block')
+    else if(ev.mult>1||ev.amount>=a.u.max*.32)fx(a,'strong')
+   }
+   const {hit,parts}=impactSignals(ev)
+   for(const part of parts){
+    const actor=this.models.get(part.uid)
+    const key=part.uid+' '+part.text
+    if(actor&&!procs.has(key)){
+     procs.add(key)
+     fx(actor,'item')
+     signalCard(this,{...part,i:actor.u.i})
+    }
+   }
+   signalCard(this,hit)
+  }else if(ev.type==='forage'||ev.type==='instinct'||ev.type==='posture'){
+   const forage=ev.type==='instinct'&&!ev.guard&&events.some(e=>e.type==='response'&&e.uid===ev.uid&&e.pose==='eat')
+   const fruit=ev.type==='forage'||forage
+   const tag=this.flyText(ev.i,forage?'Foraging · '+ev.text:fruit?'Eating a berry':ev.text,'wild-action')
+   if(fruit)effects.push(eatBerry(this,a,ev,560*pace,tw))
+   else if(ev.guard)fx(a,'block',247)
+   else if(ev.text.includes('EP'))fx(a,'energy',286)
+   if(tag){
+    tag.insertAdjacentHTML('afterbegin',fruit?berryIcon('Leppa Berry',21):ico(ev.guard?'Shield':'Zap',15))
+    tag.style.setProperty('--signal',Math.max(.65,1.15*pace)+'s')
+    if(this.settings.reduced)tag.classList.add('still')
+    // A Guard can coincide with a status ending or a neighbour's HP
+    // changes. Lay out the short caption and the receipts together.
+    this.feedback.set(tag,{node:tag,i:ev.i,uid:ev.uid,action:true})
+    placeSignals(this)
+   }
+   // On a stationary turn the cue replaces the empty-turn delay. A walk
+   // already provides a beat, so don't make every turn wait twice.
+   if(fruit||!events.some(e=>e.type==='walk'))await wait((fruit?300:145)*pace)
   }else if(ev.type==='berry'){
-   if(a)this.hp(a)
-   this.flyText(ev.i,ev.name+' · '+ev.effect,'heal',offset++)
+   signalCard(this,ev)
+   if(a){
+    if(ev.heal)displayHP(a,ev.hp??(counts.get(ev.uid)??(a.u.hp-ev.heal))+ev.heal)
+    const prior=unit(before,ev.uid)
+    const use={...ev,asleep:ev.asleep??prior?.status.sleep,flinched:ev.flinched??prior?.status.flinch,paralyzed:ev.paralyzed??prior?.status.paralysis}
+    const preparing=ev.energy&&events.slice(events.indexOf(ev)+1).some(e=>e.type==='cast'&&e.uid===ev.uid)
+    const eat=async()=>{
+     if(!reduced&&ev.heal)await wait(105*pace)
+     if(this.fxToken===token&&!a.root.userData.fainted)await eatBerry(this,a,use,(preparing?435:546)*pace,tw)
+    }
+    effects.push(eat())
+    fx(a,ev.heal?'regen':ev.prevented?'block':'energy',510)
+    if(!reduced&&preparing)await wait(302*pace)
+   }
   }else if(ev.type==='label'){
-   this.flyText(ev.i,ev.text,'',offset++)
+   if(throws.some(x=>x.to===ev.i&&ev.text===(x.success?'Caught!':'Broke free')))continue
+   signalCard(this,ev)
+   if(!a)continue
+   if(ev.kind==='skip')a.settle(ev.causes.includes('sleep')?'doze':ev.causes.includes('flinch')?'daze':'nap')
+   if(ev.kind==='charge')a.settle('windup')
+   if(ev.kind==='interrupt'){
+    if(a.aura){a.aura.dispose();a.aura=null}
+    if(!reduced)a.play('flinch',.32*pace)
+    fx(a,'interrupt')
+   }
+   if(ev.kind==='clear'){
+    fx(a,'regen')
+    if(!reduced&&['sleep','flinch','paralysis','confusion'].includes(ev.key)&&a.actions.refresh)a.play('refresh',.4*pace)
+   }
+   if(['item','energy','block'].includes(ev.kind))fx(a,ev.kind)
+   if(ev.kind==='status'&&ev.key==='sleep')a.settle('doze')
+   if(ev.kind==='status'&&['flinch','paralysis','confusion'].includes(ev.key))a.settle('daze')
   }
  }
  await Promise.all(effects)
@@ -958,9 +1211,19 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{}){
   if(token!==this.fxToken)return
   this.playing=false
   if(b.end&&token===this.fxToken&&!this.settings.reduced){
-   for(const a of this.models.values())if(a.u.side===(b.end==='win'?0:1))a.play('victory',1.12*pace)
+   for(const a of this.models.values())if(!a.u.status.sleep&&!a.u.status.flinch&&!a.u.status.recharge&&a.u.side===(b.end==='win'?0:1))a.play('victory',1.12*pace)
    await wait(745*pace)
   }
  }
 }
 
+
+// The practice partners face one another at the bridge. Keep the real
+// field in view above Oak, or beside his card on a short landscape phone.
+function practiceFrame(w,h,p){
+ const side=w>h&&h<=570
+ const width=side?Math.max(150,w-Math.min(366,w*.51)-21):w
+ const height=side?h:Math.max(140,h-Math.min(330,h*.49))
+ const size=Math.max(4.95*w/width,4.15*w/height)
+ return {size,x:(w-width)/(2*w)-p.x-.15/size,y:-(h-height)/(2*h)-p.y+.63*w/(size*h)}
+}

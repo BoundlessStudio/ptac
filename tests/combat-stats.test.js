@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {moves} from '../src/rules.js'
 import {act,active,actions,alive,where,wait,unit,validTarget,forecast,projectImpact,changeWeather,speedDelay,
  timeline,movementBudget,movement,move,undo,switchPokemon,projectSwitch,captureOdds,itemMove} from '../src/combat.js'
-import {battleStat,stageKeys,stageOf,changeStat,changes,statSummary} from '../src/battle-stats.js'
+import {battleStat,stageKeys,stageOf,changeStat,changes,statSummary,stageApplies} from '../src/battle-stats.js'
 import {statExample} from '../src/stat-preview.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {resultMark} from '../src/field-cues.js'
@@ -20,21 +20,25 @@ const expected={
 }
 const old={attack:36,defense:30,spAttack:42,spDefense:24,speed:95}
 const scaled={attackUp:54,attackDown:24,defenseUp:45,defenseDown:20,spAttackUp:63,spAttackDown:28,
- spDefenseUp:36,spDefenseDown:16,haste:128,slow:65}
-const held=(keys,n)=>Object.fromEntries(keys.map(k=>[k,n]))
+ spDefenseUp:36,spDefenseDown:16,haste:143,slow:63}
+const held=(keys,n)=>Object.fromEntries(keys.map(k=>[changes[k].stat,changes[k].up?n:-n]))
+const amount=k=>['Charm','String Shot','Swords Dance','Nasty Plot','Agility','Amnesia','Metal Sound','Fake Tears','Acid Spray'].includes(k)?2:1
+const adjusted=(n,k)=>Math.round(n*(k>0?(2+k)/2:2/(2-k)))
 function setup(k,options){
  const f=plainFight(options),{b,u,v}=f
+ f.observer.at=4
  const m=moves[k],recipient=m.target==='ally'?u:v,t=where(b,m.r?recipient:u)
  u.moves=[k,'Tackle','Swift','Bubble']
  v.moves=['Tackle','Swift','Bubble','Growl']
+ if(m.stageChance)while(!stageApplies(b,u,m.afterHit?u:v,m))b.seed++
  return {...f,m,recipient,t}
 }
 
-test('All direct stat moves report the exact outcome, change only the intended stats and expire on recipient turns',()=>{
+test('All direct stat moves report the exact outcome, change only the intended stats and persist on recipient turns',()=>{
  assert.deepEqual(Object.keys(scaled).sort(),stageKeys.slice().sort())
  for(const [name,keys] of Object.entries(expected)){
   const {b,m,u,v,recipient:r,t}=setup(name)
-  const turns=['Charm','Amnesia','Metal Sound'].includes(name)?3:2
+  const stages=held(keys,amount(name))
   const state=structuredClone(b)
   const p=preview(b,u,m,t)
   const row=p.rows.find(q=>q.uid===r.uid)
@@ -42,29 +46,31 @@ test('All direct stat moves report the exact outcome, change only the intended s
   assert.deepEqual(row.stats.map(q=>q.token).sort(),keys.slice().sort(),name)
   for(const q of row.stats){
    assert.equal(q.before,old[q.key],name)
-   assert.equal(q.value,scaled[q.token],name)
-   assert.equal(q.turns,turns,name)
-   assert.match(statSummary(q),/→.*turns/)
+   assert.equal(q.value,adjusted(old[q.key],stages[q.key]),name)
+   assert.equal(q.stage,stages[q.key],name)
+   assert.match(statSummary(q),/→.*[+−]/)
+   assert.doesNotMatch(statSummary(q),/turn|refresh/)
   }
   assert.equal(needsWarning(p),false,name)
   assert.ok(act(b,m,t.i),name)
-  assert.deepEqual(r.status,held(keys,turns),name)
+  assert.deepEqual(r.stages,stages,name)
+  assert.deepEqual(r.status,{},name)
   assert.equal(u.energy,u.cap-m.c,name)
   assert.deepEqual((r===u?v:u).status,{},name)
   for(const [stat,base] of Object.entries(old)){
    assert.equal(r[stat],base,name+' trained '+stat)
    const key=keys.find(k=>changes[k].stat===stat)
-   assert.equal(battleStat(r,stat,b),key?scaled[key]:base,name+' effective '+stat)
+   assert.equal(battleStat(r,stat,b),key?adjusted(base,stages[stat]):base,name+' effective '+stat)
   }
-  let remaining=turns
+  let remaining=5
   for(let steps=0;remaining&&steps<50;steps++){
    const affected=active(b)===r
    assert.ok(wait(b,false))
    if(affected)remaining--
-   for(const k of keys)assert.equal(r.status[k]||0,remaining,name+' clock '+k)
+   assert.deepEqual(r.stages,stages,name+' after wait')
   }
   assert.equal(remaining,0)
-  for(const [k,value] of Object.entries(old))assert.equal(battleStat(r,k,b),value)
+  for(const [k,value] of Object.entries(old))assert.equal(battleStat(r,k,b),adjusted(value,stages[k]||0))
  }
 })
 
@@ -72,15 +78,15 @@ test('Physical and special hits use the correct pair of stats from preview throu
  // Flat ground, neutral typing, front hit and no boosts from weather, equipment or allies.
  // Use the known effective values directly so a shared error in the display and attack fails.
  const signs=['Down','','Up']
- const stages=(pair,stage)=>stage?{[pair+stage]:2}:{}
+ const stages=(pair,stage)=>stage?{[pair]:stage==='Up'?1:-1}:{}
  const stat=(pair,stage)=>stage?scaled[pair+stage]:old[pair]
  for(const a of signs)for(const s of signs)for(const d of signs)for(const r of signs){
   for(const special of [false,true]){
    const {b,u,v}=plainFight()
    u.moves=['Swift','Tackle','Agility','Harden']
    u.types=['Water']
-   u.status={...stages('attack',a),...stages('spAttack',s)}
-   v.status={...stages('defense',d),...stages('spDefense',r)}
+   u.stages={...stages('attack',a),...stages('spAttack',s)}
+   v.stages={...stages('defense',d),...stages('spDefense',r)}
    const m=special?moves.Swift:moves.Tackle
    const name=[m.name,a,s,d,r].join('/')
    const offense=special?stat('spAttack',s):stat('attack',a)
@@ -96,16 +102,16 @@ test('Physical and special hits use the correct pair of stats from preview throu
 })
 
 test('Every pair of stat operations commutes on unrelated stats, caps repeats and cancels opposites',()=>{
- for(const a of stageKeys)for(const z of stageKeys)for(const oldTurns of [1,2,3])for(const newTurns of [1,2,3]){
-  const v={...old,status:{burn:2,[a]:oldTurns}}
-  const combine=changes[a].opposite!==z
-  assert.equal(changeStat(v,z,newTurns),combine)
-  const result=combine?{burn:2,[a]:oldTurns,[z]:a===z?Math.max(oldTurns,newTurns):newTurns}:{burn:2}
-  assert.deepEqual(v.status,result)
+ for(const a of stageKeys)for(const z of stageKeys)for(const first of [1,2,3,4,5,6])for(const second of [1,2,3]){
+  const v={...old,status:{burn:2}}
+  assert.equal(changeStat(v,a,first),true)
+  assert.equal(changeStat(v,z,second),a!==z||first<6)
+  assert.deepEqual(v.status,{burn:2})
   for(const [key,value] of Object.entries(old)){
-   const applied=Object.keys(result).find(k=>changes[k]?.stat===key)
-   assert.equal(stageOf(v,key),applied?changes[applied].up?1:-1:0)
-   assert.equal(battleStat(v,key),applied?scaled[applied]:value)
+   const step=(k,n)=>changes[k].stat===key?(changes[k].up?n:-n):0
+   const result=Math.max(-6,Math.min(6,step(a,first)+step(z,second)))
+   assert.equal(stageOf(v,key),result)
+   assert.equal(battleStat(v,key),adjusted(value,result))
   }
  }
 })
@@ -123,19 +129,19 @@ test('Stat attacks preview their initial damage before the drop. Drops and new b
   assert.ok(raw.power,name)
   assert.equal(row.delta,-raw.power,name)
   assert.equal(row.stats[0].token,key,name)
-  assert.equal(row.stats[0].value,scaled[key])
+  assert.equal(row.stats[0].value,adjusted(old[changes[key].stat],-amount(name)))
   assert.equal(resultMark(row,false,true).text,'−'+raw.power)
   assert.ok(act(b,m,t.i),name)
   assert.equal(v.hp,320-raw.power)
-  assert.equal(v.status[key],2,name)
-  assert.equal(v.status.stun,undefined,name)
+  assert.deepEqual(v.stages,held([key],amount(name)),name)
+  assert.equal(v.status.flinch,undefined,name)
  }
- for(const [name,keys] of [['Trailblaze',['haste']],['Flame Charge',['haste']],['Steel Wing',['defenseUp']],['Ancient Power',['attackUp','defenseUp']]]){
+ for(const [name,keys] of [['Trailblaze',['haste']],['Flame Charge',['haste']],['Steel Wing',['defenseUp']],['Ancient Power',['attackUp','defenseUp','spAttackUp','spDefenseUp','haste']]]){
   for(const mode of ['hit','knockout','recoil','ally only','miss','cancel']){
    const {b,u,m,v,t,g}=setup(name)
-   if(mode==='recoil'){u.hp=1;v.passive='Spines'}
+   if(mode==='recoil'){u.hp=1;u.status.confusion=2}
    if(mode==='knockout')v.hp=1
-   if(mode==='cancel')for(const k of keys)u.status[changes[k].opposite]=2
+   if(mode==='cancel')for(const k of keys)changeStat(u,changes[k].opposite)
    const point=mode==='ally only'?where(b,g):mode==='miss'?b.tiles[37]:t
    if(!validTarget(b,u,m,point)){
     assert.ok(['ally only','miss'].includes(mode)&&m.target==='enemy')
@@ -148,7 +154,7 @@ test('Stat attacks preview their initial damage before the drop. Drops and new b
     if(mode==='recoil')assert.equal(u.hp,0)
    }
    const boost=['hit','knockout'].includes(mode)
-   for(const key of keys)assert.equal(u.status[key],boost?2:undefined,name+' '+mode)
+   for(const key of keys)assert.equal(stageOf(u,changes[key].stat),boost?1:0,name+' '+mode)
   }
  }
 })
@@ -176,13 +182,12 @@ test('No damage, bonus, drop or false forecast against immunities. Lum and catch
   const chance=()=>captureOdds(b,u,v,itemMove('Poké Ball'))
   const prior=chance(),p=preview(b,u,m,t)
   assert.ok(act(b,m,t.i))
-  assert.equal(v.held,k==='String Shot'?'':'Lum Berry')
-  assert.equal(chance(),prior)
-  const block=k==='String Shot'
-  assert.equal(!!p.berries?.length,block)
-  assert.equal(!!v.status[m.effect],!block)
+  assert.equal(v.held,'Lum Berry')
+  assert.equal(chance(),prior+(k==='String Shot'?16:0))
+  assert.equal(!!p.berries?.length,false)
+  assert.equal(stageOf(v,changes[m.effect].stat),-amount(k))
  }
- for(const passive of ['Clear scales','Frost coat']){
+ for(const passive of ['Clear Body']){
   const {b,u,v,m,t}=setup('String Shot')
   v.passive=passive
   assert.ok(preview(b,u,m,t).rows[0].immune)
@@ -195,37 +200,38 @@ test('Stats and Steps remain separate across a speed boost, lowered Speed, snare
  const base=movementBudget(u),walk=[...movement(b,u).keys()]
  b.casts=[{uid:v.uid,i:g.i,at:80,name:'Hydro Pump',full:false,first:true}]
  const before=structuredClone(b.casts)
- u.status.slow=2
+ u.stages={speed:-2}
  const p=preview(b,u,m,t)
  assert.equal(p.turn.ticks,100)
- assert.deepEqual(p.rows[0].stats,[{key:'speed',before:65,value:95,turns:0,token:undefined}])
+ assert.deepEqual(p.rows[0].stats,[{key:'speed',before:48,value:95,prior:-2,stage:0,capped:false,token:undefined}])
  assert.equal(p.turn.ticks,timeline(b,12,null,{move:m,aim:t}).filter(e=>e.uid===u.uid)[1].tick)
  assert.ok(act(b,m,t.i));assert.equal(u.at,100);assert.deepEqual(u.status,{})
  assert.deepEqual(b.casts,before)
  assert.deepEqual([...movement(b,u).keys()],walk)
- for(const state of [{haste:3},{slow:2},{slow:2,snare:2},{haste:1,snare:2}]){
-  u.status=state
-  assert.equal(movementBudget(u),state.snare?1:base)
-  assert.equal(speedDelay(b,u),state.haste?74:147)
+ for(const speed of [-2,3])for(const snare of [false,true]){
+  u.status=snare?{snare:2}:{}
+  u.stages={speed}
+  assert.equal(movementBudget(u),snare?1:base)
+  assert.equal(speedDelay(b,u),speed>0?40:200)
  }
- u.status={};u.passive='Swift swim'
+ u.status={};delete u.stages;u.passive='Swift Swim'
  changeWeather(b,'Rain')
  assert.equal(speedDelay(b,u),74)
- u.status.haste=2
- assert.equal(speedDelay(b,u),74,'Weather never double stacks Speed')
+ u.stages={speed:1}
+ assert.equal(speedDelay(b,u),49,'Weather, paralysis and stages are independent')
  changeWeather(b,'Clear')
- assert.equal(speedDelay(b,u),74)
+ assert.equal(speedDelay(b,u),67)
  b.cur=u.uid
  const previous={...u.status}
  assert.ok(move(b,37))
- assert.ok(undo(b));assert.deepEqual(u.status,previous)
+ assert.ok(undo(b));assert.deepEqual(u.status,previous);assert.deepEqual(u.stages,{speed:1})
 })
 
 test('Changing a partner resets temporary stats while keeping other conditions and the incoming partner intact',()=>{
  for(const positive of [true,false]){
   const {b,u,observer}=plainFight({fieldLimit:2})
   const kept={poison:3,shell:2}
-  u.status={...kept,...Object.fromEntries(stageKeys.filter(k=>changes[k].up===positive).map(k=>[k,2]))}
+  u.status=kept;u.stages=held(stageKeys.filter(k=>changes[k].up===positive),2)
   for(const v of b.units)if(v!==u)v.at=1
   const before=structuredClone(b),projected=projectSwitch(b,observer.uid)
   assert.ok(projected)
@@ -234,6 +240,8 @@ test('Changing a partner resets temporary stats while keeping other conditions a
   assert.ok(u.reserve)
   assert.deepEqual(u.status,{poison:2,shell:1})
   assert.deepEqual(observer.status,{})
+  assert.equal(observer.stages,undefined)
+  assert.equal(u.stages,undefined)
   assert.deepEqual(unit(projected,u.uid).status,u.status)
  }
 })
@@ -248,7 +256,7 @@ test('The on-screen stat example isolates a legal move at current positions, wit
   assert.deepEqual(b,prior)
   const after=projectImpact(b,u,m,t)
   if(k==='Agility'){
-   assert.deepEqual(example,{timing:true,old:100,now:74,score:0})
+   assert.deepEqual(example,{timing:true,old:100,now:50,score:0})
    continue
   }
   const a=alive(b).find(q=>q.name===example.user),z=alive(b).find(q=>q.name===example.target)
@@ -270,10 +278,11 @@ test('The trainer rates physical and special threats separately, respects immuni
   assert.equal(scored(u,'defenseUp')>0,category==='Physical')
   assert.equal(scored(u,'spDefenseUp')>0,category==='Special')
  }
- u.moves=['Calm Mind'];u.status={spAttackUp:2,spDefenseUp:2}
+ u.moves=['Calm Mind'];u.stages={spAttack:6,spDefense:6}
  assert.equal(plan(b).m,undefined)
- v.passive='Frost coat';u.moves=['String Shot']
+ v.passive='Clear Body';u.moves=['String Shot']
  assert.equal(statChoices(b,u,true)(v,'slow'),0)
+ v.passive='Inner Focus'
  u.status={};v.moves=['Tackle'];b.casts=[{uid:v.uid,i:u.i,at:30,name:'Hyper Beam'}]
  const pending=statChoices(b,u,true)
  assert.ok(pending(v,'spAttackDown')>pending(v,'attackDown'))

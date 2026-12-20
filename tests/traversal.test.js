@@ -1,88 +1,150 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {newCampaign,need,travel} from '../src/campaign.js'
+import {travel} from '../src/campaign.js'
 import {createMon,evolve,ids,species} from '../src/roster.js'
-import {requests,passes} from '../src/story.js'
-import {canTraverse,guideFor,fieldSkills,travelNote} from '../src/traversal.js'
-const team=(...members)=>({...newCampaign(42),region:0,hour:7,order:members.map((m,i)=>i),box:members,badges:[0,1,2,3,4,5,6,7]})
-const trials=requests.filter(q=>q.gate)
-const request=gate=>trials.find(q=>q.gate===gate)
-test('All eight traversal requests follow current learned moves at every level for all 151 species',()=>{
+import {catalogByKey,passes} from '../src/story.js'
+import {canTraverse,compatible,guideFor,fieldSkills,travelHint,travelNote,teachers} from '../src/traversal.js'
+import {fieldCompatibility} from '../src/kanto/field-data.js'
+import {travelPlan,access,startPuzzle,puzzleMove} from '../src/kanto/travel.js'
+import {viridian,clear,visit,verify,helper,solutions} from './kanto-path.mjs'
+
+test('Every species uses learnability across all 55 levels. Walking, flight and swimming animations confer no travel rights',()=>{
+ assert.deepEqual(passes,{cut:'Cut',fly:'Fly',swim:'Surf',strength:'Strength',flash:'Flash',burrow:'Dig',phase:'Teleport'})
  const mismatch={swim:[],fly:[],burrow:[],phase:[]}
- assert.equal(trials.length,8)
- assert.deepEqual(passes,{swim:'Surf',climb:'Climb',fly:'Fly',burrow:'Dig',phase:'Teleport'})
- const c=team(createMon(25))
  for(const id of ids){
   const s=species[id]
   for(let level=1;level<=55;level++){
-   const m=c.box[0]=createMon(id,level)
-   const expected=[]
+   const m=createMon(id,level),expected=[]
    for(const [gate,name] of Object.entries(passes)){
-    const ok=gate==='climb'?s.mode==='climb':s.learn.some((k,i)=>k===name&&s.levels[i]<=level)
-    if(level===55&&ok!==(s.mode===gate))mismatch[gate].push(id)
+    const ok=gate in fieldCompatibility?fieldCompatibility[gate].includes(id):s.learn.includes(name)
+    if(level===55&&gate in mismatch&&ok!==(s.mode===gate))mismatch[gate].push(id)
     assert.equal(canTraverse(m,gate),ok,s.name+' '+level+' '+name)
     if(ok)expected.push(name)
    }
    assert.deepEqual(fieldSkills(m),expected)
-   for(const q of trials)assert.equal(!need(c,q),expected.includes(passes[q.gate]),s.name+' '+level+' '+q.title)
   }
  }
  assert.deepEqual(mismatch,{swim:[60,61,62,129],fly:[12,15,49,81,82,84,85,123,151],burrow:[23,24,46],
   phase:[79,80,92,93,94,96,97,102,103,121,124,137,151]})
-})
-test('Unlocked field skills work unequipped. Storage, future levels and battlefield movement do not qualify',()=>{
- const doduo=createMon(84,5),c=team(createMon(12,55),doduo,createMon(129,55),createMon(92,55))
- assert.match(need(c,request('fly')),/Doduo learns Fly at Lv. 6/)
- assert.match(need(c,request('phase')),/Teleport/)
- assert.match(need(c,request('swim')),/Surf/)
- assert.match(need(c,request('climb')),/climber/)
- c.box.push(createMon(46,5),createMon(60,1),createMon(63,1))
- assert.match(need(c,request('swim')),/Poliwag from the PC/)
- assert.match(need(c,request('burrow')),/Paras from the PC/)
- doduo.level=6
- c.order=[0,1,4,5,6]
- assert.equal(doduo.moves.includes('Fly'),false)
- assert.equal(guideFor(c,'fly'),doduo)
- assert.match(travelNote(c,'fly'),/Doduo knows Fly.*unequipped/)
- for(const q of trials)assert.equal(need(c,q),'')
  assert.equal(canTraverse(null,'fly'),false)
- assert.equal(canTraverse(doduo,'unknown'),false)
- c.badges=[]
- assert.match(need(c,request('fly')),/badge/i)
+ assert.equal(canTraverse(createMon(84),'invalid'),false)
 })
-test('Briefings name the actual guide and distinguish natural climbing from learned skills',()=>{
- const climber=ids.find(id=>species[id].mode==='climb')
- const c=team(createMon(84,5))
- assert.equal(travelNote(c,'climb'),'Climb requires a natural climber.')
- assert.match(travelNote(c,'fly'),/^Requires Fly/)
- c.box.push({...createMon(climber,11),nickname:'Alpine'})
- c.order.push(1)
- assert.equal(travelNote(c,'climb'),'Alpine can climb.')
- c.box[0].nickname='Scout'
- c.box[0].level=6
- assert.match(travelNote(c,'fly'),/^Scout knows Fly/)
-})
-test('Fast travel and the route description use the same party member and preserve natural movement',()=>{
- for(const [id,level,hours] of [[12,55,4],[84,5,4],[84,6,1],[151,55,4]]){
-  const m=createMon(id,level),c=team(m),mode=species[id].mode
-  c.box.push(createMon(6,30))
-  const fly=guideFor(c,'fly')
-  travel(c,2)
-  assert.equal(c.hour,7+hours)
-  assert.equal(!!fly,hours===1)
-  assert.equal(species[id].mode,mode)
+test('Seven field techniques must be earned even with compatible guides, then work from the PC at any level',()=>{
+ for(const [gate,id] of Object.entries({fly:84,cut:19,swim:60,strength:7,flash:25,burrow:46,phase:63})){
+  const c=viridian(gate==='cut'?7:4),key=teachers[gate],q=catalogByKey[key]
+  assert.equal(q.tech,gate)
+  const m=createMon(id,1)
+  m.nickname='Scout'
+  c.box.push(m);c.seen.push(id);c.caught.push(id)
+  assert.ok(compatible(c,gate))
+  assert.equal(guideFor(c,gate),undefined)
+  assert.match(travelNote(c,gate),new RegExp('Unlock '+passes[gate]))
+  const before=m.moves.slice()
+  if(gate==='cut')for(const k of ['west','riverside'])clear(c,k)
+  clear(c,key)
+  // Every starter can help with Strength, including from storage.
+  if(gate==='strength'){
+   assert.equal(guideFor(c,gate),c.box[0])
+   assert.match(travelNote(c,gate),/^Charmander can help/)
+   c.order=[1]
+   assert.equal(guideFor(c,gate),m)
+   helper(c,129)
+   c.order=[2]
+   assert.equal(guideFor(c,gate),c.box[0])
+   assert.match(travelNote(c,gate),/Charmander \(PC\)/)
+  }else{
+   assert.equal(guideFor(c,gate),m)
+   assert.match(travelNote(c,gate),/Scout \(PC\) can help with .*No battle slot/)
+  }
+  verify(c)
+  assert.deepEqual(m.moves,before)
+  assert.equal(species[m.id].mode,species[id].mode)
+  const noHelper={...c,order:[0],box:[createMon(129)]}
+  assert.equal(guideFor(noHelper,gate),undefined)
+  assert.match(travelHint(noHelper,gate),new RegExp('Find a partner for '+passes[gate]))
  }
 })
-test('Retained moves and legitimate legacy equipment keep working on saved partners',()=>{
- const m=createMon(60,30),c=team(m)
+test('Dig escapes through the actual mouth, Teleport goes to the last Center, and Fly requires a previous visit',()=>{
+ const c=viridian(1)
+ for(const id of [46,63,84])helper(c,id)
+ c.order=[0]
+ assert.ok(!travel(c,'pallet','fly'))
+ for(const key of ['network','post','tunnel'])clear(c,key)
+ assert.equal(c.place,'diglett')
+ assert.ok(!travel(c,'cinnabar','fly'))
+ assert.ok(!travel(c,'pallet','dig'))
+ const exit=c.entrance
+ assert.ok(travel(c,exit,'dig'));assert.equal(c.place,exit)
+ const hour=c.hour
+ assert.ok(travel(c,'pallet','fly'));assert.equal(c.hour,(hour+1)%24)
+ visit(c,'r1')
+ assert.ok(!travel(c,'cerulean','teleport'))
+ assert.ok(travel(c,'pallet','teleport'))
+ assert.equal(c.place,'pallet');verify(c)
+})
+test('Surf respects ability after evolution, with no active move slot and a second gate at Seafoam',()=>{
+ const c=viridian(4)
+ helper(c,129)
+ assert.match(access(c,'r19'),/Unlock Surf/)
+ clear(c,'warden')
+ assert.match(access(c,'r19'),/Find a partner for Surf/)
+ helper(c,60,30)
+ const m=c.box.at(-1)
  assert.ok(evolve(m,species[m.id].evolutions[0],c))
- assert.ok(m.legacy.includes('Surf'))
- m.moves=m.moves.filter(k=>k!=='Surf')
- assert.equal(need(structuredClone(c),request('swim')),'')
- const old=createMon(95,15)
- old.legacy=['Dig']
- assert.ok(canTraverse(old,'burrow'))
- old.legacy=[]
- old.moves[3]='Dig'
- assert.ok(canTraverse(old,'burrow'))
+ c.caught.push(m.id);c.seen.push(m.id)
+ m.moves=species[m.id].learn.filter(k=>k!=='Surf').slice(0,4)
+ c.order=[0]
+ assert.equal(guideFor(c,'swim'),m)
+ assert.equal(access(c,'r19'),'')
+ assert.match(access(c,'seafoam'),/Strength/)
+ clear(c,'boulder')
+ visit(c,'r19')
+ assert.ok(startPuzzle(c,'seafoam'))
+ assert.equal(puzzleMove(c,'across'),false)
+ verify(c)
+ for(const turn of solutions.seafoam)assert.ok(puzzleMove(c,turn))
+ assert.equal(travelPlan(c,'seafoam').puzzle,'')
+ assert.ok(travel(c,'seafoam'))
+ verify(c)
+})
+test('Cut and Flash open persistent puzzle shortcuts. Cleared roads work in both directions and never demand another solve',()=>{
+ for(const [place,key,near] of [['grove','ship','celadon'],['rock','beacon','r9']]){
+  const c=viridian()
+  assert.ok(access(c,place))
+  if(key==='ship')for(const k of ['west','riverside'])clear(c,k)
+  clear(c,key);visit(c,near)
+  assert.ok(!travel(c,place))
+  assert.ok(startPuzzle(c,place))
+  assert.equal(puzzleMove(c,place==='grove'?'cut':16),false)
+  for(const step of solutions[place]){assert.ok(puzzleMove(c,step));verify(c)}
+  assert.ok(travel(c,place))
+  assert.ok(travel(c,near))
+  assert.ok(!startPuzzle(c,place))
+  assert.ok(travel(c,place))
+  assert.deepEqual(c.opened,[place])
+ }
+})
+
+test('An evolved Paras still guides Dig from storage. A wild Parasect and an unrelated inherited move do not grant passage',()=>{
+ const c=viridian(4)
+ helper(c,46,24)
+ const m=c.box.at(-1)
+ c.order=[0]
+ assert.equal(guideFor(c,'burrow'),undefined)
+ assert.ok(evolve(m,species[m.id].evolutions[0],c))
+ c.caught.push(m.id);c.seen.push(m.id)
+ assert.equal(m.id,47)
+ assert.ok(m.legacy.includes('Dig'))
+ m.moves=species[47].learn.slice(0,4)
+ assert.ok(!m.moves.includes('Dig'))
+ assert.equal(canTraverse(createMon(47),'burrow'),false)
+ assert.equal(canTraverse({...createMon(16),legacy:['Dig']},'burrow'),false)
+ assert.equal(canTraverse(m,'constructor'),false)
+ clear(c,'tunnel')
+ assert.equal(guideFor(c,'burrow'),m)
+ assert.ok(fieldSkills(m).includes('Dig'))
+ assert.match(travelNote(c,'burrow'),/Parasect .PC./)
+ verify(c)
+ assert.ok(travel(c,c.entrance,'dig'))
+ verify(c)
 })

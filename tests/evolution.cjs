@@ -1,9 +1,9 @@
 require('./launch.cjs')(async({cmd,page,assert,wait,ready,snap})=>{
  await cmd('menu');await cmd('retire');await cmd('leave');await wait(()=>game.page==='world')
  await cmd('shop');await cmd('shop:Stones');await cmd('buy:Thunder Stone');await cmd('world')
- const party=()=>page.evaluate(()=>JSON.parse(JSON.stringify({m:game.c.box[0],stone:game.c.bag['Thunder Stone']})))
+ const party=()=>page.evaluate(()=>JSON.parse(JSON.stringify({m:game.c.box[3],stone:game.c.bag['Thunder Stone']})))
  const first=await party()
- await cmd('team');await cmd('detail:0');await cmd('evolve:0')
+ await cmd('team');await cmd('detail:3');await cmd('evolve:0')
  await wait(()=>game.page==='evolutionPreview')
  assert.deepEqual(await party(),first)
  const select=page.locator('[data-opt="Evolution move"]')

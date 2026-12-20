@@ -6,10 +6,10 @@ import {active,wait,timeline} from '../src/combat.js'
 import {battlefield} from './field-fixture.mjs'
 const cases={
  normal:({})=>{},
- oneHaste:({a})=>a.status.haste=1,
- twoSlow:({g})=>g.status.slow=2,
+ oneHaste:({a})=>a.stages={speed:1},
+ twoSlow:({g})=>g.stages={speed:-2},
  statusOverlap:({a,g,v,w})=>{
-  a.status.haste=2;g.status.slow=1;v.status={slow:1,stun:2};w.status={haste:1,sleep:2}
+  a.stages={speed:2};g.stages={speed:-1};v.stages={speed:-1};w.stages={speed:1};v.status={flinch:2};w.status={sleep:2}
  },
  burnWakes:({v})=>{v.turns=1;v.status={sleep:2,burn:2}},
  tileWakes:({w,b})=>{w.turns=1;w.status={sleep:2};b.tiles[w.i].burn=3},

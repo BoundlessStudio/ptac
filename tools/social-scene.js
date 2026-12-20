@@ -7,6 +7,7 @@ import {createGarden,coord} from '../src/garden.js'
 import {Pile,shade} from '../src/sculpt.js'
 import {modelFor} from '../src/models.js'
 import {rng} from '../src/rules.js'
+import {drawBadge} from '../src/community/art.js'
 import {Finish} from '../src/finish.js'
 
 const W=1200,H=630,dpr=2,rand=rng(151)
@@ -31,7 +32,7 @@ function star(ctx,x,y,r,col,t=1){
  ctx.closePath();ctx.fill()
 }
 async function battle(){
- const s=98,angle=.535,pitch=.59,sx=821,sy=359
+ const s=135,angle=.39,pitch=.545,sx=790,sy=349
  const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
  renderer.setSize(W*dpr,H*dpr,false);document.body.append(renderer.domElement)
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -52,7 +53,7 @@ async function battle(){
  const garden=createGarden(scene,b)
  const map=garden.group
  map.rotation.y=-angle;garden.animate(2.81)
- // Keep the tree next to Bulbasaur, but trim its crown to reveal the party.
+ // Keep the near tree clear of the movement overlay on the approach.
  for(const {obj,t,x,y,z} of garden.blockers)if(t.x===1&&t.z===2){
   obj.scale.setScalar(.71);obj.position.set(x*.29,y*.29,z*.29)
  }
@@ -93,7 +94,7 @@ async function battle(){
    }
   })
   const dim=bounds.getSize(new T.Vector3())
-  const k=Math.min(1,.9/dim.x,.9/dim.z,.96/dim.y)
+  const k=Math.min(1.12,.92/dim.x,.92/dim.z,.95/dim.y)
   const p=coord(b,tile),offset=bounds.getCenter(new T.Vector3())
   offset.y=bounds.min.y+(id===7?.108:-.018)/k
   a.root.scale.setScalar(k);a.root.position.copy(p).addScaledVector(offset,-k)
@@ -118,22 +119,22 @@ async function battle(){
   const center=project(p),height=Math.round(k*dim.y*s)
   actors.push({id,species:species[id].name,terrain,cell:[x,z],center,height,extent:[dim.x,dim.y,dim.z].map(e=>+(e*k).toFixed(3))})
  }
- await actor(25,4,3,'road','victory',.52,.78,-.21)
- await actor(4,4,1,'grass','idle',.12,.82,-.23)
- await actor(1,2,2,'grass','cast',.40,.56,-.33)
- await actor(7,5,5,'water','cast',.40,.65,-.10)
- await actor(133,7,4,'grass','idle',.18,-.86,-.13,true)
- await actor(16,7,1,'grass','idle',.21,-.94,-.14,true)
- await actor(19,8,3,'grass','idle',.17,-.73,-.22,true)
+ await actor(25,4,3,'road','victory',.52,.68,-.27)
+ await actor(1,4,1,'grass','cast',.36,.68,-.34)
+ await actor(7,5,5,'water','cast',.37,.53,-.14)
+ await actor(133,6,3,'bridge','idle',.16,-.70,-.31,true)
+ await actor(4,7,2,'grass','idle',.12,-.73,-.27,true)
+ await actor(37,7,5,'grass','cast',.43,-.72,-.29,true)
  new Finish().draw(renderer,scene,camera,pitch)
  return actors
 }
 function title(ctx,crest){
- const gr=ctx.createLinearGradient(0,220,622,190)
+ const gr=ctx.createLinearGradient(0,220,609,209)
  for(const [k,c] of [[0,'#061831f8'],[.52,'#0a253efa'],[.74,'#092b47f4'],[.84,'#0a304bbe'],[.95,'#0c46621b'],[1,'#184f6600']])gr.addColorStop(k,c)
  ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)
- const x=281,y=317
- lightBurst(ctx,x,y,300,'#13659f82')
+ const x=282,y=312
+ lightBurst(ctx,x,y,326,'#135d9888')
+ lightBurst(ctx,370,425,260,'#118d883e')
  ctx.save();ctx.translate(x,y)
  ctx.strokeStyle='#ffdc9141';ctx.lineWidth=1
  for(const r of [253,258,283,291]){
@@ -143,7 +144,7 @@ function title(ctx,crest){
   ctx.beginPath();ctx.moveTo(0,261);ctx.lineTo(0,i%5?266:278);ctx.stroke();ctx.rotate(Math.PI/90)
  }
  ctx.restore()
- for(let i=0;i<155;i++){
+ for(let i=0;i<120;i++){
   const xx=rand()*634,yy=rand()*H,r=.2+rand()**3*2.45
   lightBurst(ctx,xx,yy,6*r,'#ffa83c48')
   star(ctx,xx,yy,r,i%4?'#ffd882ba':'#fff4d1d0',1.4)
@@ -159,9 +160,9 @@ function title(ctx,crest){
    ctx.restore()
   }
  }
- wing(139,57,164)
- lightBurst(ctx,0,139,80,'#ffd77c33')
- ctx.drawImage(crest,-37,102,74,74)
+ wing(107,56,168)
+ lightBurst(ctx,0,107,80,'#ffd77c33')
+ ctx.drawImage(crest,-36,71,72,72)
  function line(text,y,font,width,tracking,colors){
   ctx.save();ctx.font=font;ctx.textAlign='center';ctx.letterSpacing=tracking+'px';ctx.lineJoin='round'
   const m=ctx.measureText(text)
@@ -176,12 +177,22 @@ function title(ctx,crest){
   ctx.fillStyle=g;ctx.fillText(text,0,y)
   ctx.restore()
  }
- line('Pokémon',273,'600 102px Lora',423,-4,['#ffffff','#fffef3','#ffe2a1'])
- line('TACTICS',384,'700 124px Cinzel',461,-4,['#fff6c1','#ffdd71','#ffc33b','#e89318'])
- wing(413,25,231);star(ctx,0,413,10,'#ffdc83')
- ctx.fillStyle='#fff0c2';ctx.textAlign='center';ctx.font='700 29px Cinzel';ctx.letterSpacing='2.2px'
+ line('Pokémon',237,'600 102px Lora',423,-4,['#ffffff','#fffef3','#ffe2a1'])
+ line('TACTICS',347,'700 124px Cinzel',461,-4,['#fff6c1','#ffdd71','#ffc33b','#e89318'])
+ wing(378,25,232);star(ctx,0,378,10,'#ffdc83')
+ ctx.fillStyle='#fff0c2';ctx.textAlign='center';ctx.font='700 29px Cinzel';ctx.letterSpacing='1.1px'
  ctx.shadowColor='#001429';ctx.shadowBlur=8
- ctx.fillText('LEGENDS OF THE WILD',0,463,458)
+ ctx.fillText('COMMUNITY LEAGUE',0,426,460)
+ ctx.shadowBlur=0
+ ctx.fillStyle='#a6fff1';ctx.letterSpacing='2px';ctx.font='800 30px Nunito'
+ ctx.fillText('2.1',0,507)
+ const pins=[
+  {color:'Jade',symbol:'Leaf',shape:'Crest',gem:'Pearl',border:'Gold'},
+  {color:'Azure',symbol:'Wave',shape:'Diamond',gem:'Sapphire',border:'Gold'},
+  {color:'Ruby',symbol:'Flame',shape:'Bloom',gem:'Topaz',border:'Gold'},
+  {color:'Violet',symbol:'Star',shape:'Crest',gem:'Amethyst',border:'Gold'}
+ ]
+ for(let i=0;i<pins.length;i++)drawBadge(ctx,pins[i],[-136,-69,69,136][i],496,56)
  ctx.restore()
 }
 function effects(ctx,actors){
@@ -211,7 +222,7 @@ function effects(ctx,actors){
 }
 window.renderCard=async()=>{
  const crest=new Image();crest.src='assets/crest.svg'
- await Promise.all([crest.decode(),document.getElementById('sky').decode(),document.fonts.load('700 120px Cinzel'),document.fonts.load('600 100px Lora')])
+ await Promise.all([crest.decode(),document.getElementById('sky').decode(),document.fonts.load('700 120px Cinzel'),document.fonts.load('600 100px Lora'),document.fonts.load('800 23px Nunito')])
  const sky=layer()
  lightBurst(sky,745,108,210,'#fff8ba76')
  const actors=await battle()

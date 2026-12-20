@@ -37,7 +37,7 @@ export function storyResults(seed){
     }
    }
   }
-  let chapter=0,losses=0
+  const done=new Set(),failures=new Map()
   for(const f of log.battles){
    all++
    modes[f.mode]=(modes[f.mode]||0)+1
@@ -49,7 +49,8 @@ export function storyResults(seed){
     for(const group of groups)group.training++
     continue
    }
-   assert.equal(f.chapter,chapter,'Skipped or repeated a completed chapter')
+   const chapter=f.chapter,losses=failures.get(chapter)||0
+   assert.ok(storyline[chapter]&&!done.has(chapter),'Repeated chapter '+chapter)
    const current=chapters[chapter]
    current.stage||=f.label
    current.tally++
@@ -60,15 +61,15 @@ export function storyResults(seed){
      current.first++
      for(const group of groups)group.firstWins++
     }
-    chapter++
+    done.add(chapter)
     storyWins++
-    losses=0
    }else{
-    current.maxLosses=Math.max(current.maxLosses,++losses)
+    failures.set(chapter,losses+1)
+    current.maxLosses=Math.max(current.maxLosses,losses+1)
     for(const group of groups)group.repetitions++
    }
   }
-  assert.equal(chapter,row.chapters)
+  assert.equal(done.size,row.chapters)
  }
  function summary(){
   assert.equal(storyWins,storyline.length*paths)

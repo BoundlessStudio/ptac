@@ -21,10 +21,11 @@ test('the timeline lists all charges, the next round and siblings in actual init
  assert.deepEqual(copy,b)
 })
 test('a suggested counter interrupts immediately and leaves the other charge intact',()=>{
- const {b,v,w}=incomingBattle()
+ const {b,a,v,w}=incomingBattle()
+ a.moves[0]='Feint'
  const answer=counter(b,v.uid)
  assert.ok(answer)
- assert.equal(answer.m.name,'Thunder Shock')
+ assert.equal(answer.m.name,'Feint')
  assert.equal(answer.i,v.i)
  assert.equal(counter(b,w.uid),undefined)
  assert.ok(act(b,answer.m,answer.i))
@@ -33,7 +34,7 @@ test('a suggested counter interrupts immediately and leaves the other charge int
 })
 test('never suggest a delayed, immune, unavailable or friendly-fire interrupt',()=>{
  const {b,a,v,g}=incomingBattle()
- a.moves=['Thunder'];a.passive='Adapt';delete a.inherited
+ a.moves=['Thunder'];a.passive='Technician';delete a.inherited
  assert.equal(counter(b,v.uid),undefined)
  a.moves=['Thunder Wave'];a.energy=0
  assert.equal(counter(b,v.uid),undefined)
@@ -58,7 +59,7 @@ test('guarding and a pending charge at zero EP agree with an actual queued impac
  assert.equal(a.i,unit(future.after,a.uid).i)
 })
 test('lightning and charged moves only warn units that suffer actual effects',()=>{
- for(const [type,passive,hp,ep] of [['Ground','',0,0],['Normal','Conduit',0,2],['Fire','',12,0]]){
+ for(const [type,passive,hp,ep] of [['Ground','',0,0],['Normal','Volt Absorb',0,0],['Fire','',12,0]]){
   const {b,a}=incomingBattle()
   b.casts=[];b.weather='Thunder'
   Object.assign(a,{types:[type],passive,energy:1})

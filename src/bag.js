@@ -1,14 +1,24 @@
 import {conditions,innateBlock} from './conditions.js'
-import {gear,items,moves,typeItems} from './rules.js'
-import {species,derive,health,evolutionPlan} from './roster.js'
+import {gear,items,moves,typeItems,fixedDamage} from './rules.js'
+import {species,derive,health,evolutionPlan,allDamaging} from './roster.js'
 import {statKeys,statNames} from './training.js'
 
 // Between battles, use items only when they can change this partner.
 // Stones open the normal evolution preview. Only its confirmation spends one.
-export const stone=k=>!!gear[k]&&k.endsWith(' Stone')
+export const stone=k=>!!gear[k]&&!typeItems[k]&&(k.endsWith(' Stone')||k==='Linking Cord')
 export const medicine=k=>k==='Potion'||k==='Full Restore'||k==='Revive'
 export function stoneFor(m,k){
  return species[m.id].evolutions.findIndex(([,method,target])=>method==='Item'&&target===k)
+}
+// These are warnings, so trainers can still prepare gear for a later set.
+export function inactiveGear(m,item=m.held){
+ if(item==='Eviolite'&&!species[m.id].evolutions.length)return 'Inactive. Give it to a Pokémon that can still evolve.'
+ if(item==='Assault Vest'&&!allDamaging(m))return 'Inactive. Equip only damaging moves for the Sp. Def bonus.'
+ const category=item==='Muscle Band'?'Physical':item==='Wise Glasses'?'Special':''
+ if(category&&!m.moves.includes('Transform')&&!m.moves.some(k=>moves[k].p>0&&!fixedDamage(moves[k])&&moves[k].category===category)){
+  return category==='Physical'&&m.moves.some(k=>fixedDamage(moves[k]))?'Seismic Toss uses level. Equip another physical attack to use this bonus.':'No '+category.toLowerCase()+' attacks equipped. Choose one in Moves to use this bonus.'
+ }
+ return ''
 }
 export function itemPlan(c,i,item,mode){
  const m=c.box[i]
@@ -19,6 +29,8 @@ export function itemPlan(c,i,item,mode){
   const before=derive(m),after=derive({...m,held:item})
   const summary=[...statKeys,'steps','jump','cap'].flatMap((key,i)=>
    before[key]===after[key]?[]:[(statNames[i]||['Move','Jump','EP'][i-6])+' '+before[key]+' → '+after[key]])
+  const warning=inactiveGear(m,item)
+  if(warning)summary.push(warning)
   if(item==='Sitrus Berry')summary.push('At '+Math.floor(after.max/2)+' HP or less · +'+Math.floor(after.max/4)+' HP')
   if(item==='Leppa Berry'){
    const count=m.moves.filter(k=>moves[k].c<=3).length
@@ -30,10 +42,10 @@ export function itemPlan(c,i,item,mode){
   }
   if(item==='Leftovers')summary.push('Recover '+Math.max(1,Math.floor(after.max/16))+' HP each turn')
   if(typeItems[item]){
-   const affected=m.moves.filter(k=>moves[k].p>0&&moves[k].type===typeItems[item])
+   const affected=m.moves.filter(k=>moves[k].p>0&&!fixedDamage(moves[k])&&moves[k].type===typeItems[item])
    summary.push(affected.length?affected.join(', ')+' +15%':'No matching moves equipped')
   }
-  if(stone(item))summary.push(path<0?'Cannot evolve with this stone':'Can evolve into '+species[s.evolutions[path][0]].name)
+  if(stone(item))summary.push(path<0?'Cannot use this evolution item':'Can evolve into '+species[s.evolutions[path][0]].name)
   return {mode,summary:summary.join(' · ')||items[item][0],returned:m.held}
  }
  if(mode!=='use')return
@@ -45,9 +57,9 @@ export function itemPlan(c,i,item,mode){
  const hp=health(m),{max}=derive(m)
  if(item==='Revive'&&hp)return {reason:'Has not fainted'}
  if(!hp&&item!=='Revive')return {reason:'Needs a Revive'}
- if(hp>=max)return {reason:'Full HP'}
+ if(hp>=max&&!(item==='Full Restore'&&m.fieldAilments))return {reason:'Full HP'}
  const after=item==='Revive'?Math.ceil(max/2):item==='Potion'?Math.min(max,hp+32):max
- return {mode,hp,after,max,summary:'HP '+hp+' → '+after+' / '+max}
+ return {mode,hp,after,max,summary:'HP '+hp+' → '+after+' / '+max+(m.fieldAilments&&item!=='Potion'?' · Cures ailments':'')}
 }
 export function applyItemPlan(c,i,item,mode){
  const p=itemPlan(c,i,item,mode)
@@ -58,6 +70,7 @@ export function applyItemPlan(c,i,item,mode){
   m.held=item
  }else if(p.after===p.max)delete m.condition
  else m.condition=p.after/p.max
+ if(mode==='use'&&item!=='Potion')delete m.fieldAilments
  c.bag[item]--
  return true
 }

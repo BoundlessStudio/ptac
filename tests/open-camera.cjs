@@ -22,7 +22,7 @@ async function run(){
      f.layout()
      return {
       mismatch:Math.max(Math.abs(f.camera.right-f.camera.left-size),...points().map((p,i)=>Math.hypot(p.x-positions[i].x,p.y-positions[i].y))),
-      focused:f.phone.enabled?[...new Set([game.b.units.find(v=>v.uid===game.b.cur).i,...(game.b.lesson===0?[51]:[])])].map(i=>{
+      focused:f.phone.enabled?[...new Set([game.b.units.find(v=>v.uid===game.b.cur).i,...(game.lessonCell!=null?[game.lessonCell]:[])])].map(i=>{
        const p=f.point(game.b.tiles[i],.035)
        return {i,clear:document.elementFromPoint(p.x,p.y)===f.canvas}
       }):null,
@@ -49,21 +49,29 @@ async function run(){
       const p=game.stage.point(game.b.tiles[u.i],.4)
       return [p.x/innerWidth,p.y/innerHeight]
      }))
-     assert.deepEqual(restored,boxes)
+     for(const [i,[x,y]] of restored.entries()){
+      assert.ok(Math.hypot((boxes[i][0]-x)*width,(boxes[i][1]-y)*height)<.5,'Follow restored to more than half a pixel away')
+     }
     }else for(const [x,y] of boxes)assert.ok(x>.03&&x<.97&&y>.12&&y<.81,selector+' '+width+'×'+height+' clipped fighter at '+[x,y])
    }
    await page.goto(url+'#test')
    await title()
-   await click('firstGame');await click('beginJourney');await click('storyPage:2')
+   await click('firstGame');await click('storyPage:1')
    await page.waitForTimeout(420)
-   await click('storySkip');await check('.lesson-guide')
+   await click('storyPage:2')
+   await page.waitForTimeout(420)
+   assert.deepEqual(await page.evaluate(()=>[...game.stage.models.values()].filter(a=>a.root.visible).map(a=>a.u.id).sort((a,b)=>a-b)),[1,4,7,25])
+   await click('storySkip');await click('meetStarters');await click('beginJourney')
+   await click('enterBattle');await check('.oak-coach')
    await click('menu');await click('returnTitle');await title()
-   await click('continueSlot:1');await check('.lesson-guide')
-   await click('skipLesson');await check('.dock')
+   await click('continueSlot:1');await check('.oak-coach')
+   await click('oakSkip');await click('skipOakYes:duel')
+   await click('oakBegin:catch')
+   if(await page.locator('[data-act="enterBattle"]').count())await click('enterBattle')
+   await check('.oak-coach')
    await page.reload();await title()
-   await click('continueSlot:1');await check('.dock')
-   console.log(width+'×'+height,'first frame, lesson resume and Chapter 1 all matched the expected field projection.')
-   await page.close()
+   await click('continueSlot:1');await check('.oak-coach')
+   console.log(width+'×'+height,'first frame, lesson resume and Route 1 all matched the expected field projection.')
   }
  }finally{await browser.close()}
 }

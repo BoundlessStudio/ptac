@@ -47,6 +47,12 @@ require('./launch.cjs')(async({page,wait,assert})=>{
       const clip=['cast','melee','idle'][i]
       if(!a.actions[clip])fail('missing '+clip)
       a.play(clip,.9,i===2);a.update(.12)
+      if(!await a.ready)fail('optional library unavailable #'+a.model)
+      const keys=['walk','eat','look','shake','release'].filter(k=>a.actions[k])
+      if(!keys.length)fail('empty rig')
+      const action=keys[i%keys.length]
+      a.play(action,.86);a.update(.14)
+      if(a.motion!==action||a.root.parent!==f.scene||Math.hypot(p.x-anchor.x,p.z-anchor.z)>.001)fail('incorrect pose '+action)
       let triangles=0,rig
       a.body.traverse(m=>{
        if(!m.isSkinnedMesh||m.parent.isSkinnedMesh)return

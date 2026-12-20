@@ -1,5 +1,6 @@
 import {active,unit,actions} from './combat.js'
-import {moves,color} from './rules.js'
+import {moves} from './rules.js'
+import {color} from './rules.js'
 import {teamPlays,followThrough} from './teamwork.js'
 import {preview,needsWarning} from './planning.js'
 import {artFace,esc,btn,ico} from './icons.js'

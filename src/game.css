@@ -20,6 +20,7 @@ body:has(.aim-panel) .side-tools{display:none}
 .confirm{width:100%;margin-top:8px}.guard-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #toast{position:fixed;bottom:calc(var(--edge) + 138px);left:50%;translate:-50% 4px;padding:9px 18px;border-radius:8px;background:#101f30ee;border:1px solid #ebc573a8;box-shadow:var(--depth);z-index:20;opacity:0;transition:.2s;font-size:14px;width:max-content;max-width:86vw;text-align:center}
 #toast.battle-cue:not(.on){transition:none}
+#toast:not(.on)>span{visibility:hidden;transition:visibility 0s .2s}
 #toast.on{opacity:1;translate:-50% 0}
 #modal:not(:empty){display:flex;align-items:center;justify-content:center;pointer-events:auto;z-index:10;background:#07152191;backdrop-filter:blur(6px);padding:var(--edge);animation:appear .18s ease-out}
 @keyframes appear{from{opacity:0;scale:.985}to{opacity:1;scale:1}}
@@ -37,7 +38,7 @@ body:has(.aim-panel) .side-tools{display:none}
 .rule{padding:13px;border-radius:9px;background:#0b19295c;border:1px solid #d8e6e61a}
 .rule h3,.brief h3{color:var(--gold);font-size:16px;gap:8px;margin-bottom:6px}
 .rule p{font-size:13px}
-.inspection .unit-card{max-width:375px;margin:auto}.inspection .namebar b{max-width:230px}
+.inspection .unit-card{min-width:0;max-width:375px;margin:auto}.inspection .unit-card:after{right:3px}.inspection .namebar b{max-width:230px}
 .statbar{gap:8px;justify-content:center;margin:16px auto}
 .stat{padding:6px 8px;background:#0d1e31;border-radius:7px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.stat svg,.stat b{color:var(--gold)}
 .mini,.secondary,.danger{background:#213b50;border:1px solid #e8cf9661;font-weight:800;font-size:14px;min-height:39px}
@@ -52,6 +53,10 @@ body:has(.aim-panel) .side-tools{display:none}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#957e56a8;border-radius:5px}
 .fly-text{position:absolute;animation:fly 1.18s ease-out forwards;white-space:nowrap;font:800 22px var(--serif);color:var(--gold);text-shadow:-1px 1px 0 #081424,0 -1px 0 #081424,1px 0 0 #081424,0 2px 5px #061628}
 .fly-text.damage{color:#fff3cf;font-size:26px}.fly-text.heal{color:#9cffa8}
+.fly-text.wild-action{display:flex;align-items:center;gap:5px;max-width:calc(100vw - 10px);padding:4px 9px;border:1px solid #a9def6a8;border-radius:16px;background:#0d2a41ed;color:#ecf9ff;font:800 clamp(12px,1.18vw,16px)/1.25 var(--sans);box-shadow:0 3px 10px #0819284a;animation:wild-action var(--signal,1s) ease-out both}
+.wild-action svg{flex:none;color:#ffdb8b}
+.fly-text.wild-action.still{animation:none;transform:translate(-50%,-100%)}
+@keyframes wild-action{0%{opacity:.7;transform:translate(-50%,-80%)}20%,73%{opacity:1;transform:translate(-50%,-105%)}100%{opacity:0;transform:translate(-50%,-135%)}}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,0) scale(.7)}17%{opacity:1;transform:translate(-50%,-22px) scale(1.16)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-76px)}}
 @media(min-width:1660px){
  .unit-card{min-height:128px}.portrait,.portrait-btn{width:114px;height:114px}.classrow,.meter{font-size:14px}.bar{height:11px}.meter strong{min-width:62px}.meter span,.meter small{font-size:13px}
@@ -106,7 +111,7 @@ body:has(.aim-panel) .side-tools{display:none}
 .binds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}.bind{padding:6px 9px;border-radius:6px;background:#0b1b294a;font-size:13px;text-align:left}
 kbd{font:800 13px var(--sans);border:1px solid var(--line);display:grid;place-items:center;min-width:21px;padding:3px;border-radius:4px;color:var(--gold)}
 input:not([type=range]),select,textarea{background:#091c2f;border:1px solid #a98f6075;padding:8px 12px;border-radius:7px;max-width:100%;font-size:14px}
-.save-row{padding:15px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.save-row h3{margin-top:7px}.save-row p{font-size:13px}
+.save-row{padding:15px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.save-row>div{max-width:100%;min-width:0}.save-row h3{margin-top:7px;overflow-wrap:anywhere}.save-row p{font-size:13px}
 .result{display:grid;gap:14px;text-align:center;justify-items:center}.result-faces{display:flex;gap:7px}.result .face{border:2px solid var(--brass)}
 .prizes{display:flex;gap:10px;align-items:center;font-size:20px;color:var(--gold);font-weight:800}
 

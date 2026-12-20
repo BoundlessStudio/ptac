@@ -4,18 +4,20 @@
 import assert from 'node:assert/strict'
 import {invariant} from './battle-invariants.mjs'
 import {active,actions,act,move,wait,switchPokemon,withReplacementChoice,replacements,sendReplacement} from '../src/combat.js'
+import {rememberWild} from '../src/kanto/wild-tactics.js'
 import {plan,auto,shouldGuard} from '../src/ai.js'
 import {validSave,restoreSave} from '../src/saves.js'
 
 export function strictAction(b,a){
  const u=active(b)
  if(a.switch){assert.ok(switchPokemon(b,a.switch),'illegal recall');return}
+ rememberWild(b,u,a)
  if(a.i!==u.i)assert.ok(move(b,a.i),'illegal movement')
  if(b.end||b.replacement||active(b)!==u||!u.hp)return
  if(a.m){
   assert.ok(a.m.item||actions(u,b).some(m=>m.name===a.m.name),'move outside four slots')
   assert.ok(act(b,a.m,a.target,a.passenger),'rejected '+a.m.name+' from '+u.i+' to '+a.target)
- }else assert.ok(wait(b,shouldGuard(b,u),a.dir),'illegal end turn')
+ }else assert.ok(wait(b,shouldGuard(b,u),a.dir,a),'illegal end turn')
 }
 
 export function battleRun({full=false,trace=false,inspect}={}){

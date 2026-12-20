@@ -27,6 +27,8 @@ require('./launch.cjs')(async({cmd,page,assert,snap,ready,wait})=>{
   await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(140)
  }
  await cmd('menu');await cmd('retire');await cmd('leave');await is('world')
+ // Set a deliberate spending boundary of thirteen balls.
+ await page.evaluate(()=>{game.c.coins=160;game.save()})
  const initial=await saved()
  await cmd('shop');await is('inventory');await layout('shop')
  assert.equal(await page.locator('[data-act="buy:Premier Ball"]').count(),0)
@@ -71,7 +73,7 @@ require('./launch.cjs')(async({cmd,page,assert,snap,ready,wait})=>{
  assert.equal((await saved()).coins,76)
  assert.equal(await page.locator('[data-act="sell:Premier Ball"]').count(),0)
  await cmd('shop:Supplies')
- await page.evaluate(()=>{game.c.bond.Crown=3;game.c.coins=400;game.save()})
+ await page.evaluate(()=>{game.c.bond.League=3;game.c.coins=400;game.save()})
  await cmd('shop:Held items')
  const last=await page.locator('[data-act^="quantity:"]').last().getAttribute('data-act')
  await page.locator('[data-act="'+last+'"]').evaluate(el=>el.scrollIntoView({block:'center'}))
@@ -83,6 +85,9 @@ require('./launch.cjs')(async({cmd,page,assert,snap,ready,wait})=>{
  assert.equal(await quantity.inputValue(),'4');assert.match(await confirm.innerText(),/352 ₽/)
  await cmd('cartConfirm')
  assert.equal((await saved()).bag['Thunder Stone'],4)
+ // League standing only discounts battle gear. Joy's medicine
+ // discount activates independently at the first Rescue rank.
+ await page.evaluate(()=>{game.c.bond.Rescue=3;game.save()})
  await cmd('shop:Supplies');await cmd('buy:Potion')
  assert.equal((await saved()).coins,32)
  await page.reload();await ready();await is('world')

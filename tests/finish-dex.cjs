@@ -24,7 +24,9 @@ require('./launch.cjs')(async({page,cmd,wait,cell,assert,snap,ready})=>{
   else await wait(()=>game.player()&&game.ready&&!game.acting)
  }
  const before=save.c.coins,prior=save.c.box.length
- assert.equal(save.c.caught.length,150)
+ const pending=save.b.captured.map(uid=>save.b.units.find(u=>u.uid===uid).id)
+ assert.equal(new Set([...save.c.caught,...pending]).size,150)
+ assert.ok(!pending.includes(id))
  assert.ok(!save.c.caught.includes(id))
  await load(save)
  await page.reload();await ready()
@@ -36,20 +38,36 @@ require('./launch.cjs')(async({page,cmd,wait,cell,assert,snap,ready})=>{
   await cmd('capture');await cmd('aim:'+ball);await cmd('aimAt:'+target)
   assert.match(await page.locator('#float').innerText(),/New Pokédex entry/)
   await snap('collection/last-throw')
-  await cmd('confirm');await wait(()=>game.b.captured.length>0&&!game.acting)
+  await cmd('confirm');await wait(uid=>game.b.captured.includes(uid)&&!game.acting,target)
   assert.equal(await page.evaluate(()=>game.b.captured.at(-1)),target)
  }
  if(!await page.evaluate(()=>game.b.end))await cmd('auto')
  if(await page.evaluate(()=>game.page==='autoTrail'))await cmd('approveAuto')
  await wait(()=>game.page==='result',null,55000)
  assert.ok(await page.evaluate(()=>game.b.end==='win'&&game.c.caught.length===151))
- assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify(game.c.box.at(-1)))),last.c.box.at(-1))
+ assert.deepEqual(await page.evaluate(n=>JSON.parse(JSON.stringify(game.c.box.slice(n))),prior),last.c.box.slice(prior))
  if(trial)assert.match(await page.locator('.prize-trial').innerText(),/Trust earned · 2\/2/)
+ // The guide previously showed a retired move in this screenshot. Use the
+ // battle on screen and its real actors, even when the final entry is a gift.
+ const {moves}=await import('../src/rules.js')
+ const victory=await page.locator('.result').innerText()
+ assert.match(victory,/Pokédex complete/i)
+ assert.match(victory,/151 species/i)
+ assert.match(victory,/Shiny Charm/i)
+ assert.doesNotMatch(victory,/Seaquake|Worldheart|River Lesson|Sunbrook|Legends of the Wild/i)
+ const reports=await page.evaluate(()=>game.b.report)
+ for(const side of reports)for(const attack of [side.best,side.last]){
+  if(attack)assert.ok(moves[attack.move],attack.move+' must be a current battle move')
+ }
  await snap('collection/complete')
  const proof=await page.evaluate(()=>({bag:game.c.bag,reward:game.b.reward.coins,coins:game.c.coins,size:game.c.box.length}))
  assert.equal(proof.coins,before+proof.reward)
- assert.equal(proof.size,prior+1)
+ assert.equal(proof.size,prior+last.b.reward.arrivals.length)
  await cmd('diploma')
+ const award=await page.locator('.diploma-art').textContent()
+ assert.match(award,/THE KANTO JOURNEY/)
+ assert.match(award,/151 Pokémon species\s*in the Kanto Pokédex/)
+ assert.doesNotMatch(award,/LEGENDS OF THE WILD|eight regions/i)
  await snap('collection/diploma')
  const [png]=await Promise.all([page.waitForEvent('download'),cmd('saveDiploma')])
  await png.saveAs(path.join(dir,'trainer-diploma.png'))
@@ -61,7 +79,9 @@ require('./launch.cjs')(async({page,cmd,wait,cell,assert,snap,ready})=>{
  assert.match(await page.locator('.charm-note').innerText(),/Shiny Charm active/)
  assert.equal(await page.locator('.new-species').count(),0)
  await snap('collection/charm-active')
- if(!trial){
+ // When the last catch ends the fight there is no open turn to Run.
+ // Never substitute a stale checkpoint from a different expedition.
+ if(returnState){
   assert.deepEqual(returnState.ctx,save.ctx)
   await load(returnState)
   await cmd('runWild');await cmd('confirmRun');await screen('result')
@@ -82,20 +102,6 @@ require('./launch.cjs')(async({page,cmd,wait,cell,assert,snap,ready})=>{
  await page.locator('[data-opt=dexStatus]').selectOption('Shiny')
  assert.equal(await page.locator('.dex-card').count(),new Set(read('completed').c.box.filter(v=>v.luminous).map(v=>v.id)).size)
  await snap('collection/shiny-dex')
- console.log((trial?'Recruited '+last.b.reward.guardian:'Threw the final '+ball+' and checked Run')+' for #'+id+'. One reward across reload, diploma and Charm on the next expedition verified.')
- if(report.shinyRetry){
-  const loss=read('shiny-retry')
-  const star=loss.b.units.find(v=>v.wild&&v.captured&&v.luminous)
-  assert.ok(star)
-  await load(loss,'result')
-  await page.reload();await ready();await screen('result')
-  assert.ok((await page.locator('.lost-catches').innerText()).includes('Shiny '+star.name))
-  await snap('collection/shiny-defeat')
-  await cmd('retry');await wait(()=>game.ready&&!game.acting&&game.player()&&!game.page)
-  const retry=await page.evaluate(id=>game.b.units.find(v=>v.wild&&v.id===id),star.id)
-  for(const k of ['level','nature','iv','moves','luminous'])assert.deepEqual(retry[k],star[k])
-  assert.ok(retry.hp&&!retry.captured)
-  console.log('Defeat, reload and retry kept Shiny '+star.name+' and all of its traits.')
- }
+ console.log((trial?'Recruited '+last.b.reward.guardian:'Threw the final '+ball+(returnState?' and checked Run':' to win the battle'))+' for #'+id+'. One reward across reload, diploma and Charm on the next expedition verified.')
 },1470,930)
 

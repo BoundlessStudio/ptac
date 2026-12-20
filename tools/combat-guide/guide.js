@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id)
-const {roster,list,terms,statRule,types}=JSON.parse($('catalogue').textContent)
+const {roster,list,terms,statRule,types,retired}=JSON.parse($('catalogue').textContent)
 const byName=new Map(list.map(m=>[m.name,m]))
 const byID=id=>roster[Number(id)-1]
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,7 +21,7 @@ const none=message=>`<p class="empty">${message}</p>`
 const aims=m=>m.r?m.r+' tile'+(m.r>1?'s':''):'Centered'
 const identity=s=>s.types.join(' / ')
 const filters={pokemon:{'':'All Pokémon',new:'New options',coverage:'Coverage by Lv. 10',stats:'Stat move at start'},moves:{'':'All moves',new:'New moves',stats:'Stat changes',Physical:'Physical',Special:'Special',Status:'Status',instant:'Instant',charge:'Charge',recharge:'Recharge',known:'Pokémon names',tactical:'Tactical names'}}
-const modes={'':'All moves',initial:'Starting four',new:'New pairings',stats:'Stat changes',coverage:'Coverage',Physical:'Physical',Special:'Special',Status:'Status'}
+const modes={'':'All moves',initial:'Starting moves',new:'New pairings',stats:'Stat changes',coverage:'Coverage',Physical:'Physical',Special:'Special',Status:'Status'}
 const testFilter=(e,k)=>{
  if(!k)return true
  if(isDex()){
@@ -38,7 +38,7 @@ function find(){
   if(!testFilter(row,$('kind').value))return false
   if(!query)return true
   if(isDex()&&/^#?\d+$/.test(query))return row.id===Number(query.replace('#',''))
-  const values=isDex()?[row.name,row.passive,...row.learn.map(l=>l.name)]:[row.name,row.prev,row.info,row.type,row.aim]
+  const values=isDex()?[row.name,row.passive,...row.learn.map(l=>l.name)]:[row.name,row.prev,row.info,row.note,row.type,row.aim]
   return values.some(v=>normalize(v).includes(query))
  })
 }
@@ -66,7 +66,9 @@ function index(){
   $('index').scrollTop+=box.top-parent.top-(parent.height-box.height)/2
  }
  if(!rows.length){
-  $('detail').innerHTML=none('No results. Try another spelling or reset the filters.')
+  const prior=!isDex()&&retired.find(r=>normalize(r.name)===normalize($('query').value))
+  $('detail').innerHTML=prior?'<section class="paper lesson"><div class="over">'+prior.group+'</div><h2>'+esc(prior.name)+'</h2>'+
+    '<p>'+esc(prior.note)+'</p><p>'+prior.options.map(o=>'<a href="'+link('moves',o.key)+'">'+esc(o.key)+'</a>').join(' · ')+'</p></section>':none('No results. Try another spelling or reset the filters.')
   return
  }
  if(isDex())showSpecies(byID(chosen.pokemon))
@@ -76,6 +78,7 @@ function matchup(m){
  if(m.blocked.includes(state.foe))return '<span class="match none">Immune</span>'
  if(!m.matchup)return ''
  const n=m.matchup[state.foe-1]
+ if(n&&m.fixed)return '<span class="match">Fixed · HP = level</span>'
  const [css,word]=n>1?['good','Super effective']:n===1?['','Neutral']:n>0?['bad','Resisted']:['none','Immune']
  return `<span class="match ${css}">${word} · ${n}×</span>`
 }
@@ -88,7 +91,7 @@ function showCard(s,l){
   <div class="titleLine"><strong>${esc(l.name)}</strong><span class="cost">${m.c} EP</span></div>
   <div class="inline">${badge(m.type)}<span class="muted">${aims(m)} · ${m.aim}</span></div>
   <p>${esc(m.info)}</p>
-  <div class="inline">${matchup(m)}${m.p>0&&m.matchup[state.foe-1]&&s.types.includes(m.type)?'<span class="tag">Same type +18%</span>':l.coverage?'<span class="tag">Coverage</span>':''}</div>
+  <div class="inline">${matchup(m)}${m.p>0&&!m.fixed&&m.matchup[state.foe-1]&&s.types.includes(m.type)?'<span class="tag">Same type +18%</span>':l.coverage?'<span class="tag">Coverage</span>':''}</div>
  </a>`
 }
 function cards(s){
@@ -119,7 +122,7 @@ function showSpecies(s){
  <section class="field">
   <div class="titleLine"><h3>Move choices</h3><span class="muted" id="amount"></span></div>
   <div class="tools">
-   <label>Available by<select id="level">${[1,5,10,15,20,25,55].map(n=>option(n,n===55?'All levels':'Level '+n)).join('')}</select></label>
+   <label>Available by<select id="level">${Array.from({length:55},(_,i)=>option(i+1,i===54?'All levels':'Level '+(i+1))).join('')}</select></label>
    <label>Show<select id="focus">${menu(modes)}</select></label>
    <label>Compare against<select id="foe">${roster.map(a=>option(a.id,num(a.id)+' '+a.name)).join('')}</select></label>
   </div>
@@ -185,8 +188,37 @@ function route(){
  index()
  window.scrollTo(0,0)
 }
-$('statRule').textContent=statRule+' The affected Pokémon’s turns count down the duration. Existing charge times and scheduled turns stay in place.'
+$('statRule').textContent=statRule+' Haze resets both teams. Clear Smog resets one target on a direct hit. Existing charge times and scheduled turns stay in place.'
 $('glossary').innerHTML=terms.map(([title,pairs])=>`<section class="paper"><h3>${esc(title)}</h3><dl>${pairs.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl></section>`).join('')
+function lookup(){
+ const word=normalize($('ruleQuery').value)
+ let count=0
+ for(const group of $('glossary').children){
+  const section=normalize(group.querySelector('h3').textContent)
+  let visible=0
+  for(const row of group.querySelectorAll('dl>div')){
+   row.hidden=!section.includes(word)&&!normalize(row.querySelector('dt').textContent+' '+row.querySelector('dd').textContent).includes(word)
+   if(!row.hidden)visible++
+  }
+  group.hidden=!visible
+  count+=visible
+ }
+ $('ruleCount').textContent=count?count+(count===1?' entry':' entries'):'No match. Try the name of a stat, an Ability or an item.'
+}
+$('ruleQuery').addEventListener('input',lookup)
+lookup()
+function changes(){
+ const term=normalize($('former').value)
+ const found=retired.filter(r=>[r.name,r.note,r.group,...r.options.map(m=>m.key)].some(v=>normalize(v).includes(term)))
+ $('found').textContent=found.length+' of '+retired.length+' earlier moves'
+ $('retired').innerHTML=found.map(r=>{
+  const links=r.options.map(({key:k})=>'<a href="'+link('moves',k)+'">'+esc(k)+'</a>')
+  return '<div><dt>'+esc(r.name)+'<small>'+esc(r.group)+'</small></dt><dd>'+esc(r.note)+
+    (links.length?'<p>'+links.join(' · ')+'</p>':'')+'</dd></div>'
+ }).join('')||none('No earlier moves found.')
+}
+$('former').oninput=changes
+changes()
 $('type').innerHTML=option('','All types')+Object.keys(types).sort().map(t=>option(t,t)).join('')
 $('query').oninput=index
 $('kind').onchange=index

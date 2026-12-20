@@ -1,3 +1,4 @@
+import {saveTag} from '../src/saves.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {active,act,wait,forecast,projectImpact,unit,where,validTarget,timeline} from '../src/combat.js'
@@ -10,16 +11,16 @@ import {plainFight} from './combat-fixture.mjs'
 import {partnerSetup} from './partner-fixture.mjs'
 import {validSave,restoreSave} from '../src/saves.js'
 
-const disabling=Object.values(moves).filter(m=>m.effect==='stun'||m.effect==='sleep')
+const disabling=Object.values(moves).filter(m=>m.effect==='flinch'||m.effect==='sleep')
 const fixture=()=>{
  const f=plainFight({team:[39],enemy:[143]})
  f.u.moves=['Thunder Wave','Spore','Tackle','Swift']
  f.v.at=45
  return f
 }
-test('After a lost turn, every sleep and stun pairing respects Alert, including charges, damage and Lum Berry',()=>{
+test('After a lost turn, every sleep and flinch pairing respects Alert, including charges, damage and Lum Berry',()=>{
  let pairs=0
- assert.equal(disabling.length,11)
+ assert.equal(disabling.length,5)
  for(const first of disabling){
   const {b,u,v}=fixture()
   if(!u.moves.includes(first.name))u.moves[3]=first.name
@@ -39,12 +40,12 @@ test('After a lost turn, every sleep and stun pairing respects Alert, including 
    const copy=projectImpact(b,u,second,where(b,v)),after=unit(copy,v.uid)
    assert.equal(after.held,'Lum Berry',name)
    assert.equal(after.status.alert,1,name)
-   assert.equal(after.status.stun,undefined,name)
+   assert.equal(after.status.flinch,undefined,name)
    assert.equal(after.status.sleep,second.p?undefined:v.status.sleep,name)
    assert.equal(v.hp-after.hp,p.power,name)
    if(second.p){
     assert.ok(p.power>0,name)
-    assert.ok(notes.includes('Alert blocks '+second.effect),name)
+    assert.ok(notes.includes('Alert blocks '+(second.effect==='flinch'?'Flinched':'Sleep')),name)
    }else{
     assert.equal(p.mult,0,name)
     assert.equal(p.reason,'Alert blocks '+second.effect,name)
@@ -52,7 +53,7 @@ test('After a lost turn, every sleep and stun pairing respects Alert, including 
    pairs++
   }
  }
- assert.equal(pairs,121)
+ assert.equal(pairs,25)
 })
 test('Spore still costs two turns, then one playable turn clears Alert. Reapplying sleep cannot extend the lock',()=>{
  const {b,u,v}=fixture()
@@ -86,27 +87,27 @@ test('Waking on damage before missing a turn does not grant Alert',()=>{
  assert.equal(v.status.alert,undefined)
  assert.ok(v.hp<v.max)
 })
-test('Field labels distinguish temporary Alert from Ground immunity and an innate Static ability',()=>{
+test('Field labels distinguish temporary Alert from Ground immunity and an innate Insomnia ability',()=>{
  const {b,u,v}=fixture()
  v.status.alert=1
- const m=moves['Thunder Wave']
+ let m=moves.Hypnosis
  const read=()=>preview(b,u,m,where(b,v)).rows.find(r=>r.uid===v.uid)
  const blocked=read()
  assert.equal(blocked.blockedBy,'Alert')
  assert.equal(typeReading(m,blocked.mult,blocked),'Alert')
  assert.equal(resultMark(blocked).text,'Alert')
- v.passive='Static'
+ v.passive='Insomnia'
  const permanent=read()
- assert.equal(permanent.blockedBy,'Static')
+ assert.equal(permanent.blockedBy,'Insomnia')
  assert.equal(typeReading(m,permanent.mult,permanent),'Immune')
- v.types=['Ground']
+ m=moves['Thunder Wave'];v.types=['Ground']
  assert.equal(read().reason,'No effect')
  assert.equal(resultMark(read()).text,'Immune')
 })
 test('Alert persists across a saved turn and rejects a forged duration',()=>{
  const {c,b,ctx,x}=partnerSetup()
  x.status.alert=1
- const data=JSON.parse(JSON.stringify({version:2,c,b,ctx,home:false}))
+ const data=JSON.parse(JSON.stringify({...saveTag,c,b,ctx,home:false}))
  assert.ok(validSave(data))
  assert.equal(unit(restoreSave(structuredClone(data)).b,x.uid).status.alert,1)
  unit(data.b,x.uid).status.alert=2

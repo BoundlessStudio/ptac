@@ -1,3 +1,4 @@
+import {fieldSave} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {battle,active,alive,wait,rally,escortPlan,footprint,movement} from '../src/combat.js'
@@ -160,13 +161,13 @@ test('rally cannot skip enemy turns, enemy charges or a blocked traveler',()=>{
  for(const q of b.tiles)if(Math.abs(q.x-b.tiles[p.i].x)+Math.abs(q.z-b.tiles[p.i].z)===1)q.prop='rock'
  assert.equal(rally(b),false)
  assert.equal(b.time,0)
- const q=requests.find(v=>v.title==='Across the millpond')
+ const q=requests.find(v=>v.key==='cerulean1')
  assert.equal(travelPartner(encounter(newCampaign(),{side:q.n})).id,54)
 })
 
-test('save validation accepts an older defense without an entry and rejects corrupt wave metadata',()=>{
+test('save validation rejects corrupt wave metadata and permits a pending defense wave',()=>{
  const b=fixture('guard',95)
- const state={version:2,c:newCampaign(),ctx:{main:0},b,home:false}
+ const state=fieldSave(b)
  const original=structuredClone(b.wave)
  assert.ok(validSave(JSON.parse(JSON.stringify(state))))
  for(const bad of [{level:54},{id:25},{i:88},{round:4},{round:-5}]){
@@ -182,7 +183,7 @@ test('save validation accepts an older defense without an entry and rejects corr
 test('survival cannot be won on the strength of a summon alone',()=>{
  const b=fixture('survive',20,[135,113])
  b.units[0].hp=0
- b.units[1].wisp=true;b.units[1].npc=true;b.cur=b.units[1].uid
+ b.units[1].npc=true;b.cur=b.units[1].uid
  wait(b)
  assert.equal(b.end,'loss')
 })

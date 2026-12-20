@@ -55,9 +55,9 @@ function burrow(c,from){
 
 export function earth(c){
  const {g,r,s,d,ground,pts,ahead,side,name,style,el,cam,actor}=c
- const slide=name==='Rock Slide',meteor=name==='Meteor'
+ const slide=name==='Rock Slide',meteor=name==='Smack Down'
  const thrown=style==='stone',wall=style==='rock',fault=style==='breach'
- const quartz=name==='Crystal spike'
+ const quartz=name==='Ancient Power'
  const colors=el==='Steel'?steel:sandstone
  const cells=nearTarget(pts,ground)
  const terrain=dust(c,ground,wall?.54:.83,c.wet)
@@ -197,7 +197,7 @@ const iceFinish=()=>new T.MeshStandardMaterial({vertexColors:true,roughness:.29,
 
 export function freeze(c){
  const {g,ground,pts,cam,r,style,name,d,illuminate}=c
- const ramp=name==='Ice rampart',big=name==='Blizzard'||name==='Calving'
+ const ramp=name==='Ice Beam',big=name==='Blizzard'
  const frost=nearTarget(pts,ground).flatMap((p,i)=>Array.from({length:ramp?6:pts.length>5?2:4},(_,k)=>{
   const a=k*2.44+i*1.43
   const offset=arc(.24+r()*.15,-.072,a)
@@ -238,7 +238,7 @@ export function freeze(c){
 
 export function frost(c){
  const {g,d,s,side,up,r,name,cam,pts}=c
- const storm=name==='Blizzard'||name==='Snowdrift'
+ const storm=name==='Blizzard'
  const shower=pigment(g,brush.SnowCrystals_M,Array.from({length:storm?37:12},(_,i)=>({
   k:r(),a:r()*TAU,p:pts[i%pts.length],lag:r()*.415
  })),(_,i)=>i%2?0xfcffff:0xbeffff,(o,e,t)=>{
@@ -249,7 +249,7 @@ export function frost(c){
   o.quaternion.copy(cam);o.rotateZ(e.a+t*4)
   o.scale.setScalar((.095+e.k*.13)*pulse(u))
  },{edge:0x349ddd,soft:.69})
- const count=storm?6:name==='Frost shard'?1:3
+ const count=storm?6:3
  const streaks=Array.from({length:count},(_,i)=>({
   path:plume(g,paint([0x0c74bd,0x68d6ff,0xb6feff,0xffffff],`
    float fleck=dab(${brush.icicle2}.,fract(vec2(st.x*2.-phase,st.y*4.)));

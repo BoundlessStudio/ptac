@@ -631,3 +631,9 @@ button.switch-row:hover{border-color:var(--gold)}
  .order .turn-label.relay-ready{font-size:10px}
 }
 
+
+.tactics-scroll .boarding.pivot .mini{min-height:44px;max-width:100%;text-align:left}
+.boarding.pivot .mini span{display:grid;min-width:0;overflow-wrap:anywhere}
+.boarding.pivot .mini small{font-size:11px;white-space:nowrap}
+.boarding.pivot .mini[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.boarding.pivot .relay-detail{display:block;margin:2px 0 5px;font-size:12px;font-weight:700;line-height:1.35;color:#e5f6ff}

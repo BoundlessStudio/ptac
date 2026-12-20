@@ -1,5 +1,5 @@
 require('./launch.cjs')(async({page,cmd,wait,snap,ready,assert,cell})=>{
- await cmd('menu');await cmd('editor');await ready()
+ await cmd('menu');await cmd('modes');await cmd('gameMode:editor');await ready()
  await cmd('editorMenu');await cmd('edTemplate');await cmd('edLoad:base');await cmd('brush:raise');await cell(38)
  assert.equal(await page.evaluate(()=>game.editor.map.tiles[38].h),2)
  await cmd('edUndo');assert.equal(await page.evaluate(()=>game.editor.map.tiles[38].h),1)
@@ -18,7 +18,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,ready,assert,cell})=>{
  assert.deepEqual(await page.evaluate(()=>[game.b.goal,game.b.weather,game.b.objective,game.ctx.edit,game.b.units[0].i]),[49,'Rain','control',true,36])
  await snap('editfield');await cmd('menu');await cmd('retire');await cmd('leave');await ready()
  await cmd('editorMenu');await cmd('edLeave');await ready()
- assert.deepEqual(await page.evaluate(()=>[game.b.mode,game.b.units[0].i,game.c.order.length]),['Story',47,4])
+ assert.deepEqual(await page.evaluate(()=>[game.b.mode,game.b.units[0].i,game.c.order.length]),['Request',47,4])
  console.log('Custom map, edits, undo, save, import, test and exit passed.')
 })
 

@@ -1,8 +1,8 @@
 // Pure descriptions of the live rules. The UI never has to reimplement damage,
 // shove distances, immunities, landing sites, boss phases or capture logic.
-import {changesBetween,isStat} from './battle-stats.js'
+import {battleStat,changesBetween,stageOf,stageToken,stageLimit} from './battle-stats.js'
 import {ailment} from './conditions.js'
-import {createdPlay} from './teamwork.js'
+import {createdPlay,contactConsequences} from './teamwork.js'
 import {isBerry,sitrusHeal} from './berries.js'
 import {finalTick,waveBlocked,bannerState} from './objectives.js'
 import {moves,moveInWeather} from './rules.js'
@@ -22,7 +22,7 @@ export function targetPoints(b,u,m){
    if(!v.hp&&reviveTarget(b,u,where(b,v))===v&&validTarget(b,u,m,where(b,v)))points.set(v.uid,v.i)
    continue
   }
-  if(!v.hp||m.target!=='pokemon'&&(m.target==='ally')!==(v.side===u.side))continue
+  if(!v.hp||m.target!=='pokemon'&&(m.target==='ally'||m.effect==='wish')!==(v.side===u.side))continue
   const point=footprint(b,v).find(p=>validTarget(b,u,m,p))
   if(point)points.set(v.uid,point.i)
  }
@@ -88,12 +88,12 @@ function followUp(b,u,changed,before){
 }
 
 // Committing an action can end an infiltration even when it costs no
-// movement. A stun, a new wall or a teleport can change who sees the user.
+// movement. A flinch, a new wall or a teleport can change who sees the user.
 function alarmOnFinish(b,u){
  return routeAlarm(b,u,[u.i])?{alarm:true,alarmLoss:b.progress>=2}:{}
 }
 
-export function preview(b,u,m,t,passenger,catchFor=null){
+export function preview(b,u,m,t,passenger,catchFor=null,inspectImpact){
  m=moveInWeather(m,b.weather)
  if(!t||!validTarget(b,u,m,t))return
  const cells=area(b,u,m,t).map(p=>p.i),rows=[]
@@ -112,7 +112,12 @@ export function preview(b,u,m,t,passenger,catchFor=null){
   const next=timeline(b,alive(b).length*3)
   turn.before=[...new Set(next.filter(e=>e.uid!==u.uid&&e.tick<m.delay).map(e=>e.uid))]
  }
- const direct=m.effect==='weather'?[]:affected(b,u,m,t)
+ if(turn.pivot?.pass){
+  const incoming=unit(after,turn.pivot.uid)
+  turn.pivot.stages=changesBetween(b,unit(b,incoming.uid),incoming,after)
+ }
+ inspectImpact?.(after,turn)
+ const direct=m.effect==='weather'||m.effect==='wish'?[]:affected(b,u,m,t)
  const changes=terrainChanges(b,after,m,cells)
  const relocation=shiftsCover(m)&&movableCover(t)?{prop:t.prop,from:t.i,to:u.i,duration:t.duration}:null
  const entry=b.wave&&waveBlocked(b)!==waveBlocked(after)?(waveBlocked(after)?'blocked':'open'):null
@@ -125,25 +130,43 @@ export function preview(b,u,m,t,passenger,catchFor=null){
   const delta=v.hp-before.hp,moved=v.i!==before.i,interrupted=b.casts.some(c=>c.uid===v.uid&&(!m.delay||c.at>b.time+m.delay))&&!after.casts.some(c=>c.uid===v.uid)
   const added=Object.keys(v.status).filter(k=>v.status[k]>(before.status[k]||0))
   const removed=Object.keys(before.status).filter(k=>!v.status[k])
+  const stats=v.hp&&(before.stages||v.stages)?changesBetween(b,before,v,after):[]
+  for(const change of stats){
+   const {key,token,prior,stage}=change
+   // Recovery uses the impact Speed. This activation can also be the
+   // last one slowed by paralysis, while the stat stage persists.
+   if(key==='speed'&&before===u&&!m.delay&&v.status.paralysis===1)
+    change.recovered=battleStat({...v,status:{...v.status,paralysis:0}},key,after)
+   if(prior===stage)continue
+   const old=stageToken(key,prior)
+   if(old&&old!==token)removed.push(old)
+   if(token&&(old!==token||Math.abs(stage)>Math.abs(prior)))added.push(token)
+  }
   const phase=before.phase!==v.phase?v.phase:0
   const copied=!!v.transformed&&v.transformed!==before.transformed
-  // The charge cost already appears in EP left. Isolate any Conduit
+  // The charge cost already appears in EP left. Isolate any absorption
   // recovery when a delayed Electric hit catches its own user.
   const energy=v.energy-(before===u&&m.delay?turn.ep??before.energy:before.energy)
-  if(!hit&&!delta&&!moved&&!interrupted&&!added.length&&!removed.length&&!phase&&!copied&&(!energy||v.uid===u.uid))continue
+  if(!stats.length&&!hit&&!delta&&!moved&&!interrupted&&!added.length&&!removed.length&&!phase&&!copied&&(!energy||v.uid===u.uid))continue
   const report=reports.get(before.uid),notes=report?.notes||[]
   const f=report?.hit||(hit?forecast(b,u,m,before,where(b,u),null,notes):{})
-  const immune=hit&&(f.mult===0||m.p>0&&!f.power)
-  const stats=added.some(isStat)||removed.some(isStat)?changesBetween(b,before,v):[]
-  if(before===u&&!m.delay)for(const change of stats)if(change.turns)change.turns--
-  const recoil=m.effect==='struggle'&&before===u
-  const friendly=!recoil&&v.side===u.side&&((delta<0&&m.effect!=='sacrifice')||
-   (hit&&m.target==='tile'&&!immune&&(m.p>0||added.length>0||stats.length>0||moved||interrupted)))
+  const immune=hit&&(f.mult===0||m.p>0&&!f.power&&!f.decoy)
+  if(m.stageChance&&hit&&!immune&&!f.decoy&&v.hp&&!stats.length&&(!m.afterHit||!after.events.some(e=>e.uid===u.uid&&e.stage!=null)))notes.push('No secondary stat change')
+  const clearsBoost=m.effect==='haze'&&stats.some(q=>q.prior>0)
+  const recoil=before===u&&(m.effect==='struggle'||m.effect==='recoil'||m.effect==='substitute'||m.p>0&&u.status.confusion&&delta<0)
+  const directRisk=hit&&m.target==='tile'&&!immune&&(m.p>0||added.length>0||stats.length>0||moved||interrupted)
+  const friendly=!recoil&&v.side===u.side&&(delta<0||directRisk||clearsBoost)
+  const gust=after.events.find(e=>e.type==='hp'&&e.uid===v.uid&&e.source==='Crosswind')
+  if(gust)notes.push('Crosswind −'+gust.amount+' HP')
   if(friendly)risks.push(v.uid)
   if(moved)landings.push(v.i)
-  if(interrupted&&u.passive==='Static'&&m.type==='Electric'&&v.hp)notes.push('Static')
+  if(f.decoy)notes.push('Substitute −'+f.decoy+' HP'+(!v.decoy?' · broke':''))
+  if(!before.decoy&&v.decoy)notes.push('Substitute · '+v.decoy+' HP')
   const row={uid:v.uid,...(stats.length?{stats}:{}),...(notes.length?{notes}:{}),delta,hp:v.hp,ko:!v.hp,energy,added,removed,interrupted,phase,copied,
-   immune,friendly,...(f.blockedBy?{blockedBy:f.blockedBy}:{}),offense:f.offense,defense:f.defense,same:f.same,gearBoost:f.gearBoost,weather:f.weather,friendship:f.friendship,reason:f.reason,stopped:f.stopped,angle:f.angle,high:f.high,mult:f.mult,landing:moved?v.i:null}
+   immune,friendly,...(f.decoy?{decoy:f.decoy}:{}),...(f.blockedBy?{blockedBy:f.blockedBy}:{}),offense:f.offense,defense:f.defense,same:f.same,gearBoost:f.gearBoost,weather:f.weather,friendship:f.friendship,reason:f.reason,stopped:f.stopped,angle:f.angle,high:f.high,mult:f.mult,landing:moved?v.i:null}
+  if(gust&&!directRisk)row.hazard='Crosswind'
+  if(clearsBoost)row.hazard='Clears boosts'
+  if(before===u&&turn.pivot?.pass)row.passing=true
   if(copied)row.form={id:v.transformed,moves:v.moves,types:v.types,passive:v.passive,mode:v.mode,
    attack:v.attack,defense:v.defense,spAttack:v.spAttack,spDefense:v.spDefense,speed:v.speed,steps:v.steps,jump:v.jump}
   if(hit&&m.effect==='copy')row.source=true
@@ -151,7 +174,7 @@ export function preview(b,u,m,t,passenger,catchFor=null){
   // A catch estimate is conditional on the field at impact. No time advances
   // and no ball or roll is spent. Include damage due on the target's turn.
   const protectedTarget=v.luminous||v.uid===b.trailUid||b.objective==='capture'&&v.uid===b.mark
-  if(!u.side&&hit&&v.wild&&v.hp&&!v.wisp&&v.side&&(protectedTarget||m.name==='False Swipe'||v.uid===catchFor)){
+  if(!u.side&&hit&&v.wild&&v.hp&&v.side&&(protectedTarget||m.name==='False Swipe'||v.uid===catchFor)){
    const [best]=ballChoices(after,unit(after,u.uid),v)
    if(best)row.afterCatch={name:best.name,chance:best.chance}
    if(startDamage(after,v)>=v.hp)row.danger=true
@@ -166,7 +189,7 @@ export function preview(b,u,m,t,passenger,catchFor=null){
  const trailRisk=rows.some(row=>row.uid===b.trailUid&&row.ko)
  const shinyRisk=rows.filter(row=>{
   const v=unit(b,row.uid)
-  return row.ko&&v?.wild&&v.luminous&&!v.wisp
+  return row.ko&&v?.wild&&v.luminous
  }).map(row=>row.uid)
  const weather=after.weather!==b.weather?after.weather:null
  const follow=createdPlay(after,u,m)||(changes.flood?.length?followUp(after,u,changes.flood,b):null)
@@ -174,7 +197,7 @@ export function preview(b,u,m,t,passenger,catchFor=null){
  if(!m.delay&&b.casts.length){
   const original=incoming(b)
   for(const order of incoming(after)){
-   if(!order.uid||!moves[order.name]?.p||moves[order.name].p<0)continue
+   if(!order.uid||!queuedMove(order)?.p||queuedMove(order).p<0)continue
    const old=original.find(o=>o.uid===order.uid&&o.name===order.name&&o.tick===order.tick)
    for(const hit of orderImpact(after,order).hits){
     const v=unit(after,hit.uid),prev=unit(b,hit.uid)
@@ -185,9 +208,12 @@ export function preview(b,u,m,t,passenger,catchFor=null){
  }
  const alarm=m.delay?alarmOnFinish(b,u):alarmOnFinish(after,unit(after,u.uid))
  const berries=after.events.filter(ev=>ev.type==='berry')
- return {cells,rows,changes,landings,arrivals,risks,turn,...(berries.length?{berries}:{}),relocation,entry,banner,shelter,delay:m.delay||0,goal,ownBeacon,objectiveRisk,trailRisk,shinyRisk,weather,follow,exposed,...alarm}
+ const reaction=contactConsequences(u,unit(after,u.uid),m)
+ const phase=after.events.find(e=>e.type==='cast'&&e.phase)
+ const wish=m.effect==='wish'?after.wishes.at(-1):null
+ return {cells,rows,changes,landings,arrivals,risks,turn,...(phase?{phase}:{}),...(reaction?{reaction}:{}),...(wish?{wish}:{}),...(berries.length?{berries}:{}),relocation,entry,banner,shelter,delay:m.delay||0,goal,ownBeacon,objectiveRisk,trailRisk,shinyRisk,weather,follow,exposed,...alarm}
 }
-export const needsWarning=p=>!!(p&&(p.turn?.interruption||p.risks.length||p.ownBeacon||p.objectiveRisk||p.trailRisk||p.shinyRisk?.length||p.rows?.some(row=>row.danger||row.recoil&&row.ko)||p.alarmLoss))
+export const needsWarning=p=>!!(p&&(p.reaction||p.turn?.interruption||p.turn?.pivot?.hp===0||p.risks.length||p.ownBeacon||p.objectiveRisk||p.trailRisk||p.shinyRisk?.length||p.rows?.some(row=>row.danger||row.recoil&&row.ko)||p.alarmLoss))
 
 export function incoming(b){
  const pending=[]
@@ -218,16 +244,18 @@ export function orderImpact(b,order){
    const w=unit(after,v.uid)
    const damage=v.hp-w.hp
    const added=Object.keys(w.status).filter(s=>w.status[s]>(v.status[s]||0))
+   const stats=w.hp&&(v.stages||w.stages)?changesBetween(b,v,w,after):[]
+   for(const q of stats)if(q.token&&q.prior!==q.stage)added.push(q.token)
    const moved=w.i!==v.i?w.i:null
    const berry=after.events.find(e=>e.type==='berry'&&e.uid===v.uid)?.name
    if(!inArea&&!damage&&!added.length&&moved==null&&!berry)continue
-   hits.push({uid:v.uid,damage,ko:w.hp===0,added,moved,energy:w.energy-v.energy,...(berry?{berry}:{})})
+   hits.push({uid:v.uid,damage,ko:w.hp===0,added,moved,energy:w.energy-v.energy,...(stats.length?{stats}:{}),...(berry?{berry}:{})})
   }else if(inArea&&!order.uid){
    const loss=order.name==='Collapse'?v.hp:stormHit(v)
    const floor=order.name==='Lightning'&&v.boss&&v.phase<3?Math.floor(v.max*(v.phase===1?.66:.33)):0
-   const damage=loss==='charge'?0:Math.min(v.hp-floor,loss)
+   const damage=loss==='charge'?(v.passive==='Volt Absorb'&&v.hp<v.max?-Math.min(v.max-v.hp,Math.max(1,Math.floor(v.max/4))):0):Math.min(v.hp-floor,loss)
    const heal=damage>0?sitrusHeal(v,v.hp-damage):0
-   hits.push({uid:v.uid,damage:damage-heal,ko:damage-heal>=v.hp,added:[],moved:null,energy:loss==='charge'?Math.min(2,v.cap-v.energy):0,...(heal?{berry:v.held}:{})})
+   hits.push({uid:v.uid,damage:damage-heal,ko:damage-heal>=v.hp,added:loss==='charge'&&v.passive==='Lightning Rod'&&stageOf(v,'spAttack')>=0&&stageOf(v,'spAttack')<stageLimit?['spAttackUp']:[],moved:null,energy:0,...(heal?{berry:v.held}:{})})
   }
  }
  return {hits,goal:after?b.goalHP-after.goalHP:0}
@@ -243,7 +271,7 @@ export function switchOutlook(b,uid){
  // replacements can appear beyond the first screen of turn portraits.
  const turns=timeline(field,256,uid),index=turns.findIndex(o=>o.uid===uid)
  const first=index<0?delay:turns[index].tick,remaining=finalTick(b)-b.time
- const before=turns.slice(0,index<0?turns.length:index).filter(o=>o.tick<remaining&&unit(field,o.uid).side!==v.side)
+ const before=turns.slice(0,index<0?turns.length:index).filter(o=>(index>=0||o.tick<=first)&&o.tick<remaining&&unit(field,o.uid).side!==v.side)
  const impacts=[]
  for(const order of incoming(field)){
   if(order.tick>first)continue
@@ -253,11 +281,11 @@ export function switchOutlook(b,uid){
   const f=caster&&m&&affected(field,caster,m,field.tiles[order.i]).includes(v)?forecast(field,caster,m,v):{}
   impacts.push({...hit,tick:order.tick,name:order.name,mult:f.mult,reason:f.reason})
  }
- const effects=exposure(field,v),start=projectStart(field,v)
+ const effects=exposure(field,v,where(field,v),v.at),start=projectStart(field,v)
  const u=active(b),avoidsAlarm=!b.replacement&&routeAlarm(b,u,[u.i]),exposed=routeAlarm(field,v,[v.i])
  const shelter=b.objective==='guard'&&b.fieldLimit?
   (protectsBeacon(field,v)?'covered':beaconGuard(b)&&!beaconGuard(field)?'open':null):null
- return {i:v.i,delay,first,remaining,before,impacts,effects,start,avoidsAlarm,exposed,shelter}
+ return {i:v.i,delay,first,remaining,before,impacts,effects,start,avoidsAlarm,exposed,shelter,outgoing:unit(field,b.cur)}
 }
 
 // Show the earliest charge that will reach this Pokémon before guard expires.
@@ -273,7 +301,7 @@ export function guardPlan(b,u){
   if(charge)return projectGuard(b,u,d,charge)
   if(!v)return {angle:''}
   const dest=where(b,u),src=where(b,v)
-  return {angle:u.passive==='Shadow'?'Front':flank(dest,d,src)}
+  return {angle:u.passive==='Shell Armor'?'Front':flank(dest,d,src)}
  })
  return {guard,wait,gain:waitGain(b,u),source:v,move:charge?.name,tick:charge?charge.at-b.time:null,directions}
 }
@@ -288,7 +316,7 @@ export function routeInfo(b,u,t,path,orders=incoming(b)){
  const danger=[]
  if(orders.length){
   const atDest={...b,units:b.units.map(v=>v===u?(landing?.arriving||{...v,i:t.i}):v)}
-  if(b.casts.some(c=>moves[c.name]?.effect==='chain'))orders=incoming(atDest)
+  if(b.casts.some(c=>queuedMove(c)?.effect==='chain'))orders=incoming(atDest)
   for(const order of orders){
    if(!body.some(p=>order.cells.includes(p.i)))continue
    const hit=orderImpact(atDest,order).hits.find(h=>h.uid===u.uid)
@@ -314,7 +342,7 @@ export function routeInfo(b,u,t,path,orders=incoming(b)){
 export function threatMap(b,u,includeMovement=true){
  const result=new Map(),start=where(b,u)
  if(!u.hp||missedTurn(u))return result
- const choices=actions(u,b).filter(m=>affordable(u,m)&&(m.p>0||['sleep','stun'].includes(m.effect)))
+ const choices=actions(u,b).filter(m=>affordable(u,m)&&(m.p>0||['sleep','flinch'].includes(m.effect)))
  const spaces=[start]
  if(includeMovement&&!u.moved)for(const i of movement(b,u).keys())spaces.push(b.tiles[i])
  for(const src of spaces)for(const m of choices){

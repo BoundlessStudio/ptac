@@ -29,3 +29,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Verified local backup of the v1 preview directory. Historical originals remain at preview/.
+/preview/history/update-32/
+
+# Local playtest research contains private conversation and attachment references.
+/feedback/2.1-audit/

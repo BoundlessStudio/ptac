@@ -1,3 +1,5 @@
+import {postgame} from './kanto-fixtures.mjs'
+import {saveTag} from '../src/saves.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {newCampaign,party} from '../src/campaign.js'
@@ -13,7 +15,7 @@ function examples(){
  const all=new Set(towerFloors.flatMap(f=>f.pool))
  const paths=new Map()
  for(let seed=0;seed<256&&paths.size<all.size;seed++){
-  const r=towerDraft(newCampaign(seed))
+  const r=towerDraft(postgame(seed))
   for(let n=1;n<=12;n++)for(const m of offersFor({...r,n,phase:'recruit'})){
    if(!paths.has(m.id))paths.set(m.id,{m,seed,n,slot:m.slot})
   }
@@ -32,7 +34,7 @@ test('Every recruitable rival has a playable set at level 25, even as the last s
 })
 test('The last PC slot can take a prize. Full storage preserves the cash choice and never spends the prize twice',()=>{
  for(const capacity of [4999,5000]){
-  const c=newCampaign(42),initial=c.coins
+  const c=postgame(42),initial=c.coins
   const r=reachFloor(c,12)
   c.box.push(...Array.from({length:capacity-c.box.length},()=>structuredClone(c.box[0])))
   c.order=[0,1,2,3,4,5]
@@ -50,14 +52,14 @@ test('The last PC slot can take a prize. Full storage preserves the cash choice 
   assert.equal(c.box.length,5000)
   assert.deepEqual(c.order,[0,1,2,3,4,5])
   assert.ok(!claimTower(c,r,-1))
-  assert.ok(validSave({version:2,c,home:true}))
+  assert.ok(validSave({...saveTag,c,home:true}))
  }
 })
 test('All Tower recruits can transfer at every campaign level with legal moves, full HP and no borrowed gear',()=>{
  const paths=examples()
  let previews=0
  for(const [id,{m,seed,n,slot}] of paths){
-  const c=newCampaign(seed)
+  const c=postgame(seed)
   let run=draftPair(c)
   for(let i=1;i<=12;i++){
    run=clearFloor(c,run).next
@@ -88,7 +90,7 @@ test('All Tower recruits can transfer at every campaign level with legal moves, 
   const expected=campaignPartner(c,run,2)
   assert.ok(claimTower(c,run,2))
   assert.deepEqual(c.box.at(-1),expected)
-  const home={version:2,home:true,c}
+  const home={...saveTag,home:true,c}
   assert.ok(validSave(home))
   const loaded=restoreSave(JSON.parse(JSON.stringify(home)))
   assert.ok(loaded)

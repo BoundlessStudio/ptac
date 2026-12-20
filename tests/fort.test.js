@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {moves,affinity,moveInWeather} from '../src/rules.js'
-import {active,act,beaconGuard,area,validTarget,projectImpact,beaconHit,changeWeather,move} from '../src/combat.js'
+import {active,act,beaconGuard,area,validTarget,projectImpact,beaconHit,changeWeather,move,goalHelp,undo} from '../src/combat.js'
+import {victoryDetail} from '../src/objectives.js'
+import {contract} from '../src/campaign.js'
+import {contextOf,catalogByKey} from '../src/story.js'
 import {at} from '../src/boards.js'
 import {preview} from '../src/planning.js'
 import {barriers,barrierUp,layerHP,coreMax} from '../src/barriers.js'
@@ -39,7 +42,7 @@ test('One correct hit breaks the Fire barrier, douses the board and stops before
 })
 
 test('Contact moves hit the fort. Dig needs a separate landing and a real area of effect',()=>{
- for(const move of ['Quick Attack','Waterfall','Fly','Seismic drop','Dig']){
+ for(const move of ['Quick Attack','Waterfall','Fly','Seismic Toss','Dig']){
   const {b}=fortSetup(),u=active(b)
   u.i=at(b,7,4).i
   u.moves[0]=move
@@ -83,7 +86,11 @@ test('Both phases use the current type matchup, stat and damage cap for every da
     const t=[b.tiles[b.goal],...b.tiles].find(t=>validTarget(b,u,m,t)&&area(b,u,m,t).includes(b.tiles[b.goal]))
     assert.ok(t,b.barrier+' '+m.name+' has no legal aim')
     const hit=beaconHit(b,u,m)
-    assert.equal(hit.type,barrierUp(b)?affinity(m.type,[b.barrier]):1)
+    if(m.name==='Seismic Toss'){
+     assert.equal(hit.type,1)
+     assert.equal(hit.same,false)
+     assert.equal(hit.power,Math.min(layerHP(b),beaconGuard(b)?Math.ceil(u.level/2):u.level))
+    }else assert.equal(hit.type,barrierUp(b)?affinity(m.type,[b.barrier]):1)
     assert.ok(hit.power>0&&hit.power<=layerHP(b))
     const after=projectImpact(b,u,m,t)
     assert.equal(hp-after.goalHP,hit.power,m.name)
@@ -95,11 +102,68 @@ test('Both phases use the current type matchup, stat and damage cap for every da
    }
   }
  }
- assert.equal(damage.length,194)
+ assert.equal(damage.length,134)
  assert.equal(samples,forts.length*2*damage.length)
 })
 
-test('Old siege saves keep their original rules. Invalid barriers cannot be loaded',()=>{
+test('All five barrier types return in the Kanto journey and use the actual weather of their battle',()=>{
+ const fields=forts.map(ctx=>fortSetup({ctx,clear:false}))
+ assert.deepEqual(fields.map(d=>d.b.barrier).sort(),Object.keys(barriers).sort())
+ for(const d of fields){
+  assert.equal(d.b.weather,barriers[d.b.barrier].sky)
+  assert.ok(validSave(d),d.b.label)
+ }
+})
+
+test('Each operation has one target from the briefing through the weather change and result',()=>{
+ const operations={
+  raid:['lift generator','lift generator','Rocket lift disabled'],
+  signal:['transmitter console','transmitter console','Transmitter disabled'],
+  notebook:['furnace','furnace','Mansion furnace shut down'],
+  mentor6:['heat sensor','heat sensor','Heat sensor offline'],
+  casefile:['machine in Cerulean Cave','machine in Cerulean Cave','Cave machine shut down']
+ }
+ assert.equal(forts.length,Object.keys(operations).length)
+ for(const ctx of forts){
+  const d=fortSetup({ctx}),{b}=d,q=contract(d.c,ctx)
+  const [target,event,result]=operations[q.key]
+  for(const setup of [b,q])assert.ok(goalHelp(setup).includes(target))
+  b.goalHP=coreMax(b)+1
+  const pick=fortMoves(b).find(row=>row.aim?.i===active(b).i)
+  assert.ok(act(b,pick.m,pick.aim.aim))
+  assert.ok(b.log.some(line=>line.includes(event)&&line.includes('beacon')))
+  assert.doesNotMatch(b.log.join(' '),/gate opened|signal went silent/)
+  assert.equal(b.weather,barriers[b.barrier].after)
+  assert.equal(b.goalHP,coreMax(b))
+  assert.ok(goalHelp(b).includes(target))
+  assert.ok(validSave(d))
+  assert.deepEqual(restoreSave(structuredClone(d)),d)
+  b.goalHP=1
+  const finish=fortMoves(b).find(row=>row.aim?.i===active(b).i)
+  assert.ok(finish)
+  assert.ok(act(b,finish.m,finish.aim.aim))
+  assert.equal(b.end,'win')
+  assert.ok(victoryDetail(b).startsWith(result+' · '))
+ }
+})
+
+test('A suspended Silph battle, its Undo history and a second restore keep the right console and defender',()=>{
+ const d=fortSetup({ctx:contextOf(catalogByKey.signal)})
+ const {b}=d
+ b.goalHP=coreMax(b)
+ const stale='The tide gate opened and the clouds parted. '
+ b.log.unshift(stale+'Mr. Mime guards the beacon.',stale+'The beacon is exposed!')
+ assert.ok(move(b,at(b,5,4).i))
+ assert.ok(validSave(d))
+ const got=restoreSave(structuredClone(d))
+ const expected=[barriers.Water.event+' Mr. Mime guards the beacon.',barriers.Water.event+' The beacon is exposed!']
+ assert.deepEqual(got.b.log.slice(0,2),expected)
+ assert.deepEqual(restoreSave(structuredClone(got)),got)
+ assert.ok(undo(got.b))
+ assert.deepEqual(got.b.log.slice(0,2),expected)
+})
+
+test('Journey beacons require the right barrier. Unshielded practice forts still work',()=>{
  const d=fortSetup(),{b}=d
  for(const key of ['Dark','valueOf','<bad>',null,{}]){
   b.barrier=key;assert.equal(validSave(d),false)
@@ -107,7 +171,8 @@ test('Old siege saves keep their original rules. Invalid barriers cannot be load
  b.barrier='Fire';b.goalHP=b.goalMax+1;assert.equal(validSave(d),false)
  b.goalHP=b.goalMax
  delete b.barrier
- const after=restoreSave(JSON.parse(JSON.stringify(d))).b
+ assert.equal(restoreSave(JSON.parse(JSON.stringify(d))),null)
+ const after=structuredClone(b)
  assert.ok(!after.barrier)
  const u=active(after),m=moves['Water Gun']
  assert.equal(beaconHit(after,u,m).power,m.p+Math.round(u.spAttack*.5))
@@ -137,7 +202,7 @@ test('A defending Pokémon halves the hit that knocks it out. Its protection end
  assert.equal(beaconHit(b,u,m).power,Math.min(b.goalHP,unprotected))
 })
 
-test('Changing the sky before impact updates a legacy queued move without moving the impact time',()=>{
+test('Changing the sky before impact updates a queued move without moving the impact time',()=>{
  const {b}=fortSetup(),u=active(b),m=moves['Hydro Pump']
  b.goalHP=coreMax(b)
  changeWeather(b,'Sun')

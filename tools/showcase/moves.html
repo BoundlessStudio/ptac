@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move library · Pokémon Tactics · Kanto</title>
+<link rel="icon" href="{{asset.crest.svg}}">
+<style>
+@font-face{font-family:Story;src:url('{{asset.lora600.woff2}}')}
+@font-face{font-family:Game;src:url('{{asset.nunito-sans600.woff2}}');font-weight:400}
+@font-face{font-family:Game;src:url('{{asset.nunito-sans800.woff2}}');font-weight:700 900}
+:root{--cream:#fff3d6;--gold:#ffda8a;--pale:#c1dae7;--line:#a2c9dc42;--edge:#ecc87970;--tile:#19374c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 82% -70px,#274d68 0,transparent 57%),#0b1c2a fixed;font:16px/1.45 Game,sans-serif}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#0b2336;min-height:44px;min-width:0}select,input{padding:0 12px}button,select{cursor:pointer}button{font-weight:800}button:hover,select:hover{background:#234861;border-color:var(--gold)}:focus-visible{outline:3px solid #ffe4a2;outline-offset:3px}svg{flex:none;vertical-align:middle}a{color:var(--gold);text-decoration-thickness:1px;text-underline-offset:.2em}a:hover{text-decoration:underline}
+main,nav{width:min(1264px,94%);margin:auto}nav,.brand,.row,.inline,footer{display:flex;align-items:center;gap:10px}nav,footer{justify-content:space-between;padding:18px 0}
+.brand{font:19px Story,serif;color:var(--cream);text-decoration:none}.brand small{border-left:1px solid var(--edge);padding-left:14px;margin-left:4px;font:800 11px Game;letter-spacing:1.45px;text-transform:uppercase;color:var(--gold)}
+nav>a:last-child{font-size:.88em;text-decoration:none;font-weight:800}nav>a:last-child svg{margin-right:5px}
+header{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin:17px 0}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:clamp(28px,3vw,41px)/1.13 Story,serif;letter-spacing:-.035em}
+h1{font-size:clamp(32px,3.65vw,50px)}.kicker{display:block;letter-spacing:1.4px;font-size:11px;text-transform:uppercase;font-weight:800;color:var(--gold)}
+header p,footer,small,.sub {color:var(--pale)}header p{max-width:390px;text-align:right;font-size:15px}
+#stage{display:grid;grid-template-columns:1.6fr 1fr;overflow:hidden;background:linear-gradient(109deg,#112638,var(--tile));border:1px solid var(--edge);box-shadow:0 9px 28px #03081450;border-radius:17px;scroll-margin-block-start:10px;--t:var(--gold)}
+.reel{display:grid;place-items:center;background:#06121d;align-self:stretch;position:relative}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:100%;outline-offset:-5px!important}
+.explain{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:14px;padding:clamp(16px,2.2vw,32px);min-width:0;background:radial-gradient(ellipse at 97% 5%,color-mix(in srgb,var(--t) 14%,transparent),transparent 65%)}
+#line{font-size:13px;color:var(--pale)}.tag,.dot{display:inline-flex;align-items:center;gap:5px;color:var(--cream);font-weight:800}
+.tag{background:#04121e90;border:1px solid color-mix(in srgb,var(--t) 65%,transparent);padding:4px 10px 4px 8px;border-radius:24px}
+.tag svg,.dot svg{color:var(--t)}.dot{font-size:12px}.credit{font-weight:800;font-size:14px;color:var(--pale)}.credit b{color:var(--cream)}
+.face{border:1px solid var(--gold);border-radius:50%;background-image:url('{{asset.icons-faces.webp}}');background-size:1300% 1200%;width:36px;height:36px;flex:none}
+dl{display:flex;margin:0;border-block:1px solid var(--line);padding:9px 0}
+dl div{flex:1;min-width:0}dl div+div{padding-left:5%;border-left:1px solid var(--line)}
+dt{color:var(--pale);font-size:12px;font-weight:800}dd{font-size:19px;margin:0;font-weight:800;text-transform:capitalize;white-space:nowrap}
+#note{font-size:15px;line-height:1.42;min-height:2.84em}#note:empty{display:none}
+.playback{display:grid;grid-template-columns:44px minmax(110px,1fr) 44px;gap:8px}
+.playback a{display:flex;justify-content:center;align-items:center;gap:9px;border:1px solid var(--edge);border-radius:7px;text-decoration:none;font-size:14px;font-weight:800}
+.playback a:hover{color:#102337;background:var(--gold)}
+.filters{margin:24px 0 10px;display:grid;grid-template-columns:1.4fr repeat(3,minmax(155px,.63fr)) auto;gap:10px}
+.search{position:relative;display:flex;align-items:center}.search svg{position:absolute;left:15px;color:var(--gold);pointer-events:none}.search input{padding-left:44px;width:100%}input::placeholder{color:#aac2d5}#reset{font-size:14px;padding-inline:13px}
+.listHead{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:14px 0;gap:15px}.listHead p{color:var(--pale)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.move{display:flex;padding:0;flex-direction:column;border-radius:12px;border-color:var(--line);background:linear-gradient(148deg,#1b3a52,#12293d);text-align:left;overflow:hidden;line-height:1.3}
+.move[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold);border-color:var(--gold)}
+.move:hover .play{background:var(--gold);color:#112d43}
+.still{position:relative;width:100%;aspect-ratio:16/9;background:#142b40}.still img{display:block;width:100%;height:auto}.play{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#09253be8;color:var(--cream);border:1px solid var(--edge);position:absolute;right:10px;bottom:10px}
+.copy{display:flex;flex-direction:column;gap:7px;padding:12px 14px;width:100%;flex:1}.name{font:19px Story,serif;letter-spacing:-.4px}.copy small{display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap;align-items:center;margin-top:auto;font-size:13px}.copy .kicker{font-size:10px;letter-spacing:.9px}
+#none{background:var(--tile);border-radius:12px;padding:26px}.up{position:fixed;bottom:14px;right:14px;border-radius:50%;height:46px;width:46px;background:#0d2a41ee;border:1px solid var(--edge)}footer{margin-top:24px;border-top:1px solid var(--edge);font-size:14px}
+@media(max-width:1060px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}#stage{grid-template-columns:1.39fr 1fr}.explain{gap:10px}.filters{grid-template-columns:repeat(3,1fr) auto}.search{grid-column:1/-1}#line{flex-wrap:wrap}}
+@media(max-width:785px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}#stage{grid-template-columns:1fr}.explain{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;gap:9px 19px;align-items:center}#line{grid-row:1;grid-column:1/-1}.explain h2{grid-row:2;align-self:end}.credit{grid-column:1;grid-row:3}.explain dl{grid-row:2/4;grid-column:2}#note,.playback{grid-column:1/-1}#note{min-height:0}header p{font-size:13px;max-width:240px}.brand small{display:none}nav{padding-bottom:7px}}
+@media(max-width:600px){nav{padding-top:12px}main,nav{width:92%}.brand{font-size:16px;gap:6px}.brand img{width:28px}.filters{grid-template-columns:1fr 1fr;margin-top:17px;gap:7px}header{display:block;margin:13px 0}header p{text-align:left;max-width:none;margin-top:6px}.explain{display:flex;align-items:stretch;padding:14px}.face{width:30px;height:30px}#line,.credit{font-size:13px}dl{padding-block:6px}dd{font-size:17px}dt{font-size:11px}.copy{padding:10px}.name{font-size:17px}.listHead p{display:none}#grid{gap:10px}.play{bottom:5px;right:5px;width:26px;height:26px}.play svg{width:14px}.copy .kicker{font-size:9px}.explain h2{align-self:start}.copy small{font-size:12px;gap:3px}.up{bottom:7px;right:7px}footer{display:block}footer a{display:block;margin-block:10px}}
+@media(max-width:360px){#grid{grid-template-columns:1fr}.brand{font-size:15px}nav>a:last-child{font-size:12px}.explain{padding:11px}#line{gap:6px}}
+@media(max-height:500px) and (orientation:landscape){
+ #stage{grid-template-columns:minmax(0,1.7fr) minmax(223px,1fr)}
+ .explain{display:flex;align-items:stretch;gap:6px;padding:10px}.explain h2{align-self:stretch;font-size:22px}
+ #line{font-size:11px}.tag{padding-block:1px}.credit,#note{font-size:12px}.face{width:25px;height:25px}
+ .playback button{min-height:38px}.playback{grid-template-columns:38px minmax(104px,1fr) 38px}.playback a{font-size:13px}
+ dl{padding-block:5px}dd{font-size:14px}dt{font-size:11px}dl div+div{padding-left:4%}
+ video{height:auto;max-height:94vh;object-fit:contain}
+}
+</style>
+<body>
+<nav><a class="brand" href="../index.html"><img src="{{asset.crest.svg}}" width="36" alt=""> Pokémon Tactics <small>The Kanto Journey</small></a><a href="../index.html">{{ico.ArrowLeft}} Kanto gallery</a></nav>
+<main>
+<header><h1>Move library</h1><p>{{COUNT}} moves on {{FIELDS}} Kanto battlefields. Search a Pokémon to find its moves or choose a clip to see it in action.</p></header>
+<section id="stage" aria-labelledby="playing">
+ <div class="reel"><video id="video" playsinline controls muted preload="none" aria-label="Move demonstration"></video></div>
+ <div class="explain">
+  <div id="line" class="inline"></div>
+  <h2 id="playing" tabindex="-1" aria-live="polite"></h2>
+  <div class="credit inline"><span class="face" aria-hidden="true"></span><span><b id="who"></b> · <span id="where"></span><br><span id="unlock"></span></span></div>
+  <dl><div><dt id="pLabel">Power</dt><dd id="power"></dd></div><div><dt>Energy</dt><dd id="energy"></dd></div><div><dt>Range</dt><dd id="range"></dd></div><div><dt>Area</dt><dd id="area"></dd></div></dl>
+  <p id="note"></p>
+  <div class="playback"><button id="previous" aria-label="Previous move">{{ico.ChevronLeft}}</button><a id="save" download>{{ico.Download}} Save clip</a><button id="next" aria-label="Next move">{{ico.ChevronRight}}</button></div>
+ </div>
+</section>
+<div class="filters" id="filters" role="search">
+ <label class="search">{{ico.Search}}<input type="search" id="query" aria-label="Search moves, Pokémon, effects and locations" placeholder="Move, Pokémon, effect or field"></label>
+ <select id="type" aria-label="Type"><option value="">All types</option></select>
+ <select id="kind" aria-label="Category"><option value="">All categories</option></select>
+ <select id="when" aria-label="Timing"><option value="">All timings</option></select>
+ <button id="reset">{{ico.RotateCcw}} Clear</button>
+</div>
+<div class="listHead"><b id="result" role="status"></b><p>Select a move to see who learns it and when.</p></div>
+<div id="grid" aria-label="Moves"></div>
+<div id="none" hidden>No matching move. Try another name or clear the filters.</div>
+<footer>Pokémon Tactics · Kanto combat update <a href="#filters">Back to filters</a></footer>
+</main>
+<button class="up" hidden aria-label="Jump to filters">{{ico.ArrowUp}}</button>
+<script>
+'use strict'
+const all={{RECORDS}},types={{TYPES}},partners={{PARTNERS}}
+const $=value=>document.querySelector(value),set=(id,t)=>{$('#'+id).textContent=t},clip=r=>'moves/'+r.num
+const video=$('#video'),list=$('#grid'),selectors=['type','kind','when']
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu,'').replace(/[^\p{L}\d♀♂]/gu,'')
+const full=s=>s[0].toUpperCase()+s.slice(1)
+let selected,filtered=all
+const byName=all.slice().sort((a,b)=>a.name.localeCompare(b.name,'en'))
+for(const key of selectors)for(const v of [...new Set(all.map(r=>r[key]))].sort())$('#'+key).add(new Option(v,v))
+const exact=new Map(Object.entries(partners).map(([i,s])=>[normalize(s),Number(i)]))
+const entries=new Map()
+for(const r of byName){
+ const b=document.createElement('button')
+ b.className='move';b.dataset.num=r.num;b.setAttribute('aria-label','Play '+r.name+' · '+r.who+' · '+r.field)
+ b.style.setProperty('--t',types[r.type].color)
+ b.innerHTML='<span class="still"><img width="960" height="540" alt="" loading="lazy" src="'+clip(r)+'.jpg"><span class="play">{{ico.Play}}</span></span>'+
+  '<span class="copy"><span class="kicker">'+r.when+' · '+r.kind+'</span><span class="name"></span>'+
+  '<small><span class="dot">'+types[r.type].icon+r.type+'</span><span class="actor"></span></small></span>'
+ b.querySelector('.name').textContent=r.name
+ b.querySelector('.actor').textContent=r.who
+ b.addEventListener('click',()=>select(r,true,true))
+ entries.set(r,b)
+ r.haystack=[r.name,r.type,r.field,r.note,r.detail,r.shape,...r.learners.map(id=>partners[id])].map(normalize)
+}
+function select(r,play=false,jump=false){
+ if(!r)return
+ if(selected)entries.get(selected).setAttribute('aria-pressed','false')
+ selected=r
+ entries.get(r).setAttribute('aria-pressed','true')
+ const stage=$('#stage'),type=types[r.type]
+ stage.style.setProperty('--t',type.color)
+ $('#line').innerHTML='<span class="tag">'+type.icon+r.type+'</span><b>'+r.kind+'</b> · '+r.when
+ const i=r.id-1
+ $('.face').style.backgroundPosition=(i%13*100/12)+'% '+(Math.floor(i/13)*100/11)+'%'
+ set('playing',r.name);set('who',r.who);set('where',r.field)
+ set('unlock',(r.unlock===1?'Starting move':'Learns at Lv. '+r.unlock)+' · Demo Lv. '+r.level)
+ set('pLabel',r.power<0?'Healing':'Power');set('power',r.power<0?r.level-r.power:r.power||'—')
+ set('energy',r.cost+' EP');set('range',r.range?r.range+' tile'+(r.range===1?'':'s'):'Self');set('area',full(r.shape))
+ const hint=r.detail.split(' • ').slice(1).filter(s=>!/^\d+ power/.test(s))
+ const risk=hint.some(t=>t.includes('friendly fire'))
+ const extra=r.when==='Recharge'?' Skip the next turn.':r.when==='Charge'?' '+r.detail.split(' • ').at(-1)+'.':''
+ const facts=hint.filter(s=>s!==r.shape&&!/(friendly fire|Charge ·|Recharge ·|^\d+ healing)/.test(s)).join('. ')
+ const tip=r.power<0&&facts?r.note+' '+facts:r.note||facts
+ set('note',tip+(tip&&!/[.!?]$/.test(tip)?'.':'')+(risk?' Can hit allies.':'')+extra)
+ $('#save').href=clip(r)+'.mp4'
+ $('#save').download=r.who+' - '+r.name+'.mp4'
+ video.poster=clip(r)+'.jpg'
+ video.src=clip(r)+'.mp4'
+ video.setAttribute('aria-label',r.who+' uses '+r.name+' at '+r.field)
+ if(play){
+  video.play().catch(()=>{})
+  if(location.hash!=='#'+r.num)location.hash=r.num
+ }
+ if(jump){
+  $('#playing').focus({preventScroll:true})
+  stage.scrollIntoView({block:'start'})
+ }
+}
+function filter(){
+ const q=normalize($('#query').value),pokemon=exact.get(q)
+ filtered=byName.filter(r=>selectors.every(k=>!$('#'+k).value||r[k]===$('#'+k).value)&&(pokemon?r.learners.includes(pokemon):!q||r.haystack.some(s=>s.includes(q))))
+ list.replaceChildren(...filtered.map(r=>entries.get(r)))
+ $('#none').hidden=!!filtered.length
+ set('result',pokemon?partners[pokemon]+' · '+filtered.length+(filtered.length===1?' move':' moves'):filtered.length===all.length?all.length+' moves':filtered.length+' of '+all.length+' moves')
+ $('#previous').disabled=$('#next').disabled=filtered.length<2
+ if(filtered.length&&!filtered.includes(selected)){
+  select(filtered[0])
+  if(fromHash())history.replaceState(null,"","#"+selected.num)
+ }
+}
+function step(d){
+ const i=filtered.indexOf(selected)
+ select(filtered[(i+filtered.length+d)%filtered.length],true)
+}
+$('#previous').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#filters').addEventListener('input',filter)
+$('#reset').onclick=()=>{for(const k of [...selectors,'query'])$('#'+k).value='';filter();$('#query').focus()}
+$('.up').onclick=()=>{$('#query').focus();$('#filters').scrollIntoView()}
+addEventListener('scroll',()=>{$('.up').hidden=$('#filters').getBoundingClientRect().bottom>0},{passive:true})
+const fromHash=()=>all.find(r=>r.num===location.hash.slice(1))
+addEventListener('hashchange',()=>{const r=fromHash();if(r&&r!==selected){if(!filtered.includes(r))$('#reset').click();select(r,false,true)}})
+select(fromHash()||all.find(r=>r.name==='Thunderbolt')||all[0])
+filter()
+</script>
+</body>
+</html>
