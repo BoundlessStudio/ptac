@@ -20,9 +20,28 @@ import {storyline,bosses} from '../src/story.js'
 // Retain seeds that exposed stalling, poor target choice or pathfinding
 // issues in the complete sweep. Run them on every routine combat check.
 const regressions=process.argv.includes('--regressions')
-const replayCases=[921,1595,2625,2885,6315,7846,7860,8288,9384,9949,10287,11568,12512,12816,13294,13522,14515,14554,15128,15518,17344]
+const replayCases=[921,1595,2625,2885,6315,7846,7860,8288,9384,9949,10287,10657,11568,12512,12816,13294,13522,14515,14554,15128,15518,16306,17344]
 const settingsReplays=process.argv.includes('--settings-regressions')
 const trickySettings=[
+ 10821, // A lone Gastly spent every recovered EP putting the banner defender to sleep.
+ 33011, // Repeated 1 HP pushes kept Lickitung walking to the same tile.
+ 87004,99204, // Rest loops around a beacon.
+ 91449, // Sentries shoving a lone intruder away from the exit in snow.
+ 119893,120276, // Contested flag with stacked speed reductions.
+ 199018, // Golem and Machop trade a one-tile push and walk in snow.
+ 204375, // Onix and Electrode both waited on a contested banner.
+ 220212, // Electrode and Cubone passed each other in a sunlit duel.
+ 259058, // Ivysaur and Vileplume could repeat Mega Drain for 48 rounds.
+ 289271, // Cloyster kept pushing Nidorino away from its next attack.
+ 339215, // Snorlax and Venomoth circled a sentry at Route 10 Pass.
+ 401649, // Golem waited on the Fuchsia Gym flag through repeated Confuse Rays.
+ 404565, // Golbat spent 48 rounds pushing Jigglypuff through snow for one HP at a time.
+ 430244, // Voltorb could only deal one HP at a time after three uses of Amnesia.
+ 439935, // Two special attackers could not finish a guarding Lickitung on Route 20.
+ 458961, // A timid Psyduck never stopped fleeing a slowed Gloom in practice.
+ 459785, // A boss copied a healing opponent that double resisted every copied hit.
+ 482304, // Vaporeon and Seadra cycled Haze and Agility on Route 3 Ridge.
+ 538241, // Chansey has the only hit on Vaporeon before Water Absorb locks the banner.
  7892,11488,15032,21246,27338,29507,29737,34309,43455,45731,48226,49412,52937,53362,55134,56045,56471,56712,58072,62592,71507,71952,72915,
  85171,85901,91097,91182,91259,96808,97578,111243,132429,133579,144933,145589,146105,146531,154399,160777,167245,174152,
  188287,191251,200472,208459,211705,215990,220312,225279,233734,235194,241179,242262,242533,244047,245272,245912,249535,251512,254727,255439,256248,
@@ -117,7 +136,18 @@ const shard=process.argv.find(s=>s.startsWith('--shard='))
 const parts=shard?.match(/^--shard=(\d+)\/(\d+)$/)
 const rank=Number(parts?.[1]??1),workers=Number(parts?.[2]??1)
 if(shard)assert.ok(allSettings&&parts&&rank>0&&rank<=workers&&workers<=optionCount)
-const trials=settingsReplays?trickySettings:regressions?replayCases:selection(size).filter(i=>i%workers===rank-1)
+let trials=settingsReplays?trickySettings:regressions?replayCases:selection(size).filter(i=>i%workers===rank-1)
+// Run a changed objective first without filtering out unrelated setups or
+// changing any shard, case ID, roster, replacement policy or seed.
+const first=process.argv.find(s=>s.startsWith('--first='))
+if(first){
+ const objective=first.slice(8)
+ assert.ok(allSettings&&Object.hasOwn(objectives,objective),'Choose a known Skirmish objective')
+ const front=[],rest=[]
+ for(const id of trials)(setupForIndex(id).objective===objective?front:rest).push(id)
+ assert.equal(front.length+rest.length,trials.length)
+ trials=front.concat(rest)
+}
 assert.ok(trials.length,'No cases selected')
 const applied=allSettings?new Uint8Array(optionCount):null
 assert.equal(new Set(trials).size,trials.length)

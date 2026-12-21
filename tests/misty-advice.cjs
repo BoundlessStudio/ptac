@@ -68,6 +68,8 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   assert.ok(setOrder(c,[...front,...c.order.filter(i=>!front.includes(i))]))
   visit(c,'cerulean')
   const b=encounter(c,ctx,'Expert')
+  const leads=b.units.filter(v=>!v.side&&v.deployed).map(v=>v.id)
+  assert.deepEqual(leads.slice(0,2),[first,second])
   for(let n=0;n<500&&!b.end;n++){auto(b);b.events=[]}
   assert.equal(b.end,'loss')
   assert.equal(b.report[1].last.move,last)
@@ -78,7 +80,9 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   assert.match(await page.locator('.retry-oak').innerText(),advice)
   assert.deepEqual(await page.evaluate(()=>game.c),c)
  }
- await retry(28,80,'Water Gun',/Golduck used Water Gun.+Slowbro resists it.+Try leading with Slowbro/)
+ // Slowbro is already the second lead in this three-on-three fight.
+ // A reserve would need promoting, but asking to lead again is misleading.
+ await retry(28,80,'Water Gun',/Golduck used Water Gun.+Slowbro resists it.+Keep Slowbro up front/)
  await retry(80,9,'Water Pulse',/Starmie used Water Pulse.+Blastoise resists it.+super effective Dark Pulse/)
  const {misty}=await import('./retry-fixture.mjs')
  const defeat=misty()

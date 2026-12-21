@@ -2,7 +2,7 @@ import {labLink} from './drill-ui.js'
 import {btn,esc,label,ico,artFace} from '../icons.js'
 import {person} from '../portraits.js'
 import {species,getLearn} from '../roster.js'
-import {skipLesson,missedCatch,practiceLoans} from '../campaign.js'
+import {skipLesson,skipToViridian,missedCatch,practiceLoans} from '../campaign.js'
 import {actions,active,unit} from '../combat.js'
 import {catalogByKey,contextOf,complete} from '../story.js'
 import {adviceFor,topics} from './advice.js'
@@ -87,8 +87,19 @@ export const oakScreens={
   this.audio.setScene('world',c.region)
   const [title,text,icon,action]=city[i]
   const line=i===4&&revisit?'Open the Journal to review your next stop. Use Pokégear on the map if you’d like my advice.':text
-  const unlock=i===0&&!revisit?'<p class="note">'+ico('Trophy',16)+' Community League unlocked! Open Menu → Game modes to play.</p>':''
-  this.dialog('cityLesson',title,oakLine(line)+unlock+`<div class="oak-tour">${city.map(([t,,k],n)=>`<span title="${t}" class="${n===i?'active':n<i?'past':''}">${ico(n<i?'Check':k,21)}</span>`).join('')}</div>`,
+  if(i===0&&!revisit){
+   const invited=globalThis.location?.hash.startsWith('#c=')
+   const trip=missedCatch(c)&&!invited
+   const welcome=invited?'Your invitation is waiting. Ready to see the challenge?':
+    trip?'Want to catch a partner with me before you choose a Gym? I’ll bring the Poké Balls.':
+    'Your team is ready. Choose your first Gym on the map, or take a tour of the Center, Mart and party tools.'
+   return this.dialog('cityLesson','Where to first?',oakLine(welcome)+
+    '<p class="note">'+ico('Trophy',16)+' Community League unlocked! Open Menu → Game modes to play.</p>',
+    {label:'Viridian City',lock:true,width:590,foot:btn('cityDo','Tour town','secondary')+
+     (trip?btn('cityCatch','Catch a partner','secondary'):'')+
+     btn('citySkip',ico(invited?'Trophy':'Map',17)+(invited?'Open challenge':'Explore Kanto'),'gold')})
+  }
+  this.dialog('cityLesson',title,oakLine(line)+`<div class="oak-tour">${city.map(([t,,k],n)=>`<span title="${t}" class="${n===i?'active':n<i?'past':''}">${ico(n<i?'Check':k,21)}</span>`).join('')}</div>`,
    {label:'Viridian City · '+(i+1)+' / 5',lock:true,width:580,foot:btn('citySkip',revisit?'End review':'Skip tour','secondary')+
      btn(revisit?'cityReview':'cityDo',ico(icon,17)+(revisit?i===4?'Finish':'Next':action),'gold oak-lit')})
  },
@@ -195,12 +206,23 @@ export const oakScreens={
      b.coach={...b.coach,quiet:true};this.save();this.paint();break
     }
     if(!this.home){this.auto=false;clearTimeout(this.autoTimer)}
-    this.confirm('Skip this lesson?',key==='catch'||key==='catch2'?'No partner will be added. If you reach Viridian City with fewer than three, I can bring you back for this catch.':'Continue without this practice battle. In Viridian City, open Pokégear and choose Ask Professor Oak to replay it.','skipOakYes:'+key,this.home?'world':'game')
+    const last=key==='relay'
+    const line=last?'You can replay this practice from Pokégear in Viridian City.':
+     'Skip just this lesson or go straight to Viridian City. Skipped catches won’t add partners. Ask Oak in Pokégear to practice later.'
+    this.dialog('confirm','Skip this lesson?','<p>'+line+'</p>',{width:530,back:this.home?'world':'game',
+     foot:btn('back','Cancel','secondary')+(last?'':btn('skipToMap:'+key,'Skip remaining','secondary'))+
+      btn('skipOakYes:'+key,last?'Skip lesson':'Skip one','gold')})
     break
    }
+   case 'skipToMap':if(this.page==='confirm'&&!this.acting&&!worldOpen(c)&&goalOptions(c)[0]?.tutorial===a&&skipToViridian(c))this.world()
+    break
    case 'skipOakYes':if(this.page==='confirm'&&skipLesson(c,a)){
     if(a==='relay')c.cityStep=0
     this.world()
+   }break
+   case 'cityCatch':if(this.page==='cityLesson'&&this.cityReview==null&&c.cityStep===0&&missedCatch(c)){
+    c.cityStep=5;this.world()
+    if(this.page==='world')await this.dispatch('oakTrip')
    }break
    case 'citySkip':if(this.page==='cityLesson'){
     if(this.cityReview!=null){this.cityReview=null;this.oakLessons();break}

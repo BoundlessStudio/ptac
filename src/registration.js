@@ -17,7 +17,7 @@ export function nameScreen(number,name=''){
   <div class="begin-wrap"><div class="begin-panel">
    <div class="start-kicker">${ico('Ball',19)} ${label('Pallet Town · Professor Oak')}</div>
    <h1>What should<br> I call you?</h1>
-   <p>Before we set off, let’s put your name on your Trainer Card.</p>
+   <p>Pick a nickname. Friends will see it on the Trainer Card and Challenge Cards you share.</p>
    <label class="start-identity">${label('Trainer name')}<input id="trainerName" enterkeyhint="done" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Trainer" value="${esc(name)}" aria-label="Trainer name"></label>
    <footer>${btn('mainTitle',ico('ChevronLeft',16)+'Back','film-link')+btn('meetStarters','Meet the starters'+ico('ArrowRight',19),'gold')}</footer>
   </div></div>

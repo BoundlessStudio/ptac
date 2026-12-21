@@ -10,10 +10,11 @@ import {explain} from './terms.js'
 import {sameTypeBonus,types,color,iconNames,items,moveInfo,moves,weatherShift,dangerousWeather} from './rules.js'
 import {species,movementNames} from './roster.js'
 import {ballIcon} from './balls.js'
-import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,medicinePlan,ballChoices,active,alive,unit,where,passengers,range,speedDelay} from './combat.js'
+import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,medicinePlan,ballChoices,active,alive,unit,where,passengers,range,speedDelay,timeline,projectedTurn} from './combat.js'
 import {canCompare} from './positions.js'
 import {needsWarning} from './planning.js'
 import {possibleBreaks} from './orders.js'
+import {finalTick} from './objectives.js'
 
 const title=s=>s[0].toUpperCase()+s.slice(1)
 const name=v=>esc(v.name)
@@ -207,6 +208,34 @@ function pivotPanel(app,p){
  const relay=entry?.pass?'<span class="relay-detail">'+(entry.stages.length?entry.stages.map(s=>esc(statSummary(s))).join(' · '):'No stat changes to pass')+'</span>':''
  return '<div class="boarding pivot"><small>'+forecast+'</small>'+relay+'<div class="row">'+members+'</div></div>'
 }
+// Use the same order as the top bar, including a knockout or speed change.
+// Only run this for a selected tile, never on every hover or drag.
+function nextTurn(app,u,t,turn){
+ const {b,skill:m}=app
+ const ticks=turn.ticks
+ let text='Ready in '+ticks+' ticks'
+ const field=app.target!=null&&!m.delay&&projectedTurn(b,m,t,app.passenger)
+ if(field&&!turn.skip&&(!active(field)?.hp||!alive(field).some(v=>v.side!==u.side)||field.end))return ''
+ if(field){
+  const faints=[]
+  const order=timeline(field,256,u.uid,{faints})
+  const risk=faints.find(f=>f.uid===u.uid)
+  if(risk&&risk.tick<finalTick(b)-b.time){
+   const cause=esc(risk.source==='Trapped'?'Trap damage':risk.source||'Damage')
+   return '<span class="missed-turn">'+ico('TriangleAlert',13)+
+    '<span class="term" tabindex="0" data-tip="Recovery +'+ticks+' ticks. Without help, '+esc(u.name)+' will faint in '+risk.tick+' ticks before it can act.">'+cause+' could knock you out</span></span>'
+  }
+  const next=order.at(-1)
+  if(next?.uid===u.uid){
+   const foes=order.filter(v=>unit(field,v.uid).side!==u.side).length
+   text=next.tick>=finalTick(b)-b.time?'No turn left':foes?
+    'They get '+foes+' turn'+(foes===1?'':'s')+' before you':'Go again before the next foe'
+  }
+ }
+ if(turn.skip)return '<span class="missed-turn">'+ico('Hourglass',13)+
+  '<span class="term" tabindex="0" data-tip="Skip +'+turn.skip+' · Act +'+turn.ticks+' ticks">Miss the next turn</span></span>'
+ return '<span>'+ico('Clock',13)+'<span class="term" tabindex="0" data-tip="Recovery +'+ticks+' ticks. This is the wait until the next turn if nothing changes.">'+text+'</span></span>'
+}
 export function aimHUD(app,t,p){
  const b=app.b,u=active(b),m=app.skill,odds=m.target==='wild',picks=app.optionsInRange
  const note=m.item?items[m.name][0]:moveInfo(m)+(sameTypeBonus(u,m)?' • Same type +18%':'')
@@ -232,7 +261,7 @@ export function aimHUD(app,t,p){
  const compare=!guided&&boardChoice&&canCompare(b,u,m)?btn('compare',ico('Route',16)+'Compare positions'+ico('ChevronRight',15),'compare-link','Compare positions before moving'):''
  const info=wild&&app.target!=null?btn('catchDetails',ico('Info',17),'catch-info plain','How to improve the catch chance'):''
  const recovery=p?.turn?.pivot?flag('Ball',p.turn.ep+' EP left · '+(p.turn.pivot.pass?'Pass stat changes':u.stages?'Recall clears '+currentStages(u):'Return to Poké Ball')):p?.turn?.ticks&&!guided&&!m.item&&(!b.practice||m.recharge)?
-  `<div class="turn-cost"><span class="${p.turn.ep?'':'empty-ep'}">${ico('Zap',13)} ${p.turn.ep} / ${u.cap} ${explain('EP')} left</span>${p.turn.skip?'<span class="missed-turn">'+ico('Hourglass',13)+' Skip +'+p.turn.skip+' · Act +'+p.turn.ticks+'</span>':'<span>'+ico('Clock',13)+' '+explain('Recovery')+' +'+p.turn.ticks+'</span>'}</div>`:''
+  `<div class="turn-cost"><span class="${p.turn.ep?'':'empty-ep'}">${ico('Zap',13)} ${p.turn.ep} / ${u.cap} ${explain('EP')} left</span>${nextTurn(app,u,t,p.turn)}</div>`:''
  const stock=odds?'<small class="catch-stock">×'+b.bag[m.name]+'</small>':''
  const friendlyCount=p?.risks.filter(uid=>uid!==u.uid).length
  const confirmRisk=friendlyCount?'Confirm risk · '+friendlyCount+(friendlyCount===1?' ally':' allies'):'Confirm risk'

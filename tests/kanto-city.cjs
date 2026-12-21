@@ -21,8 +21,8 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
  const by=k=>page.locator('[data-act="'+k+'"]:visible').last()
  const fold=k=>page.locator('.k-fold[data-hub="'+k+'"]')
  const head=k=>fold(k).locator('summary')
- const touch=()=>page.viewportSize().width<=850
- const click=b=>touch()?b.tap():b.click()
+ const split=()=>{const {width,height}=page.viewportSize();return width<=850||height>=width||height<=570&&width<=1100}
+ const click=b=>b.tap()
  const go=k=>click(by(k))
  const esc=()=>page.keyboard.press('Escape')
  const at=n=>wait(n=>game.page===n,n)
@@ -38,7 +38,7 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
    const paper=root.querySelector('.k-paper').getBoundingClientRect()
    const scale=Math.min(box.width/1260,box.height/840)*game.mapCamera.z
    return Math.abs(paper.width-1260*scale)<.1&&Math.abs(paper.height-840*scale)<.1
-  },[w,h,touch()])
+  },[w,h,split()])
  }
  const state=()=>page.evaluate(()=>game.c)
  const put=async c=>{verify(c);await page.evaluate(d=>game.load(d),save(c));await at('world')}
@@ -98,15 +98,15 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
  }
  const base=await state()
  await unique()
- for(const [w,h] of [[1366,768],[1024,768],[768,1024],[390,844],[844,390],[320,568],[568,320]]){
+ for(const [w,h] of [[1366,768],[1024,768],[1024,1366],[768,1024],[390,844],[844,390],[320,568],[568,320]]){
   await size(w,h)
   const ready=await view()
   assert.equal(ready.local,false)
-  assert.equal(await page.locator('.k-explore:visible').count(),Number(touch()))
-  assert.equal(await page.locator('.k-fold summary:visible').count(),touch()?0:4)
+  assert.equal(await page.locator('.k-explore:visible').count(),Number(split()))
+  assert.equal(await page.locator('.k-fold summary:visible').count(),split()?0:4)
   const box=await page.locator('.k-map').boundingBox()
-  assert.ok(box.width>=w*(touch()?.99:.65))
-  assert.ok(box.height>=h*(touch()?.50:.7))
+  assert.ok(box.width>=w*(split()?.99:.65))
+  assert.ok(box.height>=h*(split()?.50:.7))
   if(w===390)assert.ok(box.height>500)
   await accessible('map '+w)
   await unique()
@@ -116,7 +116,7 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
   assert.equal(await by('hubPlaces').getAttribute('aria-pressed'),'true')
   await go('hubPlaces')
   await snap('kanto/city/map-'+w)
-  if(touch()){
+  if(split()){
    await go('hubLocation')
    assert.ok((await view()).local)
    assert.equal(await page.locator('.k-map:visible').count(),0)
@@ -229,5 +229,5 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
  assert.ok((await view()).local)
  assert.equal((await view()).group,'wild')
  await go('hubMap')
- console.log('City and map · 7 screen sizes, saved camera, gates, desktop and mobile return flows, keyboard, contacts, Badge order, mixed party health and Route 1 passed')
+ console.log('City and map · 8 screen sizes, saved camera, gates, desktop and mobile return flows, keyboard, contacts, Badge order, mixed party health and Route 1 passed')
 },1366,768,null,true,start)

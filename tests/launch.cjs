@@ -21,7 +21,8 @@ module.exports=async function main(test,w=1500,h=920,before,touch=false,scenario
  // The offline bundle loads models before the load event on a cold start.
  // Give navigation the same budget as boot without extending UI timeouts.
  page.setDefaultNavigationTimeout(30000)
- const cmd=async s=>{s=await openGroup(page,s,touch);return page.locator('[data-act="'+s+'"]:visible').last().click()}
+ const press=el=>touch?el.tap():el.click()
+ const cmd=async s=>{s=await openGroup(page,s,touch);return press(page.locator('[data-act="'+s+'"]:visible').last())}
  const wait=(fn,arg,timeout=16000)=>page.waitForFunction(fn,arg,{timeout})
  // Start a new slot through Oak or resume the real suspension.
  const ready=async()=>{
@@ -29,7 +30,7 @@ module.exports=async function main(test,w=1500,h=920,before,touch=false,scenario
   if(await page.evaluate(()=>game.page==='newVersion'))await cmd('ackReset')
   if(await page.evaluate(()=>game.front)){
    const resume=page.locator('.title-choice[data-act^="continueSlot:"]')
-   if(await resume.count())await resume.click()
+   if(await resume.count())await press(resume)
    else{
     if(await page.evaluate(()=>game.page==='title'))await cmd('firstGame')
     if(await page.evaluate(()=>game.page==='prologue'))await cmd('storySkip')
@@ -48,7 +49,7 @@ module.exports=async function main(test,w=1500,h=920,before,touch=false,scenario
   await page.waitForTimeout(380)
  }
  const snap=async(n)=>{await page.waitForTimeout(280);await page.screenshot({path:'.work/'+n+'.png'})}
- const cell=async i=>{let p=await page.evaluate(i=>game.stage.point(game.b.tiles[i],.04),i);await page.mouse.click(p.x,p.y)}
+ const cell=async i=>{let p=await page.evaluate(i=>game.stage.point(game.b.tiles[i],.04),i);await (touch?page.touchscreen.tap(p.x,p.y):page.mouse.click(p.x,p.y))}
  try{
   if(before)await before(page)
   const {browserState}=await import('./browser-state.mjs')

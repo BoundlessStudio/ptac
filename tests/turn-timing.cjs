@@ -24,7 +24,8 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  assert.equal(turn.ticks,37)
  assert.deepEqual(turn.before,[])
  const readout=(await page.locator('.turn-cost').innerText()).replace(/\s+/g,' ')
- assert.match(readout,/Recovery \+37/)
+ assert.match(readout,/Ready in 37 ticks/)
+ assert.match(await page.locator('.turn-cost .term').last().getAttribute('data-tip'),/Recovery \+37/)
  assert.match(readout,new RegExp(turn.ep+' / '+a.cap+' EP left'))
  assert.match(await page.locator('.aim-panel').innerText(),/can act again before impact/)
  const sizes=[[1440,900],[1280,720],[768,1024],[390,844],[844,390],[568,320],[320,568]]
@@ -86,5 +87,23 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  await snap('initiative/interrupt')
  await escape()
  assert.equal(await page.evaluate(()=>game.b.actions),0)
+ // The plain-language turn count includes only foes who can act, even
+ // when a flinching ally appears between their portraits.
+ b.casts=[]
+ for(const [first,second,words] of [[5,9,'They get 2 turns before you'],[18,65,'They get 1 turn before you'],[44,72,'Go again before the next foe']]){
+  v.at=first;w.at=second
+  await page.evaluate(async b=>game.start(b,{kind:'sandbox'}),b)
+  await wait(()=>game.ready&&game.player())
+  const initial=await state()
+  await cmd('skills');await cmd('aim:Quick Attack');await cmd('aimAt:'+v.uid)
+  const line=page.locator('.turn-cost .term').last()
+  assert.equal(await line.innerText(),words)
+  assert.match(await line.getAttribute('data-tip'),/Recovery \+37 ticks/)
+  for(const [width,height] of [[810,1080],[1080,810],[390,844]]){
+   await page.setViewportSize({width,height});await fit(words+' '+width)
+  }
+  assert.equal(await state(),initial)
+  await escape()
+ }
  console.log('Compared a real second action before Sky Attack lands. Seven viewports, a skipped turn, two active charges and a Pokédex round trip preserved the forecast.')
 },1440,900)

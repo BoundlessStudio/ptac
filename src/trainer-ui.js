@@ -66,10 +66,11 @@ function caseBody(c,current,home){
  <div class="badge-case" role="group" aria-label="Gym Badges">${pins}</div>
  <div id="badge-details">${gymInfo(c,current,home)}</div>`
 }
-export function badgeReward(name){
+export function badgeReward(name,team=[]){
  const i=crests.indexOf(name)
+ const winners=team.length?'<div class="badge-winners" aria-label="Winning team">'+team.map(v=>artFace(v,40)).join('')+'</div>':''
  return i<0?'':`<div class="badge-award">${medal(i,66,'won')}<div>${label(gyms[i].venue)}<h3>${name} Badge earned</h3>
-  <small>${i===7?'All eight badges collected!':'TM unlocked · '+gyms[i].tm}</small></div></div>`
+  <small>${i===7?'All eight badges collected!':'TM unlocked · '+gyms[i].tm}</small></div>${winners}</div>`
 }
 export const trainerScreens={
  trainerCard(index=this.badgeView??nextGym(this.c)){

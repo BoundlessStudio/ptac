@@ -156,6 +156,7 @@ export function callInfo(c,id,options={},request){
 }
 // One assignment, one thread, even when more than one contact can help.
 const thanks='Thanks for the update!',tracked='I’ll follow that assignment.'
+const acceptLine=m=>m.mission==='west'?'You’re on! See you on Route 22!':'I’m on it!'
 export const accepted=v=>v?.accepted===true||v?.reply===tracked
 export function primarySender(q){
  if(rivals.includes(q.key))return 1
@@ -192,7 +193,7 @@ function consolidate(b){
   for(const t of other)drop.add(t)
   if(rows.some(t=>t.read||t.reply))letter.read=true
   if(rows.some(t=>t.reply===thanks||t.thanked))letter.thanked=true
-  if(rows.some(accepted)){letter.reply=tracked;letter.accepted=true}
+  if(rows.some(accepted)){letter.reply=acceptLine(letter);letter.accepted=true}
   else if(letter.thanked)letter.reply=thanks
  }
  if(drop.size)b.messages=b.messages.filter(m=>!drop.has(m))
@@ -300,7 +301,7 @@ export function reply(c,b,key,accept=false){
   v.thanked=true
  }
  v.read=true
- v.reply=accept?tracked:thanks
+ v.reply=accept?acceptLine(v):thanks
  return true
 }
 export function rememberCall(c,b,id,opt){

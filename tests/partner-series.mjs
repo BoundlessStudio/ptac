@@ -19,7 +19,10 @@ const variants=[
  [[7,25,1,4,35,133],[8,25,2,5,36,133],[9,26,3,6,36,135]],
  [[4,1,25,7,16,133],[5,2,25,8,17,133],[6,3,26,9,18,134]],
  [[133,25,7,1,16,4],[133,25,8,2,17,5],[133,26,9,3,18,6]],
- [[7,25,133,1,35,4],[8,26,133,2,36,5],[9,26,133,3,36,6]]
+ [[7,25,133,1,35,4],[8,26,133,2,36,5],[9,26,133,3,36,6]],
+ // Give a legal Giga Impact user a turn rather than relying on an
+ // opponent rolling it on a late-game trainer team.
+ [[25,129,1,4,16,133],[26,129,2,5,17,134],[130,26,3,6,18,134]]
 ]
 let total=0,wins=0,turns=0,saves=0,checkpoints=0,offers=0,used=0,exact=0
 const activations={},rivals={},results={}
@@ -55,7 +58,7 @@ for(const difficulty of difficulties){
   if(!q.tutorial)for(const i of c.order){
     const m=c.box[i]
    if(index>0){
-    const priorities=index===1?['Skull Bash','Surf','Thunderbolt','Thunder Shock']:index===2?['Sunny Day','Solar Beam']:
+    const priorities=index===5?['Giga Impact','Dragon Dance','Roar']:index===1?['Skull Bash','Surf','Thunderbolt','Thunder Shock']:index===2?['Sunny Day','Solar Beam']:
      index===3?['Helping Hand','Surf','Thunderbolt']:['Rock Smash','Acid Spray','Tail Whip','Trailblaze','Thunderbolt','Quick Attack']
     const learned=getLearn(m)
     m.moves=[...new Set([...priorities.filter(k=>learned.includes(k)),...m.moves])].slice(0,4)
@@ -63,7 +66,12 @@ for(const difficulty of difficulties){
   }
   if(index===1)for(const i of c.order){
    const m=c.box[i]
-   if(m.id===9&&getLearn(m).includes('Skull Bash'))m.moves=['Skull Bash','Withdraw','Tail Whip','Rain Dance']
+   // Keep Skull Bash the sole damaging attack. A freshly created level-24
+   // Blastoise has no inherited moves and learns Withdraw at level 26.
+   if(m.id===9&&getLearn(m).includes('Skull Bash')){
+    m.moves=['Skull Bash','Haze','Tail Whip','Rain Dance']
+    assert.ok(m.moves.every(name=>getLearn(m).includes(name)),m.moves.join(', '))
+   }
   }
   let b=encounter(c,ctx,difficulty)
   let steps=0

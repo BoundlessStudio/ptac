@@ -52,10 +52,15 @@ const floorEleven=[
  20789,20790,20792,20802,20807,20870,20875,20878,20880,20958,21057,21058,21141,
  21144,21196,21197,21344,21377,21378,21404,21417,21441,21444
 ]
-const chosen=regressions?floorEleven:selection(cases.length)
+// A wave arriving with only Water attacks can stall a slowed banner
+// holder with Water Absorb in Vermilion Harbor.
+const harbor=[2245,2261,2408,2773,2841,3035,3050,3314,3566,3571,3605,3857]
+const chosen=regressions?[...harbor,...floorEleven]:selection(cases.length)
 if(regressions){
  assert.ok(process.argv.includes('--play'),'Run --regressions together with --play')
- assert.ok(chosen.every(i=>cases[i].base.kind==='tower'&&cases[i].n===10))
+ assert.equal(new Set(chosen).size,chosen.length)
+ assert.ok(floorEleven.every(i=>cases[i].base.kind==='tower'&&cases[i].n===10))
+ assert.ok(harbor.every(i=>cases[i].base.kind==='tower'&&cases[i].n===1))
 }
 let tower=0,tournament=0,openings=0,reserves=0
 const seen=new Set()

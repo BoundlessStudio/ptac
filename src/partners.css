@@ -1,6 +1,8 @@
 /* Helpful battle details share the palette, gold trim and type colors of the HUD. */
 .switch-forecast{display:grid;gap:6px;padding:10px 2px 0;font-size:13px;color:var(--dim)}
 .switch-forecast>small{font-size:12px}
+.switch-price .switch-timing summary{display:list-item;padding:10px 0;color:var(--gold);cursor:pointer;font-size:14px;font-weight:800}
+.switch-timing[open] small{display:block;margin-top:6px;color:var(--dim);line-height:1.45}
 .switch-impact{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border:1px solid var(--line);background:#102137;border-radius:7px;padding:8px 10px}
 .switch-impact.risk{border-color:#e5a45665;color:#ffce94}
 .switch-impact.safe{color:var(--green)}

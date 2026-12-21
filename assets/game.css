@@ -107,7 +107,8 @@ body.night #sky{filter:brightness(.42) saturate(1.15) hue-rotate(26deg)}
 .command svg{color:var(--icon);filter:drop-shadow(0 2px 2px #06172556)}
 .keyhint{font:800 11px var(--sans);color:#ded7ba;position:absolute;top:8px;right:10px}
 .command:not(.selected):hover{background:linear-gradient(#386378,#192d44);border-color:#ffecbc}
-.command.selected,.gold{--icon:#312710;--ink:#c89047;color:#312710;background:linear-gradient(150deg,#fff4be,#f6d083 51%,#e3aa50);border-color:#fff1b2;box-shadow:inset 0 0 0 2px #775329,inset 0 0 0 3px #fff3ba,0 4px 0 #634021,0 0 23px #ffc6504a}
+.command.selected,.gold,.end-turn.oak-lit{--icon:#312710;--ink:#c89047;color:#312710;background:linear-gradient(150deg,#fff4be,#f6d083 51%,#e3aa50);border-color:#fff1b2;box-shadow:inset 0 0 0 2px #775329,inset 0 0 0 3px #fff3ba,0 4px 0 #634021,0 0 23px #ffc6504a}
+.end-turn.oak-lit svg{color:inherit}
 .command.selected{translate:0 -6px}.command.selected svg{filter:drop-shadow(0 1px 0 #ffc)}.selected .keyhint{color:#805822}.command.muted{filter:saturate(.25)}
 .end-panel{display:grid;justify-items:end;gap:10px;padding-bottom:5px}
 .end-turn,.gold,.mini,.secondary,.danger{display:inline-flex;gap:9px;align-items:center;border-radius:9px;font-weight:800;padding:10px 17px;font-size:14px}
@@ -2068,6 +2069,8 @@ body.reduced .title-stars i,.manual .opening-atlas i{animation-play-state:paused
 /* Helpful battle details share the palette, gold trim and type colors of the HUD. */
 .switch-forecast{display:grid;gap:6px;padding:10px 2px 0;font-size:13px;color:var(--dim)}
 .switch-forecast>small{font-size:12px}
+.switch-price .switch-timing summary{display:list-item;padding:10px 0;color:var(--gold);cursor:pointer;font-size:14px;font-weight:800}
+.switch-timing[open] small{display:block;margin-top:6px;color:var(--dim);line-height:1.45}
 .switch-impact{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border:1px solid var(--line);background:#102137;border-radius:7px;padding:8px 10px}
 .switch-impact.risk{border-color:#e5a45665;color:#ffce94}
 .switch-impact.safe{color:var(--green)}
@@ -2450,6 +2453,8 @@ body.reduced .title-stars i,.manual .opening-atlas i{animation-play-state:paused
 .badge-award{justify-content:center;text-align:left;border-color:#f1cd8696;background:radial-gradient(ellipse at 32% 47%,#f2c14d39,#203647 42%,#0b1f33);margin:13px 0}
 .badge-award .gym-badge{filter:drop-shadow(0 0 10px #ffd77b80)}
 .badge-award small{font-size:14px;color:#a3f2d0}
+.badge-award:has(.badge-winners){flex-wrap:wrap;row-gap:6px;margin-top:0}
+.badge-winners{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
 body:not(.reduced) .badge-award .gym-badge{animation:badge-win .72s ease-out}
 @keyframes badge-win{0%{transform:scale(.2) rotate(-22deg);opacity:.2}60%{transform:scale(1.22) rotate(6deg)}100%{transform:none;opacity:1}}
 .honour-roll{background:linear-gradient(90deg,#092436,#0e263593),url(sky-indigo.webp) center 61%/cover;border-color:#e6c99091}
@@ -2626,6 +2631,14 @@ body:not(.reduced) .healed .centre-partner{animation:recover-hp .7s var(--arrive
 .retry-party{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;background:#0e2237;border:1px solid var(--line);border-radius:13px;padding:14px}
 .retry-actions{display:flex;flex-wrap:wrap;flex-direction:column;gap:7px}
 .retry-actions .mini{white-space:normal;min-height:37px}
+.k-quest .foot .brief-heal{min-height:44px;max-width:192px;padding:6px 12px;background:#184944;border-color:#78cdb6;color:#c8fff0;white-space:normal;line-height:1.2}
+.brief-heal span{overflow-wrap:anywhere;font-size:12px}
+.brief-heal strong{display:block;color:white;font-size:14px}
+@media(max-width:600px){
+ .k-quest .foot .brief-heal{order:-1;flex-basis:100%;max-width:none}
+ .brief-heal strong{display:inline-block;margin-left:8px}
+}
+.retry-actions .gold{min-height:44px;white-space:normal}
 .retry-party strong{color:var(--gold)}
 .retry-party p,.dialog-body p.match-help{font-size:14px;line-height:1.4;margin:5px 0 0;color:#c1d6e5}
 .match-opponent{background:linear-gradient(105deg,#0d253ae0,#173650);border:1px solid var(--line);padding:13px 16px;border-radius:14px}
@@ -2767,6 +2780,11 @@ body:not(.reduced) .healed .centre-partner{animation:recover-hp .7s var(--arrive
 .aiming-ball .catch-info{color:#99d8fa;flex:none;width:35px;height:35px;display:grid;place-items:center;padding:0}
 .aiming-ball .catch-stock{font-size:13px;color:var(--ivory);padding-left:6px;font-family:var(--sans);font-weight:800;white-space:nowrap}
 .aiming-ball .panel-head strong{min-width:0;overflow-wrap:anywhere}
+/* Keep the chosen Pokémon and its HP above even a three-row ball grid.
+   Only the catch forecast needs the extra room on touch tablets. */
+@media(pointer:coarse) and (min-width:720px) and (min-height:651px){
+ .aim-panel.tactics-card.aiming-ball{max-height:min(550px,74dvh)}
+}
 @media(max-width:660px) and (min-height:520px){
  .aim-panel.tactics-card:has(.throw-options){max-height:min(385px,54dvh)}
 }
@@ -2916,6 +2934,24 @@ body:not(.reduced) .healed .centre-partner{animation:recover-hp .7s var(--arrive
  .vs-option small,.vs-ball small{margin-top:1px}
  .vs-dialog .foot{padding:7px 10px}
  .vs-content>p{font-size:11px}
+}
+
+/* Keep the four attacks and catch option above the footer, even with
+   iPad browser controls visible. Give the matchup and range one line. */
+@media(pointer:coarse) and (min-width:760px) and (min-height:651px) and (max-height:850px){
+ .vs-option{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) 16px;gap:8px;padding-block:8px;min-height:48px}
+ .vs-outcome{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;column-gap:6px}
+ .vs-outcome b{font-size:14px}
+ .vs-outcome small{flex-basis:100%}
+ .vs-dialog .dialog-body{padding-bottom:12px}
+ .vs-dialog .dialog-head{padding-block:15px}
+ .vs-dialog .foot{padding-block:12px}
+}
+@media(pointer:coarse) and (min-width:760px) and (min-height:651px) and (max-height:740px){
+ .vs-dialog .dialog-head,.vs-dialog .foot{padding-block:9px}
+ .vs-content,.vs-rows{gap:6px}
+ .vs-foe .face{max-width:48px;max-height:48px}
+ .vs-option,.vs-ball{padding-block:6px}
 }
 
 .next-header{display:flex;align-items:center;gap:13px;margin-bottom:15px}
@@ -3464,8 +3500,12 @@ body.dialogue .guard-links{display:none}
 }
 @media(max-width:719px),(max-width:1120px) and (orientation:portrait){
  #hud .palette.skills{top:auto;bottom:calc(var(--edge) + 115px);max-height:min(43dvh,445px);width:min(465px,calc(100% - 20px));left:50%;translate:-50% 0}
- #hud:has(.palette.skills) :is(.vitals,.end-panel){visibility:hidden}
  #hud:has(.palette.skills) .camera-tools{display:none}
+}
+/* The tablet palette sits above the action bar. Phones use the inline
+   coaching action instead while their palette covers the bottom row. */
+@media(max-width:660px){
+ #hud:has(.palette.skills) :is(.vitals,.end-panel){visibility:hidden}
 }
 @media(max-width:660px) and (min-height:520px){
  #hud .palette.skills{bottom:calc(var(--edge) + 78px);max-height:44dvh}
@@ -4862,6 +4902,11 @@ body.reduced :is(.k-roads .chosen,.k-pin.here em,.sea-lights i,.k-vapor){animati
 .k-split .k-ail.multiple{box-shadow:0 0 0 1px var(--condition),-2px 2px var(--condition)}
 .k-world .k-dock .k-ail .icon{color:var(--condition);stroke-width:2.4}
 .k-split .k-dock .k-ail .icon{display:block}
+@media(min-width:661px){
+ .k-split .k-dock .k-partner.down .k-ail{padding:2px 3px}
+ .k-split .k-dock .k-partner.down .k-ail b{display:block}
+ .k-split .k-dock .k-partner.down .k-ail .icon{display:none}
+}
 @media (max-width:720px){
  .k-split .k-dock .k-unread{top:3px;right:3px}
  .k-split .k-menu .k-unread{top:-2px;right:-2px}
@@ -5007,6 +5052,19 @@ body.reduced :is(.k-roads .chosen,.k-pin.here em,.sea-lights i,.k-vapor){animati
 .phone-field .oak-quick.gold{pointer-events:auto;display:inline-flex;min-height:32px;font-size:12px;padding:4px 13px;margin:4px 0 2px}
 .oak-dismiss{position:absolute;right:9px;top:5px;min-height:27px;font-size:12px;font-weight:800;color:#d3e2ea;pointer-events:auto;gap:5px}
 @media(min-width:661px){.oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:var(--edge);top:clamp(76px,10vh,115px);bottom:auto}}
+@media(min-width:661px) and (min-height:531px){
+ .oak-coach.move{left:auto;right:var(--edge);top:clamp(76px,10vh,115px)}
+}
+@media(pointer:coarse){
+ .dock .keyhint{display:none}
+ body:not(.phone-field) .oak-dismiss{min-height:40px;min-width:54px;top:0}
+ body:not(.phone-field) .aim-unit{min-width:44px;min-height:44px}
+}
+@media(pointer:coarse) and (min-width:746px) and (min-height:531px){
+ .end-buttons .end-turn{min-height:48px}
+ .end-buttons .auto-button{min-width:44px;min-height:44px}
+ .vitals .namebar b{max-width:100%;font-size:clamp(17px,1.8vw,23px)}
+}
 @media(max-height:520px) and (orientation:landscape) and (min-width:661px){
  .oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:8px;top:45px}
 }

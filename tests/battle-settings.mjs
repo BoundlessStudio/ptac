@@ -13,6 +13,8 @@ import {objectives} from '../src/combat.js'
 const workers=Number(process.argv.find(s=>s.startsWith('--workers='))?.slice(10)||
  Math.min(5,Math.max(1,Math.floor(availableParallelism()/3))))
 assert.ok(Number.isInteger(workers)&&workers>=1&&workers<=12,'Use --workers=1 through --workers=12')
+const first=process.argv.find(s=>s.startsWith('--first='))
+if(first)assert.ok(Object.hasOwn(objectives,first.slice(8)),'Unknown opening objective')
 const file=fileURLToPath(new URL('./battle-stress.mjs',import.meta.url))
 const completed=new Uint8Array(optionCount)
 const totals={},outcomes=Object.fromEntries(Object.keys(objectives).map(k=>[k,{win:0,loss:0,maxRound:0}])),failed=[],used=new Set(),equipped=new Set(),seen=[new Set(),new Set()]
@@ -22,10 +24,13 @@ const sum=key=>progress.reduce((t,q)=>t+q[key],0)
 const processes=new Set()
 let last=0
 console.log('Testing',optionCount,'skirmish setups in',workers,'processes.')
+if(first)console.log('First objective',first.slice(8),'· full coverage still required')
 function run(rank){
  return new Promise((resolve,reject)=>{
   let received=false
-  const child=fork(file,['--settings','--shard='+rank+'/'+workers,'--diagnose'],{windowsHide:true})
+  const args=['--settings','--shard='+rank+'/'+workers,'--diagnose']
+  if(first)args.push(first)
+  const child=fork(file,args,{windowsHide:true})
   processes.add(child)
   child.on('error',reject)
   child.on('message',msg=>{
@@ -73,7 +78,7 @@ finally{stop()}
 const summary={...totals,settings:optionCount,outcomes,unused:Object.keys(moves).filter(k=>!used.has(k)).sort(),failures:failed.sort((a,b)=>a-b),species:seen.map(s=>s.size),equipped:equipped.size,
  movesUsed:[...used].filter(k=>Object.hasOwn(moves,k)).length,others:[...used].filter(k=>!Object.hasOwn(moves,k)).sort()}
 mkdirSync('.work',{recursive:true})
-writeFileSync('.work/battle-settings.json',JSON.stringify(summary,null,2)+'\n')
+writeFileSync(process.env.BATTLE_SETTINGS_REPORT||'.work/battle-settings.json',JSON.stringify(summary,null,2)+'\n')
 console.log('Skirmish setup results',summary)
 assert.deepEqual(failed,[],'Rerun a failure with node tests/battle-stress.mjs --settings --case=N --trace')
 assert.equal(totals.battles,optionCount)

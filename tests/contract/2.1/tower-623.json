@@ -1,0 +1,203 @@
+{
+  "release": "20590e2",
+  "controls": [
+    {
+      "seed": 623,
+      "draft": [1,2],
+      "run": {
+        "kind": "tower",
+        "format": 2,
+        "phase": "ready",
+        "n": 3,
+        "limit": 12,
+        "attempt": 1,
+        "seed": 3763381251,
+        "charm": false,
+        "squad": [
+          {
+            "id": 105,
+            "level": 25,
+            "nature": "Spirited",
+            "iv": [0,1,0,2,1,3],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Fault line","Bonemerang","Iron Tail","Rock Smash"],
+            "skills": [1,2,5,7],
+            "held": "Leftovers",
+            "luminous": false,
+            "condition": 1,
+            "floor": 3,
+            "slot": 0
+          },
+          {
+            "id": 61,
+            "level": 25,
+            "nature": "Curious",
+            "iv": [0,3,3,2,3,3],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Water Gun","Ice Punch","Bubble","Surf"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 1,
+            "floor": 2,
+            "slot": 0
+          },
+          {
+            "id": 76,
+            "level": 25,
+            "nature": "Wild",
+            "iv": [1,2,3,1,2,1],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Earthquake","Rock Wall","Rock Smash","Rock Slide"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0.8198757763975155,
+            "floor": 0,
+            "slot": 2
+          },
+          {
+            "id": 3,
+            "level": 25,
+            "nature": "Modest",
+            "iv": [2,3,1,1,2,0],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Solar Beam","Vine Wall","Acid Spray","Razor Leaf"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0.6785714285714286,
+            "floor": 0,
+            "slot": 1
+          },
+          {
+            "id": 20,
+            "level": 25,
+            "nature": "Curious",
+            "iv": [3,2,0,3,3,0],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Bite","Quick Attack","Crunch","Rock Smash"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0.15853658536585366,
+            "floor": 1,
+            "slot": 1
+          }
+        ],
+        "pack": {
+          "Potion": 0,
+          "Revive": 1,
+          "Ether": 1,
+          "Full Restore": 0
+        },
+        "locker": [],
+        "gifts": ["Leftovers"]
+      }
+    },
+    {
+      "seed": 623,
+      "draft": [2,5],
+      "run": {
+        "kind": "tower",
+        "format": 2,
+        "phase": "ready",
+        "n": 3,
+        "limit": 12,
+        "attempt": 1,
+        "seed": 3763381251,
+        "charm": false,
+        "squad": [
+          {
+            "id": 20,
+            "level": 25,
+            "nature": "Curious",
+            "iv": [3,2,0,3,3,0],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Bite","Quick Attack","Crunch","Rock Smash"],
+            "skills": [1,2,5,7],
+            "held": "Leftovers",
+            "luminous": false,
+            "condition": 1,
+            "floor": 1,
+            "slot": 1
+          },
+          {
+            "id": 76,
+            "level": 25,
+            "nature": "Wild",
+            "iv": [1,2,3,1,2,1],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Earthquake","Rock Wall","Rock Smash","Rock Slide"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0,
+            "floor": 0,
+            "slot": 2
+          },
+          {
+            "id": 105,
+            "level": 25,
+            "nature": "Spirited",
+            "iv": [0,1,0,2,1,3],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Fault line","Bonemerang","Iron Tail","Rock Smash"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 1,
+            "floor": 3,
+            "slot": 0
+          },
+          {
+            "id": 61,
+            "level": 25,
+            "nature": "Curious",
+            "iv": [0,3,3,2,3,3],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Water Gun","Ice Punch","Bubble","Surf"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0.8606060606060606,
+            "floor": 2,
+            "slot": 0
+          },
+          {
+            "id": 85,
+            "level": 25,
+            "nature": "Modest",
+            "iv": [1,3,1,2,1,2],
+            "xp": 0,
+            "bond": 50,
+            "moves": ["Drill Peck","Tri Attack","Jump Kick","Quick Attack"],
+            "skills": [1,2,5,7],
+            "held": "",
+            "luminous": false,
+            "condition": 0.535483870967742,
+            "floor": 0,
+            "slot": 5
+          }
+        ],
+        "pack": {
+          "Potion": 0,
+          "Revive": 1,
+          "Ether": 1,
+          "Full Restore": 0
+        },
+        "locker": [],
+        "gifts": ["Leftovers"]
+      }
+    }
+  ]
+}

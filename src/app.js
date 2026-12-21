@@ -942,6 +942,9 @@ class Game{
     this.hover=null;this.redraw()
    }
   })
+  // Board actions already run on pointerup. A delayed compatibility click
+  // can otherwise land on a button the board just opened under the finger.
+  canvas.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
   canvas.addEventListener('pointerup',e=>{
    pts.delete(e.pointerId)
    if(!drag)return

@@ -14,6 +14,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,ready})=>{
  assert.equal(await rows.count(),2)
  await snap('party/switch')
  await cmd('switchPick:3')
+ await page.locator('.switch-timing summary').click()
  assert.match(await page.locator('.switch-price').innerText(),/Recall 18/)
  assert.match(await page.locator('.switch-deck').innerText(),/Surf/)
  await snap('party/review')

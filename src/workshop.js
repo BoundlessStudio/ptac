@@ -78,9 +78,10 @@ export function validateMap(data){
 }
 export function readyForTest(def){
  const {map,teams,objective}=def
- const open=map.tiles.filter(t=>valid(t)&&t.kind!=='lava'&&t.i!==map.goal)
+ const goal=needsMark(objective)?map.goal:undefined
+ const open=map.tiles.filter(t=>valid(t)&&t.kind!=='lava'&&t.i!==goal)
  if(open.length<teams.flat().length+(objective==='escort'?1:0))return 'Add more open tiles for deployment.'
- if(needsMark(objective)&&map.goal==null)return 'Mark the destination with the Goal brush.'
+ if(needsMark(objective)&&goal==null)return 'Mark the destination with the Goal brush.'
  if(!open.some(t=>!wet(t)))return 'Place at least one dry tile.'
 }
 

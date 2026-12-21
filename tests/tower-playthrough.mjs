@@ -11,14 +11,14 @@ import seeded from './seeded.cjs'
 import {validSave} from '../src/saves.js'
 import {postgame} from './kanto-fixtures.mjs'
 import {save as exportState} from './kanto-path.mjs'
-import {climb,demoPicks,demoStyle} from './tower-pilot.mjs'
+import {climb,demoRoute} from './tower-pilot.mjs'
 
 const touch=process.argv.includes('--touch'),seed=touch?623:535
 const dir=process.argv.find(s=>s.startsWith('--dir='))?.slice(6)||'.'
 const url=process.env.SITE_URL||pathToFileURL(resolve(dir,'index.html')).href
 const base=new URL('.',url).href,offline=url.startsWith('file:')
 const route=[]
-const reference=climb(seed,{route,check:true,keep:true,pair:demoPicks(seed),strategy:demoStyle(seed)})
+const reference=climb(seed,{route,check:true,keep:true,...demoRoute(seed)})
 assert.equal(reference.cleared,12)
 const errors=[],view=touch?{width:390,height:844}:{width:1440,height:900}
 const dest='.work/tower/playthrough-'+seed

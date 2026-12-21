@@ -11,29 +11,15 @@ import assert from 'node:assert/strict'
 import {auto} from '../src/ai.js'
 import {validSave} from '../src/saves.js'
 import {newRun,runBattle,prizeFor,leadPartner} from '../src/challenges.js'
-import {climb,demoPicks,demoStyle} from './tower-pilot.mjs'
+import {climb,demoRoute} from './tower-pilot.mjs'
 import {active} from '../src/combat.js'
-// Golem now survives its own Earthquake. Keep the original team as a
-// control and test Mew's two different answers to the same recruit.
+// Keep both control teams. Earlier control battles change the health
+// brought to Mew. The exact original fourth floors and the two original
+// responses are also replayed from 20590e2 in tower-history.test.js.
 {
- let quake=false,shock=false
+ let quake=false,counter=false
  const run=climb(623,{check:true,pair:[1,2],onTurn(b,floor){
   if(floor===1&&b.log.includes('Golem used Earthquake.'))quake=true
-  if(floor===4&&b.log.includes('Mew used Thunderbolt.')&&b.log.some(s=>s.startsWith('Poliwhirl lost')&&s.includes('Super effective')))shock=true
- }})
- assert.deepEqual(run.lineups[0],[3,76])
- assert.ok(quake&&shock)
- assert.equal(run.cleared,11)
-}
-{
- const run=climb(713,{check:true})
- assert.deepEqual(run.lineups[0],[126,149])
- assert.equal(run.cleared,3)
-}
-// With Dodrio alongside Golem, Mew turns Poliwhirl’s Water Gun against the team.
-{
- let counter=false
- const run=climb(623,{check:true,onTurn(b,floor){
   if(floor!==4)return
   const mew=b.units.find(u=>u.side&&u.id===151)
   if(mew?.transformed!==61)return
@@ -41,24 +27,44 @@ import {active} from '../src/combat.js'
   assert.ok(mew.boss&&mew.moves.includes('Water Gun'))
   counter||=b.log.includes('Mew used Water Gun.')
  }})
- assert.deepEqual(run.lineups[0],[76,85])
- assert.ok(counter,'Guardian Mew should use Poliwhirl’s Water Gun on floor four')
+ assert.deepEqual(run.lineups[0],[3,76])
+ assert.ok(quake&&counter,'Golem uses Earthquake and Mew copies Poliwhirl’s Water Gun')
+ assert.equal(run.cleared,3)
 }
-// Magneton and Cloyster reaches Mewtwo but falls short on the current
-// field. Keep testing the loss, including campaign isolation and restore.
-// A different pair on the identical seed must win all twelve floors below.
 {
- let result
- const climb535=climb(535,{check:true,pair:[3,4],onTurn(b,f){
-  if(f===12&&b.end)result=b.end
+ let shock=false
+ const run=climb(623,{check:true,onTurn(b,floor){
+  if(floor===4&&b.log.includes('Mew used Thunderbolt.')&&b.log.some(s=>s.startsWith('Poliwhirl lost')&&s.includes('Super effective')))shock=true
  }})
- assert.deepEqual(climb535.lineups[0],[82,91])
- assert.equal(climb535.cleared,11)
+ assert.deepEqual(run.lineups[0],[76,85])
+ assert.ok(shock)
+ assert.equal(run.cleared,11)
+}
+{
+ const run=climb(713,{check:true})
+ assert.deepEqual(run.lineups[0],[126,149])
+ assert.equal(run.cleared,11)
+}
+// Keep the previous five demo drafts as losing controls. They must still
+// restore every transition and leave the campaign alone.
+for(const [seed,pair,strategy,cleared] of [
+ [535,[2,3],null,7],[623,[1,3],'lead',3],[627,[0,5],null,7],
+ [637,[2,3],'sweep',11],[713,[1,3],null,3]
+])assert.equal(climb(seed,{check:true,pair,strategy}).cleared,cleared,'prior draft '+seed)
+// The original Magneton/Cloyster pair exits on five. A second pair on
+// the same seed reaches Mewtwo and loses. The third goes on to win.
+for(const [pair,team,floor] of [[[3,4],[82,91],5],[[1,3],[34,82],12]]){
+ let result
+ const run=climb(535,{check:true,pair,onTurn(b,f){
+  if(f===floor&&b.end)result=b.end
+ }})
+ assert.deepEqual(run.lineups[0],team)
+ assert.equal(run.cleared,floor-1)
  assert.equal(result,'loss')
 }
 // No forced victories or edited stats. Play every round and reload each transition.
 for(const [i,seed] of [535,623,627,637,713].entries()){
- const route=climb(seed,{check:true,keep:i%2===0,pair:demoPicks(seed),strategy:demoStyle(seed)})
+ const route=climb(seed,{check:true,keep:i%2===0,...demoRoute(seed)})
  assert.equal(route.cleared,12)
  console.log('Cleared all twelve Tower floors with seed',seed,'in',route.turns,'turns')
 }

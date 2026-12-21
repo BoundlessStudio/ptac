@@ -8,7 +8,8 @@ export function placePicture(c,p){
  return '--crop:'+at(p.x/1260,.09)+' '+at(p.y/840-.012,.07)
 }
 
-const splitQuery='(max-width:850px),(max-height:570px) and (max-width:1100px)'
+// A portrait tablet needs its full width for the map, even on the 12.9" iPad.
+const splitQuery='(max-width:850px),(max-height:570px) and (max-width:1100px),(orientation:portrait) and (pointer:coarse)'
 
 // A location uses one set of live controls at every size. Changing views
 // never books a new hunt, updates the campaign clock or replaces the map.

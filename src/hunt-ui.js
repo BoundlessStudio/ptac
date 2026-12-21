@@ -1,11 +1,25 @@
 import {blockedCatch,freeSpaces,boxFull} from './capacity.js'
 import {artFace,btn,esc,ico} from './icons.js'
-import {canRun} from './campaign.js'
+import {canRun,expedition,need,revealExpedition} from './campaign.js'
+import {modeBlock} from './challenges.js'
 import {unit} from './combat.js'
 import {wildStars} from './collection.js'
 import {ballCount} from './balls.js'
 import {trailForecast} from './trails.js'
 import {species} from './roster.js'
+
+// A briefing belongs to one booked group. Rest or travel replaces it, even
+// when the next group happens to be in the same place. Never reveal a group
+// on a rejected tap. The booking reference stays out of the battle save.
+export function confirmHunt(app,ctx){
+ const {c}=app
+ if(!app.home||app.page!=='brief'||app.preview!==ctx||!c.hunt||c.hunt!==ctx.booking)return
+ if(modeBlock(c,'wild')||need(c,ctx.expedition))return
+ const q=expedition(c),shown=ctx.expedition
+ if(!q||q.trail!==shown.trail||q.enemy.join()!==shown.enemy.join())return
+ revealExpedition(c,q)
+ return {expedition:expedition(c)}
+}
 
 export function activeHunt(app){
  if(app.home)return

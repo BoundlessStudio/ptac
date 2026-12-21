@@ -120,8 +120,12 @@ body.dialogue .guard-links{display:none}
 }
 @media(max-width:719px),(max-width:1120px) and (orientation:portrait){
  #hud .palette.skills{top:auto;bottom:calc(var(--edge) + 115px);max-height:min(43dvh,445px);width:min(465px,calc(100% - 20px));left:50%;translate:-50% 0}
- #hud:has(.palette.skills) :is(.vitals,.end-panel){visibility:hidden}
  #hud:has(.palette.skills) .camera-tools{display:none}
+}
+/* The tablet palette sits above the action bar. Phones use the inline
+   coaching action instead while their palette covers the bottom row. */
+@media(max-width:660px){
+ #hud:has(.palette.skills) :is(.vitals,.end-panel){visibility:hidden}
 }
 @media(max-width:660px) and (min-height:520px){
  #hud .palette.skills{bottom:calc(var(--edge) + 78px);max-height:44dvh}

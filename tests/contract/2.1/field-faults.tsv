@@ -1,0 +1,121 @@
+fault	suite	title prefix	module	original	replacement	assertion	detail
+sandstorm-3hp	terrain-effects	Every species	combat	harm(b,u,4,'Sandstorm')	harm(b,u,3,'Sandstorm')	assert.equal(u.hp,hp-loss,sky+' HP '+id)	Sandstorm HP 1
+sun-slow-drain	terrain-effects	Surf floods	combat	t.flood-=weather==='Sun'?2:1	t.flood-=1	assert.equal(t.flood,n||undefined,sky+' flood timer')	Sun flood timer
+sandstorm-hits-steel	terrain-effects	Every species	combat	!u.types.some(t=>['Steel','Rock','Ground'].includes(t))	!u.types.some(t=>['Rock','Ground'].includes(t))	assert.equal(u.hp,hp-loss,sky+' HP '+id)	Sandstorm HP 81
+sandstorm-hits-sand-veil	terrain-effects	Every species	combat	!['Magic Guard','Sand Veil'].includes(u.passive)	!['Magic Guard'].includes(u.passive)	assert.equal(u.hp,u.max,'Sand Veil without Ground immunity')	Sand Veil without Ground immunity
+sun-no-spread	terrain-effects	Sun spreads	combat	b.weather==='Sun'||roll(b)<.32	b.weather!=='Sun'&&roll(b)<.32	assert.equal(b.tiles[49].burn,2,'sun spread')	sun spread
+cloud-stays-forever	terrain-effects	Walls, vines	combat	if(t.cloud&&--t.cloud<=0)delete t.cloud	if(false)delete t.cloud	assert.equal(prop?t.duration:t.cloud,rounds||undefined,name+' lifetime')	Sludge Bomb lifetime
+snow-never-refreezes	terrain-effects	Snow freezes	combat	if(b.weather==='Snow'&&wet(t)){t.thaw=t.kind;t.kind='ice';t.ice=2}	if(false){t.thaw=t.kind;t.kind='ice';t.ice=2}	assert.deepEqual(stages(),[['ice',n,'water'],['ice',n,'marsh'],['ice',0,'']],'ice timer '+n)	ice timer 2
+ice-turn-short	terrain-effects	Snow freezes	combat	if(weather==='Snow')for(const t of b.tiles)if(wet(t)){\n  t.thaw=t.kind;t.kind='ice';t.ice=3;delete t.burn	if(weather==='Snow')for(const t of b.tiles)if(wet(t)){\n  t.thaw=t.kind;t.kind='ice';t.ice=2;delete t.burn	assert.deepEqual(stages(),[['ice',n,'water'],['ice',n,'marsh'],['ice',0,'']],'ice timer '+n)	ice timer 3
+rain-sand-free	terrain-effects	All movement	combat	Number(t.kind==='sand'&&b.weather==='Rain'&&!swimming(u))	0	assert.equal(terrainCost(b,u,b.tiles[i]),rates[i],key+' step '+i)	1 Rain {} step 49
+ice-costs-extra	terrain-effects	All movement	combat	b.weather==='Snow')&&!u.types.includes('Ice')	b.weather==='Snow')	assert.equal(terrainCost(b,u,b.tiles[i]),rates[i],key+' step '+i)	124 Clear {} step 51
+lava-free	terrain-effects	All movement	combat	Number(t.kind==='lava'&&!u.types.includes('Fire'))	0	assert.equal(terrainCost(b,u,b.tiles[i]),rates[i],key+' step '+i)	1 Clear {} step 37
+scorch-round-down	terrain-effects	Landing on	combat	Math.ceil(v.max*.12)	Math.floor(v.max*.12)	assert.deepEqual(exposure(b,u,t),want,key+' exposure')	7 grass false  exposure
+fall-4-hp	terrain-effects	A push	combat	(t.h-where(b,v).h)*5,'Fall'	(t.h-where(b,v).h)*4,'Fall'	assert.equal(v.hp,hp,'fall damage '+enemy+' '+delta)	fall damage 143 -3
+no-displacement-uphill	terrain-effects	A push	combat	dest.h>b.tiles[steps.at(-1)].h+1	dest.h>b.tiles[steps.at(-1)].h	assert.equal(v.i,dest,'uphill push '+delta)	uphill push 1
+cover-never-expires	terrain-effects	Walls, vines	combat	if(t.duration&&--t.duration<=0)removeCover(t)	if(false)removeCover(t)	assert.equal(prop?t.duration:t.cloud,rounds||undefined,name+' lifetime')	Rock Wall lifetime
+lower-wall-sight-block	terrain-effects	Vines exactly	combat	p.h*10+(p.prop?26:0)	p.h*10+(p.prop?16:0)	assert.equal(los(b,b.tiles[from],t,u,m),hit,'sight at '+h)	sight at 2
+snow-range-5	terrain-effects	Weather limits	combat	b.weather==='Sandstorm'?3:b.weather==='Snow'?4:10	b.weather==='Sandstorm'?3:b.weather==='Snow'?5:10	assert.equal(validTarget(b,u,m,b.tiles[45+d]),d<=reach,sky+' reach '+id+' +'+ledge+' at '+d)	Snow reach 101 +1 at 5
+climb-extra-step	terrain-effects	All movement	combat	t.h-current.h>u.jump	t.h-current.h>u.jump+1	assert.deepEqual([...paths.keys()].sort((a,b)=>a-b),[...best.keys()].sort((a,b)=>a-b),key+' movement')	1 Clear {} movement
+lightning-stale-bridge	terrain-effects	A wooden crossing	combat	if(surface.burn===1)burnOut(surface,'Thunder')	if(false)burnOut(surface,'Thunder')	assert.deepEqual(lightningArea(b,true).map(t=>t.i),hit?[50,49,48]:[50],'bridge conduction')	bridge conduction
+lightning-hits-11	terrain-effects	Every species	combat	passive==='Magic Guard'?0:12	passive==='Magic Guard'?0:11	assert.equal(predicted.damage,loss,'lightning order '+id)	lightning order 1
+fire-ignores-rain	terrain-effects	Sun spreads	combat	b.weather!=='Rain'&&!wet(t)&&(e==='ignite'	!wet(t)&&(e==='ignite'	assert.equal(t.burn||0,fire,sky+' ignition')	Rain ignition
+no-pit-flood	terrain-effects	Fault line	combat	near(b,t).some(c=>wet(c)&&c.h>=t.h)	false	assert.equal(t.kind,flood?'water':kind,key+' flooding')	stone next to water 1 flooding
+narrow-cone	terrain-effects	Line, cone	combat	Math.abs(x*dz-z*dx)*2<=dot	Math.abs(x*dz-z*dx)*3<=dot	assert.deepEqual(area(b,u,moves.Swift,b.tiles[51]).map(t=>t.i).sort((a,b)=>a-b),[39,40,49,50,51,61,62])	-
+no-adjacent-void	terrain-effects	All movement	combat	!soar&&t.kind==='void'	t.kind==='void'	assert.deepEqual([...paths.keys()].sort((a,b)=>a-b),[...best.keys()].sort((a,b)=>a-b),key+' movement')	16 Clear {} movement
+chain-extra-reach	terrain-effects	Line, cone	combat	p!==t&&dist(p,t)<=2	p!==t&&dist(p,t)<=3	assert.deepEqual(area(chain.b,chain.u,chain.m,chain.b.tiles[49]).map(t=>t.i),[49])	-
+vines-roundoff	terrain-effects	Vines exactly	combat	(p.h*10+(p.prop?26:0))*n>eye*(n-k)+target*k	p.h+(p.prop?2.6:0)>(src.h+(skyborn(u)?3:1.6))*(1-a)+(t.h+1)*a	assert.equal(los(b,b.tiles[from],t,u,m),hit,'sight at '+h)	sight at 1
+hidden-weather-ko	terrain-effects	Known weather	combat	if(weatherAt<=b.time+tick&&weatherAt<=finalTick(b)){	if(false){	assert.ok(panel.includes(source+' could knock you out'),key+' missing weather warning')	Sandstorm HP 1 Wish 0 missing weather warning
+no-thunder-warning	terrain-effects	Known weather	combat	else if(copy.weather==='Thunder')strike(copy,lightningArea(copy,true))	else if(false)strike(copy,lightningArea(copy,true))	assert.ok(panel.includes(source+' could knock you out'),key+' missing weather warning')	Thunder HP 1 Wish 0 missing weather warning
+spoiled-lightning	terrain-effects	A safe partner	combat	if(field.weather==='Thunder'&&field.seed!==b.seed)field.lightning=null	if(false)field.lightning=null	assert.doesNotMatch(panel,/knock you out|will faint/,id+' '+name)	25 Storm Call
+missing-pallet	wild-residents	The 2.1 atlas	kanto/atlas	pallet:[52,114]	pallet:[52]	assert.deepEqual(locationsFor(id).map(p=>p.id).sort(),expected.sort(),'locations '+id)	locations 114
+tier-seven-early	wild-residents	The 2.1 atlas	kanto/populations	[7,[65,124]]	[6,[65,124]]	assert.equal(wildTier(id),tiers[id],'tier '+id)	tier 65
+lost-unseen-priority	wild-residents	Natural rolls	campaign	roll<.42	roll<.41	assert.deepEqual(q[k],plan[k],key+' '+k)	r2 stage 0 hour 23 seed 26013777 enemy
+short-night	wild-residents	Natural rolls	campaign	c.hour<6||c.hour>=18	c.hour<5||c.hour>=18	assert.deepEqual([b.mode,b.id,b.weather,b.night],['Expedition',p.map,plan.weather,c.hour>=18||c.hour<6],key+' field')	pallet stage 0 hour 5 seed 1202450 field
+weaker-night-bias	wild-residents	Natural rolls	campaign	roll<.76	roll<.75	assert.deepEqual(q[k],plan[k],key+' '+k)	meadow stage 0 hour 21 seed 15083677 enemy
+harbor-boundary	wild-residents	Natural rolls	campaign	roll>=.58	roll>=.59	assert.deepEqual(q[k],plan[k],key+' '+k)	vermilion stage 2 hour 7 seed 619846110 enemy
+stale-roamer	wild-residents	Natural rolls	campaign	c.day*6+Math.floor(c.hour/4)	c.day*6+Math.floor(c.hour/6)	assert.deepEqual(q[k],plan[k],key+' '+k)	pallet stage 0 hour 4 seed 874547 enemy
+rare-roll	wild-residents	Natural rolls	wild-odds	rareTrailChance=.10	rareTrailChance=.09	assert.deepEqual(q[k],plan[k],key+' '+k)	r1 stage 0 hour 5 seed 6339597 rare
+single-slot-odds	wild-residents	Natural rolls	wild-odds	**(1/count)	**1	assert.deepEqual(q[k],plan[k],key+' '+k)	pallet stage 0 hour 0 seed 109440 enemy
+duplicate	wild-residents	Natural rolls	campaign	band.filter(id=>!enemy.includes(id))	band.slice()	assert.deepEqual(q[k],plan[k],key+' '+k)	pallet stage 0 hour 0 seed 139 enemy
+wrong-count	wild-residents	Natural rolls	campaign	Math.min(2,c.order.length)	2	assert.deepEqual(q[k],plan[k],key+' '+k)	pallet stage 0 hour 2 seed 546644 enemy
+level-floor	wild-residents	Natural rolls	campaign	p.id==='cave'?49	p.id==='cave'?48	assert.deepEqual(q[k],plan[k],key+' '+k)	cave stage 9 hour 0 seed 2482663053 level
+wild-level-offset	wild-residents	Natural rolls	kanto/lineup	Math.floor(traits()*4)-1	Math.floor(traits()*4)	assert.deepEqual(v[field],want[field],key+' '+field)	pallet stage 0 hour 0 seed 139 level
+lost-charm	wild-residents	Natural rolls	kanto/lineup	const bonus=charm?	const bonus=false?	assert.deepEqual(v[field],want[field],key+' '+field)	r9 stage 2 hour 18 seed 659085169 luminous
+wrong-weather	wild-residents	Natural rolls	campaign	Math.floor(c.hour/4)+c.day*3+r	Math.floor(c.hour/6)+c.day*3+r	assert.deepEqual(q[k],plan[k],key+' '+k)	pallet stage 0 hour 4 seed 874547 weather
+one-clue	wild-residents	Two clues	trails	trailGoal=2	trailGoal=1	assert.deepEqual(prepareExpedition(c).enemy,original,key+' one clue')	pallet/16 one clue
+reroll-on-pin	wild-residents	Two clues	trails	if(!q.locked&&progress	if(progress	assert.deepEqual([active.locked,active.trail,active.replaced,active.enemy],[true,replaced,replaced,enemy],key+' reroll')	pallet/16 reroll
+borrowed-traits	wild-residents	Two clues	kanto/lineup	const traits=sub?	const traits=false?	assert.deepEqual(v[field],want[field],key+' '+field)	pallet/16 before reveal level
+forget-reveal	wild-residents	Two clues	campaign	if(h.revealed){	if(false){	assert.deepEqual([active.locked,active.trail,active.replaced,active.enemy],[true,replaced,replaced,enemy],key+' reroll')	pallet/16 reroll
+missing-road	wild-routes	All 71 roads	kanto/atlas	connect('r1 viridian','footpath','hedge')	void 0	assert.deepEqual(routes.map(describe).sort(),edges.map(describe).sort())	-
+ferry-one-hour-late	wild-routes	All 71 roads	kanto/travel	(6-hour%6)%6	(7-hour%6)%6	assert.deepEqual([p.steps,p.to,p.hours],[[b],b,duration],key)	cinnabar to vermilion at 0
+missing-surf	wild-routes	A guide	kanto/travel	if(id==='seafoam'&&!guideFor(c,'swim'))	if(false)	assert.ok(access(noTeacher,dest),dest+' requires '+gate)	seafoam requires swim
+early-champion-cave	wild-routes	A guide	kanto/travel	if(k==='champion')return c.ending?	if(k==='champion')return true?	assert.equal(access({...c,ending:false},'cave'),'Become Champion.')	-
+skip-puzzle	wild-routes	First visits	campaign	plan.blocked||plan.puzzle	plan.blocked	assert.equal(travel(c,id),false)	-
+unvisited-flight	wild-routes	Fly, Teleport	kanto/travel	!guideFor(c,'fly')||!c.visited.includes(id)||c.league	!guideFor(c,'fly')||c.league	assert.ok(travelPlan(state,destination,how).blocked,key+' plan')	fly from r1 to pallet plan
+wrong-entrance	wild-routes	Fly, Teleport	kanto/travel	c.entrance===id&&guideFor	guideFor	assert.ok(travelPlan(state,destination,how).blocked,key+' plan')	dig from moon to pallet plan
+wrong-center	wild-routes	Fly, Teleport	kanto/travel	id===homeTown(c).id&&guideFor	guideFor	assert.ok(travelPlan(state,destination,how).blocked,key+' plan')	teleport from forest to viridian plan
+free-shortcuts	wild-routes	Any known location	kanto/travel	!!c.discoveries?.includes(r.gate)	true	assert.equal(plan.steps.length,d[a][b],key+' distance')	pallet to viridian shortcuts false distance
+map-leak	wild-routes	An unvisited	kanto/world-ui	standing(c,'Research')<2&&!inHabitat	standing(c,'Research')<1&&!inHabitat	assert.deepEqual(show(hidden),[])	-
+late-loan	wild-triggers	Missed catches	campaign	c.box.length>=3	c.box.length>=4	assert.equal(missedCatch({...c,...absent}),undefined)	-
+stale-intro	wild-triggers	The first Viridian	campaign	c.place==='viridian'&&!c.expeditions&&!c.badges.length	c.place==='viridian'&&!c.badges.length	assert.equal(firstOuting(state),intro)	-
+snorlax-too-early	wild-triggers	The Route 12	kanto/plot	wild:true,requires:['fuji']	wild:true,requires:[]	assert.ok(need(remove(structuredClone(c),'fuji'),q))	-
+silph-wrong-branch	wild-triggers	The Route 12	kanto/silph	enemy:[81,100,132],wild:true	enemy:[81,100,132],wild:false	assert.deepEqual(foes.filter(v=>v.wild).map(v=>v.id),commitment==='Research'?enemy:[],commitment+' rooftop')	Research rooftop
+unguarded-mewtwo	wild-triggers	Guardian 150	kanto/requests	post:back||id>=150	post:back||id>150	assert.equal(!!need({...c,ending:false},q),id>=150,'first meeting Champion requirement')	first meeting Champion requirement
+wrong-tide	wild-triggers	Eight location	kanto/discoveries	Math.floor(c.hour/6)	Math.floor(c.hour/8)	assert.equal(harborSpecies({hour}),tide)	-
+miss-round-three	wild-triggers	Eight location	kanto/discoveries	v.caughtRound<=3	v.caughtRound<3	assert.equal(c.observations?.includes(key)??false,expected,key+' trigger '+JSON.stringify({hour,place,end,foe,party,flags,faints,capture}))	quick trigger
+master-ball-credit	wild-triggers	Eight location	kanto/discoveries	v.caughtUnhurt&&v.caughtIn!=='Master Ball'	v.caughtUnhurt	assert.equal(c.observations?.includes(key)??false,expected,key+' trigger '+JSON.stringify({hour,place,end,foe,party,flags,faints,capture}))	quiet trigger
+under-count-types	wild-triggers	Eight location	kanto/discoveries	.size>=3	.size>=2	assert.equal(c.observations?.includes(key)??false,expected,key+' trigger '+JSON.stringify({hour,place,end,foe,party,flags,faints,capture}))	relay trigger
+late-speed	wild-triggers	Trail clues	trails	trailSpeed=125	trailSpeed=126	assert.equal(c.clues[25],two?2:1,'clue rate')	clue rate
+shrink-alarm	wild-reactions	All 124	kanto/wild-sense	b.tiles[v.i])>3	b.tiles[v.i])>2	assert.deepEqual(w.notice,d<=3?{reason:nearby,uid:u.uid,tile:v.i}:undefined,key+' companion')	10 hit distance 3 companion
+universal-spark	wild-reactions	All 124	kanto/wild-sense	action==='spark'&&v.id===25	action==='spark'	assert.deepEqual(w.notice,d<=3?{reason:nearby,uid:u.uid,tile:v.i}:undefined,key+' companion')	10 spark distance 1 companion
+early-retreat	wild-reactions	All residents	strategy	u.hp<u.max*.38	u.hp<=u.max*.38	assert.equal(!!observed.retreat,retreat,key+' retreat')	10 38 HP calm quiet 0 fled false retreat
+late-recovery	wild-reactions	All residents	strategy	const stale=(past?.quiet||0)>=2	const stale=(past?.quiet||0)>=3	assert.equal(observed.stale,quiet>=2,key+' stale')	10 37 HP calm quiet 2 fled false stale
+wrong-ward	wild-reactions	Only Protectors	strategy	v.hp<v.max*.65	v.hp<=v.max*.65	assert.equal(intent.ward?.uid,expected?v.uid:undefined,id+' ward '+ally+' distance '+d+' HP '+hp)	30 ward 10 distance 5 HP 65
+far-ward	wild-reactions	Only Protectors	strategy	gap(b,v,w)<=4	gap(b,v,w)<=5	assert.equal(intent.ward?.uid,expected?v.uid:undefined,id+' ward '+ally+' distance '+d+' HP '+hp)	30 ward 10 distance 5 HP 65
+steal-foe-start	terrain-editor	Unmarked allies	combat	&&!reserved?.includes(t.i)	&&true	assert.deepEqual(positions.slice(count,count+chosen.length),chosen,'reserved foe starts '+count+'/'+n)	reserved foe starts 1/0
+phantom-goal	terrain-editor	Switching objectives	combat	}else delete b.goal	}	assert.equal(battle.goal,undefined,'inactive goal '+objective)	inactive goal defeat
+hidden-shortage	terrain-editor	Switching objectives	workshop	const goal=needsMark(objective)?map.goal:undefined	const goal=map.goal	assert.equal(readyForTest(def),undefined,'two legal starts '+objective)	two legal starts defeat
+seventh-start	terrain-editor	Workshop brushes	workshop	map.starts[s].length>=6	map.starts[s].length>=7	assert.match(put(78,label),/Six positions/)	-
+allow-level-seven	terrain-editor	Imported fields	workshop	t.h<0||t.h>6	t.h<0||t.h>7	assert.throws(()=>validateMap(def),/battlefield file/,what)	-
+omit-escort	terrain-editor	Wet-only deployment	workshop	teams.flat().length+(objective==='escort'?1:0)	teams.flat().length	assert.match(readyForTest(def),/open tiles/)	-
+wrong-beacon-hp	terrain-editor	All 48 built-in	combat	70+b.level*3	70+b.level*2	assert.equal(b.goalHP,['guard','siege'].includes(objective)?145:0,key+' beacon HP')	0 guard Clear beacon HP
+bridge-too-high	terrain-editor	Community routes	community/design	Math.abs(b.tiles[i].h-t.h)>jump	Math.abs(b.tiles[i].h-t.h)>jump+1	assert.equal(area.has(54),allowed,key+' connection')	grass 3  connection
+ignore-solid-goal	terrain-editor	Community routes	community/design	beacon?map.goal:-1	-1	assert.throws(()=>buildMatch(card),/teams cannot meet/,'beacon occupies the only crossing')	-
+passable-lava	terrain-editor	Community routes	community/design	cells.has(t.i)||t.kind==='lava'||	cells.has(t.i)||	assert.equal(area.has(54),allowed,key+' connection')	lava 1  connection
+drop-night	terrain-editor	Community cards	community/builder	c.night=def.night	c.night=false	assert.deepEqual([b.mode,b.community.stock,b.objective,b.weather,b.night,b.goal],['Community',false,objective,sky,def.night,def.map.goal],label+' setup')	defeat Clear 3 setup
+missed-half-point	wild-capture	Route 1 Pidgey	combat	62*(v.max-hp)/v.max	62*(1-hp/v.max)	assert.equal(captureOdds(b,u,v,m),59,'Route 1 half-point')	Route 1 half-point
+wrong-net-type	wild-capture	Time, habitat	balls	t==='Water'||t==='Bug'	t==='Water'	assert.equal(choice.chance,expected,id+' '+sky+' round '+round+' '+m.name)	10 Clear round 1 Net Ball
+short-timer	wild-capture	Time, habitat	balls	Math.min(35,(b.round-1)*7)	Math.min(28,(b.round-1)*7)	assert.equal(choice.chance,expected,id+' '+sky+' round '+round+' '+m.name)	10 Clear round 6 Timer Ball
+double-status	wild-capture	Time, habitat	combat	(ailment?16:0)+bonus	(ailment?16:0)+(ailment&&stageOf(v,'speed')<0?16:0)+bonus	assert.equal(guide.chance,chance(base,extra),id+' '+kind+' '+sky+' '+slow+' '+ailment+' charm '+charm+' shiny '+shiny)	10 grass Clear -1  charm true shiny true
+missing-snow-bonus	wild-capture	Time, habitat	combat	if(['Rain','Snow'].includes(b.weather))return b.weather	if(b.weather==='Rain')return b.weather	assert.equal(choice.chance,expected,id+' '+sky+' round '+round+' '+m.name)	10 Snow round 1 Poké Ball
+wrong-charm	wild-capture	Time, habitat	combat	u.held==='Catching Charm'?12:0	u.held==='Catching Charm'?11:0	assert.equal(guide.chance,chance(base,extra),id+' '+kind+' '+sky+' '+slow+' '+ailment+' charm '+charm+' shiny '+shiny)	10 grass Clear -1  charm true shiny true
+wrong-throw-threshold	wild-capture	All residents and all	combat	roll(b)*100<captureOdds(b,u,v,m)	roll(b)*100<captureOdds(b,u,v,m)-1	assert.equal(b.events.find(e=>e.type==='capture')?.success,caught,label+' throw at '+roll)	species 10 Poké Ball throw at 2276332666
+extra-run-hour	wild-triggers	Every habitat	campaign	c.expeditions++;advance(c,1)	c.expeditions++;advance(c,2)	assert.deepEqual([c.expeditions,c.hunt,c.day,c.hour,c.place],	pallet run clock and destination
+blackout-retains-day	wild-triggers	Every habitat	campaign	advance(c,24-c.hour+7)	advance(c,24-c.hour+6)	assert.deepEqual([c.expeditions,c.hunt,c.day,c.hour,c.place],	pallet loss clock and destination
+grant-clues-on-run	wild-triggers	Every habitat	campaign	resolveTrail(c,b,null,plan.caught	resolveTrail(c,b,ctx.expedition,plan.caught	assert.equal(c.clues[target],result==='win'?2:1,key+' clues')	pallet run clues
+late-moon	wild-triggers	Discovery trails	kanto/discoveries	const night=c=>c.hour<6||c.hour>=18	const night=c=>c.hour<6||c.hour>=19	assert.equal(claimDiscovery({...structuredClone(c),hour},key),ok,'Clefairy at '+hour)	Clefairy at 18
+loan-at-price	wild-triggers	Journey supplies	campaign	c.coins<price(c,'Poké Ball')	c.coins<=price(c,'Poké Ball')	assert.deepEqual([q.netLoan||0,q.supplies,q.emergency||0],[loan,supplies,emergency],key+' loan')	pallet rank 2 coins 12  loan
+ignore-full-pc	wild-triggers	Journey supplies	capacity	if(left<6)b.catchLimit=left	if(left<6)b.catchLimit=left+1	assert.equal(catchAllowed(b,targets[0]),available>0)	-
+pending-choice-bypass	wild-triggers	A pending choice	campaign	if(pendingChoice(c))return 'Make your decision before leaving.'	if(false)return 'Make your decision before leaving.'	assert.ok(need(c,old))	-
+outer-sea-snow	wild-residents	A full 24-day	campaign	if(result==='Snow')return 'Rain'	if(result==='Snow')return 'Snow'	assert.equal(climate(c),expected,key+' sky')	r19 day 2 at 16 sky
+missing-bird-approach	wild-triggers	Guardian sightings	kanto/sightings	approach:['r19','r20']	approach:['r19']	assert.ok(signal,p.id+' missing guardian sighting '+id)	r20 missing guardian sighting 144
+reject-legal-edge	terrain-boards	Built-in terrain 0 	combat	return d<=r+(r>1&&p.h>t.h+1	return d<r+(r>1&&p.h>t.h+1	assert.equal(got,expect,label+' aim '+u.i+' to '+j+' '+m.name)	Route 1 Bridge (0) Clear aim 47 to 36 Tackle
+admit-out-of-range	terrain-boards	Built-in terrain 0 	combat	return d<=r+(r>1&&p.h>t.h+1	return d<=r+1+(r>1&&p.h>t.h+1	assert.equal(got,expect,label+' aim '+u.i+' to '+j+' '+m.name)	Route 1 Bridge (0) Clear aim 47 to 25 Tackle
+free-downhill-range	terrain-boards	Workshop terrain	combat	r>1&&p.h>t.h+1&&!m.item	r>1&&p.h>t.h&&!m.item	assert.equal(got,expect,label+' aim '+u.i+' to '+j+' '+m.name)	Painted 0 (0) Sun aim 7 to 61 Solar Beam
+invalid-landing	terrain-boards	Workshop terrain	combat	function landable(t){return valid(t)&&!occupied.has(t.i)}	function landable(t){return !occupied.has(t.i)}	assert.equal(paths.size,best.size,label+' reachable count')	Painted 0 (0) Clear #16 at 5 reachable count
+extra-melee-height	terrain-boards	Imported terrain	combat	r===1&&Math.abs(p.h-t.h)>2	r===1&&Math.abs(p.h-t.h)>3	assert.equal(got,expect,label+' aim '+u.i+' to '+j+' '+m.name)	Imported 0 (0) Snow aim 82 to 71 Horn Attack
+lose-last-step	terrain-boards	Imported terrain	combat	if(n>max||cost.get(t.i)<=n)	if(n>=max||cost.get(t.i)<=n)	assert.equal(paths.size,best.size,label+' reachable count')	Imported 0 (0) Clear #94 at 5 reachable count
+stale-morning	wild-routes	A stale Battle	hunt-ui	||c.hunt!==ctx.booking	||false	assert.equal(app.started.length,0,key+' launched')	Battle same residents launched
+deploy-away	wild-routes	A stale Battle	hunt-ui	!app.home||app.page	app.page	assert.equal(app.started.length,0,key+' launched')	Battle left map launched
+deploy-without-brief	wild-routes	A stale Battle	hunt-ui	app.page!=='brief'||app.preview!==ctx	app.preview!==ctx	assert.equal(app.started.length,0,key+' launched')	Battle left brief launched
+reveal-on-denial	wild-routes	A stale Battle	hunt-ui	||need(c,ctx.expedition)	||false	assert.equal(JSON.stringify(c),before,key+' changed booking')	Battle fainted changed booking
+battle-during-puzzle	wild-routes	A stale Battle	hunt-ui	modeBlock(c,'wild')||need(c,ctx.expedition)	need(c,ctx.expedition)	assert.equal(app.started.length,0,key+' launched')	Battle puzzle launched
+stale-local-pin	wild-routes	A stale Battle	hunt-ui	q.trail!==shown.trail||q.enemy.join()!==shown.enemy.join()	false	assert.equal(app.started.length,0,key+' launched')	Battle new pin launched
+formation-before-check	wild-routes	A stale Battle	formation	ctx=confirmHunt(this,ctx)	ctx={...ctx}	assert.equal(app.saves,0,key+' saved')	Formation traveled saved
+explore-puzzle	wild-routes	An unfinished field	challenges	c.puzzle||pendingChoice(c)	pendingChoice(c)	assert.equal(app.page,'world',state+' opened Explore')	puzzle opened Explore
+explore-choice	wild-routes	An unfinished field	challenges	c.puzzle||pendingChoice(c)	c.puzzle	assert.equal(app.page,'world',state+' opened Explore')	choice opened Explore
+lose-field-lock	wild-routes	Battle and Formation	hunt-ui	revealExpedition(c,q)	void 0	assert.equal(c.hunt.revealed,expected.enemy.at(-1))	-
+save-booking	wild-routes	Wild game mode	hunt-ui	return {expedition:expedition(c)}	return {...ctx,expedition:expedition(c)}	assert.equal('booking' in ctx,false)	-
+wild-rival	wild-triggers	Every story and request	kanto/plot	rival:0,tutorial:'duel'	rival:0,wild:true,tutorial:'duel'	assert.deepEqual(wild,expected,commitment+' grass '+grassPick)	Research grass 19
+no-silph-wild	wild-triggers	Every story and request	kanto/silph	wild:true,supplies:3	wild:false,supplies:3	assert.deepEqual(wild,expected,commitment+' grass '+grassPick)	Research grass 19

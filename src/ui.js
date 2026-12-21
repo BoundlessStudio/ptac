@@ -202,7 +202,7 @@ function fieldControls(app,u){
 }
 export const captureHint=b=>legendaryAdvice(b)||'Only wild Pokémon can be caught.'
 function actionDock(app,u){
- const commands=[['move',u.moved?'Undo':'Move',u.moved?'Undo2':'Footprints'],['skills','Moves','Swords'],['capture','Catch','Ball'],['bag','Bag','Backpack'],['guard','Guard','Shield']]
+ const commands=[['move',u.moved?'Undo':'Walk',u.moved?'Undo2':'Footprints'],['skills','Moves','Swords'],['capture','Catch','Ball'],['bag','Bag','Backpack'],['guard','Guard','Shield']]
  const b=app.b
  if(reserves(b,u).length&&!u.wild&&!u.npc&&!u.boss)commands.push(['switch','Switch','Repeat2'])
  const acting=app.acting||u.side&&!b.manual||u.npc,role=roleOf(u)
@@ -349,7 +349,7 @@ export function helpContent(app){
  return `<div class="rule-grid">${[
  ['HeartPulse','Status icons','Tap a portrait in Turn order for HP, stat changes and how long each condition lasts. Use the Poké Balls beside your active Pokémon to check the rest of your party.'],
  ['Clock','Round limits','Check the goal for the last round. A battle can last up to 48 rounds. Some goals and Challenge Cards give you fewer. A charged move must land before the last round ends.'],
- ['Footprints','Move','Point to a blue tile or hold it on a touchscreen. Check how many steps it costs, the terrain and who can hit you there. Tap to move. You can undo the move until you act.'],
+ ['Footprints','Walk','Point to a blue tile or hold it on a touchscreen. Check how many steps it costs, the terrain and who can hit you there. Tap to walk. You can undo the walk until you act.'],
  ['RotateCw','Camera and controls','On a phone, drag to pan and pinch to zoom. Use Battle controls to rotate or tap the corners to see the whole field. With a mouse, drag to rotate or right-drag to pan. Hold a button to read its hint.'],
  ['ShieldCheck','Friendly Pokémon','Green tags mark helpers who take their own turns. Guests battle with you. Escorts follow the gold route to the flag. Keep the path clear.'],
  ['Eye','Overlapping Pokémon','Each Pokémon stands on one tile. Tap its ring or HP bar to select it. A Pokémon blocking your view of the selected one will fade.'],

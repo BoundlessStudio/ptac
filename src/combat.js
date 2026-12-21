@@ -112,7 +112,7 @@ function postDefender(b){
 }
 const positions=[[3,4],[3,2],[3,6],[1,4],[1,6],[3,1]]
 const rivals=[[9,3],[7,1],[7,4],[8,4],[7,6],[9,2]]
-function spawn(b,mon,side,x,z,extra={}){
+function spawn(b,mon,side,x,z,extra={},reserved){
  // Campaign opponents arrive as fully rolled partners. Only unconfigured
  // wild opponents in a custom field still need a color here.
  const randomWild=b.wild&&side===1&&!extra.boss&&extra.wild!==false
@@ -125,7 +125,7 @@ function spawn(b,mon,side,x,z,extra={}){
  if(extra.boss){
   u.max=Math.round(u.max*(b.fieldLimit?1.7+.3*Math.min(b.playerCount,b.fieldLimit):b.playerCount>=5?3.5:2.5));u.phase=1;u.wild=false;u.cap+=4
  }
- const available=t=>valid(t)&&!occupant(b,t)&&!['lava'].includes(t.kind)&&t.i!==b.goal
+ const available=t=>valid(t)&&!occupant(b,t)&&t.kind!=='lava'&&t.i!==b.goal&&!reserved?.includes(t.i)
  const t=closest(b,x,z,available)
  if(!t)return null
  u.i=t.i;u.hp=Math.max(1,health(m,u.max));u.energy=u.cap;u.at=extra.at??(b.time+Math.max(0,Math.round(126-(u.speed*.83))))
@@ -327,7 +327,10 @@ export function battle(opts={}){
   b.goal=(valid(b.tiles[opts.goal])?b.tiles[opts.goal]:closest(b,spot,Math.floor((b.h-1)/2),t=>valid(t)&&!wet(t)&&t.kind!=='lava')).i
   if(b.objective==='guard'||b.objective==='siege'){b.goalHP=b.goalMax=70+b.level*3;b.goalSide=left?0:1}
   if(b.objective==='siege'&&Object.hasOwn(barriers,opts.barrier))b.barrier=opts.barrier
- }
+ }else delete b.goal
+ // The editor lets either team leave its later positions unmarked. Fill
+ // allies around the marked defenders that will actually enter this match.
+ const defenders=b.starts?.[1]?.slice(0,enemy.length)
  const place=(party,side)=>{
   let fit=0
   party.slice(0,side?8:6).forEach((m,k)=>{
@@ -335,7 +338,7 @@ export function battle(opts={}){
   const rank=down?k:fit++
   const point=side&&opts.wildStarts?opts.wildStarts[rank]:b.starts?.[side]?.[rank]
   const [x,z]=point!=null&&b.tiles[point]?[b.tiles[point].x,b.tiles[point].z]:(side?rivals:positions)[rank]||[side?9:1,k]
-  const u=spawn(b,m,side,x,z,{boss:b.objective==='boss'&&!!side&&k===0,index:k})
+  const u=spawn(b,m,side,x,z,{boss:b.objective==='boss'&&!!side&&k===0,index:k},side?undefined:defenders)
   if(u&&side&&k===0)b.mark=u.uid
   if(u&&down){u.hp=0;u.reserve=true;u.restAt=0;return}
   if(u&&rank>=fieldCap(b,side)){u.reserve=true;if(!u.wild)u.restAt=0}
@@ -343,6 +346,13 @@ export function battle(opts={}){
   })
  }
  place(player,0);place(enemy,1)
+ // Give the switch lesson a tired lead and a head start. The regular
+ // reserve clock can then restore energy before the next partner acts.
+ if(b.tutorial==='relay'){
+  const lead=alive(b).filter(v=>!v.side).sort((a,d)=>a.at-d.at)[0]
+  lead.energy=Math.max(1,lead.cap-2)
+  lead.at=0
+ }
  if(b.objective==='escort'&&!spawn(b,createMon(opts.traveler||openingTeam[2],b.level),0,1,4,{npc:true,escort:true}))throw Error('Leave room for the Pokémon you’re escorting.')
  if(opts.ally)spawn(b,opts.ally,0,1,2,{npc:true})
  // Only the authored two-part rescues have a named partner. Previously
@@ -407,6 +417,8 @@ export function projectedTurn(b,move,aim,passenger){
  const caster=active(b),turn={}
  const field=projectImpact(b,caster,move,aim,passenger,turn)
  if(!field)return
+ // A fresh Storm Call rolls its marker only when the move is committed.
+ if(field.weather==='Thunder'&&field.seed!==b.seed)field.lightning=null
  const user=active(field)
  if(user.hp)user.at=b.time+(turn.skip??turn.ticks)
  tickStatus(user)
@@ -414,7 +426,7 @@ export function projectedTurn(b,move,aim,passenger){
 }
 // Project normal recovery with the same status clock as finish() and
 // next(). Future movement, attacks and changes of weather remain unknown.
-export function timeline(b,count=8,throughUid=null,{skips,move,aim,passenger,projected=projectedTurn(b,move,aim,passenger)}={}){
+export function timeline(b,count=8,throughUid=null,{skips,faints,move,aim,passenger,projected=projectedTurn(b,move,aim,passenger)}={}){
  const list=[]
  if(projected&&count>0){
   list.push({uid:b.cur,tick:0})
@@ -429,7 +441,10 @@ export function timeline(b,count=8,throughUid=null,{skips,move,aim,passenger,pro
  // Run known residuals in clock order. Keep a single isolated field so a
  // Leech Seed can heal its source, Wishes land once, and a Berry can't
  // save the same Pokémon twice. Harmless fields only need the Speed clock.
- const risk=scheduled.some(u=>{
+ let weatherAt=b.weather==='Sandstorm'||b.weather==='Thunder'&&b.lightning!=null?b.nextRound:Infinity
+ const until=throughUid!=null&&unit(b,throughUid)
+ if(until&&until.at<weatherAt&&!missedTurn(until))weatherAt=Infinity
+ const risk=Number.isFinite(weatherAt)||scheduled.some(u=>{
   const s=u.status
   if(s.sleep||s.burn||s.poison||s.toxic||s.seed||s.bind||drySkin(b,u))return true
   const e=exposure(b,u,where(b,u),u.at)
@@ -437,19 +452,40 @@ export function timeline(b,count=8,throughUid=null,{skips,move,aim,passenger,pro
  })
  const copy=risk&&structuredClone({...b,log:[],events:[]})
  const queue=scheduled.map(state=>copy?unit(copy,state.uid):{...state,status:{...state.status}})
+ function removeFainted(tick){
+  for(let i=queue.length-1;i>=0;i--){
+   const u=queue[i]
+   if(u.hp)continue
+   queue.splice(i,1)
+   if(faints){
+    const loss=copy.events.findLast(e=>e.type==='hp'&&e.uid===u.uid&&!e.hp)
+    faints.push({uid:u.uid,tick,source:loss?.source})
+   }
+   if(u.uid===throughUid)return true
+  }
+  check(copy)
+  return !!copy.end
+ }
  while(queue.length&&list.length<count){
   queue.sort((v,w)=>v.at-w.at||v.uid-w.uid)
   const u=queue[0],tick=Math.max(0,u.at-b.time)
+  // A tied Wish resolves before the round, which precedes activation.
+  // Resolve only announced hazards. Never roll the next lightning tile.
+  if(weatherAt<=b.time+tick&&weatherAt<=finalTick(b)){
+   forecastClock(copy,weatherAt)
+   if(copy.weather==='Sandstorm')applySandstorm(copy)
+   else if(copy.weather==='Thunder')strike(copy,lightningArea(copy,true))
+   if(queue.some(v=>!v.hp)&&removeFainted(weatherAt-b.time))break
+   weatherAt=copy.weather==='Sandstorm'?weatherAt+105:Infinity
+   continue
+  }
   const first=!list.length&&u.uid===b.cur&&!tick&&!missedTurn(u)
   if(!first){
    if(copy){
     forecastClock(copy,b.time+tick)
     startTurn(copy,u)
     if(!u.hp){
-     queue.shift()
-     // A knocked-out combatant can also end the encounter outright.
-     check(copy)
-     if(copy.end)break
+     if(removeFainted(tick))break
      continue
     }
    }else{u.turns++;shedSkin(u)}
@@ -625,10 +661,12 @@ export function los(b,src,t,u,m){
  // Sunlight shortens Solar Beam’s charge, preserving its path over cover.
  if(dist(src,t)<=1||['burst'].includes(m.shape)||m.delay||m.name==='Solar Beam'||['warp','ferry'].includes(m.effect)||m.type==='Ghost')return true
  let n=Math.max(Math.abs(t.x-src.x),Math.abs(t.z-src.z))
- const eye=src.h+(skyborn(u)?3:1.6)
+ // Compare in tenths of a level, scaled by the ray length. A shot that
+ // just clears cover must not be blocked by a fractional rounding error.
+ const eye=src.h*10+(skyborn(u)?30:16),target=(t.h+1)*10
  for(let k=1;k<n;k++){
   const a=k/n,p=at(b,Math.round(src.x+(t.x-src.x)*a),Math.round(src.z+(t.z-src.z)*a))
-  if(p&&p.kind!=='void'&&p.h+(p.prop?2.6:0)>eye*(1-a)+(t.h+1)*a)return false
+  if(p&&p.kind!=='void'&&(p.h*10+(p.prop?26:0))*n>eye*(n-k)+target*k)return false
  }
  return true
 }
@@ -813,7 +851,9 @@ function captureField(b,v){
  return ''
 }
 const speciesPoints=v=>22*species[v.id].catchRate/255
-const healthPoints=(v,hp)=>62*(1-hp/v.max)
+// Keep missing HP integral until division. Subtracting a fraction from 1
+// can turn Pidgey's exact 58.5% at 51/124 HP into 58.49999999999999%.
+const healthPoints=(v,hp)=>62*(v.max-hp)/v.max
 const catchPercent=points=>clamp(Math.round(points),5,99)
 function capturePoints(b,u,v,m,hp,ailment,field){
  const bonus=ballBonus(b,v,m.name)
@@ -1793,6 +1833,17 @@ function announceLightning(b){
  const cells=b.tiles.filter(t=>valid(t)&&!['bridge','wood'].includes(t.kind))
  b.lightning=cells[Math.floor(roll(b)*cells.length)]?.i
 }
+function strike(b,cells){
+ for(const u of alive(b))if(footprint(b,u).some(p=>cells.includes(p))){
+  const hit=stormHit(u)
+  if(hit==='charge')absorb(b,u,u.passive)
+  else if(hit)harm(b,u,hit,'Lightning')
+  else signal(b,u,'block','Lightning · Immune',{reason:u.passive==='Magic Guard'?'Magic Guard':'Ground'})
+ }
+}
+function applySandstorm(b){
+ for(const u of alive(b))if(!u.types.some(t=>['Steel','Rock','Ground'].includes(t))&&!['Magic Guard','Sand Veil'].includes(u.passive))harm(b,u,4,'Sandstorm')
+}
 function cycle(b){
  b.round++;b.nextRound+=105
  const ignite=[]
@@ -1815,16 +1866,11 @@ function cycle(b){
   if(t){
    const cells=lightningArea(b)
    event(b,'cast',{i:t.i,to:t.i,name:'Lightning',element:'Electric',cells:cells.map(k=>k.i)})
-   for(const u of alive(b))if(footprint(b,u).some(p=>cells.includes(p))){
-    const hit=stormHit(u)
-    if(hit==='charge')absorb(b,u,u.passive)
-    else if(hit)harm(b,u,hit,'Lightning')
-    else signal(b,u,'block','Lightning · Immune',{reason:u.passive==='Magic Guard'?'Magic Guard':'Ground'})
-   }
+   strike(b,cells)
   }
   announceLightning(b)
  }else b.lightning=null
- if(b.weather==='Sandstorm')for(const u of alive(b))if(!u.types.some(t=>['Steel','Rock','Ground'].includes(t))&&!['Magic Guard','Sand Veil'].includes(u.passive))harm(b,u,4,'Sandstorm')
+ if(b.weather==='Sandstorm')applySandstorm(b)
  if(b.objective==='control'){
   const flag=bannerState(b)
   if(flag.secure){b.progress++;log(b,'Banner held · '+b.progress+' of 3.')}

@@ -31,7 +31,9 @@ Download or clone the game and open `index.html` in a WebGL 2 browser. Keep the 
 
 [Try Riverbend Gym online](https://ptac.rgbknights.com/#c=AgJWofUuhFWQy0orQRCG_7l4knPwwrnJOYJQguIuoGsvEDEiCIKKrlvTJoNJeuyeMQwo6EJc-QA-io_ga_gi-vdMoji1qK6vq_-_psIgiCaBqYPkSttTPWjLTtFH7cDkmZYVNLf1ldbSNb22k6yr5dQm7Y5uyJYaSGFyS2jZkCqbDbR1cp5QQslQFaLOrHFuE-tHXZWROHGmryXTqj809mJBTrSylcine1NRXoZJ1pWUVrqB_SNbiONdMujI4WWe2KynJU_Lcax_2JDd7PX2ydG3Y0xb0p46o48Rl1uKOM2LVmKJipSC3z_cghABA2EMRPer-BGj9oIYW5j1OCZh4gET-IYbYKnsmXguSZ1sNvpPhL81TfSLz67xJ_CkTskY_3CMOezVSMLfU548YBL3mMb0aMPSLBdK_7doaWYtWp7fCO4QMeoI0SrPMcfwOSwjQIsRsp4pme_zf-FpMOqpyCLjkbFYVp9s3Fvxca5YVVW9FcVIlT6conIbe3FOsp9-R1--d5q-QZs) or save the [Challenge Card PNG](preview/community/Riverbend-Gym.png). Lead Pikachu, Bulbasaur and Squirtle against Eevee, Charmander and Vulpix on the Route 1 bridge. Both teams are supplied at level 50. Win in 12 rounds to earn the Riverbend community Badge. Recreate cards made before Update 41 with the new combat rules.
 
-Finish or skip Oak’s four opening lessons with your trainer. Community League unlocks as you reach Viridian City, before the optional city tour. On the title screen it uses the same save as **Continue**. Pokégear and Oak’s advice are available during the lessons.
+Opening a Gym link or scanning its QR shows the Gym and Badge right away. If you’re new, choose **Start journey**, pick a trainer nickname and starter, and learn to battle with Oak. Your invitation waits while you play. You can use the usual **Skip** choice for one lesson or the remaining lessons. Skipped catches won’t add partners.
+
+Community League unlocks when all four lessons are complete or explicitly skipped, before the optional city tour. The invitation opens for that trainer. On the title screen it uses the same save as **Continue**. Pokégear and Oak’s advice are available during the lessons.
 
 Choose **Game modes → Community League → Open Challenge**. Choose an image, drop or paste a card, scan the QR or paste the full link. A link opened early stays in the address bar until you reach the map. Inspect the goal, field and rules. Choose your party or rentals if the host left the team open. The opposing team plays locally under AI control.
 
@@ -92,9 +94,15 @@ Open [the local game](http://127.0.0.1:4173/) after the server starts. Run `npm 
 
 ### Verification and distribution
 
+See the [2.1 combat and touch verification guide](tests/contract/README.md) for case IDs, the reviewed rules, visual references, failure artifacts and replay commands.
+
 | Command | Scope |
 | --- | --- |
 | `npm test` | Rules, saves, campaign progression and model data |
+| `npm run test:change` | Focused regressions and a live action for each pair |
+| `npm run test:pr` | All first uses, progression, independent calculations and core touch journeys on the candidate |
+| `npm run test:ipad:full` | After `build:candidate`, run both browser engines on ten layouts, reduced heights, all starters, rotation and release comparisons |
+| `npm run test:nightly` | Full verification, including every matchup and all iPad journeys |
 | `npm run test:source` | Check browser code for invalid references, duplicate definitions and unreachable actions |
 | `npm run test:motion` | Motion banks and three 318-battle replays covering the original loadouts, revised move levels and persistent stat stages. Check the full battle state and presentation side effects after each command. |
 | `npm run test:combat:stages` | Compare setup, healing and switching in regular and experimental battles. Challenge Koga and Lorelei with a setup team. In all ten legendary encounters, compare the same team with and without a reset move and reload after each phase. |
@@ -136,7 +144,7 @@ Open [the local game](http://127.0.0.1:4173/) after the server starts. Run `npm 
 | `npm run test:browser` and `npm run guide:images` | Capture current play screens, play the final Pokédex catch on this build and rebuild the Kanto guide images |
 | `npm run verify` | Standard combat and browser checks |
 | `npm run verify:full` | Extended combat, collection and campaign checks, including hundreds of thousands of simulated battles |
-| `npm run test:candidate` | Local web release, 1.x reset, textures, metadata, sharing and recovery |
+| `npm run test:candidate` | Local web release, save upgrades, textures, metadata, sharing, recovery, tablet touch paths, resize and paired release checks |
 | `node tests/kanto-beta-upgrade.mjs --all --from=path/to/previous/dist` | Check a previous 2.1 release and the new web candidate at the same local address. Confirm a clean start with separate slots and unchanged older data in Chromium, WebKit and Firefox. |
 | `npm run test:candidate:hub` | Exercise the hosted candidate’s map, city screen, rotation, Gym guidance, reinforcements, party indicators, inbox, gestures, wild actions and move review |
 | `npm run test:resizing` | Check visible screenshots before and after changing quality, rotating a phone, orbiting a battle and rotating the Pokédex model. Includes WebKit, Chrome and Firefox. |

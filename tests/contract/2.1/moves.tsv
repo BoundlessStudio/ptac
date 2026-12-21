@@ -1,0 +1,193 @@
+name	type	category	p	r	c	effect	arg	shape	delay	target	extras
+Tackle	Normal	Physical	14	1	1	push	1	single	0	tile	{}
+Helping Hand	Normal	Status	0	3	2	help	3	single	0	ally	{}
+Transform	Normal	Status	0	4	2	copy	1	single	0	pokemon	{}
+Rest	Psychic	Status	-26	0	2	rest	2	single	0	ally	{}
+Feint	Normal	Physical	13	2	1	interrupt	1	single	0	tile	{}
+Ember	Fire	Special	17	4	1	burn	2	single	0	tile	{}
+Fire Spin	Fire	Special	16	2	2	ignite	1	cross	0	tile	{}
+Flame Burst	Fire	Special	21	3	3	push	1	line	0	tile	{}
+Sunny Day	Fire	Status	0	0	2	weather	Sun	single	0	tile	{}
+Flamethrower	Fire	Special	25	3	3	burn	3	cone	0	tile	{}
+Fire Fang	Fire	Physical	15	1	1	burn	2	single	0	tile	{}
+Water Gun	Water	Special	16	4	1	push	1	single	0	tile	{}
+Surf	Water	Special	9	4	2	splash	1	cross	0	tile	{}
+Ferry	Water	Status	0	5	2	ferry	1	single	0	empty	{}
+Rain Dance	Water	Status	0	0	2	weather	Rain	single	0	tile	{}
+Whirlpool	Water	Special	19	4	2	pull	2	single	0	tile	{}
+Hydro Pump	Water	Special	24	5	3	push	2	line	0	tile	{}
+Bubble	Water	Special	13	3	1		1	single	0	tile	{}
+Thunderbolt	Electric	Special	15	4	1	chain	1	single	0	tile	{}
+Thunder Shock	Electric	Special	12	3	1		1	single	0	tile	{}
+Thunder Wave	Electric	Status	0	3	2	paralysis	3	single	0	enemy	{}
+Storm Call	Electric	Status	0	0	2	weather	Thunder	single	0	tile	{}
+Quick Attack	Normal	Physical	14	4	1	dash	1	single	0	enemy	{}
+Thunder	Electric	Special	30	4	4	chain	1	cross	0	tile	{}
+Vine Whip	Grass	Physical	15	3	1	pull	1	single	0	tile	{}
+Vine Wall	Grass	Status	0	3	2	vines	1	single	0	empty	{}
+Synthesis	Grass	Status	-20	0	2	synthesis	1	single	0	ally	{}
+Razor Leaf	Grass	Physical	12	3	1		1	single	0	tile	{}
+Mega Drain	Grass	Special	22	3	2	drain	1	single	0	tile	{}
+Hail	Ice	Status	0	0	2	weather	Snow	single	0	tile	{}
+Blizzard	Ice	Special	31	4	4	slow	1	burst	0	tile	{"stages":1,"stageChance":10}
+Poison Fang	Poison	Physical	18	2	1	poison	2	single	0	tile	{}
+Bonemerang	Ground	Physical	19	4	2	interrupt	1	line	0	tile	{}
+Dig	Ground	Physical	14	4	2	warp	1	cross	0	empty	{}
+Fault line	Ground	Physical	27	5	3	pit	1	line	0	tile	{}
+Earthquake	Ground	Physical	35	2	4	break	1	burst	0	tile	{}
+Gust	Flying	Special	16	4	1	push	2	single	0	tile	{}
+Tailwind	Flying	Status	0	2	2	haste	1	cross	0	ally	{"stages":1}
+Fly	Flying	Physical	21	4	2	dash	1	single	0	enemy	{}
+Air lift	Flying	Status	0	4	2	shift	1	single	0	ally	{}
+Cyclone	Flying	Special	24	4	3	pull	2	cross	0	tile	{}
+Transpose	Psychic	Status	0	5	2	swap	1	single	0	enemy	{}
+Teleport	Psychic	Status	0	5	2	warp	1	single	0	empty	{}
+Sing	Normal	Status	0	4	2	sleep	1	single	0	tile	{}
+String Shot	Bug	Status	0	4	1	slow	1	single	0	enemy	{"stages":2}
+Harden	Normal	Status	0	0	1	defenseUp	1	single	0	ally	{"stages":1}
+Wing Attack	Flying	Physical	22	3	2	push	1	cone	0	tile	{}
+Rock Wall	Rock	Status	0	4	2	wall	1	single	0	empty	{}
+Rock Tomb	Rock	Physical	15	3	2	slow	1	cone	0	tile	{"stages":1}
+Rock Throw	Rock	Physical	22	4	2	push	1	line	0	tile	{}
+Rock Slide	Rock	Physical	28	5	3	snare	2	cross	0	tile	{}
+Shadow Ball	Ghost	Special	19	4	3		1	cross	0	tile	{}
+Bite	Dark	Physical	16	1	2	flinch	1	single	0	tile	{}
+Pursuit	Dark	Physical	16	2	2	pursuit	1	single	0	tile	{}
+Metal Claw	Steel	Physical	15	1	1		1	single	0	tile	{}
+Wish	Normal	Status	-25	4	2	wish	1	single	0	wish	{}
+Charm	Fairy	Status	0	3	2	attackDown	1	single	0	enemy	{"stages":2}
+Splash	Normal	Status	0	3	1	warp	1	single	0	empty	{}
+Flail	Normal	Physical	12	1	1		1	single	0	tile	{}
+False Swipe	Normal	Physical	16	1	1		1	single	0	tile	{}
+Hyper Beam	Normal	Special	56	5	5	break	1	line	0	tile	{"recharge":true}
+Giga Impact	Normal	Physical	58	4	5	dash	1	single	0	enemy	{"recharge":true}
+Blast Burn	Fire	Special	52	4	5	ignite	1	cross	0	tile	{"recharge":true}
+Sky Attack	Flying	Physical	44	5	4	interrupt	1	single	46	tile	{}
+Skull Bash	Normal	Physical	44	3	4	dash	1	single	40	enemy	{}
+Soft-Boiled	Normal	Status	-22	2	3	cleanse	1	single	0	ally	{}
+Recover	Normal	Status	-20	0	2		1	single	0	ally	{}
+Swift	Normal	Special	14	3	1		1	cone	0	tile	{}
+Body Slam	Normal	Physical	22	1	2	paralysis	2	single	0	tile	{}
+Horn Attack	Normal	Physical	16	1	1	push	1	single	0	tile	{}
+Tri Attack	Normal	Special	22	4	3	chain	1	single	0	tile	{}
+Slash	Normal	Physical	16	1	1	interrupt	1	single	0	tile	{}
+Stomp	Normal	Physical	17	1	1	slow	1	single	0	tile	{"stages":1,"stageChance":30}
+Wrap	Normal	Physical	13	2	2	bind	2	single	0	tile	{}
+Solar Beam	Grass	Special	32	5	4	break	1	line	42	tile	{}
+Absorb	Grass	Special	12	3	1	drain	1	single	0	tile	{}
+Sleep Powder	Grass	Status	0	2	3	sleep	1	cross	0	tile	{}
+Spore	Grass	Status	0	3	2	sleep	2	single	0	tile	{}
+Fire Punch	Fire	Physical	21	1	2	burn	2	single	0	tile	{}
+Flame Wheel	Fire	Physical	18	3	2	dash	1	single	0	enemy	{}
+Waterfall	Water	Physical	21	3	2	dash	1	single	0	enemy	{}
+Bubble Beam	Water	Special	17	4	2	slow	1	single	0	tile	{"stages":1,"stageChance":10}
+Thunder Punch	Electric	Physical	21	1	2	paralysis	2	single	0	tile	{}
+Ice Punch	Ice	Physical	21	1	2	slow	1	single	0	tile	{"stages":1,"stageChance":10}
+Ice Beam	Ice	Special	21	4	3	slow	1	line	0	tile	{"stages":1,"stageChance":10}
+Poison Sting	Poison	Physical	12	3	1	poison	1	single	0	tile	{}
+Sludge Bomb	Poison	Special	19	4	3	cloud	1	cross	0	tile	{}
+Acid	Poison	Special	13	3	1	spDefenseDown	1	single	0	tile	{"stages":1,"stageChance":10}
+Peck	Flying	Physical	15	1	1	interrupt	1	single	0	tile	{}
+Drill Peck	Flying	Physical	23	2	2	dash	1	single	0	enemy	{}
+Psychic	Psychic	Special	25	4	3	push	2	single	0	tile	{}
+Psybeam	Psychic	Special	16	3	1	confusion	1	single	0	tile	{}
+Hypnosis	Psychic	Status	0	3	2	sleep	1	single	0	tile	{}
+Low Kick	Fighting	Physical	15	1	1	slow	1	single	0	tile	{"stages":1,"stageChance":30}
+Karate Chop	Fighting	Physical	17	1	1	interrupt	1	single	0	tile	{}
+Lick	Ghost	Physical	13	1	1	paralysis	2	single	0	tile	{}
+Iron Tail	Steel	Physical	22	1	2	break	1	single	0	tile	{}
+X-Scissor	Bug	Physical	23	2	2	interrupt	1	single	0	tile	{}
+Dragon Breath	Dragon	Special	18	3	2	paralysis	2	line	0	tile	{}
+Growl	Normal	Status	0	3	1	attackDown	1	single	0	enemy	{"stages":1}
+Tail Whip	Normal	Status	0	3	1	defenseDown	1	single	0	enemy	{"stages":1}
+Calm Mind	Psychic	Status	0	0	2	calmMind	1	single	0	ally	{"stages":1}
+Agility	Psychic	Status	0	0	2	haste	1	single	0	ally	{"stages":2}
+Swords Dance	Normal	Status	0	0	2	attackUp	1	single	0	ally	{"stages":2}
+Nasty Plot	Dark	Status	0	0	2	spAttackUp	1	single	0	ally	{"stages":2}
+Metal Sound	Steel	Status	0	4	2	spDefenseDown	1	single	0	enemy	{"stages":2}
+Fake Tears	Dark	Status	0	3	2	spDefenseDown	1	single	0	enemy	{"stages":2}
+Bulk Up	Fighting	Status	0	0	2	bulkUp	1	single	0	ally	{"stages":1}
+Amnesia	Psychic	Status	0	0	2	spDefenseUp	1	single	0	ally	{"stages":2}
+Growth	Normal	Status	0	0	2	growth	1	single	0	ally	{"stages":1}
+Dragon Dance	Dragon	Status	0	0	2	dragonDance	1	single	0	ally	{"stages":1}
+Trailblaze	Grass	Physical	16	2	2	dash	1	single	0	enemy	{"afterHit":"haste","stages":1}
+Chilling Water	Water	Special	14	3	2	attackDown	1	single	0	tile	{"stages":1}
+Breaking Swipe	Dragon	Physical	14	2	2	attackDown	1	cone	0	tile	{"stages":1}
+Snarl	Dark	Special	14	3	2	spAttackDown	1	cone	0	tile	{"stages":1}
+Mystical Fire	Fire	Special	18	3	2	spAttackDown	1	single	0	tile	{"stages":1}
+Pounce	Bug	Physical	15	2	1	slow	1	single	0	tile	{"stages":1}
+Bulldoze	Ground	Physical	18	0	2	slow	1	ring	0	tile	{"stages":1}
+Skitter Smack	Bug	Physical	18	2	2	spAttackDown	1	single	0	tile	{"stages":1}
+Mud Shot	Ground	Special	14	3	1	slow	1	single	0	tile	{"stages":1}
+Icy Wind	Ice	Special	14	3	2	slow	1	cone	0	tile	{"stages":1}
+Low Sweep	Fighting	Physical	17	1	1	slow	1	single	0	tile	{"stages":1}
+Lunge	Bug	Physical	18	2	2	attackDown	1	single	0	tile	{"stages":1}
+Acid Spray	Poison	Special	13	3	2	spDefenseDown	1	single	0	tile	{"stages":2}
+Electroweb	Electric	Special	12	3	2	slow	1	cross	0	tile	{"stages":1}
+Flame Charge	Fire	Physical	16	3	2	dash	1	single	0	enemy	{"afterHit":"haste","stages":1}
+Steel Wing	Steel	Physical	17	2	2		1	single	0	tile	{"afterHit":"defenseUp","stages":1,"stageChance":10}
+Play Rough	Fairy	Physical	20	1	2	attackDown	1	single	0	tile	{"stages":1,"stageChance":10}
+Night Slash	Dark	Physical	18	1	1	interrupt	1	single	0	tile	{}
+Air Slash	Flying	Special	17	4	2	interrupt	1	single	0	tile	{}
+Dragon Claw	Dragon	Physical	20	1	1		1	single	0	tile	{}
+Dazzling Gleam	Fairy	Special	18	2	2		1	cross	0	tile	{}
+Flash Cannon	Steel	Special	19	4	3	spDefenseDown	1	line	0	tile	{"stages":1,"stageChance":10}
+Aura Sphere	Fighting	Special	21	4	3	break	1	single	0	tile	{}
+Seed Bomb	Grass	Physical	18	3	2		1	cross	0	tile	{}
+Water Pulse	Water	Special	17	3	2	push	1	single	0	tile	{}
+Dark Pulse	Dark	Special	20	3	2	interrupt	1	single	0	tile	{}
+Bug Buzz	Bug	Special	17	3	3	spDefenseDown	1	cone	0	tile	{"stages":1,"stageChance":10}
+Power Gem	Rock	Special	18	4	2	break	1	single	0	tile	{}
+Energy Ball	Grass	Special	20	4	3	spDefenseDown	1	single	0	tile	{"stages":1,"stageChance":10}
+Draining Kiss	Fairy	Special	15	2	2	drain	1	single	0	tile	{}
+Heat Wave	Fire	Special	19	3	3	burn	2	cone	0	tile	{}
+Psychic Fangs	Psychic	Physical	21	1	2	break	1	single	0	tile	{}
+Rock Smash	Fighting	Physical	14	1	1	defenseDown	1	single	0	tile	{"stages":1,"stageChance":50}
+Ancient Power	Rock	Special	19	3	3		1	single	0	tile	{"afterHit":"allStats","stages":1,"stageChance":10}
+Disarming Voice	Fairy	Special	13	3	1		1	cone	0	tile	{}
+Life Dew	Water	Status	-13	0	2		1	cross	0	ally	{}
+Sandstorm	Rock	Status	0	0	2	weather	Sandstorm	single	0	tile	{}
+Leech Seed	Grass	Status	0	4	2	seed	3	single	0	enemy	{}
+Toxic	Poison	Status	0	4	3	toxic	4	single	0	enemy	{}
+Seismic Toss	Fighting	Physical	18	1	2	throw	1	single	0	enemy	{}
+Submission	Fighting	Physical	29	1	2	recoil	1	single	0	tile	{}
+Brick Break	Fighting	Physical	21	1	2	break	1	single	0	tile	{}
+Confuse Ray	Ghost	Status	0	3	2	confusion	2	single	0	enemy	{}
+Reflect	Psychic	Status	0	0	3	reflect	3	cross	0	ally	{}
+Light Screen	Psychic	Status	0	0	3	screen	3	cross	0	ally	{}
+Crunch	Dark	Physical	21	1	2	defenseDown	1	single	0	tile	{"stages":1,"stageChance":20}
+Glare	Normal	Status	0	3	2	paralysis	3	single	0	enemy	{}
+Protect	Normal	Status	0	0	3	protect	1	single	0	ally	{}
+Detect	Fighting	Status	0	0	2	protect	1	single	0	ally	{}
+Substitute	Normal	Status	0	0	3	substitute	1	single	0	ally	{}
+Roar	Normal	Status	0	3	2	push	3	single	0	tile	{}
+Whirlwind	Normal	Status	0	4	2	push	2	cone	0	tile	{}
+Will-O-Wisp	Fire	Status	0	4	2	burn	3	single	0	enemy	{}
+Confusion	Psychic	Special	14	3	1	confusion	1	single	0	tile	{}
+Scratch	Normal	Physical	14	1	1	interrupt	1	single	0	tile	{}
+Withdraw	Water	Status	0	0	1	defenseUp	1	single	0	ally	{"stages":1}
+Bug Bite	Bug	Physical	16	1	1	berry	1	single	0	tile	{}
+U-turn	Bug	Physical	17	1	2	pivot	1	single	0	tile	{}
+Volt Switch	Electric	Special	18	3	2	pivot	1	single	0	tile	{}
+Baton Pass	Normal	Status	0	0	1	baton	1	single	0	ally	{}
+Jump Kick	Fighting	Physical	24	3	3	dash	1	single	0	enemy	{}
+Dragon Rush	Dragon	Physical	27	3	3	dash	1	single	0	enemy	{}
+Fire Blast	Fire	Special	31	4	4	ignite	1	burst	0	tile	{}
+Future Sight	Psychic	Special	35	5	4		1	cross	46	tile	{}
+Grass Knot	Grass	Special	17	3	2	snare	2	single	0	tile	{}
+Sand Tomb	Ground	Physical	14	3	2	bind	2	cross	0	tile	{}
+Circle Throw	Fighting	Physical	17	1	2	throw	1	single	0	enemy	{}
+Sludge Wave	Poison	Special	23	3	4	cloud	1	burst	0	tile	{}
+Infestation	Bug	Special	12	3	2	bind	3	single	0	tile	{}
+Shadow Sneak	Ghost	Physical	14	3	1	dash	1	single	0	enemy	{}
+Aqua Ring	Water	Status	0	0	2	aquaRing	4	single	0	ally	{}
+Ingrain	Grass	Status	0	0	2	ingrain	4	single	0	ally	{}
+Shock Wave	Electric	Special	15	3	1		1	line	0	tile	{}
+Smack Down	Rock	Physical	15	3	1	grounded	2	single	0	tile	{}
+Dragon Tail	Dragon	Physical	19	1	2	push	3	single	0	tile	{}
+Bind	Normal	Physical	13	2	1	bind	2	single	0	tile	{}
+Power Whip	Grass	Physical	24	3	3	pull	2	single	0	tile	{}
+Leech Life	Bug	Physical	21	1	2	drain	1	single	0	tile	{}
+Poison Tail	Poison	Physical	15	1	1	poison	2	single	0	tile	{}
+Haze	Ice	Status	0	0	2	haze	1	single	0	field	{}
+Clear Smog	Poison	Special	16	3	2	smog	1	single	0	tile	{}

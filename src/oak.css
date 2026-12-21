@@ -27,6 +27,19 @@
 .phone-field .oak-quick.gold{pointer-events:auto;display:inline-flex;min-height:32px;font-size:12px;padding:4px 13px;margin:4px 0 2px}
 .oak-dismiss{position:absolute;right:9px;top:5px;min-height:27px;font-size:12px;font-weight:800;color:#d3e2ea;pointer-events:auto;gap:5px}
 @media(min-width:661px){.oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:var(--edge);top:clamp(76px,10vh,115px);bottom:auto}}
+@media(min-width:661px) and (min-height:531px){
+ .oak-coach.move{left:auto;right:var(--edge);top:clamp(76px,10vh,115px)}
+}
+@media(pointer:coarse){
+ .dock .keyhint{display:none}
+ body:not(.phone-field) .oak-dismiss{min-height:40px;min-width:54px;top:0}
+ body:not(.phone-field) .aim-unit{min-width:44px;min-height:44px}
+}
+@media(pointer:coarse) and (min-width:746px) and (min-height:531px){
+ .end-buttons .end-turn{min-height:48px}
+ .end-buttons .auto-button{min-width:44px;min-height:44px}
+ .vitals .namebar b{max-width:100%;font-size:clamp(17px,1.8vw,23px)}
+}
 @media(max-height:520px) and (orientation:landscape) and (min-width:661px){
  .oak-coach:is(.skills,.preview,.capture,.guard){left:auto;right:8px;top:45px}
 }

@@ -273,7 +273,7 @@ export function oakResponse(c,b){
   const danger=front.map(v=>({v,hit:compareTypes(m,v).back})).find(d=>d.hit?.mult>1)
   if(!front.some(v=>v.uid===foe.uid)||b.mode==='League')advice='Keep '+name+' ready for '+foe.name+'.'
   else if(danger)advice='Watch out for '+danger.v.name+'’s '+danger.hit.move.name+'.'
-  else advice=party[0]===m?'Keep '+name+' up front.':'Try leading with '+name+'.'
+  else advice=party.slice(0,b.fieldLimit||1).includes(m)?'Keep '+name+' up front.':'Try leading with '+name+'.'
  }
  const tip=(intro+cover+offense+advice).trim()
  if(gymCourt(b)==null)return tip

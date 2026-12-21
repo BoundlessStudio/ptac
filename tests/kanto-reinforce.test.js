@@ -37,6 +37,7 @@ test('The four-partner Tower blackout offers a useful fifth partner, with a pin 
  const {c,b,ctx}=getLoss(),before=structuredClone([c,b])
  assert.equal(c.order.length,4)
  const option=counterOption(c,b)
+ assert.ok(option?.hits?.[0]?.foe,'Missing fifth partner for the Tower rematch')
  assert.deepEqual([option.id,option.place,option.move,option.hits[0].foe.id],[67,'r9','Submission',112])
  const level=Math.max(...b.units.filter(u=>u.side).map(u=>u.level))-6
  assert.ok(availablePool(c,landmarks[option.place]).includes(option.id))

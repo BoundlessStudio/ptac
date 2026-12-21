@@ -1,0 +1,23 @@
+{
+  "kind": "skirmish",
+  "map": 28,
+  "objective": "control",
+  "weather": "Sun",
+  "night": true,
+  "level": 30,
+  "difficulty": "Relaxed",
+  "wild": false,
+  "manual": false,
+  "teams": [[134,118,138],[46,120,113,116,146]],
+  "custom": {
+    "0-0": {"id":134,"level":30,"nature":"Bold","iv":[2,3,2,3,2,2],"xp":0,"bond":20,"moves":["Ferry","Icy Wind","Chilling Water","Bubble"],"skills":[1,2,5,7],"held":"","luminous":false},
+    "0-1": {"id":118,"level":30,"nature":"Spirited","iv":[2,0,2,0,0,0],"xp":0,"bond":71,"moves":["Horn Attack","Peck","Ferry","Water Gun"],"skills":[1,3,5,7],"held":"","luminous":false},
+    "0-2": {"id":138,"level":30,"nature":"Bold","iv":[0,2,0,0,3,2],"xp":0,"bond":92,"moves":["Water Pulse","Water Gun","Rain Dance","Bite"],"skills":[0,3,4,7],"held":"","luminous":false},
+    "1-0": {"id":46,"level":30,"nature":"Calm","iv":[2,2,0,0,1,2],"xp":0,"bond":87,"moves":["String Shot","Absorb","Synthesis","Bug Bite"],"skills":[0,3,5,6],"held":"","luminous":false},
+    "1-1": {"id":120,"level":30,"nature":"Curious","iv":[3,0,2,3,0,3],"xp":0,"bond":12,"moves":["Water Gun","Whirlpool","Rain Dance","Recover"],"skills":[0,2,4,7],"held":"","luminous":false},
+    "1-2": {"id":113,"level":30,"nature":"Calm","iv":[1,3,3,2,1,1],"xp":0,"bond":71,"moves":["Soft-Boiled","Swift","Sing","Disarming Voice"],"skills":[1,2,5,7],"held":"","luminous":false},
+    "1-3": {"id":116,"level":30,"nature":"Calm","iv":[3,2,0,2,3,1],"xp":0,"bond":75,"moves":["Water Gun","Surf","Bubble","Whirlpool"],"skills":[1,3,5,6],"held":"","luminous":false},
+    "1-4": {"id":146,"level":30,"nature":"Curious","iv":[0,0,0,1,3,1],"xp":0,"bond":100,"moves":["Fire Blast","Fly","Sunny Day","Ember"],"skills":[1,2,5,7],"held":"","luminous":false}
+  },
+  "seed": 3371795243
+}

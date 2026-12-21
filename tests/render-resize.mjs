@@ -6,25 +6,28 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import sharp from 'sharp'
 import {preview} from '../tools/server.mjs'
 import {browserState} from './browser-state.mjs'
+import {portraits,view,reduced} from './ipad-devices.mjs'
 
 const directory='.work/kanto/resize'
 mkdirSync(directory,{recursive:true})
 const only=process.argv.find(p=>p.startsWith('--engine='))?.split('=')[1]
-const engines=[webkit,chromium,firefox].filter(e=>!only||e.name()===only)
+const ipad=process.argv.includes('--ipad')
+const engines=(ipad?[webkit,chromium]:[webkit,chromium,firefox]).filter(e=>!only||e.name()===only)
 assert.ok(engines.length)
-const site=await preview(process.argv.includes('--distribution')?'.work/kanto/candidate/dist':undefined)
+const site=await preview(process.argv.includes('--distribution')||process.argv.includes('--candidate')?'.work/kanto/candidate/dist':undefined)
 const origin='http://127.0.0.1:'+site.address().port
 const pixels=image=>sharp(image).removeAlpha().raw().toBuffer()
 const portrait={width:390,height:844},landscape={width:844,height:390}
+const rotations=ipad?[...portraits.flatMap(([w,h])=>[view([h,w]),view([w,h])]),...reduced.map(view),view([1080,810])]:[landscape,portrait,landscape]
 async function run(engine){
  const browser=await engine.launch(engine===chromium?{channel:process.env.BROWSER||'chrome',args:['--enable-gpu','--enable-unsafe-swiftshader']}:{}),errors=[]
  try{
   const saved=browserState('route')
   const store={'ptac-kanto-3-1':JSON.stringify(saved),'ptac-kanto-3-slot':'1'}
-  const page=await browser.newPage({viewport:landscape,deviceScaleFactor:1,
+  const page=await browser.newPage({viewport:rotations[0],deviceScaleFactor:ipad?2:1,
    storageState:{cookies:[],origins:[{origin,localStorage:Object.entries(store).map(([name,value])=>({name,value}))}]},
    hasTouch:true,isMobile:engine!==firefox,reducedMotion:'reduce'})
-  const name=engine.name()
+  const name=engine.name()+(ipad?'-ipad':'')
   page.setDefaultTimeout(36000)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(/WebGL.*INVALID_/i.test(m.text()))errors.push(m.text())})
@@ -48,8 +51,8 @@ async function run(engine){
    assert.ok(box&&box.width>65&&box.height>65,title+' canvas size')
    const path=directory+'/'+name+'-'+title
    const frame=viewer?canvas:page
-   const sample=await frame.screenshot({path:path+'.png'})
-   const empty=await frame.screenshot({style:selector+'{opacity:0!important}'})
+   const sample=await frame.screenshot({path:path+'.png',scale:'css'})
+   const empty=await frame.screenshot({style:selector+'{opacity:0!important}',scale:'css'})
    const [a,b]=await Promise.all([pixels(sample),pixels(empty)])
    const fraction=difference(a,b)
    console.log(name,title,Math.round(fraction*1000)/10+'% visible')
@@ -70,22 +73,24 @@ async function run(engine){
   await press('continueSlot:1')
   for(const action of ['skills','aim:Thunderbolt','aimAt:7'])await press(action)
   const b=await page.evaluate(()=>JSON.stringify([game.b,game.skill.name,game.target]))
-  for(const view of [landscape,portrait,landscape]){
+  for(const [i,view] of rotations.entries()){
    await page.setViewportSize(view)
-   const initial=await inspect('battle-'+view.width)
+   const label=i+'-'+view.width+'x'+view.height
+   const initial=await inspect('battle-'+label)
    await page.evaluate(()=>game.stage.rotate(1))
-   const rotated=await inspect('battle-rotate-'+view.width)
+   const rotated=await inspect('battle-rotate-'+label)
    const delta=difference(initial,rotated)
    console.log(name,'rotation',Math.round(100*delta)+'% changed')
    assert.ok(delta>.10,name+' field froze on rotation')
    assert.equal(await page.evaluate(()=>JSON.stringify([game.b,game.skill.name,game.target])),b)
   }
   await page.evaluate(()=>game.entry(25,'moves'))
-  for(const view of [landscape,portrait,landscape]){
+  for(const [i,view] of rotations.entries()){
    await page.setViewportSize(view)
-   const initial=await inspect('dex-'+view.width,true)
+   const label=i+'-'+view.width+'x'+view.height
+   const initial=await inspect('dex-'+label,true)
    await page.evaluate(()=>{game.viewer.angle+=Math.PI*.75})
-   const next=await inspect('dex-rotate-'+view.width,true)
+   const next=await inspect('dex-rotate-'+label,true)
    assert.ok(difference(initial,next)>.025,name+' viewer froze on rotation')
   }
   assert.deepEqual(await page.evaluate(()=>game.b),saved.b)

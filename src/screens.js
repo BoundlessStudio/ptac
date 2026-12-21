@@ -56,7 +56,7 @@ export const saveJSON=(name,d)=>{
  a.href=URL.createObjectURL(new Blob([typeof d==='string'?d:JSON.stringify(d,null,1)],{type:'application/json'}))
  a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
-const keys={move:'Move',skills:'Moves',capture:'Catch',bag:'Items',guard:'Guard',switch:'Switch',left:'Rotate left',right:'Rotate right',top:'Tactical view',threat:'Enemy reach',orders:'Turn order',log:'History',resetView:'Reset view',grid:'Grid',menu:'Menu'}
+const keys={move:'Walk',skills:'Moves',capture:'Catch',bag:'Items',guard:'Guard',switch:'Switch',left:'Rotate left',right:'Rotate right',top:'Tactical view',threat:'Enemy reach',orders:'Turn order',log:'History',resetView:'Reset view',grid:'Grid',menu:'Menu'}
 export const screens={
  ...screensExtra,
  titleSlots(){

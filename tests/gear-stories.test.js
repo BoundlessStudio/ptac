@@ -117,6 +117,7 @@ test('A thank you leaves tracking available. Only explicit tracking replaces the
   assert.match(mapPriority(load(player)).line,/Route 22/)
   assert.equal(reply(player,book,v.key,true),false)
   const tracked=message(persist(player,book),'west')
+  assert.equal(tracked.reply,'You’re on! See you on Route 22!')
   assert.ok(tracked.read&&tracked.thanked&&accepted(tracked))
   clear(player,'west')
   assert.ok(!pendingMessage(player,tracked))

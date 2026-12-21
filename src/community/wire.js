@@ -9,7 +9,7 @@ import {nextPartner,monChanged} from './teams.js'
 import {buildAction,builderChanged} from './builder.js'
 import {playAction,pauseCommunity,prepareMatch} from './play.js'
 import {importImage,scanPixels} from './png.js'
-import {button,note,section,grid,band,sheet,alertLine} from './shell.js'
+import {button,note,section,grid,band,sheet,alertLine,badgeArt,intro} from './shell.js'
 
 function stopScan(app){
  const v=app.scanning
@@ -50,14 +50,27 @@ function importer(app,msg=''){
 function locked(app,c,saved,back){
  const known=hasTrainer(c),count=lessonCount(c)
  const waiting=location.hash.startsWith('#c=')
- const next=app.front?btn(saved?'continueSlot:'+saved.slot:'firstGame',saved?'Continue journey':'New game','gold'):''
+ // Validate the same card as the playable preview. Do not start a club,
+ // read another trainer’s records or reveal a blind lineup while locked.
+ let card,invite=''
+ if(waiting){
+  try{
+   card=openCard(prefix+location.hash.slice(3)).card
+   const gym=card.format==='Gym'
+   invite=section(band((gym?badgeArt(card.badge,66):ico('Swords',34))+
+    intro(card.author+' · '+card.map.name,gym?'Win the '+card.badge.name+' Badge':card.format+' · Local AI')))
+  }catch{invite=alertLine('This invitation could not be read. Ask for the complete Challenge Card link.')}
+ }
+ const next=app.front?btn(saved?'continueSlot:'+saved.slot:'firstGame',saved?'Continue journey':card?'Start journey':'New game','gold'):''
  const portrait=known?artFace(c.trainer.first,50):ico('Lock',30)
  const progress=known?'<span>'+count+' of 4 lessons complete</span><span class="cl-steps" aria-hidden="true">'+
   Array.from({length:4},(_,n)=>'<i'+(n<count?' class="done"':'')+'></i>').join('')+'</span>':''
  const banner='<div class="cl-banner cl-unlock">'+portrait+'<div><b>'+esc(known?playerName(c):'Start a journey in Pallet Town')+'</b>'+progress+'</div></div>'
- app.dialog('leagueLocked','Community League',banner+'<p>'+leagueHint+'</p>'+
-  note(waiting?'Your challenge link will be waiting when you reach the Kanto map.':'Your challenges and community Badges stay with your trainer.'),
-  {label:'Locked',cls:'cl-panel',width:510,back,foot:btn(back,app.front?'Main menu':'Back','secondary')+next})
+ app.dialog('leagueLocked',card?.name||'Community League',invite+banner+
+  '<p>'+(card?(known?'Finish Oak’s lessons to take on this challenge.':'Create your trainer and learn to battle with Professor Oak first.'):leagueHint)+'</p>'+
+  note(card?'Your challenge link will be waiting when you reach the Kanto map.':'Your challenges and community Badges stay with your trainer.'),
+  {label:card?'Community League · Invitation':'Locked',cls:'cl-panel',width:card?580:510,back,
+   foot:btn(back,app.front?'Main menu':'Back','secondary')+next})
 }
 function enter(app,what,quiet=false){
  // The title always uses Continue's slot. Never borrow a different trainer

@@ -2,7 +2,9 @@
 // detected if the original test passed and the changed rule causes a failed
 // assertion. A broken import or a drifted line is a setup failure.
 import {spawnSync} from 'node:child_process'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {classify,complete} from './contract/mutations.mjs'
 import {selection} from './battle-coverage.mjs'
 const shim=new URL('./battle-fault-loader.mjs',import.meta.url).href
 const dir=new URL('../.work/battle-faults/',import.meta.url)
@@ -202,36 +204,98 @@ const tests=[
  ['AI switches out a wall of stat boosts','stage-ai','ai','if(ownSetup<=-2','if(ownSetup<=6'],
  ['Setup blocks all switch choices against an immunity','stage-ai','ai','!canUseBoost&&output(u)===0','ownSetup<=0&&output(u)===0'],
  ['Last pair spends all its EP on Hypnosis','stage-ai','ai','if(drawnOut&&!indirect&&allies.length===1','if(false&&!indirect&&allies.length===1'],
- ['Acid Spray lowers only one stage','stage-impact','field-moves',"'Amnesia','Acid Spray'","'Amnesia'"]
+ ['Acid Spray lowers only one stage','stage-impact','field-moves',"'Amnesia','Acid Spray'","'Amnesia'"],
+ ['Flail loses part of its missing-HP bonus','flail-history',game,'1+1.5*(1-u.hp/u.max)','1+1.125*(1-u.hp/u.max)'],
+ ['Flail has only 11 base power','flail-history','field-moves',"['Flail','Normal','Physical',12,1,1]","['Flail','Normal','Physical',11,1,1]"],
+ ["Equal capture roll succeeds","combat-boundaries","combat","roll(b)*100<captureOdds","roll(b)*100<=captureOdds"],
+ ["Capture preview consumes a draw","combat-boundaries","combat","export function captureOdds(b,u,v,m){","export function captureOdds(b,u,v,m){roll(b);"],
+ ["Throw button shows one extra percent","combat-boundaries","tactical-ui","'Throw · '+p?.rows[0]?.chance","'Throw · '+(p?.rows[0]?.chance+1)"],
+ ["Catch chance refuses to fall below six percent","combat-boundaries","combat","clamp(Math.round(points),5,99)","clamp(Math.round(points),6,99)"],
+ ["Timer Ball stops improving one round early","combat-boundaries","balls","Math.min(35,(b.round-1)*7)","Math.min(28,(b.round-1)*7)"],
+ ["Capture accepts two bonuses for ailment plus speed loss","combat-boundaries","combat","(ailment?16:0)+bonus+","(ailment?16:0)+(v.status.sleep?16:0)+bonus+"],
+ ["Quick Ball bonus lasts a second round","combat-boundaries","balls","b.round===1?32:0","b.round<=2?32:0"],
+ ["Friendly aura protects at the wrong rate","combat-boundaries","combat","factor*=.8;defenseFactor*=.8;notes?.push('Friend Guard","factor*=.75;defenseFactor*=.75;notes?.push('Friend Guard"],
+ ["Wet electric bonus is missing","combat-boundaries","combat","factor*=1.15;notes?.push('Wet","factor*=1;notes?.push('Wet"],
+ ["Attack from below exceeds the two-level cap","combat-boundaries","combat","clamp(origin.h-dest.h,-2,3)","clamp(origin.h-dest.h,-3,3)"],
+ ["Melee crosses a three-level cliff","combat-boundaries","combat","Math.abs(p.h-t.h)>2","Math.abs(p.h-t.h)>3"],
+ ["Friendship needs one extra point","combat-boundaries","combat","w.bond>=35&&u.bond>=35","w.bond>=36&&u.bond>=36"],
+ ["Choice Scarf gives only a 40 percent boost","combat-boundaries","roster","h==='Choice Scarf'?1.5:1","h==='Choice Scarf'?1.4:1"],
+ ["Eviolite also boosts fully evolved partners","combat-boundaries","roster","h==='Eviolite'&&s.evolutions.length>0","h==='Eviolite'"],
+ ["Metronome stacks a third boost","combat-boundaries","combat","Math.min(.4,.2*u.repeat.count)","Math.min(.6,.2*u.repeat.count)"],
+ ["Blaze ignores exactly half HP","combat-boundaries","combat","if(u.hp<=u.max/2&&({Blaze","if(u.hp<u.max/2&&({Blaze"],
+ ["Focus Sash protects after taking a hit","combat-boundaries","combat","m.name==='False Swipe'?m.name:v.hp!==v.max?'':","m.name==='False Swipe'?m.name:v.hp<v.max-1?'':"],
+ ["Confirmation hides the count of endangered allies","combat-boundaries","tactical-ui","const confirmRisk=friendlyCount?","const confirmRisk=false?"],
+ ["Threat to teammates disappears from the preview","combat-boundaries","planning","if(friendly)risks.push(v.uid)","if(friendly&&v===u)risks.push(v.uid)"],
+ ["Recalled partner takes an extra tick to rest","combat-boundaries","combat","export const restTicks=24","export const restTicks=25"],
+ ["Recall retains a defense stage","combat-boundaries","combat","clearStats(u)","u.stages={defense:1}"],
+ ['Oak suggests a knockout instead of a catch','oak-touch','kanto/oak','return hit?.delta<0&&-hit.delta<v.hp&&!read.risks.length&&!read.objectiveRisk','return hit?.delta<0'],
+ ['Relay begins at full EP','oak-touch',game,'lead.energy=Math.max(1,lead.cap-2)','lead.energy=lead.cap'],
+ ['A single lesson opens Community League','community-access','community/access','worldOpen(c)&&opening.every(k=>complete(c,k))','opening.some(k=>complete(c,k))'],
+ ['An anonymous save can start a challenge','community-access','community/access','communityOpen=c=>hasTrainer(c)&&','communityOpen=c=>!!c?.order?.length&&'],
+ ['Fatal contact still promises another turn','combat-boundaries','tactical-ui','if(risk&&risk.tick<finalTick(b)-b.time)','if(false)'],
+ ['Survival drops a pending Wish','combat-boundaries',game,'forecastClock(copy,b.time+tick)','copy.time=b.time+tick'],
+ ['Too early practice throw at equal HP','move-timing','ai','v.hp>2*left*allies.length','v.hp>=2*left*allies.length'],
+ ['A practice throw ignores a partner saving EP','move-timing','ai','const attacks=actions(a,b).filter(m=>m.p>0)','const attacks=actions(a,b).filter(m=>m.p>0&&m.c<=a.energy)'],
+ ['Pidgey gets an extra point of catch chance','combat-boundaries',game,'const speciesPoints=v=>22*species[v.id].catchRate/255','const speciesPoints=v=>(v.id===16?23:22)*species[v.id].catchRate/255'],
+ ['Fractional sight comparison blocks Hyper Beam on a tie','terrain-effects',game,'(p.h*10+(p.prop?26:0))*n>eye*(n-k)+target*k','p.h+(p.prop?2.6:0)>(src.h+(skyborn(u)?3:1.6))*(1-a)+(t.h+1)*a'],
+ ['Hyper Beam ignores the top of taller vines','terrain-effects',game,'(p.h*10+(p.prop?26:0))*n','(p.h*10+(p.prop?12:0))*n'],
+ ["A lightning KO disappears from the projected turn","terrain-effects","combat","else if(copy.weather==='Thunder')strike(copy,lightningArea(copy,true))","else if(false)strike(copy,lightningArea(copy,true))"],
+ ["An exact tie delays Wish until after the storm","terrain-effects","combat","forecastClock(copy,weatherAt)","forecastClock(copy,weatherAt-1)"],
+ ["Storm Call reveals an uncommitted roll","terrain-effects","combat","field.seed!==b.seed)field.lightning=null","field.seed!==b.seed)field.lightning=field.lightning"],
+ ["Sandstorm deals one less HP in forecast and execution","terrain-effects","combat","harm(b,u,4,'Sandstorm')","harm(b,u,3,'Sandstorm')"],
+ ["Oak asks to promote a teammate already in the lead","kanto-counters","kanto/counters","party.slice(0,b.fieldLimit||1).includes(m)?'Keep '","party[0]===m?'Keep '"],
+ ["The last defender with coverage wastes a stronger shot","banner-coverage","ai","if(soleCounterTargets.includes(v)&&power>0)","if(false)"],
+ ["A teammate with coverage is treated as helpless","banner-coverage","ai","other.filter(v=>!allies.some(a=>a!==u&&actions(a,b).some(k=>k.p>0&&effectiveness(k,v)))):[]","other.filter(v=>!allies.some(a=>a!==u&&actions(a,b).some(k=>k.p>0&&k.c<=a.energy&&effectiveness(k,v)))):[]"],
+ ["A half point undercounts the Route 1 Pidgey throw","wild-capture","combat","const healthPoints=(v,hp)=>62*(v.max-hp)/v.max","const healthPoints=(v,hp)=>62*(1-hp/v.max)"],
+ ["A free spawn steals a marked defender tile","terrain-editor","combat","t.i!==b.goal&&!reserved?.includes(t.i)","t.i!==b.goal"],
+ ["Deployment follows a hidden banner on a defeat map","terrain-editor","combat","}else delete b.goal","}"],
+ ["Workshop rejects two open starts after changing objectives","terrain-editor","workshop","const goal=needsMark(objective)?map.goal:undefined","const goal=map.goal"],
+ ["Defenders wait forever after pushing a challenger off the banner","banner-coverage","ai","flag?.opposed&&(flag.held||u.side&&other.length===1)&&allies.some","flag?.held&&flag.opposed&&allies.some"]
 ]
 const chosen=selection(tests.length),baselines=new Set(),results=[]
-function run(name,fault){
- const args=['--test','--test-reporter=tap']
+const assertions=readFileSync(new URL('./contract/2.1/faults.tsv',import.meta.url),'utf8')
+ .trimEnd().split(/\r?\n/).map(line=>line.split('\t'))
+assert.deepEqual(assertions.shift(),['index','fault','test','file','assertion','detail'])
+assert.equal(assertions.length,tests.length,'Every fault needs a recorded failing assertion')
+assert.deepEqual(assertions.map(([key,label])=>[key,label]),tests.map(([label],i)=>[String(i),label]))
+const sources=new Map()
+for(const [index,,test,file,expression,detail,...extra] of assertions){
+ assert.ok(test&&expression?.startsWith('assert.')&&detail&&!extra.length,'Incomplete detector '+index)
+ assert.match(file,/^[\w-]+(?:\.test\.js|\.mjs)$/)
+ if(!sources.has(file)){
+  const url=new URL(file,import.meta.url)
+  sources.set(file,{url:url.href,lines:readFileSync(url,'utf8').split(/\r?\n/)})
+ }
+}
+function run(name,expected,fault){
+ const args=['--test','--test-reporter=tap','--test-name-pattern=^'+RegExp.escape(expected)+'$']
  const env={...process.env}
  if(fault){
   args.push('--import',shim)
   env.BATTLE_FAULT=JSON.stringify(fault)
  }
- const child=spawnSync(process.execPath,[...args,name],{encoding:'utf8',windowsHide:true,env})
- if(child.error)throw child.error
- return {ok:child.status===0,log:child.stdout+'\n'+child.stderr}
+ const child=spawnSync(process.execPath,[...args,name],{encoding:'utf8',windowsHide:true,env,timeout:120000,maxBuffer:8388608})
+ return {child,log:child.stdout+'\n'+child.stderr+'\n'+(child.error||'')}
 }
 for(const i of chosen){
  const [title,suite,...fault]=tests[i],name='tests/'+suite+'.test.js'
- if(!baselines.has(suite)){
-  const original=run(name)
-  if(!original.ok||!/^ok \d+ - /m.test(original.log))throw Error('Fix the unmodified test first — '+name+'\n'+original.log)
-  baselines.add(suite)
+ const expected=assertions[i][2],key=name+' '+expected
+ if(!baselines.has(key)){
+  const original=run(name,expected)
+  if(original.child.status!==0||!complete(original.log)||!original.log.includes('ok 1 - '+expected+'\n')||!/^# tests 1$/m.test(original.log))
+   throw Error('Fix the unmodified test first — '+name+'\n'+original.log)
+  baselines.add(key)
  }
- const {ok,log}=run(name,fault)
+ const {child,log}=run(name,expected,fault)
  const fail=log.match(/^not ok [0-9]+ - (.+)$/m)?.[1]
- const state=!log.includes('BATTLE_FAULT_LOADED')?'setup error':ok?'survived':fail&&log.includes('ERR_ASSERTION')?'caught':'check manually'
+ const [,,,file,expression,detail]=assertions[i]
+ const state=classify(child,expected,detail==='-'?undefined:detail,{...sources.get(file),expression})
  if(state!=='caught')writeFileSync(new URL('fault-'+i+'.txt',dir),log)
  console.log(i,state,title,'·',fail||'')
- results.push({i,title,name,state,fail})
+ results.push({i,title,name,state,fail,expected,file,expression,detail})
 }
 const single=chosen.length===1
 writeFileSync(new URL(single?'case-'+chosen[0]+'.json':'results.json',dir),JSON.stringify(results,null,2)+'\n')
 const detected=results.filter(row=>row.state==='caught').length
-console.log(detected,'of',chosen.length,'faults detected by',baselines.size,'test files.')
+console.log(detected,'of',chosen.length,'faults detected by',baselines.size,'distinct named tests.')
 if(detected!==chosen.length)process.exitCode=1

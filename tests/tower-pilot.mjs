@@ -66,10 +66,16 @@ function decide(r,actions,strategy){
   actions?.push('twSupply:'+i,'twCollect')
  }
 }
-// The touch and engine playthroughs should draft the same two rentals.
-export const demoPicks=seed=>({535:[2,3],623:[1,3],627:[0,5],637:[2,3],713:[1,3]})[seed]
-export const demoStyle=seed=>({623:'lead',637:'sweep'})[seed]
-export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTurn,strategy}={}){
+// One predetermined route per seed. The touch and engine playthroughs
+// make the same picks and use the same visible lineup controls.
+export const demoRoute=seed=>({
+ 535:{pair:[3,5]},
+ 623:{pair:[1,5],strategy:'lead',finalSwap:[0,1]},
+ 627:{pair:[0,4]},
+ 637:{pair:[1,2],strategy:'sweep'},
+ 713:{pair:[4,3],strategy:'lead'}
+})[seed]
+export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTurn,strategy,finalSwap}={}){
  let c=newCampaign(seed),r=newRun(c,'tower')
  const initial=structuredClone(c)
  const foes=stageFor(r).foes,loans=rentalsFor(r).sort((a,b)=>score(b,foes,strategy)-score(a,foes,strategy))
@@ -81,6 +87,11 @@ export function climb(seed,{check=false,keep=false,verbose=false,pair,route,onTu
  const lineups=[]
  for(let i=0;i<12;i++){
   planTeam(r,route?.at(-1),strategy)
+  if(i===11&&finalSwap){
+   const [a,b]=finalSwap
+   assert.ok(swapTower(r,a,b))
+   route?.at(-1).push('twSwap:'+a,'twSwap:'+b)
+  }
   const b=runBattle(r)
   lineups.push(r.squad.map(m=>m.id))
   const state={...saveTag,c,b,ctx:{kind:'tower',run:r},home:false}

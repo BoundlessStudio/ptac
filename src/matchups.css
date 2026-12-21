@@ -4,6 +4,14 @@
 .retry-party{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;background:#0e2237;border:1px solid var(--line);border-radius:13px;padding:14px}
 .retry-actions{display:flex;flex-wrap:wrap;flex-direction:column;gap:7px}
 .retry-actions .mini{white-space:normal;min-height:37px}
+.k-quest .foot .brief-heal{min-height:44px;max-width:192px;padding:6px 12px;background:#184944;border-color:#78cdb6;color:#c8fff0;white-space:normal;line-height:1.2}
+.brief-heal span{overflow-wrap:anywhere;font-size:12px}
+.brief-heal strong{display:block;color:white;font-size:14px}
+@media(max-width:600px){
+ .k-quest .foot .brief-heal{order:-1;flex-basis:100%;max-width:none}
+ .brief-heal strong{display:inline-block;margin-left:8px}
+}
+.retry-actions .gold{min-height:44px;white-space:normal}
 .retry-party strong{color:var(--gold)}
 .retry-party p,.dialog-body p.match-help{font-size:14px;line-height:1.4;margin:5px 0 0;color:#c1d6e5}
 .match-opponent{background:linear-gradient(105deg,#0d253ae0,#173650);border:1px solid var(--line);padding:13px 16px;border-radius:14px}
@@ -145,6 +153,11 @@
 .aiming-ball .catch-info{color:#99d8fa;flex:none;width:35px;height:35px;display:grid;place-items:center;padding:0}
 .aiming-ball .catch-stock{font-size:13px;color:var(--ivory);padding-left:6px;font-family:var(--sans);font-weight:800;white-space:nowrap}
 .aiming-ball .panel-head strong{min-width:0;overflow-wrap:anywhere}
+/* Keep the chosen Pokémon and its HP above even a three-row ball grid.
+   Only the catch forecast needs the extra room on touch tablets. */
+@media(pointer:coarse) and (min-width:720px) and (min-height:651px){
+ .aim-panel.tactics-card.aiming-ball{max-height:min(550px,74dvh)}
+}
 @media(max-width:660px) and (min-height:520px){
  .aim-panel.tactics-card:has(.throw-options){max-height:min(385px,54dvh)}
 }
@@ -294,6 +307,24 @@
  .vs-option small,.vs-ball small{margin-top:1px}
  .vs-dialog .foot{padding:7px 10px}
  .vs-content>p{font-size:11px}
+}
+
+/* Keep the four attacks and catch option above the footer, even with
+   iPad browser controls visible. Give the matchup and range one line. */
+@media(pointer:coarse) and (min-width:760px) and (min-height:651px) and (max-height:850px){
+ .vs-option{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) 16px;gap:8px;padding-block:8px;min-height:48px}
+ .vs-outcome{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;column-gap:6px}
+ .vs-outcome b{font-size:14px}
+ .vs-outcome small{flex-basis:100%}
+ .vs-dialog .dialog-body{padding-bottom:12px}
+ .vs-dialog .dialog-head{padding-block:15px}
+ .vs-dialog .foot{padding-block:12px}
+}
+@media(pointer:coarse) and (min-width:760px) and (min-height:651px) and (max-height:740px){
+ .vs-dialog .dialog-head,.vs-dialog .foot{padding-block:9px}
+ .vs-content,.vs-rows{gap:6px}
+ .vs-foe .face{max-width:48px;max-height:48px}
+ .vs-option,.vs-ball{padding-block:6px}
 }
 
 .next-header{display:flex;align-items:center;gap:13px;margin-bottom:15px}

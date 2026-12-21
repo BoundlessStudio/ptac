@@ -1,0 +1,76 @@
+name: Kanto 2.1 tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  BROWSER: chrome
+  GIT_LFS_SKIP_SMUDGE: '1'
+
+jobs:
+  change:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:source
+      - run: npm run test:change
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: change-failures
+          path: .work/contract/
+          include-hidden-files: true
+
+  progression-and-damage:
+    if: github.event_name == 'pull_request'
+    needs: change
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:contract
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: combat-reports
+          path: .work/contract/
+          include-hidden-files: true
+
+  tablets:
+    if: github.event_name == 'pull_request'
+    needs: change
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit chromium
+      - run: npm run build:candidate
+      - run: npm run test:ipad:core
+      - run: npm run test:ipad:reduced
+      - run: npm run test:ipad:resize
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tablet-results
+          path: |
+            .work/ipad-qa/
+            .work/kanto/resize/
+          include-hidden-files: true
+          retention-days: 7

@@ -6,8 +6,9 @@ import {finishCommunity} from './community/play.js'
 import {reportLink,showBreakdown,oakDebrief} from './battle-report-ui.js'
 import {btn,ib,ico,label,esc,artFace,weatherIcon,pad} from './icons.js'
 import {companionInfo,gateBriefing} from './field-cues.js'
-import {encounterName,guestFor,fieldTeam,fieldLoan,missedCatch,returnPlan,leaveWild,party,need,contract,chapterFor,encounter,climate,night,expedition,settle,decide,heal,healAtCentre,restPlan,record,prepareExpedition,revealExpedition,opponentsFor} from './campaign.js'
-import {activeHunt,huntExit,canDiscard,huntAdvice,emptyBag,catchLoss} from './hunt-ui.js'
+import {encounterName,guestFor,fieldTeam,fieldLoan,missedCatch,returnPlan,leaveWild,party,need,contract,chapterFor,encounter,climate,night,expedition,settle,decide,heal,healAtCentre,restPlan,record,prepareExpedition,opponentsFor} from './campaign.js'
+import {activeHunt,confirmHunt,huntExit,canDiscard,huntAdvice,emptyBag,catchLoss} from './hunt-ui.js'
+import {modeBlock} from './challenges.js'
 import {color,clamp} from './rules.js'
 import {species,ids} from './roster.js'
 import {inHabitat,expeditionHints} from './trails.js'
@@ -63,12 +64,28 @@ function wildLineup(c,foes){
 export const faces=(list,size=47,acts=true)=>`<div class="faces">${list.map(id=>acts?btn('entry:'+id,artFace(id,size),'small-face',species[id].name):artFace(id,size)).join('')}</div>`
 const iconFor={defeat:'Ball',duel:'Swords',escort:'Footprints',capture:'Ball',rescue:'HandHeart',control:'Flag',sneak:'EyeOff',block:'Shield',siege:'Castle',boss:'Crown',escape:'Rabbit',guard:'ShieldHalf',survive:'Hourglass'}
 const arrow=ico('ChevronRight',16)
+// A solo trainer who lost a two-on-one can act on this without making
+// another trip. Recheck the habitat and supplies before opening the outing.
+function soloOuting(c,b){
+ if(b.end!=='loss'||b.reward?.blackout==null||b.mode!=='Story'||b.tutorial||b.fieldLimit<2||
+  c.box.length!==1||c.badges.length||!worldOpen(c)||c.league||b.units.filter(v=>v.side&&v.deployed).length<2)return
+ const outing=expedition(c)
+ if(outing&&!need(c,outing)&&canBringBalls(c,outing))return outing
+}
+function partnerTip(c,b){
+ const hit=b.report?.[0]?.best
+ const praise=hit?esc(hit.move)+' did '+hit.hp+' damage! ':''
+ return '<aside class="retry-party">'+artFace(c.box[c.order[0]],54)+'<div><strong>Bring a teammate</strong><p>'+
+  praise+'You fought alone against a team. Catch a partner in '+esc(whereabouts(c).name)+
+  '. Win or use Run to keep your catch.</p></div><div class="retry-actions">'+
+  btn('findPartner',ico('PawPrint',16)+'Find a partner','gold')+btn('regroup','Review party','mini')+'</div></aside>'
+}
 export const screensExtra={
  ...teamScreens,...modeScreens,...editorScreens,...trainerScreens,
  ...worldScreens,...journalScreens,...leagueScreens,...oakScreens,
  brief(ctx,back){
   if(!ctx)return
-  if(ctx.expedition&&this.home)ctx={expedition:prepareExpedition(this.c)}
+  if(ctx.expedition&&this.home)ctx={expedition:prepareExpedition(this.c),booking:this.c.hunt}
   const c=this.c,q=contract(c,ctx)
   if(!q){this.toast('No wild habitat here. Try a nearby route.');return}
   this.audio.setScene(q.tutorial&&q.tutorial!=='forest'?titleTheme:'prep',this.c.region)
@@ -79,9 +96,14 @@ export const screensExtra={
   const name=league?'Pokémon League':q.gym?'Gym Leader':q.rocket?'Team Rocket':q.tutorial?'Professor Oak':main?'Journey':ctx.expedition?'Wild expedition':q.edict?'Legendary':'Request'
   const lock=need(c,q)||(!home?'Finish the current battle first.':'')
   const advice=g&&!done&&!lock&&gymAdvice(c,g.id,q.weather)
-  const go=home&&!lock&&!done&&((q.tutorial&&!q.side?'':btn('formation',ico('Grid2x2',17)+'Formation','secondary'))+btn('deploy',ico('Ball',17)+'Battle','gold'))
   const loan=fieldLoan(c,ctx)
   const team=(loan?fieldTeam(c,ctx,q):league?c.league.squad:party(c)).filter(fit),limit=q.fieldLimit||fieldSize(q.level)
+  const down=home&&!league&&!q.tutorial&&!done&&whereabouts(c).center?party(c).filter(m=>!fit(m)):[]
+  const healing=down.length?btn('healBrief',ico('HeartPulse',17)+'<span>'+
+   (down.length===1?esc(down[0].nickname||species[down[0].id].name)+' fainted':down.length+' partners fainted')+'<strong>Heal free</strong></span>','mini brief-heal'):''
+  const deploy=home&&!lock&&!done
+  const formation=deploy&&(!q.tutorial||q.side)?btn('formation',ico('Grid2x2',17)+'Formation','secondary'):''
+  const go=formation+healing+(deploy?btn('deploy',ico('Ball',17)+'Battle','gold'):'')
   const trip=home&&!done&&!lock&&!league&&!q.tutorial&&missedCatch(c)
   const leads=team.slice(0,limit).map(m=>esc(m.nickname||species[m.id].name)+(g?' Lv. '+m.level:'')).join(' & ')
   const lineup=loan?(canBringBalls(c,q)?'Oak’s Pidgey will cover your throws':'Oak’s Pidgey will help you battle')+' until you catch a partner or earn a Badge. It returns to Oak after each outing.':
@@ -128,11 +150,8 @@ export const screensExtra={
  },
  async deploy(ctx){
   if(!ctx||this.acting)return
-  if(ctx.expedition){
-   ctx={expedition:prepareExpedition(this.c)}
-   revealExpedition(this.c,ctx.expedition)
-   ctx.expedition=expedition(this.c)
-  }
+  if(ctx.expedition)ctx=confirmHunt(this,ctx)
+  if(!ctx)return this.toast('Check the current wild tracks on the map.')
   const q=contract(this.c,ctx)
   if(!q||q.region!==this.c.region||need(this.c,q))return this.toast('Return to the map and check mission requirements.')
   this.resume=null;this.preview=null
@@ -179,20 +198,21 @@ export const screensExtra={
   const partyReport=won&&q&&r.growth?.length
   const berries=q&&(won||escaped||r.blackout!=null)?b.units.filter(v=>!v.side&&!v.npc&&v.berryUsed):[]
   const retry=!won&&!escaped&&q&&!q.tutorial
+  const recruit=retry&&soloOuting(c,b)
   // A League result survives the run advancing or ending. contract() uses
   // the just-finished match in ctx, so the player hears the right opponent
   // on a fresh win and after reloading that same result.
   const farewell=won&&q?.league!=null&&!ctx.replay?closingLine(q):null
   const contents=`<div class="result${retry?' retry-result':''}">
-  ${retry?rematchTip(c,b):''}
+  ${recruit?partnerTip(c,b):retry?rematchTip(c,b):''}
+  ${r.badge?badgeReward(r.badge,b.units.filter(v=>!v.side&&!v.npc&&v.deployed)):''}
   ${farewell?'<div class="region-title league-farewell">'+person(farewell[0],72)+'<div><h3>'+cast[farewell[0]][0]+'</h3><p>'+esc(farewell[1])+'</p></div></div>':''}
-  ${partyReport?'':'<div class="result-faces">'+b.units.filter(v=>!v.side&&!v.npc).map(v=>artFace(v,55)).join('')+'</div>'}
+  ${partyReport||recruit?'':'<div class="result-faces">'+b.units.filter(v=>!v.side&&!v.npc).map(v=>artFace(v,55)).join('')+'</div>'}
   <p>${esc(won?victoryDetail(b,ctx):b.reason||'Battle ended')}</p>
   ${oakInsight(b)}
   ${reportLink(b)}
   ${ctx.expedition?catchLoss(b):''}
-  ${retry?oakDebrief(c,b):''}
-  ${r.badge?badgeReward(r.badge):''}
+  ${retry&&!recruit?oakDebrief(c,b):''}
   ${won&&q&&r.coins?`<div class="prizes">${ico('Coins')} +${r.coins} ₽</div>`:''}
    ${trial?`<div class="guardian-progress prize-trial">
     <b>${r.respect?'Respect earned · 1/2 victories':'Trust earned · 2/2 victories'}</b>
@@ -204,7 +224,7 @@ export const screensExtra={
   ${r.text&&!trial?'<p>'+esc(r.text)+'</p>':''}
   </div>`
   const next=ctx.replay?'finishPractice':escaped||!won&&q?.tutorial!=='duel'?'world':'review'
-  const choices=q?btn(next,(ctx.replay?'Finish practice':escaped?'Back to map':r.blackout!=null?'Return to Center':r.champion?'Hall of Fame':'Continue')+ico('ArrowRight',17),'gold'):this.modeResultButtons()
+  const choices=q?btn(next,(ctx.replay?'Finish practice':escaped?'Back to map':r.blackout!=null?'Return to Center':r.champion?'Hall of Fame':'Continue')+ico('ArrowRight',17),recruit?'secondary':'gold'):this.modeResultButtons()
   this.dialog('result',escaped?'Expedition ended':won?'Victory':q?.tutorial?'Practice over':r.blackout!=null?'Blacked out'+(r.blackout?' · −'+r.blackout+' ₽':''):'Defeat',contents,{lock:true,label:b.label,width:partyReport?665:615,cls:partyReport?'battle-report':'',foot:btn('resultLog','Battle history','secondary')+choices})
   const list=this.modal.querySelector('.move-library')
   if(list&&this.resultLibrary)list.open=true
@@ -259,6 +279,12 @@ export const screensExtra={
    }break
    case 'retryGear':case 'retryEvolve':case 'giveRetryGear':retryGearAction(this,cmd,i,y);break
    case 'retryStone':surgeAction(this);break
+   case 'findPartner':{
+    if(this.page!=='result'||ctx.replay||!contract(c,ctx)||!soloOuting(c,b))break
+    this.world()
+    if(this.page==='world')await this.dispatch('explore')
+    break
+   }
    case 'findCounter':{
     if(this.page!=='result'||!b.reward||b.end!=='loss'||ctx.replay||!contract(c,ctx))break
     const option=counterOption(c,b)
@@ -313,6 +339,13 @@ export const screensExtra={
    case 'returnBrief':this.brief(this.preview);break
    case 'deploy':await this.deploy(this.preview);break
    case 'centre':this.centre();break
+   case 'healBrief':{
+    if(!this.home||this.page!=='brief'||!this.preview||!party(c).some(m=>!fit(m)))break
+    if(healAtCentre(c)){
+     this.save();this.brief(this.preview);this.audio.fx('heal');this.toast('Your team is ready! HP and status restored for free.')
+    }
+    break
+   }
    case 'healParty':{
     if(!this.home||this.page!=='centre')break
     const count=healAtCentre(c)
@@ -361,7 +394,9 @@ export const screensExtra={
     break
    }
    case 'explore':{
-    if(!this.home||c.league||!worldOpen(c))break
+    if(!this.home)break
+    const block=modeBlock(c,'wild')
+    if(block){this.toast(block);break}
     const q=prepareExpedition(c)
     if(!q){this.toast('Try a nearby route for wild Pokémon.');break}
     this.brief({expedition:q},this.page==='modes'?'modes':'world');break

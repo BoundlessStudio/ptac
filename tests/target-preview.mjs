@@ -10,6 +10,30 @@ import {at} from '../src/boards.js'
 
 const totals={battles:0,moves:0,resolved:0,walk:0,other:0,blocked:0,delayed:0,indirect:0,catch:0,immune:0}
 const species=new Set(),opponents=new Set()
+// The comparison panel mixes timed conditions and persistent stages in
+// its list of badges. Reconstruct both from the resolved recipient.
+const tokens={
+ attack:['attackDown','attackUp'],defense:['defenseDown','defenseUp'],
+ spAttack:['spAttackDown','spAttackUp'],spDefense:['spDefenseDown','spDefenseUp'],
+ speed:['slow','haste']
+}
+function checkEffects(before,after,hit,stamp){
+ const added=Object.keys(after.status).filter(k=>after.status[k]>(before.status[k]||0))
+ const removed=Object.keys(before.status).filter(k=>!after.status[k])
+ const stats=[]
+ for(const [key,pair] of Object.entries(tokens)){
+  for(const id of pair)assert.ok(!Object.hasOwn(after.status,id),stamp+' timed '+id)
+  const prior=before.stages?.[key]||0,stage=after.stages?.[key]||0
+  if(prior===stage||!after.hp)continue
+  const token=stage?pair[Number(stage>0)]:undefined
+  stats.push({key,prior,stage,token})
+  if(prior&&Math.sign(prior)!==Math.sign(stage))removed.push(pair[Number(prior>0)])
+  if(stage&&(stage-prior)*Math.sign(stage)>0)added.push(token)
+ }
+ assert.deepEqual((hit.stats||[]).map(({key,prior,stage,token})=>({key,prior,stage,token})),stats,stamp+' stages')
+ assert.deepEqual([...hit.added].sort(),added.sort(),stamp+' applied effects')
+ assert.deepEqual([...hit.removed].sort(),removed.sort(),stamp+' cleared effects')
+}
 for(const [i,id] of ids.entries())for(const [j,weather] of skies.entries()){
  const foe=ids[(i*17+j*31)%ids.length]
  const map=template(-1).map
@@ -47,7 +71,7 @@ for(const [i,id] of ids.entries())for(const [j,weather] of skies.entries()){
   assert.equal(target.hp,hit.hp,stamp+' resulting HP')
   assert.equal(target.i,hit.landing??v.i,stamp+' tile')
   assert.equal(target.hp===0,hit.ko,stamp+' knockout')
-  for(const status of hit.added)assert.ok(target.status[status],stamp+' '+status)
+  checkEffects(v,target,hit,stamp)
   if(impact.turn?.ticks&&actor.hp&&active(f)!==actor){
    const gain=m.delay?impact.rows.find(r=>r.uid===actor.uid)?.energy||0:0
    assert.equal(actor.energy,impact.turn.ep+gain,stamp+' EP')

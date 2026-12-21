@@ -1,7 +1,8 @@
 import {beaconGuard,alive,unit,where,footprint,occupant,gap,fronts,timeline,goalTitle} from './combat.js'
 import {squad,lineup,canArrange,placement,applyLineup} from './formation-rules.js'
 export {squad,lineup,canArrange,placement,applyLineup}
-import {encounter,contract,need,revealExpedition} from './campaign.js'
+import {encounter,contract,need} from './campaign.js'
+import {confirmHunt} from './hunt-ui.js'
 import {threatMap,incoming} from './planning.js'
 import {ico,btn,ib,artFace,esc,label,weatherIcon,facingArrow} from './icons.js'
 import {cameraBar,tileInfo} from './ui.js'
@@ -46,15 +47,17 @@ function drawTray(app){
 
 export const formationScreens={
  async formOpen(){
-  const home=this.home,ctx=home?this.preview:this.ctx
+  const home=this.home
+  let ctx=home?this.preview:this.ctx
   if(home){
    if(this.page!=='brief'||!ctx)return
-   const q=contract(this.c,ctx)
-   if(!q||q.region!==this.c.region||need(this.c,q))return
    if(ctx.expedition){
-    revealExpedition(this.c,q)
+    ctx=confirmHunt(this,ctx)
+    if(!ctx)return
     this.save()
    }
+   const q=contract(this.c,ctx)
+   if(!q||q.region!==this.c.region||need(this.c,q))return
   }else if(!canArrange(this))return
   const b=home?encounter(this.c,ctx,this.settings.difficulty):structuredClone(this.b)
   const f=this.formation={home,ctx,from:this.b,original:lineup(b),id:squad(b)[0].uid,history:[]}

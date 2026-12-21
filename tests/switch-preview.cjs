@@ -103,6 +103,8 @@ require('./launch.cjs')(async({page,wait,ready,assert,snap})=>{
    await at(list[kind])
    assert.deepEqual(await get(),b)
   }
+  assert.equal(await page.locator('.switch-timing').getAttribute('open'),null)
+  await page.locator('.switch-timing summary').click()
   assert.match(await page.locator('.switch-price').innerText(),forced?/No recall/:/Recall 18/)
   if(theirs==='empty')await snap('kanto/switch-preview/'+label)
   await tap((forced?'sendNext:':'switchYes:')+uid)

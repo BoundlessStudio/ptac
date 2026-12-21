@@ -123,6 +123,16 @@ export function skipLesson(c,key){
  record(c,'Skipped '+q.title+'.')
  return true
 }
+// Use the same travel, healing and missed-catch records as individual skips.
+export function skipToViridian(c){
+ if(worldOpen(c))return false
+ while(!worldOpen(c)){
+  const key=goalOptions(c)[0]?.tutorial
+  if(!key||!skipLesson(c,key))return false
+ }
+ c.cityStep=5
+ return true
+}
 function drawGroup(c,options={}){
  const p=whereabouts(c),r=c.region,src=population(c,p),rand=rng(mixSeed(trailSeed(c)^0x51c7a0f3))
  if(!src.regular.length||!src.rare.length)return

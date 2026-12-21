@@ -5,7 +5,7 @@ import {staticFiles} from '../tools/server.mjs'
 import {openCard} from '../src/community/match.js'
 import {pngLink} from '../src/community/png.js'
 import {fresh,clear,save,viridian} from './kanto-path.mjs'
-import {skipLesson} from '../src/campaign.js'
+import {skipLesson,skipToViridian} from '../src/campaign.js'
 import {restoreSave} from '../src/saves.js'
 import {replayLesson} from '../src/kanto/oak.js'
 import {communityOpen,lessonCount,playerName} from '../src/community/access.js'
@@ -23,7 +23,7 @@ test('four starters × every play/skip combination unlocks on Relay, before the 
   let c=fresh(starter)
   for(const [i,key] of lessons.entries()){
    assert.equal(lessonCount(c),i)
-   assert.equal(communityOpen(c),false)
+   assert.equal(communityOpen(c),false,'Community locked with '+i+' of 4 lessons complete')
    assert.throws(()=>newChallenge(c),/Finish or skip/)
    if(mask>>i&1)assert.ok(skipLesson(c,key))
    else clear(c,key,{check:false})
@@ -42,6 +42,22 @@ test('four starters × every play/skip combination unlocks on Relay, before the 
   assert.deepEqual(card.team,c.order.map(i=>companion(c.box[i])))
   assert.deepEqual(decodeCard(encodeCard(card)).card.team,card.team)
   assert.deepEqual(c,before)
+ }
+})
+
+test('Skipping remaining lessons is the normal skip sequence and preserves the trainer and prior catches',()=>{
+ for(let n=0;n<4;n++){
+  const c=fresh(25)
+  for(const key of lessons.slice(0,n))clear(c,key)
+  const expected=structuredClone(c)
+  for(const key of lessons.slice(n))assert.ok(skipLesson(expected,key))
+  expected.cityStep=5
+  assert.equal(communityOpen(c),false)
+  assert.ok(skipToViridian(c))
+  assert.deepEqual(c,expected)
+  assert.ok(communityOpen(reload(c)))
+  assert.equal(skipToViridian(c),false)
+  assert.deepEqual(c,expected)
  }
 })
 
@@ -74,8 +90,8 @@ test('a failed lesson and practice cannot unlock a different journey',()=>{
  next.trainer.number++
  assert.equal(communityOpen(next),false)
  assert.equal(communityOpen({...next,done:[3]}),false)
- assert.equal(communityOpen({...c,order:[]}),false)
- assert.equal(communityOpen({...c,trainer:null}),false)
+ assert.equal(communityOpen({...c,order:[]}),false,'Community requires a partner')
+ assert.equal(communityOpen({...c,trainer:null}),false,'Community requires a trainer')
  assert.notEqual(bookKey(c),bookKey(next))
 })
 

@@ -37,8 +37,10 @@ export function prepareMatch(app,reset=false){
  const own=c.blind&&fixed?note('Your supplied team will be revealed in battle.'):
   inspection(c,row,c.format==='Mirror'?'Mirrored team':fixed?'Supplied team':'Your team')
  const foe=c.blind?section(intro('Blind match','Defenders will be revealed in battle.')):inspection(c,c.team,'Defenders')
- const adjust=fixed?'':button('team:visit','Prepare team','Users')
  const running=getBook(s.owner).active
+ const rentals=!fixed&&!trial&&!running&&row.length===1
+ const adjust=fixed?'':button('team:visit','Prepare team','Users')+
+  (rentals?button('partner:visit:loan','Try a rental team','Ball'):'')
  const notice=running?section(intro('A match is already in progress','Resume it or end it before starting another challenge.')+
   band(button('resume','Resume','Play')+button('giveup','End match','LogOut'))):''
  sheet(app,'prepare',c.name,notice+section(introText)+placeholder('arena','Battlefield','cl-terrain')+rules+foe+own,

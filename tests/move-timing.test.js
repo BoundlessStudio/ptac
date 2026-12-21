@@ -398,6 +398,56 @@ test('A wild Skirmish stalemate can use a practice ball, without spending suppli
  b.units.push({...u,uid:3,reserve:true});noThrow();b.units.pop()
  b.bag={};noThrow()
 })
+test('In the last twelve rounds a practice catch can break one-HP attrition without spending journey supplies',()=>{
+ const {b,u,v}=field({mode:'Skirmish',objective:'defeat',team:[100],enemy:[32],level:50,weather:'Snow',wild:true})
+ u.moves=['Swift','Volt Switch','Light Screen','Substitute']
+ v.moves=['Poison Sting','Confusion','Water Pulse','Amnesia']
+ v.stages={spDefense:6,speed:-6}
+ u.energy=1
+ for(const name of u.moves.slice(0,2))assert.equal(forecast(b,u,moves[name],v).power,1)
+ const noBall=()=>assert.notEqual(plan(b).m?.target,'wild')
+ v.hp=34;b.round=36;noBall()
+ b.round=37
+ for(const hp of [23,24]){v.hp=hp;noBall()}
+ v.hp=25
+ assert.equal(plan(b).m.target,'wild')
+ b.mode='Expedition';noBall()
+ b.mode='Skirmish'
+ const bag={...b.bag}
+ b.bag={'Master Ball':1};noBall()
+ b.bag=bag
+ // A better hit still counts when the current EP cannot pay for it.
+ v.stages.spDefense=5
+ u.moves[1]='Thunder'
+ assert.equal(forecast(b,u,moves.Swift,v).power,1)
+ assert.ok(moves.Thunder.c>u.energy&&forecast(b,u,moves.Thunder,v).power>1)
+ noBall()
+ v.stages.spDefense=6
+ u.moves[1]='Volt Switch'
+ v.hp=34
+ const before=json(b),pick=plan(b)
+ assert.deepEqual(json(b),before)
+ assert.equal(pick.m.name,'Great Ball')
+ assert.equal(pick.target,v.i)
+ if(pick.i!==u.i)assert.ok(move(b,pick.i))
+ assert.ok(act(b,pick.m,pick.target))
+ assert.equal(b.bag['Great Ball'],1)
+ assert.equal(b.end,'win')
+})
+test('The late practice throw checks every partner before giving up on a stronger hit',()=>{
+ const {b,u,v,g}=field({mode:'Skirmish',objective:'defeat',team:[100,101],enemy:[32],level:50,weather:'Snow',wild:true})
+ u.moves=['Swift','Volt Switch','Light Screen','Substitute']
+ g.moves=[...u.moves]
+ v.stages={spDefense:6,speed:-6}
+ b.round=37;u.energy=1;g.energy=0
+ for(const hp of [47,48]){v.hp=hp;assert.notEqual(plan(b).m?.target,'wild','both partners can finish at '+hp+' HP')}
+ v.hp=49
+ assert.equal(plan(b).m.target,'wild','practice throw at 49 HP')
+ v.stages.spDefense=5
+ g.moves[0]='Thunder'
+ assert.ok(forecast(b,g,moves.Thunder,v).power>1)
+ assert.notEqual(plan(b).m?.target,'wild','ally can save EP for Thunder')
+})
 test('AI prices the extra turn only against possible replies and still takes a clean finisher',()=>{
  const {b,u,g,v,w,y}=plainFight()
  u.moves=['Hyper Beam','Swift','Harden','Tackle'];u.moved=true;u.hp=132

@@ -290,6 +290,10 @@ test('Misty’s seventh Badge challenge needs a safe answer to each lead. One pa
  const slowbro=lead.box[lead.order[0]]
  slowbro.moves=['Water Pulse','Rest','Tackle','Psybeam']
  assert.match(oakResponse(lead,loss),/Keep Slowbro up front/)
+ lead.order.reverse()
+ assert.match(oakResponse(lead,loss),/Keep Slowbro up front/)
+ assert.match(oakResponse(lead,{...loss,fieldLimit:1}),/Try leading with Slowbro/)
+ lead.order.reverse()
  slowbro.nickname='Lake'
  const single={...loss,fieldLimit:1}
  assert.match(oakResponse(lead,single),/Keep Lake up front.+Their lead can hit Golem/)
@@ -391,7 +395,10 @@ test('A lead recommendation must also be safe against the other opposing leads',
  rival.moves=['Trailblaze','Quick Attack']
  b.report=[{},{best:{user:rival.uid,target:b.units[0].uid,move:'Trailblaze',hp:23}}]
  b.end='loss'
- assert.match(oakResponse(c,b),/Try leading with Pidgeot/)
+ assert.equal(b.fieldLimit,2)
+ assert.match(oakResponse(c,b),/Keep Pidgeot up front/)
+ const bench={...c,order:[c.order[0],c.order[2],c.order[1],...c.order.slice(3)]}
+ assert.match(oakResponse(bench,b),/Try leading with Pidgeot/)
  bird.moves=['Rock Throw','Quick Attack']
  assert.match(oakResponse(c,b),/Rock Throw/)
  assert.doesNotMatch(oakResponse(c,b),/leading|up front/)

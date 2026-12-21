@@ -8,7 +8,7 @@ import {trainerPreference} from './kanto/opponents.js'
 // The AI uses exactly the legal spaces, forecasts and environmental rules the player sees.
 import {followThrough} from './teamwork.js'
 import {sharedWeakness} from './matchups.js'
-import {escorting,missionUnit,bannerState,waveTiles} from './objectives.js'
+import {escorting,missionUnit,bannerState,waveTiles,roundLimit} from './objectives.js'
 import {speedDelay,stormHit,feeding,missedTurn,queuedMove,landingRoute,launchStats,beaconHit,tooLate,ballChoices,projectSwitch,beaconGuard,protectsBeacon,switchPlan,switchPokemon,reserves,routeAlarm,shiftsCover,movableCover,escortPlan,rescueApproach,movement,active,alive,affected,unit,where,forecast,effectiveness,skyborn,actions,affordable,validTarget,act,move,wait,itemMove,facing,occupant,area,watched,flank,captureOdds,footprint,exposure,gap} from './combat.js'
 import {near,dist,wet} from './boards.js'
 import {fixedDamage,moves} from './rules.js'
@@ -100,14 +100,30 @@ export function plan(b){
  return active(field).phase===u.phase?choice:chooseTurn(field)
 }
 
-// Wild Skirmishes have their own supply of practice balls. When neither
-// last Pokémon can hurt the other, a legal catch can break the stalemate.
-// Check all four moves even if one is currently too expensive to use.
-function stalemateCatch(b,u,v){
+// Wild Skirmishes have their own practice balls. A legal catch can end
+// a stalemate without spending any supplies from the journey.
+function stalemateCatch(b,u,v,paths,allies){
  if(b.mode!=='Skirmish'||!v.wild||b.round<=4||!['defeat','duel'].includes(b.objective)||
     b.casts.length||b.units.some(m=>m.reserve&&m.hp))return
  const canHit=(a,d)=>actions(a,b).some(m=>m.p>0&&effectiveness(m,d))
- if(!canHit(u,v)&&!canHit(v,u)&&ballChoices(b,u,v).some(o=>o.name!=='Master Ball'))return v
+ if(!ballChoices(b,u,v).some(o=>o.name!=='Master Ball'))return
+ if(allies.length===1&&!canHit(u,v)&&!canHit(v,u))return v
+ // A last opponent with stacked defenses can take just one HP per hit.
+ // In the final twelve rounds, allow a catch if even two hits per partner
+ // per round are too slow. Check every angle and move, even at low EP.
+ const left=roundLimit(b)-b.round+1
+ if(left<=12&&v.hp>2*left*allies.length){
+  let best=0
+  for(const a of allies){
+   const attacks=actions(a,b).filter(m=>m.p>0)
+   const steps=a===u?paths:movement(b,a)
+   for(const i of [a.i,...steps.keys()])for(const m of attacks){
+    best=Math.max(best,forecast(b,a,m,v,b.tiles[i]).power)
+    if(best>1)return
+   }
+  }
+  if(best===1)return v
+ }
 }
 
 function chooseTurn(b){
@@ -125,7 +141,7 @@ function chooseTurn(b){
  // Press the attack or guard late in fights that require a breakthrough.
  const drawnOut=b.round>12&&(allies.length===1||other.length===1||b.round>23)&&other.length>0&&
   (['defeat','duel','boss','control','sneak','escape','rescue'].includes(b.objective)||
-   b.objective==='siege'&&u.side!==b.goalSide)
+   b.objective==='siege'&&(u.side!==b.goalSide||b.round>20))
  const lastChallenger=flag&&!u.side&&!u.npc&&!flag.held&&allies.filter(missionUnit).length===1
  const anchor=guard&&beaconGuard(b,u)
  // A warp is useful if it *takes* ground. Stepping off a banner and
@@ -148,6 +164,9 @@ function chooseTurn(b){
  const continuation=easy?null:followThrough(b,u)
  const instinct=wildIntent(b,u,allies,other)
  const roaming=inHabitat(b,u)
+ // A timid last opponent in a practice battle has no habitat memory of
+ // fleeing on the previous turn. Stop withdrawing once the duel drags on.
+ if(drawnOut&&instinct.retreat&&!roaming&&b.mode==='Skirmish'&&allies.length===1&&other.length===1)instinct.retreat=false
  const weatherMoves=smart||b.gym&&!easy||roaming
  const statValue=statChoices(b,u,smart)
  const ownSetup=stageValue(u,other)
@@ -163,7 +182,26 @@ function chooseTurn(b){
  // If direct attacks cannot connect, the only progress may come from
  // confusion or residual damage. Keep those options in a long duel.
  const indirect=drawnOut&&!kit.some(m=>m.p>0&&other.some(v=>effectiveness(m,v)>0))
+ // No reason to keep topping ourselves up if every remaining attack
+ // feeds an immunity. Preserve time for status effects or a switch.
+ const longDuel=drawnOut&&['duel','defeat'].includes(b.objective)
+ const stalledTeam=longDuel&&indirect&&!allies.some(a=>a!==u&&
+  actions(a,b).some(k=>k.p>0&&other.some(w=>effectiveness(k,w))))
+ const lockedPush=u.locked&&moves[u.locked]?.effect==='push'
+ const unanswered=(longDuel||lockedPush&&b.round>4&&['duel','defeat'].includes(b.objective))&&allies.length===1?
+  other.filter(v=>!actions(v,b).some(k=>k.p>0&&effectiveness(k,u))):[]
  const choices=kit.filter(m=>affordable(u,m)&&!tooLate(b,m)&&!(m.effect==='weather'&&(!weatherMoves||b.weather===m.arg)))
+ // A slow field holder can take four enemy turns per activation. Focus
+ // on attackers that can inflict that drop before they control the flag.
+ const slowThreats=flag&&!u.side?other.filter(v=>actions(v,b).some(k=>k.p>0&&k.effect==='slow'&&effectiveness(k,u))):[]
+ // If only one defender can damage a challenger, make its shot count.
+ // Otherwise its teammates may be left guarding against an immunity.
+ const soleCounterTargets=flag?.held&&flag.opposed&&u.side&&allies.length>1?
+  other.filter(v=>!allies.some(a=>a!==u&&actions(a,b).some(k=>k.p>0&&effectiveness(k,v)))):[]
+ const spreadOut=slowThreats.some(v=>actions(v,b).some(m=>m.effect==='slow'&&m.shape!=='single'))
+ // Draw defenders off a choke point while waiting for the only attack
+ // allowed by a Choice Scarf. Leave room to shoot from a new angle.
+ const drawOut=lockedPush&&unanswered.length&&unanswered.length===other.length&&!choices.some(k=>k.p>0)
  // Two copies with only resisted hits can restore most of each other's
  // damage for free. Keep up pressure instead of healing every scratch.
  const mirror=b.round>4&&allies.length===1&&other.length===1&&['defeat','duel'].includes(b.objective)&&
@@ -186,12 +224,16 @@ function chooseTurn(b){
     if(fixedDamage(m))return u.level*effectiveness(m,foe)
     return (m.p+stat*.5)*effectiveness(m,foe)*(v.types.includes(m.type)?1.18:1)/(m.delay||m.recharge?1.6:1)
    })))
-   const power=hits.includes(0)?hits.reduce((a,b)=>a+b,0)/hits.length:Math.max(0,...hits)
+   // A boss cannot switch out of a copy. Avoid taking a form whose
+   // entire set is double resisted by an opponent healing every turn.
+   const trapped=u.boss&&v.side!==u.side&&v.held==='Leftovers'&&
+    attacks.every(m=>effectiveness(m,v)<=.25)&&kit.some(m=>m.p>0&&effectiveness(m,v)>.25)
+   const power=trapped?0:hits.includes(0)?hits.reduce((a,b)=>a+b,0)/hits.length:Math.max(0,...hits)
    forms.set(v,Math.min(105,power)*.54+(v.speed+v.defense+v.spDefense)*.045)
   }
  }
  const marked=b.objective==='capture'?unit(b,b.mark):
-  !u.side&&!u.npc&&allies.length===1&&other.length===1&&stalemateCatch(b,u,other[0])
+  !u.side&&!u.npc&&other.length===1&&stalemateCatch(b,u,other[0],paths,allies)
  const catchGoal=!u.side&&marked?.hp
  const protecting=allies.find(v=>v.escort)
  const orders=incoming(b)
@@ -237,6 +279,7 @@ function chooseTurn(b){
    if(easy&&(risk.scorch||risk.poison||chargeHazards.has(src.i)))base-=32
   }
   if(sustainDuel)base+=2*d+src.h
+  if(drawOut)base+=Math.min(3,d)*4
   // Higher ground improves both damage and drain healing. In snow the
   // climb may take another turn, so favor an open approach to a ledge.
   if(drainDuel&&near(b,src).some(t=>t.h>src.h&&t.h-src.h<=u.jump&&!t.prop&&!occupant(b,t,u)))base+=2
@@ -244,7 +287,9 @@ function chooseTurn(b){
   if(spotted)base-=costsAlarm
   // A guest can fight beside the team but cannot take the seal.
   if(!u.side&&!goal&&!escorting(b)&&['sneak','escape','rescue'].includes(b.objective)&&footprint(b,u,src).includes(b.tiles[b.goal]))base-=600
-  if(sentry){
+  // If several defenders remain, let the sentries close on a lone
+  // intruder instead of pushing it back and returning to their posts.
+  if(sentry&&!(drawnOut&&other.length===1&&allies.length>1)){
    const d=dist(sentry,src)
    base-=d===0?225:d>1?19*(d-1):0
    if(src.x<sentry.x)base+=11
@@ -265,6 +310,8 @@ function chooseTurn(b){
   if(entry.length&&footprint(b,u,src).some(t=>entry.includes(t))){
    base+=u.side?-25:other.length?12:52
   }
+  // Leave room to move when a defender can slow several allies at once.
+  if(spreadOut&&allies.some(v=>v!==u&&gap(b,u,v,src)<=2))base-=100
   // A lone challenger can otherwise retreat and heal indefinitely after
   // a shove. Take ground while recovering, especially late in the match.
   if(lastChallenger)base-=Math.min(...flag.zone.map(t=>dist(t,src)))*Math.min(28,b.round)
@@ -359,6 +406,8 @@ function chooseTurn(b){
     else{
      if(b.goalHP>0&&m.p>0&&area(b,u,m,t,src).some(c=>c.i===b.goal)){
       if(u.side===b.goalSide)continue
+      // A defender can Rest through every attack. Finish the objective.
+      if(drawnOut&&b.objective==='siege')score+=200
       // On Relaxed, challenge the defending Pokémon before trying to
       // break a protected beacon with repeated long-range attacks.
       if(b.barrier){
@@ -383,7 +432,7 @@ function chooseTurn(b){
        // A healthy last survivor must keep contesting the objective.
        // Healing every scratch can otherwise lock two resistant units in a loop.
        const conserve=sustainDuel||drawnOut&&(v===u||b.round>28)
-       const urgency=conserve?(b.round>23?0:.08):lastChallenger&&b.round>14?.12:v===u&&u.hp>u.max*.52?.33:1
+       const urgency=conserve?(b.round>23||stalledTeam?0:.08):lastChallenger&&b.round>14?.12:v===u&&u.hp>u.max*.52?.33:1
        const sleeps=m.effect==='rest'&&v.held!=='Lum Berry'
        const setup=v===u?ownSetup:stageValue(v,other)
        const returns=setup<=-2?.6:setup>=2?1.14:1
@@ -413,7 +462,7 @@ function chooseTurn(b){
        // back to sleep. Keep enough for a hit instead. Leave charge
        // interrupts, catches and group setups available.
        if(drawnOut&&!indirect&&allies.length===1&&other.length===1&&!catchGoal&&
-          (m.effect==='sleep'||m.effect==='flinch')&&['duel','boss','defeat'].includes(b.objective)&&
+          (m.effect==='sleep'||m.effect==='flinch')&&['duel','boss','defeat','control'].includes(b.objective)&&
           !b.casts.length&&!choices.some(k=>k.p>0&&k.c<=u.energy-m.c&&effectiveness(k,v)>0))continue
        if(m.effect!=='sleep'&&m.effect!=='flinch'){
         const damage=indirect&&['confusion','seed','burn','poison','toxic','bind'].includes(m.effect)
@@ -487,11 +536,19 @@ function chooseTurn(b){
        score+=Math.min(power,Math.floor(v.max/16))
       }
       if(guard&&easy&&v===anchor)score+=9
+      if(soleCounterTargets.includes(v)&&power>0)score+=Math.min(v.hp,power)
+      if(slowThreats.length&&amount>0){
+       score+=1.5*amount/Math.max(1,m.c)
+       if(slowThreats.includes(v))score+=45
+      }
       // Passive healing still triggers on a skipped turn. In a long
       // exchange, value damage per EP over another flinch and a rest.
       const healing=drawnOut&&(v.held==='Leftovers'||v.status.aquaRing||v.status.ingrain||
        v.passive==='Dry Skin'&&b.weather==='Rain'&&v.held!=='Utility Umbrella')
-      if(healing&&amount>0&&m.c>0)score+=Math.min(amount,v.max/8)/m.c
+      if((healing||unanswered.includes(v))&&amount>0&&m.c>0)score+=Math.min(amount,v.max/8)/m.c
+      // A defended beacon can pin the last attacker in snow. Stop paying
+      // a premium for pushes that only undo its walk for one HP per round.
+      if(drawnOut&&b.objective==='siege'&&other.length===1&&m.effect==='push'&&power===1&&v.hp>roundLimit(b)-b.round)score-=16
       if(!easy){
        if(v.hp<=power)score+=smart?24:12
        if(v.escort||v.boss)score+=20
@@ -500,6 +557,12 @@ function chooseTurn(b){
        if(!healing&&(m.effect==='flinch'||m.effect==='sleep'))score+=10
        if(b.casts.some(c=>c.uid===v.uid&&(!m.delay||c.at>b.time+m.delay))&&(['pull','push','interrupt','sleep','flinch','throw','swap'].includes(m.effect)))score+=12
        if(m.effect==='push'&&where(b,v).h>1)score+=4
+       // At minimum damage a push can undo the opponent's entire walk
+       // indefinitely. Prefer another hit if shoves cannot finish in time.
+       if(longDuel&&allies.length===1&&other.length===1&&m.effect==='push'&&
+          power===1&&v.hp>roundLimit(b)-b.round&&
+          choices.some(k=>k.p>0&&k.effect!=='push'&&!k.delay&&validTarget(b,u,k,t,src)&&
+           forecast(b,u,k,v,src).power>0))score-=16
        if(smart&&vulnerable.some(w=>gap(b,v,w)<=2))score+=5
        if(smart&&m.delay&&v.at<b.time+m.delay&&!missedTurn(v))score-=Math.min(10,amount*.25)
       }
@@ -658,9 +721,10 @@ function chooseTurn(b){
  const withdrawing=instinct.retreat&&best.i!==u.i&&gap(b,u,instinct.focus,b.tiles[best.i])>gap(b,u,instinct.focus)
  const detour=roaming?(!best.m||instinct.stale&&best.m.p===0&&best.m.effect!=='copy')&&!withdrawing&&!covering:
   !best.m&&u.turns>1&&!instinct.retreat&&!instinct.ward
- // If a companion can keep the banner contested, take a detour to
- // reach a vulnerable flank instead of guarding behind that companion.
- const flankBanner=drawnOut&&flag?.held&&flag.opposed&&allies.some(v=>v!==u&&(v.side||missionUnit(v))&&
+ // Keep one partner on the banner. Spare defenders can go around snow
+ // and cliffs to reach the last challenger, even after a push moved it
+ // out of the zone. Otherwise both sides can repeat the same two steps.
+ const flankBanner=drawnOut&&flag?.opposed&&(flag.held||u.side&&other.length===1)&&allies.some(v=>v!==u&&(v.side||missionUnit(v))&&
   footprint(b,v).some(t=>flag.zone.includes(t)))
  if(detour&&!u.moved&&
     (exposedGoal||flankBanner||other.length&&['defeat','duel','boss'].includes(b.objective))){

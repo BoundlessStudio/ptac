@@ -1,0 +1,3425 @@
+case	id	move	route	from	unlock	level
+001-tackle	1	Tackle	native	1	1	1
+001-vine-whip	1	Vine Whip	native	1	1	1
+001-vine-wall	1	Vine Wall	native	1	1	1
+001-synthesis	1	Synthesis	native	1	1	1
+001-razor-leaf	1	Razor Leaf	native	1	28	28
+001-mega-drain	1	Mega Drain	native	1	55	55
+001-false-swipe	1	False Swipe	native	1	5	5
+001-skull-bash	1	Skull Bash	native	1	27	27
+001-solar-beam	1	Solar Beam	native	1	24	24
+001-sleep-powder	1	Sleep Powder	native	1	6	6
+001-sludge-bomb	1	Sludge Bomb	native	1	12	12
+001-growl	1	Growl	native	1	31	31
+001-swords-dance	1	Swords Dance	native	1	38	38
+001-amnesia	1	Amnesia	native	1	40	40
+001-growth	1	Growth	native	1	15	15
+001-trailblaze	1	Trailblaze	native	1	33	33
+001-acid-spray	1	Acid Spray	native	1	35	35
+001-seed-bomb	1	Seed Bomb	native	1	9	9
+001-energy-ball	1	Energy Ball	native	1	18	18
+001-rock-smash	1	Rock Smash	native	1	10	10
+001-leech-seed	1	Leech Seed	native	1	43	43
+001-protect	1	Protect	native	1	48	48
+001-grass-knot	1	Grass Knot	native	1	21	21
+001-sludge-wave	1	Sludge Wave	native	1	53	53
+001-ingrain	1	Ingrain	native	1	45	45
+001-power-whip	1	Power Whip	native	1	50	50
+002-tackle	2	Tackle	inherited	1	1	16
+002-vine-whip	2	Vine Whip	native	2	21	21
+002-vine-wall	2	Vine Wall	native	2	9	9
+002-synthesis	2	Synthesis	native	2	1	1
+002-razor-leaf	2	Razor Leaf	native	2	1	1
+002-mega-drain	2	Mega Drain	native	2	1	1
+002-false-swipe	2	False Swipe	native	2	5	5
+002-skull-bash	2	Skull Bash	inherited	1	27	27
+002-solar-beam	2	Solar Beam	native	2	24	24
+002-sleep-powder	2	Sleep Powder	native	2	34	34
+002-sludge-bomb	2	Sludge Bomb	native	2	45	45
+002-growl	2	Growl	native	2	11	11
+002-swords-dance	2	Swords Dance	native	2	27	27
+002-amnesia	2	Amnesia	native	2	29	29
+002-growth	2	Growth	native	2	14	14
+002-trailblaze	2	Trailblaze	native	2	16	16
+002-acid-spray	2	Acid Spray	native	2	19	19
+002-seed-bomb	2	Seed Bomb	native	2	32	32
+002-energy-ball	2	Energy Ball	native	2	37	37
+002-rock-smash	2	Rock Smash	native	2	6	6
+002-leech-seed	2	Leech Seed	native	2	1	1
+002-protect	2	Protect	native	2	47	47
+002-roar	2	Roar	native	2	42	42
+002-grass-knot	2	Grass Knot	native	2	50	50
+002-sludge-wave	2	Sludge Wave	native	2	55	55
+002-ingrain	2	Ingrain	native	2	40	40
+002-power-whip	2	Power Whip	native	2	52	52
+003-tackle	3	Tackle	inherited	1	1	32
+003-vine-whip	3	Vine Whip	native	3	13	13
+003-vine-wall	3	Vine Wall	native	3	1	1
+003-synthesis	3	Synthesis	native	3	31	31
+003-razor-leaf	3	Razor Leaf	native	3	1	1
+003-mega-drain	3	Mega Drain	native	3	55	55
+003-earthquake	3	Earthquake	tm	3	1	1
+003-false-swipe	3	False Swipe	native	3	5	5
+003-skull-bash	3	Skull Bash	inherited	1	27	32
+003-body-slam	3	Body Slam	native	3	53	53
+003-solar-beam	3	Solar Beam	native	3	1	1
+003-sleep-powder	3	Sleep Powder	inherited	2	34	34
+003-sludge-bomb	3	Sludge Bomb	native	3	40	40
+003-growl	3	Growl	native	3	8	8
+003-swords-dance	3	Swords Dance	native	3	18	18
+003-amnesia	3	Amnesia	native	3	21	21
+003-growth	3	Growth	native	3	11	11
+003-trailblaze	3	Trailblaze	native	3	16	16
+003-bulldoze	3	Bulldoze	native	3	23	23
+003-acid-spray	3	Acid Spray	native	3	1	1
+003-seed-bomb	3	Seed Bomb	native	3	26	26
+003-energy-ball	3	Energy Ball	native	3	33	33
+003-rock-smash	3	Rock Smash	native	3	6	6
+003-leech-seed	3	Leech Seed	native	3	28	28
+003-protect	3	Protect	native	3	43	43
+003-roar	3	Roar	native	3	38	38
+003-grass-knot	3	Grass Knot	native	3	45	45
+003-sludge-wave	3	Sludge Wave	native	3	50	50
+003-ingrain	3	Ingrain	native	3	35	35
+003-power-whip	3	Power Whip	native	3	48	48
+004-tackle	4	Tackle	native	4	1	1
+004-ember	4	Ember	native	4	1	1
+004-fire-spin	4	Fire Spin	native	4	1	1
+004-flame-burst	4	Flame Burst	native	4	7	7
+004-sunny-day	4	Sunny Day	native	4	12	12
+004-flamethrower	4	Flamethrower	native	4	15	15
+004-fire-fang	4	Fire Fang	native	4	19	19
+004-rock-tomb	4	Rock Tomb	tm	4	1	1
+004-false-swipe	4	False Swipe	native	4	5	5
+004-swift	4	Swift	tm	4	1	1
+004-slash	4	Slash	native	4	51	51
+004-fire-punch	4	Fire Punch	tm	4	1	1
+004-thunder-punch	4	Thunder Punch	tm	4	1	1
+004-iron-tail	4	Iron Tail	native	4	6	6
+004-growl	4	Growl	native	4	26	26
+004-swords-dance	4	Swords Dance	native	4	35	35
+004-dragon-dance	4	Dragon Dance	native	4	18	18
+004-breaking-swipe	4	Breaking Swipe	native	4	30	30
+004-flame-charge	4	Flame Charge	native	4	1	1
+004-dragon-claw	4	Dragon Claw	native	4	9	9
+004-heat-wave	4	Heat Wave	native	4	21	21
+004-rock-smash	4	Rock Smash	native	4	33	33
+004-ancient-power	4	Ancient Power	native	4	37	37
+004-seismic-toss	4	Seismic Toss	native	4	42	42
+004-brick-break	4	Brick Break	native	4	44	44
+004-crunch	4	Crunch	native	4	46	46
+004-roar	4	Roar	native	4	48	48
+004-will-o-wisp	4	Will-O-Wisp	native	4	39	39
+004-scratch	4	Scratch	native	4	28	28
+004-dragon-rush	4	Dragon Rush	native	4	55	55
+004-fire-blast	4	Fire Blast	native	4	24	24
+004-dragon-tail	4	Dragon Tail	native	4	53	53
+005-tackle	5	Tackle	inherited	4	1	16
+005-ember	5	Ember	native	5	1	1
+005-fire-spin	5	Fire Spin	native	5	6	6
+005-flame-burst	5	Flame Burst	native	5	1	1
+005-sunny-day	5	Sunny Day	native	5	26	26
+005-flamethrower	5	Flamethrower	native	5	15	15
+005-fire-fang	5	Fire Fang	native	5	1	1
+005-rock-tomb	5	Rock Tomb	tm	5	1	1
+005-false-swipe	5	False Swipe	native	5	5	5
+005-swift	5	Swift	tm	5	1	1
+005-slash	5	Slash	native	5	48	48
+005-fire-punch	5	Fire Punch	native	5	53	53
+005-thunder-punch	5	Thunder Punch	tm	5	1	1
+005-iron-tail	5	Iron Tail	inherited	4	6	16
+005-growl	5	Growl	native	5	8	8
+005-swords-dance	5	Swords Dance	native	5	21	21
+005-dragon-dance	5	Dragon Dance	native	5	28	28
+005-breaking-swipe	5	Breaking Swipe	native	5	1	1
+005-flame-charge	5	Flame Charge	native	5	13	13
+005-dragon-claw	5	Dragon Claw	native	5	31	31
+005-heat-wave	5	Heat Wave	native	5	35	35
+005-rock-smash	5	Rock Smash	native	5	18	18
+005-ancient-power	5	Ancient Power	inherited	4	37	37
+005-seismic-toss	5	Seismic Toss	native	5	38	38
+005-brick-break	5	Brick Break	native	5	40	40
+005-crunch	5	Crunch	native	5	43	43
+005-roar	5	Roar	native	5	45	45
+005-will-o-wisp	5	Will-O-Wisp	native	5	33	33
+005-scratch	5	Scratch	native	5	11	11
+005-dragon-rush	5	Dragon Rush	native	5	55	55
+005-fire-blast	5	Fire Blast	native	5	24	24
+005-dragon-tail	5	Dragon Tail	native	5	50	50
+006-tackle	6	Tackle	inherited	4	1	36
+006-ember	6	Ember	native	6	13	13
+006-fire-spin	6	Fire Spin	native	6	29	29
+006-flame-burst	6	Flame Burst	native	6	48	48
+006-sunny-day	6	Sunny Day	native	6	53	53
+006-flamethrower	6	Flamethrower	native	6	1	1
+006-fire-fang	6	Fire Fang	native	6	1	1
+006-earthquake	6	Earthquake	tm	6	1	1
+006-tailwind	6	Tailwind	native	6	8	8
+006-fly	6	Fly	native	6	1	1
+006-air-lift	6	Air lift	native	6	52	52
+006-cyclone	6	Cyclone	native	6	55	55
+006-rock-tomb	6	Rock Tomb	tm	6	1	1
+006-false-swipe	6	False Swipe	native	6	5	5
+006-blast-burn	6	Blast Burn	native	6	39	39
+006-swift	6	Swift	tm	6	1	1
+006-slash	6	Slash	native	6	22	22
+006-solar-beam	6	Solar Beam	native	6	24	24
+006-fire-punch	6	Fire Punch	inherited	5	53	53
+006-thunder-punch	6	Thunder Punch	tm	6	1	1
+006-iron-tail	6	Iron Tail	inherited	4	6	36
+006-dragon-breath	6	Dragon Breath	native	6	19	19
+006-growl	6	Growl	native	6	9	9
+006-swords-dance	6	Swords Dance	native	6	21	21
+006-dragon-dance	6	Dragon Dance	native	6	31	31
+006-breaking-swipe	6	Breaking Swipe	native	6	6	6
+006-mystical-fire	6	Mystical Fire	native	6	32	32
+006-bulldoze	6	Bulldoze	native	6	26	26
+006-flame-charge	6	Flame Charge	native	6	14	14
+006-steel-wing	6	Steel Wing	native	6	16	16
+006-air-slash	6	Air Slash	native	6	27	27
+006-dragon-claw	6	Dragon Claw	native	6	34	34
+006-heat-wave	6	Heat Wave	native	6	37	37
+006-rock-smash	6	Rock Smash	native	6	17	17
+006-ancient-power	6	Ancient Power	inherited	4	37	37
+006-seismic-toss	6	Seismic Toss	native	6	40	40
+006-brick-break	6	Brick Break	native	6	42	42
+006-crunch	6	Crunch	native	6	44	44
+006-roar	6	Roar	native	6	45	45
+006-will-o-wisp	6	Will-O-Wisp	native	6	35	35
+006-scratch	6	Scratch	native	6	11	11
+006-dragon-rush	6	Dragon Rush	native	6	50	50
+006-fire-blast	6	Fire Blast	native	6	1	1
+006-dragon-tail	6	Dragon Tail	native	6	47	47
+007-tackle	7	Tackle	native	7	1	1
+007-water-gun	7	Water Gun	native	7	1	1
+007-surf	7	Surf	native	7	1	1
+007-ferry	7	Ferry	native	7	29	29
+007-rain-dance	7	Rain Dance	native	7	6	6
+007-whirlpool	7	Whirlpool	native	7	42	42
+007-hydro-pump	7	Hydro Pump	native	7	18	18
+007-bubble	7	Bubble	native	7	27	27
+007-rock-tomb	7	Rock Tomb	tm	7	1	1
+007-false-swipe	7	False Swipe	native	7	5	5
+007-skull-bash	7	Skull Bash	native	7	24	24
+007-waterfall	7	Waterfall	native	7	55	55
+007-ice-punch	7	Ice Punch	tm	7	1	1
+007-ice-beam	7	Ice Beam	native	7	9	9
+007-tail-whip	7	Tail Whip	native	7	32	32
+007-chilling-water	7	Chilling Water	native	7	21	21
+007-mud-shot	7	Mud Shot	native	7	7	7
+007-icy-wind	7	Icy Wind	native	7	37	37
+007-aura-sphere	7	Aura Sphere	native	7	15	15
+007-water-pulse	7	Water Pulse	native	7	34	34
+007-rock-smash	7	Rock Smash	native	7	40	40
+007-life-dew	7	Life Dew	native	7	12	12
+007-brick-break	7	Brick Break	native	7	50	50
+007-protect	7	Protect	native	7	52	52
+007-confusion	7	Confusion	native	7	45	45
+007-withdraw	7	Withdraw	native	7	1	1
+007-aqua-ring	7	Aqua Ring	native	7	47	47
+007-haze	7	Haze	native	7	11	11
+008-tackle	8	Tackle	inherited	7	1	16
+008-water-gun	8	Water Gun	native	8	12	12
+008-surf	8	Surf	native	8	1	1
+008-ferry	8	Ferry	native	8	32	32
+008-rain-dance	8	Rain Dance	native	8	41	41
+008-whirlpool	8	Whirlpool	native	8	1	1
+008-hydro-pump	8	Hydro Pump	native	8	1	1
+008-bubble	8	Bubble	native	8	1	1
+008-rock-tomb	8	Rock Tomb	tm	8	1	1
+008-false-swipe	8	False Swipe	native	8	5	5
+008-skull-bash	8	Skull Bash	native	8	24	24
+008-waterfall	8	Waterfall	inherited	7	55	55
+008-bubble-beam	8	Bubble Beam	native	8	55	55
+008-ice-punch	8	Ice Punch	tm	8	1	1
+008-ice-beam	8	Ice Beam	native	8	35	35
+008-tail-whip	8	Tail Whip	native	8	9	9
+008-chilling-water	8	Chilling Water	native	8	20	20
+008-mud-shot	8	Mud Shot	native	8	15	15
+008-icy-wind	8	Icy Wind	native	8	6	6
+008-aura-sphere	8	Aura Sphere	native	8	46	46
+008-water-pulse	8	Water Pulse	native	8	18	18
+008-rock-smash	8	Rock Smash	native	8	26	26
+008-life-dew	8	Life Dew	inherited	7	12	16
+008-brick-break	8	Brick Break	native	8	49	49
+008-protect	8	Protect	native	8	52	52
+008-confusion	8	Confusion	native	8	38	38
+008-withdraw	8	Withdraw	native	8	29	29
+008-aqua-ring	8	Aqua Ring	native	8	43	43
+008-haze	8	Haze	native	8	11	11
+009-tackle	9	Tackle	inherited	7	1	36
+009-water-gun	9	Water Gun	native	9	1	1
+009-surf	9	Surf	native	9	1	1
+009-ferry	9	Ferry	native	9	12	12
+009-rain-dance	9	Rain Dance	native	9	6	6
+009-whirlpool	9	Whirlpool	native	9	33	33
+009-hydro-pump	9	Hydro Pump	native	9	1	1
+009-bubble	9	Bubble	native	9	1	1
+009-earthquake	9	Earthquake	tm	9	1	1
+009-rock-tomb	9	Rock Tomb	tm	9	1	1
+009-false-swipe	9	False Swipe	native	9	5	5
+009-skull-bash	9	Skull Bash	native	9	24	24
+009-body-slam	9	Body Slam	native	9	55	55
+009-waterfall	9	Waterfall	native	9	53	53
+009-bubble-beam	9	Bubble Beam	inherited	8	55	55
+009-ice-punch	9	Ice Punch	tm	9	1	1
+009-ice-beam	9	Ice Beam	native	9	9	9
+009-tail-whip	9	Tail Whip	native	9	10	10
+009-chilling-water	9	Chilling Water	native	9	18	18
+009-bulldoze	9	Bulldoze	native	9	28	28
+009-mud-shot	9	Mud Shot	native	9	14	14
+009-icy-wind	9	Icy Wind	native	9	20	20
+009-flash-cannon	9	Flash Cannon	native	9	39	39
+009-aura-sphere	9	Aura Sphere	native	9	41	41
+009-water-pulse	9	Water Pulse	native	9	16	16
+009-dark-pulse	9	Dark Pulse	native	9	35	35
+009-rock-smash	9	Rock Smash	native	9	22	22
+009-life-dew	9	Life Dew	inherited	7	12	36
+009-brick-break	9	Brick Break	native	9	43	43
+009-crunch	9	Crunch	native	9	45	45
+009-protect	9	Protect	native	9	51	51
+009-roar	9	Roar	native	9	47	47
+009-confusion	9	Confusion	native	9	31	31
+009-withdraw	9	Withdraw	native	9	26	26
+009-aqua-ring	9	Aqua Ring	native	9	37	37
+009-dragon-tail	9	Dragon Tail	native	9	49	49
+009-haze	9	Haze	native	9	11	11
+010-tackle	10	Tackle	native	10	1	1
+010-string-shot	10	String Shot	native	10	1	1
+010-electroweb	10	Electroweb	native	10	1	1
+010-bug-bite	10	Bug Bite	native	10	1	1
+011-tackle	11	Tackle	native	11	1	1
+011-string-shot	11	String Shot	native	11	1	1
+011-harden	11	Harden	native	11	1	1
+011-electroweb	11	Electroweb	native	11	6	6
+011-bug-bite	11	Bug Bite	native	11	1	1
+012-tackle	12	Tackle	inherited	11	1	10
+012-gust	12	Gust	native	12	1	1
+012-tailwind	12	Tailwind	native	12	9	9
+012-air-lift	12	Air lift	native	12	54	54
+012-cyclone	12	Cyclone	native	12	6	6
+012-string-shot	12	String Shot	native	12	21	21
+012-harden	12	Harden	native	12	33	33
+012-swift	12	Swift	tm	12	1	1
+012-solar-beam	12	Solar Beam	native	12	24	24
+012-sleep-powder	12	Sleep Powder	native	12	1	1
+012-psychic	12	Psychic	native	12	18	18
+012-psybeam	12	Psybeam	native	12	1	1
+012-electroweb	12	Electroweb	native	12	12	12
+012-air-slash	12	Air Slash	native	12	30	30
+012-bug-buzz	12	Bug Buzz	native	12	36	36
+012-energy-ball	12	Energy Ball	native	12	42	42
+012-draining-kiss	12	Draining Kiss	native	12	15	15
+012-whirlwind	12	Whirlwind	native	12	45	45
+012-confusion	12	Confusion	native	12	27	27
+012-bug-bite	12	Bug Bite	native	12	1	1
+012-u-turn	12	U-turn	native	12	48	48
+012-baton-pass	12	Baton Pass	native	12	51	51
+012-infestation	12	Infestation	native	12	39	39
+013-string-shot	13	String Shot	native	13	1	1
+013-poison-sting	13	Poison Sting	native	13	1	1
+013-bug-bite	13	Bug Bite	native	13	1	1
+014-string-shot	14	String Shot	native	14	1	1
+014-harden	14	Harden	native	14	1	1
+014-poison-sting	14	Poison Sting	native	14	1	1
+014-bug-bite	14	Bug Bite	native	14	1	1
+015-string-shot	15	String Shot	native	15	9	9
+015-harden	15	Harden	native	15	15	15
+015-false-swipe	15	False Swipe	native	15	5	5
+015-swift	15	Swift	tm	15	1	1
+015-poison-sting	15	Poison Sting	native	15	1	1
+015-sludge-bomb	15	Sludge Bomb	native	15	21	21
+015-x-scissor	15	X-Scissor	native	15	1	1
+015-agility	15	Agility	native	15	6	6
+015-swords-dance	15	Swords Dance	native	15	12	12
+015-rock-smash	15	Rock Smash	native	15	1	1
+015-toxic	15	Toxic	native	15	27	27
+015-bug-bite	15	Bug Bite	native	15	1	1
+015-u-turn	15	U-turn	native	15	24	24
+015-baton-pass	15	Baton Pass	native	15	30	30
+015-infestation	15	Infestation	native	15	18	18
+016-tackle	16	Tackle	native	16	1	1
+016-rest	16	Rest	native	16	18	18
+016-quick-attack	16	Quick Attack	native	16	1	1
+016-gust	16	Gust	native	16	1	1
+016-tailwind	16	Tailwind	native	16	1	1
+016-fly	16	Fly	native	16	3	3
+016-air-lift	16	Air lift	native	16	21	21
+016-cyclone	16	Cyclone	native	16	33	33
+016-wing-attack	16	Wing Attack	native	16	6	6
+016-swift	16	Swift	tm	16	1	1
+016-agility	16	Agility	native	16	12	12
+016-steel-wing	16	Steel Wing	native	16	9	9
+016-air-slash	16	Air Slash	native	16	15	15
+016-detect	16	Detect	native	16	27	27
+016-whirlwind	16	Whirlwind	native	16	24	24
+016-u-turn	16	U-turn	native	16	30	30
+017-tackle	17	Tackle	native	17	9	9
+017-rest	17	Rest	native	17	21	21
+017-quick-attack	17	Quick Attack	native	17	15	15
+017-gust	17	Gust	native	17	1	1
+017-tailwind	17	Tailwind	native	17	1	1
+017-fly	17	Fly	native	17	1	1
+017-air-lift	17	Air lift	native	17	24	24
+017-cyclone	17	Cyclone	native	17	36	36
+017-wing-attack	17	Wing Attack	native	17	6	6
+017-swift	17	Swift	tm	17	1	1
+017-agility	17	Agility	native	17	12	12
+017-steel-wing	17	Steel Wing	native	17	1	1
+017-air-slash	17	Air Slash	native	17	18	18
+017-detect	17	Detect	native	17	30	30
+017-whirlwind	17	Whirlwind	native	17	27	27
+017-u-turn	17	U-turn	native	17	33	33
+018-tackle	18	Tackle	native	18	18	18
+018-rest	18	Rest	native	18	36	36
+018-quick-attack	18	Quick Attack	inherited	17	15	36
+018-gust	18	Gust	native	18	1	1
+018-tailwind	18	Tailwind	native	18	1	1
+018-fly	18	Fly	native	18	24	24
+018-air-lift	18	Air lift	native	18	12	12
+018-cyclone	18	Cyclone	native	18	9	9
+018-wing-attack	18	Wing Attack	native	18	15	15
+018-hyper-beam	18	Hyper Beam	native	18	33	33
+018-swift	18	Swift	tm	18	1	1
+018-agility	18	Agility	native	18	21	21
+018-steel-wing	18	Steel Wing	native	18	6	6
+018-air-slash	18	Air Slash	native	18	1	1
+018-detect	18	Detect	native	18	27	27
+018-whirlwind	18	Whirlwind	native	18	1	1
+018-u-turn	18	U-turn	native	18	30	30
+019-tackle	19	Tackle	native	19	1	1
+019-rest	19	Rest	native	19	12	12
+019-thunderbolt	19	Thunderbolt	tm	19	1	1
+019-quick-attack	19	Quick Attack	native	19	1	1
+019-bite	19	Bite	native	19	1	1
+019-pursuit	19	Pursuit	native	19	6	6
+019-swift	19	Swift	tm	19	1	1
+019-sludge-bomb	19	Sludge Bomb	tm	19	1	1
+019-iron-tail	19	Iron Tail	native	19	18	18
+019-tail-whip	19	Tail Whip	native	19	1	1
+019-rock-smash	19	Rock Smash	native	19	9	9
+019-crunch	19	Crunch	native	19	15	15
+019-substitute	19	Substitute	native	19	24	24
+019-u-turn	19	U-turn	native	19	21	21
+020-tackle	20	Tackle	native	20	6	6
+020-rest	20	Rest	native	20	18	18
+020-thunderbolt	20	Thunderbolt	tm	20	1	1
+020-quick-attack	20	Quick Attack	native	20	1	1
+020-bite	20	Bite	native	20	1	1
+020-pursuit	20	Pursuit	native	20	12	12
+020-hyper-beam	20	Hyper Beam	native	20	33	33
+020-swift	20	Swift	tm	20	1	1
+020-sludge-bomb	20	Sludge Bomb	tm	20	1	1
+020-iron-tail	20	Iron Tail	inherited	19	18	20
+020-tail-whip	20	Tail Whip	native	20	9	9
+020-swords-dance	20	Swords Dance	native	20	15	15
+020-rock-smash	20	Rock Smash	native	20	1	1
+020-crunch	20	Crunch	native	20	1	1
+020-substitute	20	Substitute	native	20	27	27
+020-roar	20	Roar	native	20	21	21
+020-u-turn	20	U-turn	native	20	24	24
+021-rest	21	Rest	native	21	30	30
+021-quick-attack	21	Quick Attack	native	21	1	1
+021-tailwind	21	Tailwind	native	21	18	18
+021-fly	21	Fly	native	21	27	27
+021-air-lift	21	Air lift	native	21	33	33
+021-cyclone	21	Cyclone	native	21	9	9
+021-wing-attack	21	Wing Attack	native	21	1	1
+021-false-swipe	21	False Swipe	native	21	5	5
+021-sky-attack	21	Sky Attack	native	21	24	24
+021-swift	21	Swift	tm	21	1	1
+021-peck	21	Peck	native	21	1	1
+021-drill-peck	21	Drill Peck	native	21	12	12
+021-growl	21	Growl	native	21	15	15
+021-agility	21	Agility	native	21	21	21
+021-steel-wing	21	Steel Wing	native	21	6	6
+021-detect	21	Detect	native	21	1	1
+021-whirlwind	21	Whirlwind	native	21	36	36
+021-u-turn	21	U-turn	native	21	39	39
+021-baton-pass	21	Baton Pass	native	21	42	42
+022-rest	22	Rest	native	22	24	24
+022-quick-attack	22	Quick Attack	inherited	21	1	20
+022-tailwind	22	Tailwind	native	22	9	9
+022-fly	22	Fly	native	22	21	21
+022-air-lift	22	Air lift	native	22	27	27
+022-cyclone	22	Cyclone	native	22	39	39
+022-wing-attack	22	Wing Attack	native	22	1	1
+022-pursuit	22	Pursuit	native	22	6	6
+022-false-swipe	22	False Swipe	native	22	5	5
+022-sky-attack	22	Sky Attack	inherited	21	24	24
+022-swift	22	Swift	tm	22	1	1
+022-peck	22	Peck	native	22	1	1
+022-drill-peck	22	Drill Peck	native	22	1	1
+022-growl	22	Growl	native	22	12	12
+022-agility	22	Agility	native	22	15	15
+022-steel-wing	22	Steel Wing	native	22	18	18
+022-detect	22	Detect	native	22	30	30
+022-whirlwind	22	Whirlwind	native	22	1	1
+022-u-turn	22	U-turn	native	22	33	33
+022-baton-pass	22	Baton Pass	native	22	36	36
+023-poison-fang	23	Poison Fang	native	23	6	6
+023-earthquake	23	Earthquake	tm	23	1	1
+023-rock-tomb	23	Rock Tomb	tm	23	1	1
+023-bite	23	Bite	native	23	50	50
+023-wrap	23	Wrap	native	23	1	1
+023-poison-sting	23	Poison Sting	native	23	1	1
+023-sludge-bomb	23	Sludge Bomb	native	23	52	52
+023-trailblaze	23	Trailblaze	native	23	11	11
+023-snarl	23	Snarl	native	23	1	1
+023-bulldoze	23	Bulldoze	native	23	17	17
+023-skitter-smack	23	Skitter Smack	native	23	28	28
+023-mud-shot	23	Mud Shot	native	23	9	9
+023-acid-spray	23	Acid Spray	native	23	14	14
+023-seed-bomb	23	Seed Bomb	native	23	22	22
+023-dark-pulse	23	Dark Pulse	native	23	36	36
+023-psychic-fangs	23	Psychic Fangs	native	23	31	31
+023-toxic	23	Toxic	native	23	44	44
+023-crunch	23	Crunch	native	23	39	39
+023-glare	23	Glare	native	23	1	1
+023-protect	23	Protect	native	23	47	47
+023-sludge-wave	23	Sludge Wave	native	23	55	55
+023-infestation	23	Infestation	native	23	33	33
+023-bind	23	Bind	native	23	25	25
+023-leech-life	23	Leech Life	native	23	41	41
+023-poison-tail	23	Poison Tail	native	23	20	20
+023-haze	23	Haze	native	23	12	12
+024-poison-fang	24	Poison Fang	native	24	23	23
+024-earthquake	24	Earthquake	tm	24	1	1
+024-rock-tomb	24	Rock Tomb	tm	24	1	1
+024-bite	24	Bite	native	24	1	1
+024-wrap	24	Wrap	native	24	38	38
+024-poison-sting	24	Poison Sting	inherited	23	1	22
+024-sludge-bomb	24	Sludge Bomb	native	24	55	55
+024-iron-tail	24	Iron Tail	native	24	53	53
+024-trailblaze	24	Trailblaze	native	24	13	13
+024-breaking-swipe	24	Breaking Swipe	native	24	6	6
+024-snarl	24	Snarl	native	24	8	8
+024-bulldoze	24	Bulldoze	native	24	16	16
+024-skitter-smack	24	Skitter Smack	native	24	26	26
+024-mud-shot	24	Mud Shot	native	24	11	11
+024-acid-spray	24	Acid Spray	native	24	1	1
+024-seed-bomb	24	Seed Bomb	native	24	18	18
+024-dark-pulse	24	Dark Pulse	native	24	33	33
+024-psychic-fangs	24	Psychic Fangs	native	24	28	28
+024-toxic	24	Toxic	native	24	45	45
+024-crunch	24	Crunch	native	24	35	35
+024-glare	24	Glare	native	24	1	1
+024-protect	24	Protect	native	24	48	48
+024-sludge-wave	24	Sludge Wave	native	24	50	50
+024-infestation	24	Infestation	native	24	31	31
+024-dragon-tail	24	Dragon Tail	native	24	43	43
+024-bind	24	Bind	native	24	21	21
+024-leech-life	24	Leech Life	native	24	40	40
+024-poison-tail	24	Poison Tail	native	24	1	1
+024-haze	24	Haze	native	24	12	12
+025-feint	25	Feint	native	25	50	50
+025-thunderbolt	25	Thunderbolt	native	25	1	1
+025-thunder-shock	25	Thunder Shock	native	25	1	1
+025-thunder-wave	25	Thunder Wave	native	25	1	1
+025-storm-call	25	Storm Call	native	25	27	27
+025-quick-attack	25	Quick Attack	native	25	1	1
+025-thunder	25	Thunder	native	25	21	21
+025-swift	25	Swift	native	25	43	43
+025-thunder-punch	25	Thunder Punch	tm	25	1	1
+025-iron-tail	25	Iron Tail	native	25	5	5
+025-growl	25	Growl	native	25	13	13
+025-tail-whip	25	Tail Whip	native	25	22	22
+025-calm-mind	25	Calm Mind	tm	25	1	1
+025-agility	25	Agility	native	25	12	12
+025-nasty-plot	25	Nasty Plot	native	25	15	15
+025-fake-tears	25	Fake Tears	native	25	29	29
+025-trailblaze	25	Trailblaze	native	25	6	6
+025-electroweb	25	Electroweb	native	25	18	18
+025-play-rough	25	Play Rough	native	25	9	9
+025-draining-kiss	25	Draining Kiss	native	25	34	34
+025-disarming-voice	25	Disarming Voice	native	25	32	32
+025-brick-break	25	Brick Break	native	25	39	39
+025-reflect	25	Reflect	native	25	41	41
+025-light-screen	25	Light Screen	native	25	46	46
+025-detect	25	Detect	native	25	48	48
+025-substitute	25	Substitute	native	25	55	55
+025-volt-switch	25	Volt Switch	native	25	24	24
+025-grass-knot	25	Grass Knot	native	25	53	53
+025-shock-wave	25	Shock Wave	native	25	36	36
+026-feint	26	Feint	native	26	51	51
+026-thunderbolt	26	Thunderbolt	native	26	1	1
+026-thunder-shock	26	Thunder Shock	native	26	1	1
+026-thunder-wave	26	Thunder Wave	native	26	12	12
+026-storm-call	26	Storm Call	native	26	25	25
+026-quick-attack	26	Quick Attack	native	26	29	29
+026-thunder	26	Thunder	native	26	1	1
+026-swift	26	Swift	native	26	42	42
+026-thunder-punch	26	Thunder Punch	native	26	6	6
+026-iron-tail	26	Iron Tail	native	26	27	27
+026-growl	26	Growl	native	26	8	8
+026-tail-whip	26	Tail Whip	native	26	10	10
+026-calm-mind	26	Calm Mind	tm	26	1	1
+026-agility	26	Agility	native	26	21	21
+026-nasty-plot	26	Nasty Plot	native	26	32	32
+026-fake-tears	26	Fake Tears	native	26	15	15
+026-trailblaze	26	Trailblaze	native	26	1	1
+026-electroweb	26	Electroweb	native	26	17	17
+026-play-rough	26	Play Rough	native	26	34	34
+026-draining-kiss	26	Draining Kiss	native	26	23	23
+026-disarming-voice	26	Disarming Voice	native	26	19	19
+026-brick-break	26	Brick Break	native	26	38	38
+026-reflect	26	Reflect	native	26	40	40
+026-light-screen	26	Light Screen	native	26	44	44
+026-detect	26	Detect	native	26	49	49
+026-substitute	26	Substitute	native	26	55	55
+026-volt-switch	26	Volt Switch	native	26	46	46
+026-grass-knot	26	Grass Knot	native	26	53	53
+026-shock-wave	26	Shock Wave	native	26	36	36
+027-dig	27	Dig	native	27	21	21
+027-fault-line	27	Fault line	native	27	1	1
+027-earthquake	27	Earthquake	native	27	19	19
+027-rock-tomb	27	Rock Tomb	tm	27	1	1
+027-metal-claw	27	Metal Claw	native	27	1	1
+027-false-swipe	27	False Swipe	native	27	5	5
+027-swift	27	Swift	tm	27	1	1
+027-slash	27	Slash	native	27	6	6
+027-agility	27	Agility	native	27	12	12
+027-swords-dance	27	Swords Dance	native	27	24	24
+027-amnesia	27	Amnesia	native	27	27	27
+027-bulldoze	27	Bulldoze	native	27	30	30
+027-mud-shot	27	Mud Shot	native	27	9	9
+027-night-slash	27	Night Slash	native	27	1	1
+027-rock-smash	27	Rock Smash	native	27	15	15
+027-sandstorm	27	Sandstorm	native	27	33	33
+027-brick-break	27	Brick Break	native	27	39	39
+027-protect	27	Protect	native	27	45	45
+027-scratch	27	Scratch	native	27	3	3
+027-sand-tomb	27	Sand Tomb	native	27	1	1
+027-smack-down	27	Smack Down	native	27	36	36
+027-leech-life	27	Leech Life	native	27	42	42
+028-dig	28	Dig	native	28	12	12
+028-fault-line	28	Fault line	native	28	1	1
+028-earthquake	28	Earthquake	native	28	1	1
+028-rock-tomb	28	Rock Tomb	tm	28	1	1
+028-rock-slide	28	Rock Slide	native	28	42	42
+028-metal-claw	28	Metal Claw	native	28	51	51
+028-false-swipe	28	False Swipe	native	28	5	5
+028-giga-impact	28	Giga Impact	native	28	36	36
+028-swift	28	Swift	tm	28	1	1
+028-slash	28	Slash	native	28	1	1
+028-agility	28	Agility	native	28	15	15
+028-swords-dance	28	Swords Dance	native	28	21	21
+028-amnesia	28	Amnesia	native	28	24	24
+028-bulldoze	28	Bulldoze	native	28	27	27
+028-mud-shot	28	Mud Shot	native	28	1	1
+028-night-slash	28	Night Slash	inherited	27	1	22
+028-rock-smash	28	Rock Smash	native	28	18	18
+028-sandstorm	28	Sandstorm	native	28	30	30
+028-brick-break	28	Brick Break	native	28	39	39
+028-protect	28	Protect	native	28	48	48
+028-scratch	28	Scratch	native	28	6	6
+028-sand-tomb	28	Sand Tomb	native	28	33	33
+028-smack-down	28	Smack Down	native	28	9	9
+028-leech-life	28	Leech Life	native	28	45	45
+029-thunderbolt	29	Thunderbolt	tm	29	1	1
+029-poison-fang	29	Poison Fang	native	29	1	1
+029-skull-bash	29	Skull Bash	native	29	24	24
+029-body-slam	29	Body Slam	native	29	27	27
+029-poison-sting	29	Poison Sting	native	29	1	1
+029-sludge-bomb	29	Sludge Bomb	tm	29	1	1
+029-growl	29	Growl	native	29	1	1
+029-tail-whip	29	Tail Whip	native	29	12	12
+029-water-pulse	29	Water Pulse	native	29	6	6
+029-rock-smash	29	Rock Smash	native	29	15	15
+029-toxic	29	Toxic	native	29	21	21
+029-crunch	29	Crunch	native	29	18	18
+029-scratch	29	Scratch	native	29	9	9
+029-poison-tail	29	Poison Tail	native	29	1	1
+030-thunderbolt	30	Thunderbolt	tm	30	1	1
+030-poison-fang	30	Poison Fang	native	30	1	1
+030-skull-bash	30	Skull Bash	inherited	29	24	24
+030-body-slam	30	Body Slam	inherited	29	27	27
+030-poison-sting	30	Poison Sting	native	30	21	21
+030-sludge-bomb	30	Sludge Bomb	tm	30	1	1
+030-iron-tail	30	Iron Tail	native	30	1	1
+030-growl	30	Growl	native	30	6	6
+030-tail-whip	30	Tail Whip	native	30	12	12
+030-water-pulse	30	Water Pulse	native	30	1	1
+030-rock-smash	30	Rock Smash	native	30	15	15
+030-toxic	30	Toxic	native	30	24	24
+030-crunch	30	Crunch	native	30	1	1
+030-scratch	30	Scratch	native	30	9	9
+030-poison-tail	30	Poison Tail	native	30	18	18
+031-flamethrower	31	Flamethrower	tm	31	1	1
+031-thunderbolt	31	Thunderbolt	tm	31	1	1
+031-poison-fang	31	Poison Fang	native	31	15	15
+031-dig	31	Dig	native	31	53	53
+031-fault-line	31	Fault line	native	31	55	55
+031-earthquake	31	Earthquake	native	31	24	24
+031-rock-wall	31	Rock Wall	native	31	1	1
+031-rock-tomb	31	Rock Tomb	tm	31	1	1
+031-giga-impact	31	Giga Impact	native	31	36	36
+031-skull-bash	31	Skull Bash	inherited	29	24	24
+031-body-slam	31	Body Slam	native	31	22	22
+031-fire-punch	31	Fire Punch	tm	31	1	1
+031-thunder-punch	31	Thunder Punch	tm	31	1	1
+031-ice-punch	31	Ice Punch	tm	31	1	1
+031-ice-beam	31	Ice Beam	native	31	41	41
+031-poison-sting	31	Poison Sting	inherited	30	21	21
+031-sludge-bomb	31	Sludge Bomb	native	31	50	50
+031-iron-tail	31	Iron Tail	inherited	30	1	1
+031-growl	31	Growl	native	31	6	6
+031-tail-whip	31	Tail Whip	native	31	11	11
+031-bulldoze	31	Bulldoze	native	31	18	18
+031-mud-shot	31	Mud Shot	native	31	1	1
+031-icy-wind	31	Icy Wind	native	31	13	13
+031-water-pulse	31	Water Pulse	native	31	1	1
+031-rock-smash	31	Rock Smash	native	31	1	1
+031-toxic	31	Toxic	native	31	46	46
+031-brick-break	31	Brick Break	native	31	32	32
+031-crunch	31	Crunch	native	31	34	34
+031-roar	31	Roar	native	31	39	39
+031-scratch	31	Scratch	native	31	8	8
+031-sand-tomb	31	Sand Tomb	native	31	29	29
+031-sludge-wave	31	Sludge Wave	native	31	48	48
+031-smack-down	31	Smack Down	native	31	27	27
+031-dragon-tail	31	Dragon Tail	native	31	43	43
+031-poison-tail	31	Poison Tail	native	31	20	20
+032-thunderbolt	32	Thunderbolt	tm	32	1	1
+032-horn-attack	32	Horn Attack	native	32	1	1
+032-poison-sting	32	Poison Sting	native	32	1	1
+032-sludge-bomb	32	Sludge Bomb	tm	32	1	1
+032-peck	32	Peck	native	32	1	1
+032-amnesia	32	Amnesia	native	32	9	9
+032-water-pulse	32	Water Pulse	native	32	1	1
+032-rock-smash	32	Rock Smash	native	32	6	6
+032-toxic	32	Toxic	native	32	18	18
+032-confusion	32	Confusion	native	32	12	12
+032-poison-tail	32	Poison Tail	native	32	15	15
+033-thunderbolt	33	Thunderbolt	tm	33	1	1
+033-horn-attack	33	Horn Attack	native	33	1	1
+033-poison-sting	33	Poison Sting	native	33	1	1
+033-sludge-bomb	33	Sludge Bomb	native	33	18	18
+033-peck	33	Peck	inherited	32	1	16
+033-iron-tail	33	Iron Tail	native	33	6	6
+033-amnesia	33	Amnesia	native	33	1	1
+033-water-pulse	33	Water Pulse	native	33	9	9
+033-rock-smash	33	Rock Smash	native	33	12	12
+033-toxic	33	Toxic	native	33	21	21
+033-confusion	33	Confusion	native	33	15	15
+033-poison-tail	33	Poison Tail	native	33	1	1
+034-flamethrower	34	Flamethrower	tm	34	1	1
+034-thunderbolt	34	Thunderbolt	tm	34	1	1
+034-dig	34	Dig	native	34	55	55
+034-fault-line	34	Fault line	native	34	6	6
+034-earthquake	34	Earthquake	native	34	1	1
+034-rock-tomb	34	Rock Tomb	tm	34	1	1
+034-giga-impact	34	Giga Impact	native	34	36	36
+034-horn-attack	34	Horn Attack	native	34	1	1
+034-fire-punch	34	Fire Punch	tm	34	1	1
+034-thunder-punch	34	Thunder Punch	native	34	43	43
+034-ice-punch	34	Ice Punch	tm	34	1	1
+034-poison-sting	34	Poison Sting	inherited	33	1	1
+034-sludge-bomb	34	Sludge Bomb	native	34	32	32
+034-peck	34	Peck	inherited	32	1	16
+034-iron-tail	34	Iron Tail	inherited	33	6	6
+034-amnesia	34	Amnesia	native	34	20	20
+034-bulldoze	34	Bulldoze	native	34	23	23
+034-mud-shot	34	Mud Shot	native	34	1	1
+034-icy-wind	34	Icy Wind	native	34	15	15
+034-water-pulse	34	Water Pulse	native	34	12	12
+034-rock-smash	34	Rock Smash	native	34	18	18
+034-toxic	34	Toxic	native	34	49	49
+034-brick-break	34	Brick Break	native	34	1	1
+034-roar	34	Roar	native	34	41	41
+034-confusion	34	Confusion	native	34	26	26
+034-sand-tomb	34	Sand Tomb	native	34	38	38
+034-sludge-wave	34	Sludge Wave	native	34	52	52
+034-smack-down	34	Smack Down	native	34	29	29
+034-dragon-tail	34	Dragon Tail	native	34	46	46
+034-poison-tail	34	Poison Tail	native	34	9	9
+035-flamethrower	35	Flamethrower	tm	35	1	1
+035-thunderbolt	35	Thunderbolt	native	35	26	26
+035-sing	35	Sing	native	35	35	35
+035-charm	35	Charm	native	35	6	6
+035-soft-boiled	35	Soft-Boiled	native	35	1	1
+035-swift	35	Swift	native	35	43	43
+035-body-slam	35	Body Slam	native	35	50	50
+035-fire-punch	35	Fire Punch	tm	35	1	1
+035-thunder-punch	35	Thunder Punch	tm	35	1	1
+035-ice-punch	35	Ice Punch	tm	35	1	1
+035-growl	35	Growl	native	35	8	8
+035-calm-mind	35	Calm Mind	native	35	18	18
+035-fake-tears	35	Fake Tears	native	35	11	11
+035-amnesia	35	Amnesia	native	35	21	21
+035-chilling-water	35	Chilling Water	native	35	1	1
+035-mystical-fire	35	Mystical Fire	native	35	28	28
+035-icy-wind	35	Icy Wind	native	35	13	13
+035-play-rough	35	Play Rough	native	35	33	33
+035-dazzling-gleam	35	Dazzling Gleam	native	35	31	31
+035-water-pulse	35	Water Pulse	tm	35	1	1
+035-draining-kiss	35	Draining Kiss	native	35	16	16
+035-disarming-voice	35	Disarming Voice	native	35	1	1
+035-life-dew	35	Life Dew	native	35	23	23
+035-seismic-toss	35	Seismic Toss	native	35	38	38
+035-reflect	35	Reflect	native	35	1	1
+035-light-screen	35	Light Screen	native	35	45	45
+035-protect	35	Protect	native	35	48	48
+035-substitute	35	Substitute	native	35	55	55
+035-baton-pass	35	Baton Pass	native	35	53	53
+035-shock-wave	35	Shock Wave	native	35	40	40
+036-flamethrower	36	Flamethrower	tm	36	1	1
+036-thunderbolt	36	Thunderbolt	inherited	35	26	26
+036-sing	36	Sing	inherited	35	35	35
+036-wish	36	Wish	native	36	13	13
+036-charm	36	Charm	native	36	28	28
+036-soft-boiled	36	Soft-Boiled	native	36	38	38
+036-swift	36	Swift	inherited	35	43	43
+036-body-slam	36	Body Slam	inherited	35	50	50
+036-fire-punch	36	Fire Punch	tm	36	1	1
+036-thunder-punch	36	Thunder Punch	tm	36	1	1
+036-ice-punch	36	Ice Punch	tm	36	1	1
+036-ice-beam	36	Ice Beam	native	36	50	50
+036-psychic	36	Psychic	native	36	18	18
+036-growl	36	Growl	native	36	11	11
+036-calm-mind	36	Calm Mind	native	36	8	8
+036-fake-tears	36	Fake Tears	native	36	16	16
+036-amnesia	36	Amnesia	native	36	31	31
+036-chilling-water	36	Chilling Water	native	36	6	6
+036-mystical-fire	36	Mystical Fire	native	36	33	33
+036-icy-wind	36	Icy Wind	native	36	21	21
+036-play-rough	36	Play Rough	native	36	35	35
+036-dazzling-gleam	36	Dazzling Gleam	native	36	1	1
+036-water-pulse	36	Water Pulse	tm	36	1	1
+036-draining-kiss	36	Draining Kiss	native	36	26	26
+036-disarming-voice	36	Disarming Voice	native	36	1	1
+036-life-dew	36	Life Dew	native	36	1	1
+036-seismic-toss	36	Seismic Toss	native	36	40	40
+036-reflect	36	Reflect	native	36	45	45
+036-light-screen	36	Light Screen	native	36	1	1
+036-protect	36	Protect	native	36	48	48
+036-substitute	36	Substitute	native	36	55	55
+036-baton-pass	36	Baton Pass	native	36	53	53
+036-future-sight	36	Future Sight	native	36	24	24
+036-shock-wave	36	Shock Wave	native	36	43	43
+037-ember	37	Ember	native	37	1	1
+037-fire-spin	37	Fire Spin	native	37	12	12
+037-flame-burst	37	Flame Burst	native	37	20	20
+037-sunny-day	37	Sunny Day	native	37	1	1
+037-flamethrower	37	Flamethrower	native	37	15	15
+037-quick-attack	37	Quick Attack	native	37	1	1
+037-swift	37	Swift	tm	37	1	1
+037-flame-wheel	37	Flame Wheel	native	37	46	46
+037-hypnosis	37	Hypnosis	native	37	52	52
+037-tail-whip	37	Tail Whip	native	37	9	9
+037-nasty-plot	37	Nasty Plot	native	37	26	26
+037-snarl	37	Snarl	native	37	6	6
+037-mystical-fire	37	Mystical Fire	native	37	29	29
+037-flame-charge	37	Flame Charge	native	37	18	18
+037-dark-pulse	37	Dark Pulse	native	37	32	32
+037-energy-ball	37	Energy Ball	native	37	38	38
+037-heat-wave	37	Heat Wave	native	37	41	41
+037-confuse-ray	37	Confuse Ray	native	37	1	1
+037-substitute	37	Substitute	native	37	55	55
+037-roar	37	Roar	native	37	43	43
+037-will-o-wisp	37	Will-O-Wisp	native	37	35	35
+037-baton-pass	37	Baton Pass	native	37	49	49
+037-fire-blast	37	Fire Blast	native	37	24	24
+038-ember	38	Ember	native	38	1	1
+038-fire-spin	38	Fire Spin	native	38	1	1
+038-flame-burst	38	Flame Burst	native	38	21	21
+038-sunny-day	38	Sunny Day	native	38	6	6
+038-flamethrower	38	Flamethrower	native	38	15	15
+038-quick-attack	38	Quick Attack	native	38	50	50
+038-swift	38	Swift	tm	38	1	1
+038-solar-beam	38	Solar Beam	native	38	27	27
+038-flame-wheel	38	Flame Wheel	inherited	37	46	46
+038-hypnosis	38	Hypnosis	native	38	1	1
+038-tail-whip	38	Tail Whip	native	38	9	9
+038-calm-mind	38	Calm Mind	native	38	19	19
+038-nasty-plot	38	Nasty Plot	native	38	29	29
+038-fake-tears	38	Fake Tears	native	38	11	11
+038-snarl	38	Snarl	native	38	1	1
+038-mystical-fire	38	Mystical Fire	native	38	32	32
+038-flame-charge	38	Flame Charge	native	38	16	16
+038-dark-pulse	38	Dark Pulse	native	38	34	34
+038-energy-ball	38	Energy Ball	native	38	42	42
+038-heat-wave	38	Heat Wave	native	38	45	45
+038-confuse-ray	38	Confuse Ray	native	38	37	37
+038-substitute	38	Substitute	native	38	55	55
+038-roar	38	Roar	native	38	47	47
+038-will-o-wisp	38	Will-O-Wisp	native	38	40	40
+038-baton-pass	38	Baton Pass	native	38	52	52
+038-fire-blast	38	Fire Blast	native	38	24	24
+039-tackle	39	Tackle	native	39	1	1
+039-helping-hand	39	Helping Hand	native	39	8	8
+039-rest	39	Rest	native	39	49	49
+039-flamethrower	39	Flamethrower	tm	39	1	1
+039-thunderbolt	39	Thunderbolt	tm	39	1	1
+039-sing	39	Sing	native	39	1	1
+039-wish	39	Wish	native	39	26	26
+039-charm	39	Charm	native	39	37	37
+039-swift	39	Swift	native	39	53	53
+039-body-slam	39	Body Slam	native	39	45	45
+039-fire-punch	39	Fire Punch	native	39	22	22
+039-thunder-punch	39	Thunder Punch	tm	39	1	1
+039-ice-punch	39	Ice Punch	tm	39	1	1
+039-calm-mind	39	Calm Mind	native	39	18	18
+039-nasty-plot	39	Nasty Plot	native	39	28	28
+039-fake-tears	39	Fake Tears	native	39	10	10
+039-amnesia	39	Amnesia	native	39	20	20
+039-trailblaze	39	Trailblaze	native	39	6	6
+039-chilling-water	39	Chilling Water	native	39	12	12
+039-icy-wind	39	Icy Wind	native	39	14	14
+039-play-rough	39	Play Rough	native	39	33	33
+039-dazzling-gleam	39	Dazzling Gleam	native	39	31	31
+039-water-pulse	39	Water Pulse	tm	39	1	1
+039-dark-pulse	39	Dark Pulse	native	39	35	35
+039-energy-ball	39	Energy Ball	native	39	39	39
+039-draining-kiss	39	Draining Kiss	native	39	16	16
+039-disarming-voice	39	Disarming Voice	native	39	1	1
+039-seismic-toss	39	Seismic Toss	native	39	41	41
+039-reflect	39	Reflect	native	39	1	1
+039-light-screen	39	Light Screen	native	39	47	47
+039-substitute	39	Substitute	native	39	55	55
+039-confusion	39	Confusion	native	39	24	24
+039-baton-pass	39	Baton Pass	native	39	51	51
+039-shock-wave	39	Shock Wave	native	39	43	43
+040-tackle	40	Tackle	native	40	1	1
+040-helping-hand	40	Helping Hand	native	40	8	8
+040-rest	40	Rest	native	40	51	51
+040-flamethrower	40	Flamethrower	tm	40	1	1
+040-thunderbolt	40	Thunderbolt	tm	40	1	1
+040-sing	40	Sing	native	40	1	1
+040-wish	40	Wish	native	40	27	27
+040-charm	40	Charm	native	40	38	38
+040-hyper-beam	40	Hyper Beam	native	40	33	33
+040-swift	40	Swift	inherited	39	53	53
+040-body-slam	40	Body Slam	native	40	49	49
+040-fire-punch	40	Fire Punch	inherited	39	22	22
+040-thunder-punch	40	Thunder Punch	tm	40	1	1
+040-ice-punch	40	Ice Punch	tm	40	1	1
+040-calm-mind	40	Calm Mind	native	40	21	21
+040-nasty-plot	40	Nasty Plot	native	40	29	29
+040-fake-tears	40	Fake Tears	native	40	10	10
+040-amnesia	40	Amnesia	native	40	23	23
+040-trailblaze	40	Trailblaze	native	40	6	6
+040-chilling-water	40	Chilling Water	native	40	15	15
+040-icy-wind	40	Icy Wind	native	40	17	17
+040-play-rough	40	Play Rough	native	40	34	34
+040-dazzling-gleam	40	Dazzling Gleam	native	40	1	1
+040-water-pulse	40	Water Pulse	tm	40	1	1
+040-dark-pulse	40	Dark Pulse	native	40	36	36
+040-energy-ball	40	Energy Ball	native	40	40	40
+040-draining-kiss	40	Draining Kiss	native	40	19	19
+040-disarming-voice	40	Disarming Voice	native	40	12	12
+040-seismic-toss	40	Seismic Toss	native	40	42	42
+040-reflect	40	Reflect	native	40	46	46
+040-light-screen	40	Light Screen	native	40	1	1
+040-substitute	40	Substitute	native	40	55	55
+040-confusion	40	Confusion	native	40	25	25
+040-baton-pass	40	Baton Pass	native	40	53	53
+040-shock-wave	40	Shock Wave	native	40	44	44
+041-poison-fang	41	Poison Fang	native	41	18	18
+041-gust	41	Gust	native	41	6	6
+041-tailwind	41	Tailwind	native	41	9	9
+041-fly	41	Fly	native	41	24	24
+041-air-lift	41	Air lift	native	41	48	48
+041-cyclone	41	Cyclone	native	41	54	54
+041-wing-attack	41	Wing Attack	native	41	1	1
+041-bite	41	Bite	native	41	51	51
+041-swift	41	Swift	tm	41	1	1
+041-absorb	41	Absorb	native	41	1	1
+041-sludge-bomb	41	Sludge Bomb	tm	41	1	1
+041-agility	41	Agility	native	41	12	12
+041-nasty-plot	41	Nasty Plot	native	41	21	21
+041-steel-wing	41	Steel Wing	native	41	15	15
+041-air-slash	41	Air Slash	native	41	1	1
+041-heat-wave	41	Heat Wave	native	41	27	27
+041-toxic	41	Toxic	native	41	45	45
+041-confuse-ray	41	Confuse Ray	native	41	1	1
+041-crunch	41	Crunch	native	41	30	30
+041-detect	41	Detect	native	41	39	39
+041-whirlwind	41	Whirlwind	native	41	33	33
+041-u-turn	41	U-turn	native	41	42	42
+041-leech-life	41	Leech Life	native	41	36	36
+041-haze	41	Haze	native	41	11	11
+042-poison-fang	42	Poison Fang	native	42	1	1
+042-gust	42	Gust	native	42	15	15
+042-tailwind	42	Tailwind	native	42	6	6
+042-fly	42	Fly	native	42	24	24
+042-air-lift	42	Air lift	native	42	1	1
+042-cyclone	42	Cyclone	native	42	51	51
+042-wing-attack	42	Wing Attack	inherited	41	1	22
+042-shadow-ball	42	Shadow Ball	native	42	54	54
+042-bite	42	Bite	native	42	1	1
+042-swift	42	Swift	tm	42	1	1
+042-absorb	42	Absorb	native	42	33	33
+042-sludge-bomb	42	Sludge Bomb	tm	42	1	1
+042-agility	42	Agility	native	42	9	9
+042-nasty-plot	42	Nasty Plot	native	42	18	18
+042-steel-wing	42	Steel Wing	native	42	12	12
+042-air-slash	42	Air Slash	native	42	1	1
+042-heat-wave	42	Heat Wave	native	42	27	27
+042-toxic	42	Toxic	native	42	48	48
+042-confuse-ray	42	Confuse Ray	native	42	21	21
+042-crunch	42	Crunch	native	42	30	30
+042-detect	42	Detect	native	42	42	42
+042-whirlwind	42	Whirlwind	native	42	36	36
+042-u-turn	42	U-turn	native	42	45	45
+042-leech-life	42	Leech Life	native	42	39	39
+042-haze	42	Haze	native	42	11	11
+043-vine-wall	43	Vine Wall	native	43	9	9
+043-synthesis	43	Synthesis	native	43	33	33
+043-razor-leaf	43	Razor Leaf	native	43	1	1
+043-mega-drain	43	Mega Drain	native	43	48	48
+043-absorb	43	Absorb	native	43	18	18
+043-sleep-powder	43	Sleep Powder	native	43	1	1
+043-sludge-bomb	43	Sludge Bomb	tm	43	1	1
+043-acid	43	Acid	native	43	1	1
+043-swords-dance	43	Swords Dance	native	43	21	21
+043-growth	43	Growth	native	43	1	1
+043-trailblaze	43	Trailblaze	native	43	12	12
+043-acid-spray	43	Acid Spray	native	43	15	15
+043-dazzling-gleam	43	Dazzling Gleam	native	43	6	6
+043-seed-bomb	43	Seed Bomb	native	43	24	24
+043-energy-ball	43	Energy Ball	native	43	36	36
+043-leech-seed	43	Leech Seed	native	43	27	27
+043-toxic	43	Toxic	native	43	42	42
+043-grass-knot	43	Grass Knot	native	43	45	45
+043-infestation	43	Infestation	native	43	30	30
+043-ingrain	43	Ingrain	native	43	39	39
+044-vine-wall	44	Vine Wall	native	44	1	1
+044-synthesis	44	Synthesis	native	44	27	27
+044-razor-leaf	44	Razor Leaf	native	44	1	1
+044-mega-drain	44	Mega Drain	native	44	51	51
+044-absorb	44	Absorb	native	44	1	1
+044-sleep-powder	44	Sleep Powder	native	44	39	39
+044-sludge-bomb	44	Sludge Bomb	native	44	48	48
+044-acid	44	Acid	native	44	18	18
+044-swords-dance	44	Swords Dance	native	44	21	21
+044-growth	44	Growth	native	44	9	9
+044-trailblaze	44	Trailblaze	native	44	12	12
+044-acid-spray	44	Acid Spray	native	44	15	15
+044-dazzling-gleam	44	Dazzling Gleam	native	44	6	6
+044-seed-bomb	44	Seed Bomb	native	44	24	24
+044-energy-ball	44	Energy Ball	native	44	33	33
+044-leech-seed	44	Leech Seed	native	44	1	1
+044-toxic	44	Toxic	native	44	42	42
+044-grass-knot	44	Grass Knot	native	44	45	45
+044-infestation	44	Infestation	native	44	30	30
+044-ingrain	44	Ingrain	native	44	36	36
+045-vine-wall	45	Vine Wall	native	45	9	9
+045-synthesis	45	Synthesis	native	45	1	1
+045-razor-leaf	45	Razor Leaf	native	45	1	1
+045-mega-drain	45	Mega Drain	native	45	1	1
+045-solar-beam	45	Solar Beam	native	45	24	24
+045-absorb	45	Absorb	inherited	44	1	1
+045-sleep-powder	45	Sleep Powder	native	45	21	21
+045-sludge-bomb	45	Sludge Bomb	native	45	1	1
+045-acid	45	Acid	inherited	44	18	18
+045-swords-dance	45	Swords Dance	native	45	27	27
+045-growth	45	Growth	native	45	12	12
+045-trailblaze	45	Trailblaze	native	45	15	15
+045-acid-spray	45	Acid Spray	native	45	18	18
+045-dazzling-gleam	45	Dazzling Gleam	native	45	6	6
+045-seed-bomb	45	Seed Bomb	native	45	30	30
+045-energy-ball	45	Energy Ball	native	45	39	39
+045-leech-seed	45	Leech Seed	native	45	33	33
+045-toxic	45	Toxic	native	45	45	45
+045-grass-knot	45	Grass Knot	native	45	48	48
+045-sludge-wave	45	Sludge Wave	native	45	51	51
+045-infestation	45	Infestation	native	45	36	36
+045-ingrain	45	Ingrain	native	45	42	42
+046-vine-wall	46	Vine Wall	native	46	9	9
+046-synthesis	46	Synthesis	native	46	1	1
+046-mega-drain	46	Mega Drain	native	46	39	39
+046-dig	46	Dig	native	46	21	21
+046-string-shot	46	String Shot	native	46	1	1
+046-false-swipe	46	False Swipe	native	46	5	5
+046-slash	46	Slash	native	46	27	27
+046-absorb	46	Absorb	native	46	1	1
+046-spore	46	Spore	native	46	18	18
+046-sludge-bomb	46	Sludge Bomb	tm	46	1	1
+046-swords-dance	46	Swords Dance	native	46	24	24
+046-growth	46	Growth	native	46	15	15
+046-energy-ball	46	Energy Ball	tm	46	1	1
+046-rock-smash	46	Rock Smash	native	46	6	6
+046-leech-seed	46	Leech Seed	native	46	30	30
+046-protect	46	Protect	native	46	36	36
+046-scratch	46	Scratch	native	46	12	12
+046-bug-bite	46	Bug Bite	native	46	1	1
+046-leech-life	46	Leech Life	native	46	33	33
+047-vine-wall	47	Vine Wall	native	47	18	18
+047-synthesis	47	Synthesis	native	47	9	9
+047-mega-drain	47	Mega Drain	native	47	42	42
+047-dig	47	Dig	inherited	46	21	24
+047-string-shot	47	String Shot	inherited	46	1	24
+047-false-swipe	47	False Swipe	native	47	5	5
+047-slash	47	Slash	native	47	21	21
+047-absorb	47	Absorb	native	47	1	1
+047-spore	47	Spore	native	47	1	1
+047-sludge-bomb	47	Sludge Bomb	native	47	27	27
+047-x-scissor	47	X-Scissor	native	47	1	1
+047-swords-dance	47	Swords Dance	native	47	24	24
+047-growth	47	Growth	native	47	15	15
+047-energy-ball	47	Energy Ball	native	47	36	36
+047-rock-smash	47	Rock Smash	native	47	6	6
+047-leech-seed	47	Leech Seed	native	47	30	30
+047-protect	47	Protect	native	47	39	39
+047-scratch	47	Scratch	native	47	12	12
+047-bug-bite	47	Bug Bite	native	47	33	33
+047-leech-life	47	Leech Life	native	47	1	1
+048-poison-fang	48	Poison Fang	native	48	21	21
+048-string-shot	48	String Shot	native	48	1	1
+048-swift	48	Swift	tm	48	1	1
+048-sleep-powder	48	Sleep Powder	native	48	1	1
+048-sludge-bomb	48	Sludge Bomb	tm	48	1	1
+048-psybeam	48	Psybeam	native	48	6	6
+048-agility	48	Agility	native	48	9	9
+048-pounce	48	Pounce	native	48	1	1
+048-skitter-smack	48	Skitter Smack	native	48	24	24
+048-lunge	48	Lunge	native	48	15	15
+048-acid-spray	48	Acid Spray	native	48	12	12
+048-bug-buzz	48	Bug Buzz	native	48	27	27
+048-energy-ball	48	Energy Ball	native	48	36	36
+048-toxic	48	Toxic	native	48	42	42
+048-confuse-ray	48	Confuse Ray	native	48	33	33
+048-confusion	48	Confusion	native	48	18	18
+048-bug-bite	48	Bug Bite	native	48	1	1
+048-baton-pass	48	Baton Pass	native	48	45	45
+048-infestation	48	Infestation	native	48	30	30
+048-leech-life	48	Leech Life	native	48	39	39
+049-poison-fang	49	Poison Fang	native	49	24	24
+049-gust	49	Gust	native	49	1	1
+049-string-shot	49	String Shot	inherited	48	1	31
+049-swift	49	Swift	tm	49	1	1
+049-sleep-powder	49	Sleep Powder	native	49	1	1
+049-sludge-bomb	49	Sludge Bomb	native	49	42	42
+049-psychic	49	Psychic	native	49	18	18
+049-psybeam	49	Psybeam	native	49	1	1
+049-agility	49	Agility	native	49	11	11
+049-pounce	49	Pounce	native	49	9	9
+049-skitter-smack	49	Skitter Smack	native	49	27	27
+049-lunge	49	Lunge	native	49	14	14
+049-acid-spray	49	Acid Spray	native	49	6	6
+049-air-slash	49	Air Slash	native	49	21	21
+049-bug-buzz	49	Bug Buzz	native	49	29	29
+049-energy-ball	49	Energy Ball	native	49	40	40
+049-toxic	49	Toxic	native	49	50	50
+049-confuse-ray	49	Confuse Ray	native	49	37	37
+049-whirlwind	49	Whirlwind	native	49	45	45
+049-confusion	49	Confusion	native	49	16	16
+049-bug-bite	49	Bug Bite	native	49	32	32
+049-u-turn	49	U-turn	native	49	1	1
+049-baton-pass	49	Baton Pass	native	49	52	52
+049-sludge-wave	49	Sludge Wave	native	49	55	55
+049-infestation	49	Infestation	native	49	34	34
+049-leech-life	49	Leech Life	native	49	47	47
+050-dig	50	Dig	native	50	1	1
+050-fault-line	50	Fault line	native	50	1	1
+050-earthquake	50	Earthquake	native	50	24	24
+050-rock-tomb	50	Rock Tomb	tm	50	1	1
+050-rock-slide	50	Rock Slide	native	50	1	1
+050-slash	50	Slash	native	50	3	3
+050-sludge-bomb	50	Sludge Bomb	tm	50	1	1
+050-growl	50	Growl	native	50	6	6
+050-agility	50	Agility	native	50	9	9
+050-swords-dance	50	Swords Dance	native	50	12	12
+050-bulldoze	50	Bulldoze	native	50	15	15
+050-mud-shot	50	Mud Shot	native	50	1	1
+050-ancient-power	50	Ancient Power	native	50	21	21
+050-sandstorm	50	Sandstorm	native	50	18	18
+050-substitute	50	Substitute	native	50	33	33
+050-scratch	50	Scratch	native	50	2	2
+050-sand-tomb	50	Sand Tomb	native	50	30	30
+050-smack-down	50	Smack Down	native	50	27	27
+051-dig	51	Dig	native	51	1	1
+051-fault-line	51	Fault line	native	51	6	6
+051-earthquake	51	Earthquake	native	51	1	1
+051-rock-tomb	51	Rock Tomb	tm	51	1	1
+051-rock-slide	51	Rock Slide	native	51	36	36
+051-tri-attack	51	Tri Attack	native	51	39	39
+051-slash	51	Slash	native	51	18	18
+051-sludge-bomb	51	Sludge Bomb	tm	51	1	1
+051-growl	51	Growl	native	51	9	9
+051-agility	51	Agility	native	51	15	15
+051-swords-dance	51	Swords Dance	native	51	21	21
+051-bulldoze	51	Bulldoze	native	51	24	24
+051-mud-shot	51	Mud Shot	native	51	1	1
+051-night-slash	51	Night Slash	native	51	1	1
+051-ancient-power	51	Ancient Power	inherited	50	21	26
+051-sandstorm	51	Sandstorm	native	51	27	27
+051-substitute	51	Substitute	native	51	42	42
+051-scratch	51	Scratch	native	51	12	12
+051-sand-tomb	51	Sand Tomb	native	51	33	33
+051-sludge-wave	51	Sludge Wave	native	51	45	45
+051-smack-down	51	Smack Down	native	51	30	30
+052-helping-hand	52	Helping Hand	native	52	6	6
+052-rest	52	Rest	native	52	50	50
+052-feint	52	Feint	native	52	1	1
+052-thunderbolt	52	Thunderbolt	tm	52	1	1
+052-bite	52	Bite	native	52	1	1
+052-false-swipe	52	False Swipe	native	52	5	5
+052-swift	52	Swift	native	52	55	55
+052-slash	52	Slash	native	52	42	42
+052-growl	52	Growl	native	52	9	9
+052-tail-whip	52	Tail Whip	native	52	11	11
+052-agility	52	Agility	native	52	19	19
+052-nasty-plot	52	Nasty Plot	native	52	29	29
+052-fake-tears	52	Fake Tears	native	52	14	14
+052-trailblaze	52	Trailblaze	native	52	21	21
+052-chilling-water	52	Chilling Water	native	52	24	24
+052-snarl	52	Snarl	native	52	1	1
+052-play-rough	52	Play Rough	native	52	32	32
+052-seed-bomb	52	Seed Bomb	native	52	27	27
+052-water-pulse	52	Water Pulse	native	52	16	16
+052-dark-pulse	52	Dark Pulse	native	52	34	34
+052-power-gem	52	Power Gem	native	52	37	37
+052-detect	52	Detect	native	52	45	45
+052-substitute	52	Substitute	native	52	52	52
+052-scratch	52	Scratch	native	52	1	1
+052-u-turn	52	U-turn	native	52	47	47
+052-shock-wave	52	Shock Wave	native	52	40	40
+053-helping-hand	53	Helping Hand	native	53	6	6
+053-rest	53	Rest	native	53	50	50
+053-feint	53	Feint	native	53	53	53
+053-thunderbolt	53	Thunderbolt	tm	53	1	1
+053-shadow-ball	53	Shadow Ball	native	53	46	46
+053-bite	53	Bite	native	53	1	1
+053-false-swipe	53	False Swipe	native	53	5	5
+053-swift	53	Swift	native	53	27	27
+053-slash	53	Slash	native	53	1	1
+053-growl	53	Growl	native	53	8	8
+053-tail-whip	53	Tail Whip	inherited	52	11	28
+053-agility	53	Agility	native	53	18	18
+053-nasty-plot	53	Nasty Plot	native	53	29	29
+053-fake-tears	53	Fake Tears	native	53	1	1
+053-trailblaze	53	Trailblaze	native	53	20	20
+053-chilling-water	53	Chilling Water	native	53	22	22
+053-snarl	53	Snarl	native	53	13	13
+053-skitter-smack	53	Skitter Smack	native	53	32	32
+053-play-rough	53	Play Rough	native	53	34	34
+053-seed-bomb	53	Seed Bomb	native	53	25	25
+053-water-pulse	53	Water Pulse	native	53	15	15
+053-dark-pulse	53	Dark Pulse	native	53	36	36
+053-power-gem	53	Power Gem	native	53	39	39
+053-detect	53	Detect	native	53	48	48
+053-substitute	53	Substitute	native	53	55	55
+053-roar	53	Roar	native	53	43	43
+053-scratch	53	Scratch	native	53	11	11
+053-u-turn	53	U-turn	native	53	1	1
+053-shock-wave	53	Shock Wave	native	53	41	41
+054-water-gun	54	Water Gun	native	54	3	3
+054-surf	54	Surf	native	54	1	1
+054-ferry	54	Ferry	native	54	33	33
+054-rain-dance	54	Rain Dance	native	54	5	5
+054-whirlpool	54	Whirlpool	native	54	48	48
+054-hydro-pump	54	Hydro Pump	native	54	18	18
+054-bubble	54	Bubble	native	54	1	1
+054-swift	54	Swift	tm	54	1	1
+054-bubble-beam	54	Bubble Beam	native	54	51	51
+054-ice-punch	54	Ice Punch	tm	54	1	1
+054-ice-beam	54	Ice Beam	native	54	54	54
+054-psychic	54	Psychic	native	54	21	21
+054-tail-whip	54	Tail Whip	native	54	9	9
+054-calm-mind	54	Calm Mind	native	54	36	36
+054-nasty-plot	54	Nasty Plot	native	54	42	42
+054-amnesia	54	Amnesia	native	54	39	39
+054-trailblaze	54	Trailblaze	native	54	27	27
+054-chilling-water	54	Chilling Water	native	54	30	30
+054-mud-shot	54	Mud Shot	native	54	12	12
+054-low-sweep	54	Low Sweep	native	54	1	1
+054-water-pulse	54	Water Pulse	native	54	15	15
+054-confuse-ray	54	Confuse Ray	native	54	45	45
+054-confusion	54	Confusion	native	54	1	1
+054-scratch	54	Scratch	native	54	6	6
+054-future-sight	54	Future Sight	native	54	24	24
+054-haze	54	Haze	native	54	11	11
+054-clear-smog	54	Clear Smog	native	54	16	16
+055-water-gun	55	Water Gun	native	55	1	1
+055-surf	55	Surf	native	55	6	6
+055-ferry	55	Ferry	native	55	16	16
+055-rain-dance	55	Rain Dance	native	55	42	42
+055-whirlpool	55	Whirlpool	native	55	1	1
+055-hydro-pump	55	Hydro Pump	native	55	18	18
+055-bubble	55	Bubble	native	55	1	1
+055-swift	55	Swift	tm	55	1	1
+055-waterfall	55	Waterfall	native	55	52	52
+055-bubble-beam	55	Bubble Beam	inherited	54	51	51
+055-ice-punch	55	Ice Punch	tm	55	1	1
+055-ice-beam	55	Ice Beam	native	55	55	55
+055-psychic	55	Psychic	native	55	21	21
+055-tail-whip	55	Tail Whip	native	55	14	14
+055-calm-mind	55	Calm Mind	native	55	37	37
+055-nasty-plot	55	Nasty Plot	native	55	45	45
+055-amnesia	55	Amnesia	native	55	40	40
+055-trailblaze	55	Trailblaze	native	55	32	32
+055-chilling-water	55	Chilling Water	native	55	34	34
+055-mud-shot	55	Mud Shot	native	55	27	27
+055-low-sweep	55	Low Sweep	native	55	29	29
+055-water-pulse	55	Water Pulse	native	55	1	1
+055-power-gem	55	Power Gem	native	55	47	47
+055-confuse-ray	55	Confuse Ray	native	55	50	50
+055-confusion	55	Confusion	native	55	9	9
+055-scratch	55	Scratch	native	55	11	11
+055-future-sight	55	Future Sight	native	55	24	24
+055-haze	55	Haze	native	55	12	12
+055-clear-smog	55	Clear Smog	native	55	17	17
+056-thunderbolt	56	Thunderbolt	tm	56	1	1
+056-earthquake	56	Earthquake	tm	56	1	1
+056-rock-tomb	56	Rock Tomb	tm	56	1	1
+056-skull-bash	56	Skull Bash	native	56	24	24
+056-swift	56	Swift	tm	56	1	1
+056-fire-punch	56	Fire Punch	native	56	15	15
+056-thunder-punch	56	Thunder Punch	tm	56	1	1
+056-ice-punch	56	Ice Punch	tm	56	1	1
+056-low-kick	56	Low Kick	native	56	39	39
+056-karate-chop	56	Karate Chop	native	56	1	1
+056-bulk-up	56	Bulk Up	native	56	9	9
+056-bulldoze	56	Bulldoze	native	56	18	18
+056-low-sweep	56	Low Sweep	native	56	1	1
+056-night-slash	56	Night Slash	native	56	1	1
+056-seed-bomb	56	Seed Bomb	native	56	21	21
+056-rock-smash	56	Rock Smash	native	56	12	12
+056-seismic-toss	56	Seismic Toss	native	56	30	30
+056-submission	56	Submission	native	56	27	27
+056-brick-break	56	Brick Break	native	56	33	33
+056-detect	56	Detect	native	56	42	42
+056-roar	56	Roar	native	56	36	36
+056-scratch	56	Scratch	native	56	6	6
+056-u-turn	56	U-turn	native	56	45	45
+056-circle-throw	56	Circle Throw	native	56	1	1
+057-thunderbolt	57	Thunderbolt	tm	57	1	1
+057-earthquake	57	Earthquake	tm	57	1	1
+057-rock-tomb	57	Rock Tomb	tm	57	1	1
+057-skull-bash	57	Skull Bash	native	57	24	24
+057-swift	57	Swift	tm	57	1	1
+057-fire-punch	57	Fire Punch	inherited	56	15	28
+057-thunder-punch	57	Thunder Punch	tm	57	1	1
+057-ice-punch	57	Ice Punch	native	57	1	1
+057-low-kick	57	Low Kick	native	57	1	1
+057-karate-chop	57	Karate Chop	native	57	36	36
+057-bulk-up	57	Bulk Up	native	57	1	1
+057-bulldoze	57	Bulldoze	native	57	15	15
+057-low-sweep	57	Low Sweep	native	57	9	9
+057-night-slash	57	Night Slash	inherited	56	1	28
+057-seed-bomb	57	Seed Bomb	native	57	18	18
+057-rock-smash	57	Rock Smash	native	57	12	12
+057-seismic-toss	57	Seismic Toss	native	57	27	27
+057-submission	57	Submission	native	57	21	21
+057-brick-break	57	Brick Break	native	57	1	1
+057-detect	57	Detect	native	57	39	39
+057-roar	57	Roar	native	57	30	30
+057-scratch	57	Scratch	native	57	6	6
+057-u-turn	57	U-turn	native	57	42	42
+057-circle-throw	57	Circle Throw	native	57	33	33
+058-ember	58	Ember	native	58	1	1
+058-fire-spin	58	Fire Spin	native	58	6	6
+058-flame-burst	58	Flame Burst	native	58	9	9
+058-sunny-day	58	Sunny Day	native	58	21	21
+058-flamethrower	58	Flamethrower	native	58	15	15
+058-fire-fang	58	Fire Fang	native	58	1	1
+058-bite	58	Bite	native	58	1	1
+058-swift	58	Swift	tm	58	1	1
+058-body-slam	58	Body Slam	native	58	48	48
+058-flame-wheel	58	Flame Wheel	native	58	45	45
+058-agility	58	Agility	native	58	18	18
+058-snarl	58	Snarl	native	58	12	12
+058-flame-charge	58	Flame Charge	native	58	1	1
+058-play-rough	58	Play Rough	native	58	30	30
+058-heat-wave	58	Heat Wave	native	58	36	36
+058-psychic-fangs	58	Psychic Fangs	native	58	27	27
+058-crunch	58	Crunch	native	58	39	39
+058-roar	58	Roar	native	58	42	42
+058-will-o-wisp	58	Will-O-Wisp	native	58	33	33
+058-fire-blast	58	Fire Blast	native	58	24	24
+059-ember	59	Ember	native	59	6	6
+059-fire-spin	59	Fire Spin	native	59	9	9
+059-flame-burst	59	Flame Burst	native	59	1	1
+059-sunny-day	59	Sunny Day	native	59	43	43
+059-flamethrower	59	Flamethrower	native	59	15	15
+059-fire-fang	59	Fire Fang	native	59	1	1
+059-bite	59	Bite	native	59	1	1
+059-giga-impact	59	Giga Impact	native	59	36	36
+059-swift	59	Swift	tm	59	1	1
+059-body-slam	59	Body Slam	inherited	58	48	48
+059-solar-beam	59	Solar Beam	native	59	27	27
+059-flame-wheel	59	Flame Wheel	native	59	52	52
+059-iron-tail	59	Iron Tail	native	59	55	55
+059-agility	59	Agility	native	59	20	20
+059-snarl	59	Snarl	native	59	12	12
+059-bulldoze	59	Bulldoze	native	59	29	29
+059-flame-charge	59	Flame Charge	native	59	18	18
+059-play-rough	59	Play Rough	native	59	38	38
+059-heat-wave	59	Heat Wave	native	59	46	46
+059-psychic-fangs	59	Psychic Fangs	native	59	32	32
+059-crunch	59	Crunch	native	59	49	49
+059-roar	59	Roar	native	59	1	1
+059-will-o-wisp	59	Will-O-Wisp	native	59	41	41
+059-fire-blast	59	Fire Blast	native	59	24	24
+060-water-gun	60	Water Gun	native	60	1	1
+060-surf	60	Surf	native	60	1	1
+060-ferry	60	Ferry	native	60	9	9
+060-rain-dance	60	Rain Dance	native	60	24	24
+060-whirlpool	60	Whirlpool	native	60	36	36
+060-hydro-pump	60	Hydro Pump	native	60	18	18
+060-bubble	60	Bubble	native	60	1	1
+060-swift	60	Swift	tm	60	1	1
+060-waterfall	60	Waterfall	native	60	45	45
+060-bubble-beam	60	Bubble Beam	native	60	39	39
+060-ice-beam	60	Ice Beam	native	60	33	33
+060-hypnosis	60	Hypnosis	native	60	1	1
+060-amnesia	60	Amnesia	native	60	27	27
+060-chilling-water	60	Chilling Water	native	60	15	15
+060-bulldoze	60	Bulldoze	native	60	30	30
+060-mud-shot	60	Mud Shot	native	60	6	6
+060-icy-wind	60	Icy Wind	native	60	21	21
+060-water-pulse	60	Water Pulse	native	60	12	12
+060-protect	60	Protect	native	60	42	42
+060-haze	60	Haze	native	60	11	11
+061-water-gun	61	Water Gun	native	61	1	1
+061-surf	61	Surf	native	61	1	1
+061-ferry	61	Ferry	native	61	6	6
+061-rain-dance	61	Rain Dance	native	61	30	30
+061-whirlpool	61	Whirlpool	native	61	39	39
+061-hydro-pump	61	Hydro Pump	native	61	18	18
+061-bubble	61	Bubble	native	61	1	1
+061-earthquake	61	Earthquake	tm	61	1	1
+061-swift	61	Swift	tm	61	1	1
+061-body-slam	61	Body Slam	native	61	48	48
+061-waterfall	61	Waterfall	inherited	60	45	45
+061-bubble-beam	61	Bubble Beam	inherited	60	39	39
+061-ice-punch	61	Ice Punch	native	61	1	1
+061-ice-beam	61	Ice Beam	inherited	60	33	33
+061-hypnosis	61	Hypnosis	native	61	42	42
+061-amnesia	61	Amnesia	native	61	33	33
+061-chilling-water	61	Chilling Water	native	61	21	21
+061-bulldoze	61	Bulldoze	native	61	36	36
+061-mud-shot	61	Mud Shot	native	61	9	9
+061-icy-wind	61	Icy Wind	native	61	24	24
+061-low-sweep	61	Low Sweep	native	61	12	12
+061-water-pulse	61	Water Pulse	native	61	15	15
+061-rock-smash	61	Rock Smash	native	61	27	27
+061-protect	61	Protect	native	61	45	45
+061-haze	61	Haze	native	61	11	11
+062-water-gun	62	Water Gun	native	62	21	21
+062-surf	62	Surf	native	62	1	1
+062-ferry	62	Ferry	native	62	31	31
+062-rain-dance	62	Rain Dance	native	62	45	45
+062-whirlpool	62	Whirlpool	native	62	50	50
+062-hydro-pump	62	Hydro Pump	native	62	18	18
+062-bubble	62	Bubble	native	62	55	55
+062-earthquake	62	Earthquake	tm	62	1	1
+062-rock-tomb	62	Rock Tomb	tm	62	1	1
+062-swift	62	Swift	tm	62	1	1
+062-body-slam	62	Body Slam	inherited	61	48	48
+062-waterfall	62	Waterfall	native	62	53	53
+062-bubble-beam	62	Bubble Beam	inherited	60	39	39
+062-ice-punch	62	Ice Punch	native	62	23	23
+062-ice-beam	62	Ice Beam	inherited	60	33	33
+062-hypnosis	62	Hypnosis	native	62	40	40
+062-bulk-up	62	Bulk Up	native	62	1	1
+062-amnesia	62	Amnesia	native	62	26	26
+062-chilling-water	62	Chilling Water	native	62	13	13
+062-bulldoze	62	Bulldoze	native	62	28	28
+062-mud-shot	62	Mud Shot	native	62	6	6
+062-icy-wind	62	Icy Wind	native	62	16	16
+062-low-sweep	62	Low Sweep	native	62	8	8
+062-water-pulse	62	Water Pulse	native	62	11	11
+062-rock-smash	62	Rock Smash	native	62	1	1
+062-seismic-toss	62	Seismic Toss	native	62	35	35
+062-submission	62	Submission	native	62	33	33
+062-brick-break	62	Brick Break	native	62	38	38
+062-protect	62	Protect	native	62	43	43
+062-baton-pass	62	Baton Pass	native	62	48	48
+062-circle-throw	62	Circle Throw	native	62	1	1
+062-haze	62	Haze	native	62	12	12
+063-transpose	63	Transpose	native	63	6	6
+063-teleport	63	Teleport	native	63	1	1
+063-swift	63	Swift	tm	63	1	1
+063-fire-punch	63	Fire Punch	native	63	9	9
+063-thunder-punch	63	Thunder Punch	tm	63	1	1
+063-ice-punch	63	Ice Punch	tm	63	1	1
+063-psychic	63	Psychic	native	63	18	18
+063-calm-mind	63	Calm Mind	native	63	1	1
+063-dazzling-gleam	63	Dazzling Gleam	native	63	1	1
+063-energy-ball	63	Energy Ball	native	63	12	12
+063-reflect	63	Reflect	native	63	21	21
+063-light-screen	63	Light Screen	native	63	24	24
+063-substitute	63	Substitute	native	63	30	30
+063-confusion	63	Confusion	native	63	1	1
+063-grass-knot	63	Grass Knot	native	63	27	27
+063-shock-wave	63	Shock Wave	native	63	15	15
+064-transpose	64	Transpose	native	64	9	9
+064-teleport	64	Teleport	native	64	1	1
+064-shadow-ball	64	Shadow Ball	native	64	6	6
+064-recover	64	Recover	native	64	15	15
+064-swift	64	Swift	tm	64	1	1
+064-fire-punch	64	Fire Punch	inherited	63	9	16
+064-thunder-punch	64	Thunder Punch	tm	64	1	1
+064-ice-punch	64	Ice Punch	tm	64	1	1
+064-psychic	64	Psychic	native	64	18	18
+064-psybeam	64	Psybeam	native	64	1	1
+064-calm-mind	64	Calm Mind	native	64	1	1
+064-dazzling-gleam	64	Dazzling Gleam	native	64	12	12
+064-energy-ball	64	Energy Ball	native	64	21	21
+064-reflect	64	Reflect	native	64	30	30
+064-light-screen	64	Light Screen	native	64	33	33
+064-substitute	64	Substitute	native	64	39	39
+064-confusion	64	Confusion	native	64	1	1
+064-future-sight	64	Future Sight	native	64	24	24
+064-grass-knot	64	Grass Knot	native	64	36	36
+064-shock-wave	64	Shock Wave	native	64	27	27
+065-transpose	65	Transpose	native	65	9	9
+065-teleport	65	Teleport	native	65	1	1
+065-shadow-ball	65	Shadow Ball	native	65	6	6
+065-recover	65	Recover	native	65	1	1
+065-swift	65	Swift	tm	65	1	1
+065-fire-punch	65	Fire Punch	inherited	63	9	16
+065-thunder-punch	65	Thunder Punch	tm	65	1	1
+065-ice-punch	65	Ice Punch	tm	65	1	1
+065-psychic	65	Psychic	native	65	1	1
+065-psybeam	65	Psybeam	native	65	1	1
+065-calm-mind	65	Calm Mind	native	65	12	12
+065-nasty-plot	65	Nasty Plot	native	65	18	18
+065-dazzling-gleam	65	Dazzling Gleam	native	65	21	21
+065-energy-ball	65	Energy Ball	native	65	27	27
+065-reflect	65	Reflect	native	65	33	33
+065-light-screen	65	Light Screen	native	65	36	36
+065-substitute	65	Substitute	native	65	42	42
+065-confusion	65	Confusion	native	65	15	15
+065-future-sight	65	Future Sight	native	65	24	24
+065-grass-knot	65	Grass Knot	native	65	39	39
+065-shock-wave	65	Shock Wave	native	65	30	30
+066-flamethrower	66	Flamethrower	tm	66	1	1
+066-earthquake	66	Earthquake	tm	66	1	1
+066-rock-tomb	66	Rock Tomb	tm	66	1	1
+066-fire-punch	66	Fire Punch	native	66	6	6
+066-thunder-punch	66	Thunder Punch	tm	66	1	1
+066-ice-punch	66	Ice Punch	tm	66	1	1
+066-low-kick	66	Low Kick	native	66	24	24
+066-karate-chop	66	Karate Chop	native	66	1	1
+066-bulk-up	66	Bulk Up	native	66	1	1
+066-bulldoze	66	Bulldoze	native	66	12	12
+066-low-sweep	66	Low Sweep	native	66	1	1
+066-rock-smash	66	Rock Smash	native	66	9	9
+066-seismic-toss	66	Seismic Toss	native	66	21	21
+066-submission	66	Submission	native	66	15	15
+066-brick-break	66	Brick Break	native	66	1	1
+066-detect	66	Detect	native	66	27	27
+066-smack-down	66	Smack Down	native	66	18	18
+067-flamethrower	67	Flamethrower	tm	67	1	1
+067-earthquake	67	Earthquake	tm	67	1	1
+067-rock-tomb	67	Rock Tomb	tm	67	1	1
+067-fire-punch	67	Fire Punch	inherited	66	6	28
+067-thunder-punch	67	Thunder Punch	native	67	1	1
+067-ice-punch	67	Ice Punch	tm	67	1	1
+067-low-kick	67	Low Kick	native	67	24	24
+067-karate-chop	67	Karate Chop	native	67	1	1
+067-bulk-up	67	Bulk Up	native	67	1	1
+067-bulldoze	67	Bulldoze	native	67	12	12
+067-low-sweep	67	Low Sweep	native	67	6	6
+067-rock-smash	67	Rock Smash	native	67	9	9
+067-seismic-toss	67	Seismic Toss	native	67	18	18
+067-submission	67	Submission	native	67	1	1
+067-brick-break	67	Brick Break	native	67	21	21
+067-detect	67	Detect	native	67	27	27
+067-smack-down	67	Smack Down	native	67	15	15
+068-flamethrower	68	Flamethrower	tm	68	1	1
+068-earthquake	68	Earthquake	tm	68	1	1
+068-rock-tomb	68	Rock Tomb	tm	68	1	1
+068-giga-impact	68	Giga Impact	native	68	36	36
+068-fire-punch	68	Fire Punch	native	68	30	30
+068-thunder-punch	68	Thunder Punch	native	68	27	27
+068-ice-punch	68	Ice Punch	native	68	1	1
+068-low-kick	68	Low Kick	inherited	67	24	24
+068-karate-chop	68	Karate Chop	native	68	1	1
+068-bulk-up	68	Bulk Up	native	68	9	9
+068-bulldoze	68	Bulldoze	native	68	12	12
+068-low-sweep	68	Low Sweep	native	68	6	6
+068-rock-smash	68	Rock Smash	native	68	1	1
+068-seismic-toss	68	Seismic Toss	native	68	1	1
+068-submission	68	Submission	native	68	15	15
+068-brick-break	68	Brick Break	native	68	21	21
+068-detect	68	Detect	native	68	24	24
+068-smack-down	68	Smack Down	native	68	18	18
+069-vine-whip	69	Vine Whip	native	69	1	1
+069-vine-wall	69	Vine Wall	native	69	9	9
+069-synthesis	69	Synthesis	native	69	29	29
+069-razor-leaf	69	Razor Leaf	native	69	1	1
+069-mega-drain	69	Mega Drain	native	69	55	55
+069-wrap	69	Wrap	native	69	40	40
+069-sleep-powder	69	Sleep Powder	native	69	16	16
+069-sludge-bomb	69	Sludge Bomb	tm	69	1	1
+069-acid	69	Acid	native	69	1	1
+069-swords-dance	69	Swords Dance	native	69	19	19
+069-growth	69	Growth	native	69	1	1
+069-trailblaze	69	Trailblaze	native	69	11	11
+069-pounce	69	Pounce	native	69	6	6
+069-lunge	69	Lunge	native	69	21	21
+069-acid-spray	69	Acid Spray	native	69	14	14
+069-seed-bomb	69	Seed Bomb	native	69	24	24
+069-energy-ball	69	Energy Ball	native	69	34	34
+069-toxic	69	Toxic	native	69	45	45
+069-grass-knot	69	Grass Knot	native	69	47	47
+069-sludge-wave	69	Sludge Wave	native	69	52	52
+069-infestation	69	Infestation	native	69	32	32
+069-ingrain	69	Ingrain	native	69	37	37
+069-bind	69	Bind	native	69	27	27
+069-power-whip	69	Power Whip	native	69	50	50
+069-leech-life	69	Leech Life	native	69	42	42
+069-clear-smog	69	Clear Smog	native	69	17	17
+070-vine-whip	70	Vine Whip	native	70	1	1
+070-vine-wall	70	Vine Wall	native	70	1	1
+070-synthesis	70	Synthesis	native	70	16	16
+070-razor-leaf	70	Razor Leaf	native	70	1	1
+070-mega-drain	70	Mega Drain	native	70	55	55
+070-swift	70	Swift	tm	70	1	1
+070-wrap	70	Wrap	native	70	53	53
+070-sleep-powder	70	Sleep Powder	native	70	38	38
+070-sludge-bomb	70	Sludge Bomb	tm	70	1	1
+070-acid	70	Acid	native	70	1	1
+070-swords-dance	70	Swords Dance	native	70	18	18
+070-growth	70	Growth	native	70	8	8
+070-trailblaze	70	Trailblaze	native	70	11	11
+070-pounce	70	Pounce	native	70	6	6
+070-lunge	70	Lunge	native	70	21	21
+070-acid-spray	70	Acid Spray	native	70	13	13
+070-seed-bomb	70	Seed Bomb	native	70	23	23
+070-energy-ball	70	Energy Ball	native	70	33	33
+070-toxic	70	Toxic	native	70	43	43
+070-bug-bite	70	Bug Bite	native	70	28	28
+070-grass-knot	70	Grass Knot	native	70	45	45
+070-sludge-wave	70	Sludge Wave	native	70	50	50
+070-infestation	70	Infestation	native	70	31	31
+070-ingrain	70	Ingrain	native	70	35	35
+070-bind	70	Bind	native	70	26	26
+070-power-whip	70	Power Whip	native	70	48	48
+070-leech-life	70	Leech Life	native	70	40	40
+070-clear-smog	70	Clear Smog	native	70	17	17
+071-vine-whip	71	Vine Whip	native	71	1	1
+071-vine-wall	71	Vine Wall	native	71	1	1
+071-synthesis	71	Synthesis	native	71	28	28
+071-razor-leaf	71	Razor Leaf	native	71	1	1
+071-mega-drain	71	Mega Drain	native	71	55	55
+071-swift	71	Swift	tm	71	1	1
+071-wrap	71	Wrap	inherited	70	53	53
+071-solar-beam	71	Solar Beam	native	71	24	24
+071-sleep-powder	71	Sleep Powder	native	71	1	1
+071-sludge-bomb	71	Sludge Bomb	native	71	40	40
+071-acid	71	Acid	inherited	70	1	1
+071-swords-dance	71	Swords Dance	native	71	16	16
+071-growth	71	Growth	native	71	8	8
+071-trailblaze	71	Trailblaze	native	71	11	11
+071-pounce	71	Pounce	native	71	6	6
+071-lunge	71	Lunge	native	71	18	18
+071-acid-spray	71	Acid Spray	native	71	13	13
+071-seed-bomb	71	Seed Bomb	native	71	21	21
+071-energy-ball	71	Energy Ball	native	71	35	35
+071-toxic	71	Toxic	native	71	45	45
+071-bug-bite	71	Bug Bite	native	71	31	31
+071-grass-knot	71	Grass Knot	native	71	48	48
+071-sludge-wave	71	Sludge Wave	native	71	53	53
+071-infestation	71	Infestation	native	71	33	33
+071-ingrain	71	Ingrain	native	71	38	38
+071-bind	71	Bind	native	71	26	26
+071-power-whip	71	Power Whip	native	71	50	50
+071-leech-life	71	Leech Life	native	71	43	43
+071-clear-smog	71	Clear Smog	native	71	17	17
+072-water-gun	72	Water Gun	native	72	21	21
+072-surf	72	Surf	native	72	38	38
+072-ferry	72	Ferry	native	72	1	1
+072-rain-dance	72	Rain Dance	native	72	48	48
+072-whirlpool	72	Whirlpool	native	72	1	1
+072-hydro-pump	72	Hydro Pump	native	72	18	18
+072-bubble	72	Bubble	native	72	55	55
+072-swift	72	Swift	tm	72	1	1
+072-wrap	72	Wrap	native	72	40	40
+072-sludge-bomb	72	Sludge Bomb	native	72	53	53
+072-acid	72	Acid	native	72	1	1
+072-swords-dance	72	Swords Dance	native	72	23	23
+072-chilling-water	72	Chilling Water	native	72	11	11
+072-pounce	72	Pounce	native	72	6	6
+072-mud-shot	72	Mud Shot	native	72	1	1
+072-icy-wind	72	Icy Wind	native	72	13	13
+072-acid-spray	72	Acid Spray	native	72	16	16
+072-dazzling-gleam	72	Dazzling Gleam	native	72	28	28
+072-water-pulse	72	Water Pulse	native	72	8	8
+072-toxic	72	Toxic	native	72	43	43
+072-confuse-ray	72	Confuse Ray	native	72	33	33
+072-protect	72	Protect	native	72	45	45
+072-sludge-wave	72	Sludge Wave	native	72	50	50
+072-infestation	72	Infestation	native	72	31	31
+072-aqua-ring	72	Aqua Ring	native	72	35	35
+072-bind	72	Bind	native	72	26	26
+072-haze	72	Haze	native	72	12	12
+073-water-gun	73	Water Gun	native	73	1	1
+073-surf	73	Surf	native	73	25	25
+073-ferry	73	Ferry	native	73	41	41
+073-rain-dance	73	Rain Dance	native	73	48	48
+073-whirlpool	73	Whirlpool	native	73	55	55
+073-hydro-pump	73	Hydro Pump	native	73	18	18
+073-bubble	73	Bubble	native	73	1	1
+073-swift	73	Swift	tm	73	1	1
+073-wrap	73	Wrap	inherited	72	40	40
+073-ice-beam	73	Ice Beam	native	73	53	53
+073-sludge-bomb	73	Sludge Bomb	native	73	39	39
+073-acid	73	Acid	native	73	36	36
+073-swords-dance	73	Swords Dance	native	73	20	20
+073-chilling-water	73	Chilling Water	native	73	13	13
+073-pounce	73	Pounce	native	73	6	6
+073-skitter-smack	73	Skitter Smack	native	73	27	27
+073-mud-shot	73	Mud Shot	native	73	8	8
+073-icy-wind	73	Icy Wind	native	73	15	15
+073-acid-spray	73	Acid Spray	native	73	1	1
+073-dazzling-gleam	73	Dazzling Gleam	native	73	29	29
+073-water-pulse	73	Water Pulse	native	73	11	11
+073-toxic	73	Toxic	native	73	43	43
+073-confuse-ray	73	Confuse Ray	native	73	34	34
+073-protect	73	Protect	native	73	46	46
+073-sludge-wave	73	Sludge Wave	native	73	50	50
+073-infestation	73	Infestation	native	73	32	32
+073-aqua-ring	73	Aqua Ring	native	73	1	1
+073-bind	73	Bind	native	73	22	22
+073-haze	73	Haze	native	73	12	12
+074-flamethrower	74	Flamethrower	tm	74	1	1
+074-dig	74	Dig	native	74	33	33
+074-fault-line	74	Fault line	native	74	6	6
+074-earthquake	74	Earthquake	native	74	24	24
+074-harden	74	Harden	native	74	1	1
+074-rock-wall	74	Rock Wall	native	74	1	1
+074-rock-tomb	74	Rock Tomb	native	74	21	21
+074-rock-throw	74	Rock Throw	native	74	27	27
+074-rock-slide	74	Rock Slide	native	74	36	36
+074-body-slam	74	Body Slam	native	74	9	9
+074-fire-punch	74	Fire Punch	tm	74	1	1
+074-thunder-punch	74	Thunder Punch	tm	74	1	1
+074-bulldoze	74	Bulldoze	native	74	12	12
+074-mud-shot	74	Mud Shot	native	74	1	1
+074-rock-smash	74	Rock Smash	native	74	1	1
+074-sandstorm	74	Sandstorm	native	74	15	15
+074-protect	74	Protect	native	74	30	30
+074-smack-down	74	Smack Down	native	74	18	18
+075-flamethrower	75	Flamethrower	tm	75	1	1
+075-dig	75	Dig	native	75	21	21
+075-fault-line	75	Fault line	native	75	30	30
+075-earthquake	75	Earthquake	native	75	24	24
+075-harden	75	Harden	inherited	74	1	25
+075-rock-wall	75	Rock Wall	native	75	9	9
+075-rock-tomb	75	Rock Tomb	native	75	1	1
+075-rock-throw	75	Rock Throw	native	75	1	1
+075-rock-slide	75	Rock Slide	native	75	27	27
+075-body-slam	75	Body Slam	inherited	74	9	25
+075-fire-punch	75	Fire Punch	tm	75	1	1
+075-thunder-punch	75	Thunder Punch	tm	75	1	1
+075-bulldoze	75	Bulldoze	native	75	6	6
+075-mud-shot	75	Mud Shot	native	75	1	1
+075-rock-smash	75	Rock Smash	native	75	1	1
+075-sandstorm	75	Sandstorm	native	75	12	12
+075-protect	75	Protect	native	75	18	18
+075-smack-down	75	Smack Down	native	75	15	15
+076-flamethrower	76	Flamethrower	tm	76	1	1
+076-dig	76	Dig	native	76	39	39
+076-fault-line	76	Fault line	native	76	42	42
+076-earthquake	76	Earthquake	native	76	1	1
+076-harden	76	Harden	inherited	74	1	25
+076-rock-wall	76	Rock Wall	native	76	1	1
+076-rock-tomb	76	Rock Tomb	native	76	27	27
+076-rock-throw	76	Rock Throw	native	76	33	33
+076-rock-slide	76	Rock Slide	native	76	1	1
+076-giga-impact	76	Giga Impact	native	76	36	36
+076-body-slam	76	Body Slam	inherited	74	9	25
+076-fire-punch	76	Fire Punch	native	76	12	12
+076-thunder-punch	76	Thunder Punch	native	76	24	24
+076-bulldoze	76	Bulldoze	native	76	9	9
+076-mud-shot	76	Mud Shot	native	76	6	6
+076-rock-smash	76	Rock Smash	native	76	1	1
+076-sandstorm	76	Sandstorm	native	76	15	15
+076-protect	76	Protect	native	76	30	30
+076-roar	76	Roar	native	76	21	21
+076-smack-down	76	Smack Down	native	76	18	18
+077-ember	77	Ember	native	77	1	1
+077-fire-spin	77	Fire Spin	native	77	6	6
+077-sunny-day	77	Sunny Day	native	77	33	33
+077-flamethrower	77	Flamethrower	native	77	1	1
+077-quick-attack	77	Quick Attack	native	77	39	39
+077-swift	77	Swift	tm	77	1	1
+077-stomp	77	Stomp	native	77	1	1
+077-flame-wheel	77	Flame Wheel	native	77	18	18
+077-low-kick	77	Low Kick	native	77	3	3
+077-growl	77	Growl	native	77	9	9
+077-tail-whip	77	Tail Whip	native	77	12	12
+077-agility	77	Agility	native	77	15	15
+077-mystical-fire	77	Mystical Fire	native	77	21	21
+077-flame-charge	77	Flame Charge	native	77	1	1
+077-play-rough	77	Play Rough	native	77	27	27
+077-heat-wave	77	Heat Wave	native	77	36	36
+077-will-o-wisp	77	Will-O-Wisp	native	77	30	30
+077-fire-blast	77	Fire Blast	native	77	24	24
+078-ember	78	Ember	native	78	1	1
+078-fire-spin	78	Fire Spin	native	78	9	9
+078-sunny-day	78	Sunny Day	native	78	39	39
+078-flamethrower	78	Flamethrower	native	78	15	15
+078-quick-attack	78	Quick Attack	inherited	77	39	40
+078-giga-impact	78	Giga Impact	native	78	36	36
+078-swift	78	Swift	tm	78	1	1
+078-stomp	78	Stomp	native	78	1	1
+078-solar-beam	78	Solar Beam	native	78	27	27
+078-flame-wheel	78	Flame Wheel	native	78	1	1
+078-low-kick	78	Low Kick	inherited	77	3	40
+078-growl	78	Growl	native	78	12	12
+078-tail-whip	78	Tail Whip	native	78	18	18
+078-agility	78	Agility	native	78	30	30
+078-swords-dance	78	Swords Dance	native	78	33	33
+078-mystical-fire	78	Mystical Fire	native	78	1	1
+078-flame-charge	78	Flame Charge	native	78	21	21
+078-play-rough	78	Play Rough	native	78	6	6
+078-heat-wave	78	Heat Wave	native	78	45	45
+078-will-o-wisp	78	Will-O-Wisp	native	78	42	42
+078-baton-pass	78	Baton Pass	native	78	48	48
+078-fire-blast	78	Fire Blast	native	78	24	24
+079-rest	79	Rest	native	79	1	1
+079-flamethrower	79	Flamethrower	tm	79	1	1
+079-water-gun	79	Water Gun	native	79	29	29
+079-surf	79	Surf	native	79	1	1
+079-ferry	79	Ferry	native	79	42	42
+079-rain-dance	79	Rain Dance	native	79	52	52
+079-whirlpool	79	Whirlpool	native	79	55	55
+079-hydro-pump	79	Hydro Pump	native	79	18	18
+079-earthquake	79	Earthquake	tm	79	1	1
+079-transpose	79	Transpose	native	79	40	40
+079-teleport	79	Teleport	native	79	9	9
+079-swift	79	Swift	tm	79	1	1
+079-ice-beam	79	Ice Beam	native	79	37	37
+079-psychic	79	Psychic	native	79	21	21
+079-growl	79	Growl	native	79	11	11
+079-calm-mind	79	Calm Mind	native	79	32	32
+079-amnesia	79	Amnesia	native	79	1	1
+079-chilling-water	79	Chilling Water	native	79	16	16
+079-bulldoze	79	Bulldoze	native	79	34	34
+079-mud-shot	79	Mud Shot	native	79	6	6
+079-icy-wind	79	Icy Wind	native	79	27	27
+079-water-pulse	79	Water Pulse	native	79	14	14
+079-reflect	79	Reflect	native	79	45	45
+079-light-screen	79	Light Screen	native	79	47	47
+079-protect	79	Protect	native	79	50	50
+079-confusion	79	Confusion	native	79	1	1
+079-future-sight	79	Future Sight	native	79	24	24
+080-rest	80	Rest	inherited	79	1	37
+080-flamethrower	80	Flamethrower	tm	80	1	1
+080-water-gun	80	Water Gun	native	80	1	1
+080-surf	80	Surf	native	80	39	39
+080-ferry	80	Ferry	native	80	1	1
+080-rain-dance	80	Rain Dance	native	80	55	55
+080-whirlpool	80	Whirlpool	native	80	1	1
+080-hydro-pump	80	Hydro Pump	native	80	18	18
+080-earthquake	80	Earthquake	tm	80	1	1
+080-transpose	80	Transpose	native	80	43	43
+080-teleport	80	Teleport	native	80	50	50
+080-swift	80	Swift	tm	80	1	1
+080-ice-punch	80	Ice Punch	tm	80	1	1
+080-ice-beam	80	Ice Beam	native	80	1	1
+080-psychic	80	Psychic	native	80	21	21
+080-growl	80	Growl	native	80	6	6
+080-calm-mind	80	Calm Mind	native	80	29	29
+080-nasty-plot	80	Nasty Plot	native	80	41	41
+080-amnesia	80	Amnesia	native	80	32	32
+080-chilling-water	80	Chilling Water	native	80	13	13
+080-bulldoze	80	Bulldoze	native	80	34	34
+080-mud-shot	80	Mud Shot	native	80	8	8
+080-icy-wind	80	Icy Wind	native	80	15	15
+080-water-pulse	80	Water Pulse	native	80	11	11
+080-rock-smash	80	Rock Smash	native	80	22	22
+080-reflect	80	Reflect	native	80	46	46
+080-light-screen	80	Light Screen	native	80	48	48
+080-protect	80	Protect	native	80	53	53
+080-confusion	80	Confusion	native	80	36	36
+080-withdraw	80	Withdraw	native	80	27	27
+080-future-sight	80	Future Sight	native	80	24	24
+081-thunderbolt	81	Thunderbolt	native	81	1	1
+081-thunder-shock	81	Thunder Shock	native	81	1	1
+081-thunder-wave	81	Thunder Wave	native	81	12	12
+081-storm-call	81	Storm Call	native	81	30	30
+081-thunder	81	Thunder	native	81	21	21
+081-swift	81	Swift	native	81	6	6
+081-metal-sound	81	Metal Sound	native	81	1	1
+081-electroweb	81	Electroweb	native	81	9	9
+081-flash-cannon	81	Flash Cannon	native	81	1	1
+081-confuse-ray	81	Confuse Ray	native	81	15	15
+081-light-screen	81	Light Screen	native	81	24	24
+081-substitute	81	Substitute	native	81	33	33
+081-volt-switch	81	Volt Switch	native	81	27	27
+081-shock-wave	81	Shock Wave	native	81	18	18
+082-thunderbolt	82	Thunderbolt	native	82	15	15
+082-thunder-shock	82	Thunder Shock	native	82	1	1
+082-thunder-wave	82	Thunder Wave	native	82	21	21
+082-storm-call	82	Storm Call	native	82	33	33
+082-thunder	82	Thunder	native	82	1	1
+082-swift	82	Swift	native	82	27	27
+082-tri-attack	82	Tri Attack	native	82	9	9
+082-metal-sound	82	Metal Sound	native	82	6	6
+082-electroweb	82	Electroweb	native	82	12	12
+082-flash-cannon	82	Flash Cannon	native	82	1	1
+082-confuse-ray	82	Confuse Ray	native	82	18	18
+082-light-screen	82	Light Screen	native	82	30	30
+082-substitute	82	Substitute	native	82	36	36
+082-volt-switch	82	Volt Switch	native	82	1	1
+082-shock-wave	82	Shock Wave	native	82	24	24
+083-helping-hand	83	Helping Hand	native	83	9	9
+083-rest	83	Rest	native	83	45	45
+083-feint	83	Feint	native	83	1	1
+083-gust	83	Gust	native	83	30	30
+083-tailwind	83	Tailwind	native	83	12	12
+083-fly	83	Fly	native	83	42	42
+083-air-lift	83	Air lift	native	83	51	51
+083-cyclone	83	Cyclone	native	83	54	54
+083-false-swipe	83	False Swipe	native	83	5	5
+083-sky-attack	83	Sky Attack	native	83	24	24
+083-swift	83	Swift	tm	83	1	1
+083-slash	83	Slash	native	83	21	21
+083-peck	83	Peck	native	83	1	1
+083-agility	83	Agility	native	83	15	15
+083-swords-dance	83	Swords Dance	native	83	27	27
+083-steel-wing	83	Steel Wing	native	83	6	6
+083-night-slash	83	Night Slash	native	83	18	18
+083-air-slash	83	Air Slash	native	83	1	1
+083-heat-wave	83	Heat Wave	native	83	33	33
+083-detect	83	Detect	native	83	1	1
+083-whirlwind	83	Whirlwind	native	83	36	36
+083-u-turn	83	U-turn	native	83	39	39
+083-baton-pass	83	Baton Pass	native	83	48	48
+084-helping-hand	84	Helping Hand	native	84	1	1
+084-rest	84	Rest	native	84	42	42
+084-quick-attack	84	Quick Attack	native	84	18	18
+084-tailwind	84	Tailwind	native	84	12	12
+084-fly	84	Fly	native	84	30	30
+084-air-lift	84	Air lift	native	84	6	6
+084-cyclone	84	Cyclone	native	84	9	9
+084-sky-attack	84	Sky Attack	native	84	24	24
+084-swift	84	Swift	tm	84	1	1
+084-peck	84	Peck	native	84	1	1
+084-drill-peck	84	Drill Peck	native	84	39	39
+084-low-kick	84	Low Kick	native	84	1	1
+084-growl	84	Growl	native	84	15	15
+084-agility	84	Agility	native	84	21	21
+084-swords-dance	84	Swords Dance	native	84	33	33
+084-lunge	84	Lunge	native	84	36	36
+084-steel-wing	84	Steel Wing	native	84	27	27
+084-whirlwind	84	Whirlwind	native	84	45	45
+084-baton-pass	84	Baton Pass	native	84	48	48
+084-jump-kick	84	Jump Kick	native	84	1	1
+084-haze	84	Haze	native	84	11	11
+085-helping-hand	85	Helping Hand	native	85	6	6
+085-rest	85	Rest	native	85	45	45
+085-quick-attack	85	Quick Attack	native	85	1	1
+085-tailwind	85	Tailwind	native	85	15	15
+085-fly	85	Fly	native	85	36	36
+085-air-lift	85	Air lift	native	85	48	48
+085-cyclone	85	Cyclone	native	85	54	54
+085-wing-attack	85	Wing Attack	native	85	39	39
+085-sky-attack	85	Sky Attack	inherited	84	24	31
+085-swift	85	Swift	tm	85	1	1
+085-tri-attack	85	Tri Attack	native	85	1	1
+085-peck	85	Peck	inherited	84	1	31
+085-drill-peck	85	Drill Peck	native	85	1	1
+085-low-kick	85	Low Kick	native	85	27	27
+085-growl	85	Growl	native	85	9	9
+085-agility	85	Agility	native	85	18	18
+085-swords-dance	85	Swords Dance	native	85	30	30
+085-trailblaze	85	Trailblaze	native	85	21	21
+085-pounce	85	Pounce	native	85	12	12
+085-lunge	85	Lunge	native	85	33	33
+085-steel-wing	85	Steel Wing	native	85	24	24
+085-whirlwind	85	Whirlwind	native	85	42	42
+085-baton-pass	85	Baton Pass	native	85	51	51
+085-jump-kick	85	Jump Kick	native	85	1	1
+085-haze	85	Haze	native	85	11	11
+086-water-gun	86	Water Gun	native	86	1	1
+086-surf	86	Surf	native	86	12	12
+086-ferry	86	Ferry	native	86	1	1
+086-rain-dance	86	Rain Dance	native	86	24	24
+086-whirlpool	86	Whirlpool	native	86	27	27
+086-hydro-pump	86	Hydro Pump	native	86	18	18
+086-bubble-beam	86	Bubble Beam	native	86	30	30
+086-ice-beam	86	Ice Beam	native	86	6	6
+086-growl	86	Growl	native	86	9	9
+086-chilling-water	86	Chilling Water	native	86	21	21
+086-icy-wind	86	Icy Wind	native	86	1	1
+086-water-pulse	86	Water Pulse	native	86	15	15
+086-aqua-ring	86	Aqua Ring	native	86	1	1
+086-haze	86	Haze	native	86	11	11
+087-water-gun	87	Water Gun	native	87	1	1
+087-surf	87	Surf	native	87	1	1
+087-ferry	87	Ferry	native	87	1	1
+087-rain-dance	87	Rain Dance	native	87	30	30
+087-whirlpool	87	Whirlpool	native	87	36	36
+087-hydro-pump	87	Hydro Pump	native	87	18	18
+087-hail	87	Hail	native	87	33	33
+087-blizzard	87	Blizzard	native	87	24	24
+087-waterfall	87	Waterfall	native	87	39	39
+087-bubble-beam	87	Bubble Beam	inherited	86	30	34
+087-ice-beam	87	Ice Beam	native	87	27	27
+087-growl	87	Growl	native	87	9	9
+087-chilling-water	87	Chilling Water	native	87	15	15
+087-icy-wind	87	Icy Wind	native	87	1	1
+087-play-rough	87	Play Rough	native	87	6	6
+087-water-pulse	87	Water Pulse	native	87	12	12
+087-aqua-ring	87	Aqua Ring	native	87	21	21
+087-haze	87	Haze	native	87	11	11
+088-flamethrower	88	Flamethrower	tm	88	1	1
+088-thunderbolt	88	Thunderbolt	tm	88	1	1
+088-vine-wall	88	Vine Wall	native	88	1	1
+088-harden	88	Harden	native	88	1	1
+088-rock-tomb	88	Rock Tomb	tm	88	1	1
+088-fire-punch	88	Fire Punch	tm	88	1	1
+088-thunder-punch	88	Thunder Punch	tm	88	1	1
+088-ice-punch	88	Ice Punch	tm	88	1	1
+088-sludge-bomb	88	Sludge Bomb	native	88	1	1
+088-lick	88	Lick	native	88	6	6
+088-mud-shot	88	Mud Shot	native	88	1	1
+088-acid-spray	88	Acid Spray	native	88	9	9
+088-toxic	88	Toxic	native	88	21	21
+088-confuse-ray	88	Confuse Ray	native	88	18	18
+088-substitute	88	Substitute	native	88	24	24
+088-sludge-wave	88	Sludge Wave	native	88	27	27
+088-infestation	88	Infestation	native	88	15	15
+088-shadow-sneak	88	Shadow Sneak	native	88	12	12
+088-haze	88	Haze	native	88	11	11
+089-flamethrower	89	Flamethrower	tm	89	1	1
+089-thunderbolt	89	Thunderbolt	tm	89	1	1
+089-vine-wall	89	Vine Wall	inherited	88	1	38
+089-harden	89	Harden	inherited	88	1	38
+089-rock-tomb	89	Rock Tomb	tm	89	1	1
+089-swift	89	Swift	tm	89	1	1
+089-body-slam	89	Body Slam	native	89	27	27
+089-fire-punch	89	Fire Punch	tm	89	1	1
+089-thunder-punch	89	Thunder Punch	tm	89	1	1
+089-ice-punch	89	Ice Punch	tm	89	1	1
+089-sludge-bomb	89	Sludge Bomb	native	89	1	1
+089-lick	89	Lick	native	89	21	21
+089-mud-shot	89	Mud Shot	native	89	6	6
+089-lunge	89	Lunge	native	89	9	9
+089-acid-spray	89	Acid Spray	native	89	1	1
+089-dark-pulse	89	Dark Pulse	native	89	15	15
+089-rock-smash	89	Rock Smash	native	89	1	1
+089-toxic	89	Toxic	native	89	24	24
+089-confuse-ray	89	Confuse Ray	native	89	18	18
+089-substitute	89	Substitute	native	89	30	30
+089-sludge-wave	89	Sludge Wave	native	89	33	33
+089-infestation	89	Infestation	native	89	12	12
+089-shadow-sneak	89	Shadow Sneak	native	89	1	1
+089-haze	89	Haze	native	89	11	11
+090-water-gun	90	Water Gun	native	90	1	1
+090-surf	90	Surf	native	90	1	1
+090-ferry	90	Ferry	native	90	1	1
+090-rain-dance	90	Rain Dance	native	90	9	9
+090-whirlpool	90	Whirlpool	native	90	30	30
+090-hydro-pump	90	Hydro Pump	native	90	18	18
+090-swift	90	Swift	tm	90	1	1
+090-bubble-beam	90	Bubble Beam	native	90	36	36
+090-ice-beam	90	Ice Beam	native	90	12	12
+090-chilling-water	90	Chilling Water	native	90	24	24
+090-mud-shot	90	Mud Shot	native	90	15	15
+090-icy-wind	90	Icy Wind	native	90	6	6
+090-water-pulse	90	Water Pulse	native	90	21	21
+090-life-dew	90	Life Dew	native	90	1	1
+090-protect	90	Protect	native	90	39	39
+090-withdraw	90	Withdraw	native	90	27	27
+090-aqua-ring	90	Aqua Ring	native	90	33	33
+091-water-gun	91	Water Gun	native	91	1	1
+091-surf	91	Surf	native	91	1	1
+091-ferry	91	Ferry	native	91	27	27
+091-rain-dance	91	Rain Dance	native	91	33	33
+091-whirlpool	91	Whirlpool	native	91	42	42
+091-hydro-pump	91	Hydro Pump	native	91	18	18
+091-hail	91	Hail	native	91	36	36
+091-blizzard	91	Blizzard	native	91	24	24
+091-swift	91	Swift	tm	91	1	1
+091-tri-attack	91	Tri Attack	native	91	39	39
+091-bubble-beam	91	Bubble Beam	inherited	90	36	36
+091-ice-beam	91	Ice Beam	native	91	1	1
+091-chilling-water	91	Chilling Water	native	91	12	12
+091-mud-shot	91	Mud Shot	native	91	6	6
+091-icy-wind	91	Icy Wind	native	91	15	15
+091-water-pulse	91	Water Pulse	native	91	9	9
+091-life-dew	91	Life Dew	inherited	90	1	1
+091-protect	91	Protect	native	91	30	30
+091-withdraw	91	Withdraw	native	91	1	1
+091-aqua-ring	91	Aqua Ring	native	91	21	21
+092-thunderbolt	92	Thunderbolt	tm	92	1	1
+092-shadow-ball	92	Shadow Ball	native	92	39	39
+092-fire-punch	92	Fire Punch	tm	92	1	1
+092-thunder-punch	92	Thunder Punch	tm	92	1	1
+092-ice-punch	92	Ice Punch	tm	92	1	1
+092-sludge-bomb	92	Sludge Bomb	tm	92	1	1
+092-hypnosis	92	Hypnosis	native	92	1	1
+092-lick	92	Lick	native	92	1	1
+092-nasty-plot	92	Nasty Plot	native	92	9	9
+092-skitter-smack	92	Skitter Smack	native	92	12	12
+092-acid-spray	92	Acid Spray	native	92	1	1
+092-dazzling-gleam	92	Dazzling Gleam	native	92	15	15
+092-dark-pulse	92	Dark Pulse	native	92	21	21
+092-energy-ball	92	Energy Ball	native	92	30	30
+092-toxic	92	Toxic	native	92	33	33
+092-confuse-ray	92	Confuse Ray	native	92	24	24
+092-substitute	92	Substitute	native	92	36	36
+092-will-o-wisp	92	Will-O-Wisp	native	92	27	27
+092-confusion	92	Confusion	native	92	6	6
+092-sludge-wave	92	Sludge Wave	native	92	42	42
+092-infestation	92	Infestation	native	92	18	18
+092-shadow-sneak	92	Shadow Sneak	native	92	1	1
+092-haze	92	Haze	native	92	11	11
+092-clear-smog	92	Clear Smog	native	92	16	16
+093-thunderbolt	93	Thunderbolt	tm	93	1	1
+093-shadow-ball	93	Shadow Ball	native	93	1	1
+093-fire-punch	93	Fire Punch	tm	93	1	1
+093-thunder-punch	93	Thunder Punch	tm	93	1	1
+093-ice-punch	93	Ice Punch	tm	93	1	1
+093-sludge-bomb	93	Sludge Bomb	tm	93	1	1
+093-hypnosis	93	Hypnosis	native	93	42	42
+093-lick	93	Lick	native	93	30	30
+093-nasty-plot	93	Nasty Plot	native	93	9	9
+093-skitter-smack	93	Skitter Smack	native	93	12	12
+093-acid-spray	93	Acid Spray	native	93	1	1
+093-dazzling-gleam	93	Dazzling Gleam	native	93	15	15
+093-dark-pulse	93	Dark Pulse	native	93	21	21
+093-energy-ball	93	Energy Ball	native	93	27	27
+093-toxic	93	Toxic	native	93	33	33
+093-confuse-ray	93	Confuse Ray	native	93	24	24
+093-substitute	93	Substitute	native	93	36	36
+093-will-o-wisp	93	Will-O-Wisp	native	93	1	1
+093-confusion	93	Confusion	native	93	6	6
+093-sludge-wave	93	Sludge Wave	native	93	39	39
+093-infestation	93	Infestation	native	93	18	18
+093-shadow-sneak	93	Shadow Sneak	native	93	1	1
+093-haze	93	Haze	native	93	11	11
+093-clear-smog	93	Clear Smog	native	93	16	16
+094-thunderbolt	94	Thunderbolt	native	94	1	1
+094-shadow-ball	94	Shadow Ball	native	94	1	1
+094-fire-punch	94	Fire Punch	tm	94	1	1
+094-thunder-punch	94	Thunder Punch	tm	94	1	1
+094-ice-punch	94	Ice Punch	tm	94	1	1
+094-sludge-bomb	94	Sludge Bomb	native	94	48	48
+094-psychic	94	Psychic	native	94	18	18
+094-hypnosis	94	Hypnosis	native	94	1	1
+094-lick	94	Lick	native	94	42	42
+094-nasty-plot	94	Nasty Plot	native	94	15	15
+094-skitter-smack	94	Skitter Smack	native	94	21	21
+094-acid-spray	94	Acid Spray	native	94	6	6
+094-dazzling-gleam	94	Dazzling Gleam	native	94	24	24
+094-dark-pulse	94	Dark Pulse	native	94	30	30
+094-energy-ball	94	Energy Ball	native	94	39	39
+094-rock-smash	94	Rock Smash	native	94	9	9
+094-toxic	94	Toxic	native	94	45	45
+094-confuse-ray	94	Confuse Ray	native	94	33	33
+094-substitute	94	Substitute	native	94	51	51
+094-will-o-wisp	94	Will-O-Wisp	native	94	36	36
+094-confusion	94	Confusion	native	94	12	12
+094-sludge-wave	94	Sludge Wave	native	94	54	54
+094-infestation	94	Infestation	native	94	27	27
+094-shadow-sneak	94	Shadow Sneak	native	94	1	1
+094-haze	94	Haze	native	94	11	11
+094-clear-smog	94	Clear Smog	native	94	16	16
+095-dig	95	Dig	native	95	48	48
+095-fault-line	95	Fault line	native	95	54	54
+095-earthquake	95	Earthquake	native	95	24	24
+095-rock-wall	95	Rock Wall	native	95	1	1
+095-rock-tomb	95	Rock Tomb	native	95	42	42
+095-rock-throw	95	Rock Throw	native	95	1	1
+095-rock-slide	95	Rock Slide	native	95	51	51
+095-body-slam	95	Body Slam	native	95	12	12
+095-iron-tail	95	Iron Tail	native	95	36	36
+095-dragon-dance	95	Dragon Dance	native	95	15	15
+095-breaking-swipe	95	Breaking Swipe	native	95	1	1
+095-bulldoze	95	Bulldoze	native	95	6	6
+095-flash-cannon	95	Flash Cannon	native	95	27	27
+095-rock-smash	95	Rock Smash	native	95	1	1
+095-sandstorm	95	Sandstorm	native	95	18	18
+095-protect	95	Protect	native	95	45	45
+095-roar	95	Roar	native	95	33	33
+095-sand-tomb	95	Sand Tomb	native	95	30	30
+095-smack-down	95	Smack Down	native	95	21	21
+095-dragon-tail	95	Dragon Tail	native	95	39	39
+095-bind	95	Bind	native	95	9	9
+096-transpose	96	Transpose	native	96	6	6
+096-teleport	96	Teleport	native	96	9	9
+096-swift	96	Swift	tm	96	1	1
+096-fire-punch	96	Fire Punch	tm	96	1	1
+096-thunder-punch	96	Thunder Punch	tm	96	1	1
+096-ice-punch	96	Ice Punch	tm	96	1	1
+096-psychic	96	Psychic	native	96	18	18
+096-psybeam	96	Psybeam	native	96	1	1
+096-hypnosis	96	Hypnosis	native	96	1	1
+096-calm-mind	96	Calm Mind	native	96	21	21
+096-nasty-plot	96	Nasty Plot	native	96	27	27
+096-trailblaze	96	Trailblaze	native	96	12	12
+096-low-sweep	96	Low Sweep	native	96	1	1
+096-dazzling-gleam	96	Dazzling Gleam	native	96	30	30
+096-draining-kiss	96	Draining Kiss	native	96	15	15
+096-reflect	96	Reflect	native	96	33	33
+096-light-screen	96	Light Screen	native	96	36	36
+096-substitute	96	Substitute	native	96	39	39
+096-confusion	96	Confusion	native	96	1	1
+096-future-sight	96	Future Sight	native	96	24	24
+096-haze	96	Haze	native	96	11	11
+097-transpose	97	Transpose	native	97	30	30
+097-teleport	97	Teleport	native	97	6	6
+097-shadow-ball	97	Shadow Ball	native	97	42	42
+097-swift	97	Swift	tm	97	1	1
+097-fire-punch	97	Fire Punch	tm	97	1	1
+097-thunder-punch	97	Thunder Punch	tm	97	1	1
+097-ice-punch	97	Ice Punch	tm	97	1	1
+097-psychic	97	Psychic	native	97	1	1
+097-psybeam	97	Psybeam	inherited	96	1	26
+097-hypnosis	97	Hypnosis	native	97	1	1
+097-calm-mind	97	Calm Mind	native	97	15	15
+097-nasty-plot	97	Nasty Plot	native	97	21	21
+097-trailblaze	97	Trailblaze	native	97	9	9
+097-low-sweep	97	Low Sweep	native	97	1	1
+097-dazzling-gleam	97	Dazzling Gleam	native	97	27	27
+097-draining-kiss	97	Draining Kiss	native	97	12	12
+097-confuse-ray	97	Confuse Ray	native	97	1	1
+097-reflect	97	Reflect	native	97	33	33
+097-light-screen	97	Light Screen	native	97	36	36
+097-substitute	97	Substitute	native	97	45	45
+097-confusion	97	Confusion	native	97	18	18
+097-baton-pass	97	Baton Pass	native	97	39	39
+097-future-sight	97	Future Sight	native	97	24	24
+097-haze	97	Haze	native	97	11	11
+098-water-gun	98	Water Gun	native	98	1	1
+098-surf	98	Surf	native	98	1	1
+098-ferry	98	Ferry	native	98	1	1
+098-rain-dance	98	Rain Dance	native	98	9	9
+098-whirlpool	98	Whirlpool	native	98	27	27
+098-bubble	98	Bubble	native	98	1	1
+098-rock-tomb	98	Rock Tomb	tm	98	1	1
+098-false-swipe	98	False Swipe	native	98	5	5
+098-body-slam	98	Body Slam	native	98	48	48
+098-bubble-beam	98	Bubble Beam	native	98	39	39
+098-x-scissor	98	X-Scissor	native	98	36	36
+098-agility	98	Agility	native	98	15	15
+098-swords-dance	98	Swords Dance	native	98	30	30
+098-amnesia	98	Amnesia	native	98	33	33
+098-mud-shot	98	Mud Shot	native	98	6	6
+098-icy-wind	98	Icy Wind	native	98	18	18
+098-night-slash	98	Night Slash	native	98	21	21
+098-water-pulse	98	Water Pulse	native	98	12	12
+098-rock-smash	98	Rock Smash	native	98	24	24
+098-ancient-power	98	Ancient Power	native	98	42	42
+098-brick-break	98	Brick Break	native	98	45	45
+098-protect	98	Protect	native	98	51	51
+098-haze	98	Haze	native	98	11	11
+099-water-gun	99	Water Gun	native	99	1	1
+099-surf	99	Surf	native	99	9	9
+099-ferry	99	Ferry	native	99	27	27
+099-rain-dance	99	Rain Dance	native	99	6	6
+099-whirlpool	99	Whirlpool	native	99	36	36
+099-hydro-pump	99	Hydro Pump	native	99	18	18
+099-bubble	99	Bubble	native	99	48	48
+099-harden	99	Harden	native	99	1	1
+099-rock-tomb	99	Rock Tomb	tm	99	1	1
+099-metal-claw	99	Metal Claw	native	99	1	1
+099-false-swipe	99	False Swipe	native	99	5	5
+099-body-slam	99	Body Slam	inherited	98	48	48
+099-slash	99	Slash	native	99	51	51
+099-bubble-beam	99	Bubble Beam	inherited	98	39	39
+099-x-scissor	99	X-Scissor	native	99	42	42
+099-agility	99	Agility	native	99	21	21
+099-swords-dance	99	Swords Dance	native	99	30	30
+099-amnesia	99	Amnesia	native	99	33	33
+099-mud-shot	99	Mud Shot	native	99	12	12
+099-icy-wind	99	Icy Wind	native	99	24	24
+099-night-slash	99	Night Slash	inherited	98	21	28
+099-water-pulse	99	Water Pulse	native	99	15	15
+099-rock-smash	99	Rock Smash	native	99	1	1
+099-ancient-power	99	Ancient Power	inherited	98	42	42
+099-brick-break	99	Brick Break	native	99	39	39
+099-protect	99	Protect	native	99	45	45
+099-haze	99	Haze	native	99	11	11
+100-thunderbolt	100	Thunderbolt	native	100	1	1
+100-thunder-shock	100	Thunder Shock	native	100	1	1
+100-thunder-wave	100	Thunder Wave	native	100	1	1
+100-storm-call	100	Storm Call	native	100	6	6
+100-thunder	100	Thunder	native	100	21	21
+100-swift	100	Swift	native	100	1	1
+100-agility	100	Agility	native	100	15	15
+100-metal-sound	100	Metal Sound	native	100	9	9
+100-electroweb	100	Electroweb	native	100	12	12
+100-light-screen	100	Light Screen	native	100	24	24
+100-substitute	100	Substitute	native	100	30	30
+100-volt-switch	100	Volt Switch	native	100	27	27
+100-shock-wave	100	Shock Wave	native	100	18	18
+101-thunderbolt	101	Thunderbolt	native	101	12	12
+101-thunder-shock	101	Thunder Shock	native	101	1	1
+101-thunder-wave	101	Thunder Wave	native	101	18	18
+101-storm-call	101	Storm Call	native	101	21	21
+101-thunder	101	Thunder	native	101	1	1
+101-hyper-beam	101	Hyper Beam	native	101	33	33
+101-swift	101	Swift	native	101	6	6
+101-agility	101	Agility	native	101	15	15
+101-metal-sound	101	Metal Sound	native	101	9	9
+101-electroweb	101	Electroweb	native	101	1	1
+101-light-screen	101	Light Screen	native	101	27	27
+101-substitute	101	Substitute	native	101	30	30
+101-volt-switch	101	Volt Switch	native	101	1	1
+101-shock-wave	101	Shock Wave	native	101	24	24
+102-vine-wall	102	Vine Wall	native	102	9	9
+102-synthesis	102	Synthesis	native	102	30	30
+102-mega-drain	102	Mega Drain	native	102	51	51
+102-transpose	102	Transpose	native	102	21	21
+102-teleport	102	Teleport	native	102	45	45
+102-absorb	102	Absorb	native	102	1	1
+102-sludge-bomb	102	Sludge Bomb	native	102	6	6
+102-psybeam	102	Psybeam	native	102	1	1
+102-hypnosis	102	Hypnosis	native	102	1	1
+102-swords-dance	102	Swords Dance	native	102	12	12
+102-seed-bomb	102	Seed Bomb	native	102	18	18
+102-energy-ball	102	Energy Ball	native	102	33	33
+102-ancient-power	102	Ancient Power	native	102	27	27
+102-leech-seed	102	Leech Seed	native	102	1	1
+102-reflect	102	Reflect	native	102	39	39
+102-light-screen	102	Light Screen	native	102	42	42
+102-confusion	102	Confusion	native	102	15	15
+102-grass-knot	102	Grass Knot	native	102	48	48
+102-infestation	102	Infestation	native	102	24	24
+102-ingrain	102	Ingrain	native	102	36	36
+103-vine-wall	103	Vine Wall	native	103	1	1
+103-synthesis	103	Synthesis	native	103	14	14
+103-mega-drain	103	Mega Drain	native	103	55	55
+103-earthquake	103	Earthquake	tm	103	1	1
+103-transpose	103	Transpose	native	103	11	11
+103-teleport	103	Teleport	native	103	32	32
+103-solar-beam	103	Solar Beam	native	103	27	27
+103-absorb	103	Absorb	native	103	1	1
+103-sludge-bomb	103	Sludge Bomb	native	103	29	29
+103-psychic	103	Psychic	native	103	1	1
+103-psybeam	103	Psybeam	inherited	102	1	1
+103-hypnosis	103	Hypnosis	inherited	102	1	1
+103-calm-mind	103	Calm Mind	native	103	16	16
+103-swords-dance	103	Swords Dance	native	103	19	19
+103-growth	103	Growth	native	103	9	9
+103-bulldoze	103	Bulldoze	native	103	6	6
+103-seed-bomb	103	Seed Bomb	native	103	1	1
+103-energy-ball	103	Energy Ball	native	103	40	40
+103-ancient-power	103	Ancient Power	inherited	102	27	27
+103-leech-seed	103	Leech Seed	native	103	34	34
+103-reflect	103	Reflect	native	103	45	45
+103-light-screen	103	Light Screen	native	103	47	47
+103-confusion	103	Confusion	native	103	21	21
+103-future-sight	103	Future Sight	native	103	24	24
+103-grass-knot	103	Grass Knot	native	103	50	50
+103-infestation	103	Infestation	native	103	37	37
+103-ingrain	103	Ingrain	native	103	42	42
+103-power-whip	103	Power Whip	native	103	52	52
+104-flamethrower	104	Flamethrower	tm	104	1	1
+104-bonemerang	104	Bonemerang	native	104	1	1
+104-dig	104	Dig	native	104	21	21
+104-fault-line	104	Fault line	native	104	6	6
+104-earthquake	104	Earthquake	native	104	27	27
+104-rock-tomb	104	Rock Tomb	tm	104	1	1
+104-false-swipe	104	False Swipe	native	104	5	5
+104-skull-bash	104	Skull Bash	native	104	24	24
+104-swift	104	Swift	tm	104	1	1
+104-fire-punch	104	Fire Punch	tm	104	1	1
+104-thunder-punch	104	Thunder Punch	tm	104	1	1
+104-iron-tail	104	Iron Tail	native	104	1	1
+104-growl	104	Growl	native	104	1	1
+104-tail-whip	104	Tail Whip	native	104	9	9
+104-swords-dance	104	Swords Dance	native	104	15	15
+104-bulldoze	104	Bulldoze	native	104	18	18
+104-rock-smash	104	Rock Smash	native	104	12	12
+104-ancient-power	104	Ancient Power	native	104	33	33
+104-sandstorm	104	Sandstorm	native	104	30	30
+104-brick-break	104	Brick Break	native	104	36	36
+104-detect	104	Detect	native	104	39	39
+104-smack-down	104	Smack Down	native	104	1	1
+105-flamethrower	105	Flamethrower	tm	105	1	1
+105-bonemerang	105	Bonemerang	native	105	1	1
+105-dig	105	Dig	native	105	18	18
+105-fault-line	105	Fault line	native	105	1	1
+105-earthquake	105	Earthquake	native	105	24	24
+105-rock-tomb	105	Rock Tomb	tm	105	1	1
+105-rock-slide	105	Rock Slide	native	105	33	33
+105-false-swipe	105	False Swipe	native	105	5	5
+105-skull-bash	105	Skull Bash	inherited	104	24	28
+105-swift	105	Swift	tm	105	1	1
+105-fire-punch	105	Fire Punch	native	105	39	39
+105-thunder-punch	105	Thunder Punch	tm	105	1	1
+105-iron-tail	105	Iron Tail	native	105	1	1
+105-growl	105	Growl	native	105	6	6
+105-tail-whip	105	Tail Whip	native	105	9	9
+105-swords-dance	105	Swords Dance	native	105	12	12
+105-bulldoze	105	Bulldoze	native	105	15	15
+105-rock-smash	105	Rock Smash	native	105	1	1
+105-ancient-power	105	Ancient Power	inherited	104	33	33
+105-sandstorm	105	Sandstorm	native	105	21	21
+105-brick-break	105	Brick Break	native	105	30	30
+105-detect	105	Detect	native	105	36	36
+105-smack-down	105	Smack Down	native	105	27	27
+106-feint	106	Feint	native	106	39	39
+106-earthquake	106	Earthquake	tm	106	1	1
+106-rock-tomb	106	Rock Tomb	tm	106	1	1
+106-rock-slide	106	Rock Slide	native	106	18	18
+106-swift	106	Swift	tm	106	1	1
+106-body-slam	106	Body Slam	native	106	33	33
+106-low-kick	106	Low Kick	native	106	1	1
+106-swords-dance	106	Swords Dance	native	106	12	12
+106-bulk-up	106	Bulk Up	native	106	9	9
+106-bulldoze	106	Bulldoze	native	106	6	6
+106-low-sweep	106	Low Sweep	native	106	1	1
+106-lunge	106	Lunge	native	106	15	15
+106-aura-sphere	106	Aura Sphere	native	106	24	24
+106-rock-smash	106	Rock Smash	native	106	1	1
+106-seismic-toss	106	Seismic Toss	native	106	27	27
+106-submission	106	Submission	native	106	21	21
+106-brick-break	106	Brick Break	native	106	30	30
+106-detect	106	Detect	native	106	36	36
+106-baton-pass	106	Baton Pass	native	106	42	42
+106-jump-kick	106	Jump Kick	native	106	1	1
+107-feint	107	Feint	native	107	42	42
+107-earthquake	107	Earthquake	tm	107	1	1
+107-rock-tomb	107	Rock Tomb	tm	107	1	1
+107-swift	107	Swift	tm	107	1	1
+107-fire-punch	107	Fire Punch	native	107	1	1
+107-thunder-punch	107	Thunder Punch	native	107	1	1
+107-ice-punch	107	Ice Punch	native	107	1	1
+107-low-kick	107	Low Kick	native	107	36	36
+107-agility	107	Agility	native	107	6	6
+107-swords-dance	107	Swords Dance	native	107	18	18
+107-bulk-up	107	Bulk Up	native	107	9	9
+107-trailblaze	107	Trailblaze	native	107	12	12
+107-bulldoze	107	Bulldoze	native	107	21	21
+107-low-sweep	107	Low Sweep	native	107	1	1
+107-aura-sphere	107	Aura Sphere	native	107	27	27
+107-rock-smash	107	Rock Smash	native	107	15	15
+107-seismic-toss	107	Seismic Toss	native	107	30	30
+107-submission	107	Submission	native	107	24	24
+107-brick-break	107	Brick Break	native	107	33	33
+107-detect	107	Detect	native	107	39	39
+107-baton-pass	107	Baton Pass	native	107	45	45
+108-tackle	108	Tackle	native	108	1	1
+108-helping-hand	108	Helping Hand	native	108	1	1
+108-rest	108	Rest	native	108	6	6
+108-flamethrower	108	Flamethrower	tm	108	1	1
+108-thunderbolt	108	Thunderbolt	tm	108	1	1
+108-earthquake	108	Earthquake	tm	108	1	1
+108-rock-tomb	108	Rock Tomb	tm	108	1	1
+108-body-slam	108	Body Slam	native	108	36	36
+108-stomp	108	Stomp	native	108	24	24
+108-wrap	108	Wrap	native	108	9	9
+108-fire-punch	108	Fire Punch	tm	108	1	1
+108-thunder-punch	108	Thunder Punch	tm	108	1	1
+108-ice-punch	108	Ice Punch	tm	108	1	1
+108-lick	108	Lick	native	108	1	1
+108-swords-dance	108	Swords Dance	native	108	15	15
+108-amnesia	108	Amnesia	native	108	18	18
+108-bulldoze	108	Bulldoze	native	108	21	21
+108-water-pulse	108	Water Pulse	tm	108	1	1
+108-rock-smash	108	Rock Smash	native	108	12	12
+108-protect	108	Protect	native	108	30	30
+108-dragon-tail	108	Dragon Tail	native	108	27	27
+108-bind	108	Bind	native	108	1	1
+108-power-whip	108	Power Whip	native	108	33	33
+109-flamethrower	109	Flamethrower	tm	109	1	1
+109-thunderbolt	109	Thunderbolt	native	109	1	1
+109-sludge-bomb	109	Sludge Bomb	native	109	1	1
+109-acid-spray	109	Acid Spray	native	109	1	1
+109-dark-pulse	109	Dark Pulse	native	109	9	9
+109-toxic	109	Toxic	native	109	1	1
+109-substitute	109	Substitute	native	109	18	18
+109-will-o-wisp	109	Will-O-Wisp	native	109	12	12
+109-sludge-wave	109	Sludge Wave	native	109	21	21
+109-infestation	109	Infestation	native	109	6	6
+109-shock-wave	109	Shock Wave	native	109	15	15
+109-haze	109	Haze	native	109	11	11
+109-clear-smog	109	Clear Smog	native	109	16	16
+110-flamethrower	110	Flamethrower	native	110	15	15
+110-thunderbolt	110	Thunderbolt	inherited	109	1	35
+110-sludge-bomb	110	Sludge Bomb	native	110	1	1
+110-acid-spray	110	Acid Spray	native	110	9	9
+110-dark-pulse	110	Dark Pulse	native	110	1	1
+110-heat-wave	110	Heat Wave	native	110	6	6
+110-toxic	110	Toxic	native	110	1	1
+110-substitute	110	Substitute	native	110	21	21
+110-will-o-wisp	110	Will-O-Wisp	native	110	18	18
+110-sludge-wave	110	Sludge Wave	native	110	24	24
+110-infestation	110	Infestation	native	110	12	12
+110-shock-wave	110	Shock Wave	native	110	1	1
+110-haze	110	Haze	native	110	11	11
+110-clear-smog	110	Clear Smog	native	110	16	16
+111-flamethrower	111	Flamethrower	tm	111	1	1
+111-thunderbolt	111	Thunderbolt	tm	111	1	1
+111-dig	111	Dig	native	111	45	45
+111-fault-line	111	Fault line	native	111	54	54
+111-earthquake	111	Earthquake	native	111	27	27
+111-rock-wall	111	Rock Wall	native	111	1	1
+111-rock-tomb	111	Rock Tomb	native	111	39	39
+111-rock-throw	111	Rock Throw	native	111	48	48
+111-rock-slide	111	Rock Slide	native	111	12	12
+111-skull-bash	111	Skull Bash	native	111	24	24
+111-horn-attack	111	Horn Attack	native	111	1	1
+111-stomp	111	Stomp	native	111	21	21
+111-tail-whip	111	Tail Whip	native	111	15	15
+111-swords-dance	111	Swords Dance	native	111	18	18
+111-bulldoze	111	Bulldoze	native	111	1	1
+111-mud-shot	111	Mud Shot	native	111	1	1
+111-rock-smash	111	Rock Smash	native	111	6	6
+111-sandstorm	111	Sandstorm	native	111	30	30
+111-crunch	111	Crunch	native	111	33	33
+111-protect	111	Protect	native	111	42	42
+111-roar	111	Roar	native	111	36	36
+111-dragon-rush	111	Dragon Rush	native	111	51	51
+111-smack-down	111	Smack Down	native	111	9	9
+112-flamethrower	112	Flamethrower	tm	112	1	1
+112-thunderbolt	112	Thunderbolt	tm	112	1	1
+112-dig	112	Dig	native	112	45	45
+112-fault-line	112	Fault line	native	112	55	55
+112-earthquake	112	Earthquake	native	112	1	1
+112-rock-wall	112	Rock Wall	native	112	21	21
+112-rock-tomb	112	Rock Tomb	native	112	43	43
+112-rock-throw	112	Rock Throw	native	112	1	1
+112-rock-slide	112	Rock Slide	native	112	53	53
+112-giga-impact	112	Giga Impact	native	112	36	36
+112-skull-bash	112	Skull Bash	inherited	111	24	42
+112-horn-attack	112	Horn Attack	native	112	1	1
+112-stomp	112	Stomp	inherited	111	21	42
+112-fire-punch	112	Fire Punch	tm	112	1	1
+112-thunder-punch	112	Thunder Punch	native	112	50	50
+112-ice-punch	112	Ice Punch	tm	112	1	1
+112-iron-tail	112	Iron Tail	native	112	33	33
+112-tail-whip	112	Tail Whip	native	112	6	6
+112-swords-dance	112	Swords Dance	native	112	16	16
+112-breaking-swipe	112	Breaking Swipe	native	112	11	11
+112-bulldoze	112	Bulldoze	native	112	18	18
+112-mud-shot	112	Mud Shot	native	112	8	8
+112-rock-smash	112	Rock Smash	native	112	13	13
+112-sandstorm	112	Sandstorm	native	112	23	23
+112-brick-break	112	Brick Break	native	112	1	1
+112-crunch	112	Crunch	native	112	28	28
+112-protect	112	Protect	native	112	40	40
+112-roar	112	Roar	native	112	31	31
+112-dragon-rush	112	Dragon Rush	native	112	48	48
+112-smack-down	112	Smack Down	native	112	26	26
+112-dragon-tail	112	Dragon Tail	native	112	38	38
+113-tackle	113	Tackle	native	113	12	12
+113-helping-hand	113	Helping Hand	native	113	6	6
+113-rest	113	Rest	native	113	36	36
+113-flamethrower	113	Flamethrower	tm	113	1	1
+113-thunderbolt	113	Thunderbolt	tm	113	1	1
+113-earthquake	113	Earthquake	tm	113	1	1
+113-sing	113	Sing	native	113	1	1
+113-rock-tomb	113	Rock Tomb	tm	113	1	1
+113-soft-boiled	113	Soft-Boiled	native	113	1	1
+113-swift	113	Swift	native	113	1	1
+113-body-slam	113	Body Slam	native	113	48	48
+113-fire-punch	113	Fire Punch	tm	113	1	1
+113-thunder-punch	113	Thunder Punch	tm	113	1	1
+113-ice-punch	113	Ice Punch	tm	113	1	1
+113-psychic	113	Psychic	native	113	18	18
+113-tail-whip	113	Tail Whip	native	113	9	9
+113-calm-mind	113	Calm Mind	native	113	27	27
+113-trailblaze	113	Trailblaze	native	113	21	21
+113-chilling-water	113	Chilling Water	native	113	24	24
+113-dazzling-gleam	113	Dazzling Gleam	native	113	33	33
+113-water-pulse	113	Water Pulse	native	113	15	15
+113-disarming-voice	113	Disarming Voice	native	113	1	1
+113-life-dew	113	Life Dew	native	113	30	30
+113-seismic-toss	113	Seismic Toss	native	113	39	39
+113-reflect	113	Reflect	native	113	45	45
+113-light-screen	113	Light Screen	native	113	51	51
+113-protect	113	Protect	native	113	54	54
+113-shock-wave	113	Shock Wave	native	113	42	42
+114-vine-whip	114	Vine Whip	native	114	1	1
+114-vine-wall	114	Vine Wall	native	114	1	1
+114-synthesis	114	Synthesis	native	114	9	9
+114-mega-drain	114	Mega Drain	native	114	15	15
+114-solar-beam	114	Solar Beam	native	114	24	24
+114-absorb	114	Absorb	native	114	1	1
+114-sleep-powder	114	Sleep Powder	native	114	1	1
+114-sludge-bomb	114	Sludge Bomb	native	114	30	30
+114-swords-dance	114	Swords Dance	native	114	18	18
+114-amnesia	114	Amnesia	native	114	21	21
+114-growth	114	Growth	native	114	12	12
+114-seed-bomb	114	Seed Bomb	native	114	27	27
+114-energy-ball	114	Energy Ball	native	114	45	45
+114-ancient-power	114	Ancient Power	native	114	42	42
+114-leech-seed	114	Leech Seed	native	114	36	36
+114-confusion	114	Confusion	native	114	6	6
+114-grass-knot	114	Grass Knot	native	114	51	51
+114-infestation	114	Infestation	native	114	39	39
+114-ingrain	114	Ingrain	native	114	48	48
+114-bind	114	Bind	native	114	33	33
+114-power-whip	114	Power Whip	native	114	54	54
+115-tackle	115	Tackle	native	115	1	1
+115-helping-hand	115	Helping Hand	native	115	1	1
+115-rest	115	Rest	native	115	21	21
+115-flamethrower	115	Flamethrower	tm	115	1	1
+115-thunderbolt	115	Thunderbolt	tm	115	1	1
+115-earthquake	115	Earthquake	tm	115	1	1
+115-rock-tomb	115	Rock Tomb	tm	115	1	1
+115-giga-impact	115	Giga Impact	native	115	36	36
+115-body-slam	115	Body Slam	native	115	12	12
+115-stomp	115	Stomp	native	115	27	27
+115-fire-punch	115	Fire Punch	native	115	1	1
+115-thunder-punch	115	Thunder Punch	tm	115	1	1
+115-ice-punch	115	Ice Punch	tm	115	1	1
+115-growl	115	Growl	native	115	6	6
+115-tail-whip	115	Tail Whip	native	115	9	9
+115-bulldoze	115	Bulldoze	native	115	24	24
+115-water-pulse	115	Water Pulse	native	115	15	15
+115-rock-smash	115	Rock Smash	native	115	18	18
+115-seismic-toss	115	Seismic Toss	native	115	33	33
+115-submission	115	Submission	native	115	30	30
+115-brick-break	115	Brick Break	native	115	39	39
+115-crunch	115	Crunch	native	115	42	42
+115-protect	115	Protect	native	115	48	48
+115-roar	115	Roar	native	115	45	45
+115-circle-throw	115	Circle Throw	native	115	1	1
+116-water-gun	116	Water Gun	native	116	1	1
+116-surf	116	Surf	native	116	1	1
+116-rain-dance	116	Rain Dance	native	116	9	9
+116-whirlpool	116	Whirlpool	native	116	1	1
+116-hydro-pump	116	Hydro Pump	native	116	18	18
+116-bubble	116	Bubble	native	116	1	1
+116-swift	116	Swift	tm	116	1	1
+116-bubble-beam	116	Bubble Beam	native	116	24	24
+116-ice-beam	116	Ice Beam	native	116	27	27
+116-agility	116	Agility	native	116	15	15
+116-dragon-dance	116	Dragon Dance	native	116	30	30
+116-chilling-water	116	Chilling Water	native	116	21	21
+116-icy-wind	116	Icy Wind	native	116	6	6
+116-flash-cannon	116	Flash Cannon	native	116	33	33
+116-water-pulse	116	Water Pulse	native	116	12	12
+116-clear-smog	116	Clear Smog	native	116	16	16
+117-water-gun	117	Water Gun	native	117	12	12
+117-surf	117	Surf	native	117	24	24
+117-ferry	117	Ferry	native	117	30	30
+117-rain-dance	117	Rain Dance	native	117	9	9
+117-whirlpool	117	Whirlpool	native	117	6	6
+117-hydro-pump	117	Hydro Pump	native	117	1	1
+117-bubble	117	Bubble	native	117	1	1
+117-swift	117	Swift	tm	117	1	1
+117-waterfall	117	Waterfall	native	117	36	36
+117-bubble-beam	117	Bubble Beam	inherited	116	24	32
+117-ice-beam	117	Ice Beam	native	117	27	27
+117-agility	117	Agility	native	117	18	18
+117-dragon-dance	117	Dragon Dance	native	117	1	1
+117-chilling-water	117	Chilling Water	native	117	21	21
+117-icy-wind	117	Icy Wind	native	117	1	1
+117-flash-cannon	117	Flash Cannon	native	117	33	33
+117-water-pulse	117	Water Pulse	native	117	15	15
+117-clear-smog	117	Clear Smog	native	117	16	16
+118-water-gun	118	Water Gun	native	118	1	1
+118-surf	118	Surf	native	118	12	12
+118-ferry	118	Ferry	native	118	1	1
+118-rain-dance	118	Rain Dance	native	118	33	33
+118-whirlpool	118	Whirlpool	native	118	6	6
+118-hydro-pump	118	Hydro Pump	native	118	18	18
+118-skull-bash	118	Skull Bash	native	118	24	24
+118-swift	118	Swift	tm	118	1	1
+118-horn-attack	118	Horn Attack	native	118	1	1
+118-waterfall	118	Waterfall	native	118	42	42
+118-peck	118	Peck	native	118	1	1
+118-tail-whip	118	Tail Whip	native	118	9	9
+118-agility	118	Agility	native	118	27	27
+118-swords-dance	118	Swords Dance	native	118	36	36
+118-mud-shot	118	Mud Shot	native	118	15	15
+118-icy-wind	118	Icy Wind	native	118	30	30
+118-water-pulse	118	Water Pulse	native	118	21	21
+118-aqua-ring	118	Aqua Ring	native	118	39	39
+118-haze	118	Haze	native	118	11	11
+119-water-gun	119	Water Gun	native	119	39	39
+119-surf	119	Surf	native	119	12	12
+119-ferry	119	Ferry	native	119	30	30
+119-rain-dance	119	Rain Dance	native	119	1	1
+119-whirlpool	119	Whirlpool	native	119	36	36
+119-hydro-pump	119	Hydro Pump	native	119	18	18
+119-skull-bash	119	Skull Bash	inherited	118	24	33
+119-swift	119	Swift	tm	119	1	1
+119-horn-attack	119	Horn Attack	native	119	1	1
+119-waterfall	119	Waterfall	native	119	1	1
+119-peck	119	Peck	native	119	6	6
+119-tail-whip	119	Tail Whip	native	119	9	9
+119-agility	119	Agility	native	119	24	24
+119-swords-dance	119	Swords Dance	native	119	33	33
+119-mud-shot	119	Mud Shot	native	119	15	15
+119-icy-wind	119	Icy Wind	native	119	27	27
+119-water-pulse	119	Water Pulse	native	119	21	21
+119-aqua-ring	119	Aqua Ring	native	119	1	1
+119-haze	119	Haze	native	119	11	11
+120-water-gun	120	Water Gun	native	120	1	1
+120-surf	120	Surf	native	120	9	9
+120-ferry	120	Ferry	native	120	12	12
+120-rain-dance	120	Rain Dance	native	120	1	1
+120-whirlpool	120	Whirlpool	native	120	1	1
+120-hydro-pump	120	Hydro Pump	native	120	18	18
+120-thunderbolt	120	Thunderbolt	tm	120	1	1
+120-recover	120	Recover	native	120	1	1
+120-swift	120	Swift	native	120	39	39
+120-ice-beam	120	Ice Beam	native	120	21	21
+120-icy-wind	120	Icy Wind	native	120	6	6
+120-dazzling-gleam	120	Dazzling Gleam	native	120	24	24
+120-flash-cannon	120	Flash Cannon	native	120	33	33
+120-water-pulse	120	Water Pulse	native	120	15	15
+120-power-gem	120	Power Gem	native	120	27	27
+120-confuse-ray	120	Confuse Ray	native	120	30	30
+120-reflect	120	Reflect	native	120	36	36
+120-light-screen	120	Light Screen	native	120	42	42
+121-water-gun	121	Water Gun	native	121	1	1
+121-surf	121	Surf	native	121	1	1
+121-ferry	121	Ferry	native	121	27	27
+121-rain-dance	121	Rain Dance	native	121	51	51
+121-whirlpool	121	Whirlpool	native	121	54	54
+121-hydro-pump	121	Hydro Pump	native	121	18	18
+121-thunderbolt	121	Thunderbolt	tm	121	1	1
+121-transpose	121	Transpose	native	121	15	15
+121-teleport	121	Teleport	native	121	1	1
+121-recover	121	Recover	native	121	45	45
+121-swift	121	Swift	inherited	120	39	39
+121-ice-beam	121	Ice Beam	native	121	24	24
+121-psychic	121	Psychic	native	121	21	21
+121-psybeam	121	Psybeam	native	121	1	1
+121-agility	121	Agility	native	121	12	12
+121-icy-wind	121	Icy Wind	native	121	6	6
+121-dazzling-gleam	121	Dazzling Gleam	native	121	30	30
+121-flash-cannon	121	Flash Cannon	native	121	39	39
+121-water-pulse	121	Water Pulse	native	121	9	9
+121-power-gem	121	Power Gem	native	121	33	33
+121-confuse-ray	121	Confuse Ray	native	121	36	36
+121-reflect	121	Reflect	native	121	42	42
+121-light-screen	121	Light Screen	native	121	48	48
+122-thunderbolt	122	Thunderbolt	tm	122	1	1
+122-transpose	122	Transpose	native	122	9	9
+122-teleport	122	Teleport	native	122	30	30
+122-rock-wall	122	Rock Wall	native	122	1	1
+122-charm	122	Charm	native	122	45	45
+122-fire-punch	122	Fire Punch	tm	122	1	1
+122-thunder-punch	122	Thunder Punch	native	122	6	6
+122-ice-punch	122	Ice Punch	tm	122	1	1
+122-psychic	122	Psychic	native	122	18	18
+122-psybeam	122	Psybeam	native	122	39	39
+122-calm-mind	122	Calm Mind	native	122	1	1
+122-nasty-plot	122	Nasty Plot	native	122	12	12
+122-mystical-fire	122	Mystical Fire	native	122	15	15
+122-dazzling-gleam	122	Dazzling Gleam	native	122	1	1
+122-energy-ball	122	Energy Ball	native	122	33	33
+122-confuse-ray	122	Confuse Ray	native	122	27	27
+122-reflect	122	Reflect	native	122	36	36
+122-light-screen	122	Light Screen	native	122	42	42
+122-substitute	122	Substitute	native	122	54	54
+122-confusion	122	Confusion	native	122	1	1
+122-baton-pass	122	Baton Pass	native	122	51	51
+122-future-sight	122	Future Sight	native	122	24	24
+122-grass-knot	122	Grass Knot	native	122	48	48
+122-infestation	122	Infestation	native	122	21	21
+122-haze	122	Haze	native	122	11	11
+123-feint	123	Feint	native	123	55	55
+123-tailwind	123	Tailwind	native	123	6	6
+123-cyclone	123	Cyclone	native	123	49	49
+123-wing-attack	123	Wing Attack	native	123	46	46
+123-false-swipe	123	False Swipe	native	123	5	5
+123-swift	123	Swift	tm	123	1	1
+123-slash	123	Slash	native	123	1	1
+123-x-scissor	123	X-Scissor	native	123	1	1
+123-agility	123	Agility	native	123	12	12
+123-swords-dance	123	Swords Dance	native	123	23	23
+123-trailblaze	123	Trailblaze	native	123	15	15
+123-pounce	123	Pounce	native	123	9	9
+123-skitter-smack	123	Skitter Smack	native	123	32	32
+123-lunge	123	Lunge	native	123	26	26
+123-steel-wing	123	Steel Wing	native	123	18	18
+123-night-slash	123	Night Slash	native	123	1	1
+123-air-slash	123	Air Slash	native	123	29	29
+123-bug-buzz	123	Bug Buzz	native	123	35	35
+123-rock-smash	123	Rock Smash	native	123	20	20
+123-brick-break	123	Brick Break	native	123	41	41
+123-detect	123	Detect	native	123	43	43
+123-bug-bite	123	Bug Bite	native	123	38	38
+123-u-turn	123	U-turn	native	123	1	1
+123-baton-pass	123	Baton Pass	native	123	52	52
+124-hail	124	Hail	native	124	48	48
+124-blizzard	124	Blizzard	native	124	27	27
+124-transpose	124	Transpose	native	124	30	30
+124-teleport	124	Teleport	native	124	9	9
+124-sing	124	Sing	native	124	1	1
+124-shadow-ball	124	Shadow Ball	native	124	21	21
+124-ice-punch	124	Ice Punch	native	124	42	42
+124-ice-beam	124	Ice Beam	native	124	54	54
+124-psychic	124	Psychic	native	124	18	18
+124-calm-mind	124	Calm Mind	native	124	15	15
+124-nasty-plot	124	Nasty Plot	native	124	33	33
+124-fake-tears	124	Fake Tears	native	124	6	6
+124-icy-wind	124	Icy Wind	native	124	1	1
+124-water-pulse	124	Water Pulse	native	124	1	1
+124-energy-ball	124	Energy Ball	native	124	36	36
+124-draining-kiss	124	Draining Kiss	native	124	12	12
+124-reflect	124	Reflect	native	124	39	39
+124-light-screen	124	Light Screen	native	124	45	45
+124-substitute	124	Substitute	native	124	51	51
+124-confusion	124	Confusion	native	124	1	1
+124-future-sight	124	Future Sight	native	124	24	24
+125-thunderbolt	125	Thunderbolt	native	125	1	1
+125-thunder-shock	125	Thunder Shock	native	125	18	18
+125-thunder-wave	125	Thunder Wave	native	125	9	9
+125-storm-call	125	Storm Call	native	125	1	1
+125-quick-attack	125	Quick Attack	native	125	33	33
+125-thunder	125	Thunder	native	125	1	1
+125-swift	125	Swift	tm	125	1	1
+125-fire-punch	125	Fire Punch	tm	125	1	1
+125-thunder-punch	125	Thunder Punch	native	125	6	6
+125-ice-punch	125	Ice Punch	native	125	42	42
+125-low-kick	125	Low Kick	native	125	12	12
+125-metal-sound	125	Metal Sound	native	125	15	15
+125-bulk-up	125	Bulk Up	native	125	24	24
+125-trailblaze	125	Trailblaze	native	125	27	27
+125-low-sweep	125	Low Sweep	native	125	1	1
+125-electroweb	125	Electroweb	native	125	21	21
+125-rock-smash	125	Rock Smash	native	125	30	30
+125-brick-break	125	Brick Break	native	125	39	39
+125-light-screen	125	Light Screen	native	125	45	45
+125-detect	125	Detect	native	125	51	51
+125-volt-switch	125	Volt Switch	native	125	48	48
+125-shock-wave	125	Shock Wave	native	125	36	36
+126-ember	126	Ember	native	126	1	1
+126-fire-spin	126	Fire Spin	native	126	6	6
+126-flame-burst	126	Flame Burst	native	126	1	1
+126-sunny-day	126	Sunny Day	native	126	21	21
+126-flamethrower	126	Flamethrower	native	126	1	1
+126-fire-punch	126	Fire Punch	native	126	1	1
+126-thunder-punch	126	Thunder Punch	native	126	9	9
+126-low-kick	126	Low Kick	native	126	42	42
+126-low-sweep	126	Low Sweep	native	126	3	3
+126-acid-spray	126	Acid Spray	native	126	15	15
+126-flame-charge	126	Flame Charge	native	126	12	12
+126-heat-wave	126	Heat Wave	native	126	33	33
+126-rock-smash	126	Rock Smash	native	126	18	18
+126-brick-break	126	Brick Break	native	126	36	36
+126-confuse-ray	126	Confuse Ray	native	126	27	27
+126-roar	126	Roar	native	126	39	39
+126-will-o-wisp	126	Will-O-Wisp	native	126	30	30
+126-fire-blast	126	Fire Blast	native	126	24	24
+126-clear-smog	126	Clear Smog	native	126	16	16
+127-feint	127	Feint	native	127	45	45
+127-earthquake	127	Earthquake	tm	127	1	1
+127-string-shot	127	String Shot	native	127	6	6
+127-harden	127	Harden	native	127	9	9
+127-rock-tomb	127	Rock Tomb	tm	127	1	1
+127-false-swipe	127	False Swipe	native	127	5	5
+127-giga-impact	127	Giga Impact	native	127	36	36
+127-body-slam	127	Body Slam	native	127	39	39
+127-x-scissor	127	X-Scissor	native	127	1	1
+127-swords-dance	127	Swords Dance	native	127	12	12
+127-bulk-up	127	Bulk Up	native	127	1	1
+127-bulldoze	127	Bulldoze	native	127	15	15
+127-rock-smash	127	Rock Smash	native	127	1	1
+127-seismic-toss	127	Seismic Toss	native	127	27	27
+127-submission	127	Submission	native	127	21	21
+127-brick-break	127	Brick Break	native	127	30	30
+127-detect	127	Detect	native	127	42	42
+127-bug-bite	127	Bug Bite	native	127	1	1
+127-circle-throw	127	Circle Throw	native	127	33	33
+127-smack-down	127	Smack Down	native	127	24	24
+127-bind	127	Bind	native	127	18	18
+128-tackle	128	Tackle	native	128	1	1
+128-helping-hand	128	Helping Hand	native	128	6	6
+128-rest	128	Rest	native	128	21	21
+128-flamethrower	128	Flamethrower	tm	128	1	1
+128-thunderbolt	128	Thunderbolt	tm	128	1	1
+128-earthquake	128	Earthquake	native	128	1	1
+128-rock-tomb	128	Rock Tomb	tm	128	1	1
+128-giga-impact	128	Giga Impact	native	128	36	36
+128-body-slam	128	Body Slam	native	128	1	1
+128-horn-attack	128	Horn Attack	native	128	1	1
+128-stomp	128	Stomp	native	128	27	27
+128-tail-whip	128	Tail Whip	native	128	9	9
+128-trailblaze	128	Trailblaze	native	128	12	12
+128-bulldoze	128	Bulldoze	native	128	24	24
+128-icy-wind	128	Icy Wind	native	128	15	15
+128-water-pulse	128	Water Pulse	tm	128	1	1
+128-rock-smash	128	Rock Smash	native	128	18	18
+129-tackle	129	Tackle	native	129	1	1
+129-splash	129	Splash	native	129	1	1
+129-flail	129	Flail	native	129	1	1
+130-tackle	130	Tackle	inherited	129	1	20
+130-flamethrower	130	Flamethrower	tm	130	1	1
+130-water-gun	130	Water Gun	native	130	17	17
+130-surf	130	Surf	native	130	28	28
+130-rain-dance	130	Rain Dance	native	130	46	46
+130-whirlpool	130	Whirlpool	native	130	53	53
+130-hydro-pump	130	Hydro Pump	native	130	1	1
+130-thunderbolt	130	Thunderbolt	tm	130	1	1
+130-earthquake	130	Earthquake	tm	130	1	1
+130-air-lift	130	Air lift	native	130	51	51
+130-cyclone	130	Cyclone	native	130	55	55
+130-bite	130	Bite	native	130	1	1
+130-splash	130	Splash	inherited	129	1	20
+130-flail	130	Flail	inherited	129	1	20
+130-hyper-beam	130	Hyper Beam	native	130	33	33
+130-giga-impact	130	Giga Impact	native	130	36	36
+130-waterfall	130	Waterfall	native	130	6	6
+130-ice-beam	130	Ice Beam	native	130	22	22
+130-iron-tail	130	Iron Tail	native	130	39	39
+130-dragon-breath	130	Dragon Breath	native	130	1	1
+130-dragon-dance	130	Dragon Dance	native	130	24	24
+130-chilling-water	130	Chilling Water	native	130	10	10
+130-bulldoze	130	Bulldoze	native	130	19	19
+130-icy-wind	130	Icy Wind	native	130	13	13
+130-water-pulse	130	Water Pulse	native	130	8	8
+130-dark-pulse	130	Dark Pulse	native	130	26	26
+130-rock-smash	130	Rock Smash	native	130	15	15
+130-crunch	130	Crunch	native	130	30	30
+130-roar	130	Roar	native	130	37	37
+130-dragon-rush	130	Dragon Rush	native	130	48	48
+130-dragon-tail	130	Dragon Tail	native	130	42	42
+130-bind	130	Bind	native	130	1	1
+130-power-whip	130	Power Whip	native	130	44	44
+131-water-gun	131	Water Gun	native	131	8	8
+131-surf	131	Surf	native	131	1	1
+131-ferry	131	Ferry	native	131	1	1
+131-rain-dance	131	Rain Dance	native	131	43	43
+131-whirlpool	131	Whirlpool	native	131	50	50
+131-hydro-pump	131	Hydro Pump	native	131	18	18
+131-thunderbolt	131	Thunderbolt	native	131	31	31
+131-hail	131	Hail	native	131	48	48
+131-blizzard	131	Blizzard	native	131	27	27
+131-earthquake	131	Earthquake	tm	131	1	1
+131-sing	131	Sing	native	131	55	55
+131-body-slam	131	Body Slam	native	131	53	53
+131-ice-beam	131	Ice Beam	native	131	1	1
+131-growl	131	Growl	native	131	6	6
+131-dragon-dance	131	Dragon Dance	native	131	33	33
+131-chilling-water	131	Chilling Water	native	131	13	13
+131-bulldoze	131	Bulldoze	native	131	21	21
+131-icy-wind	131	Icy Wind	native	131	16	16
+131-water-pulse	131	Water Pulse	native	131	11	11
+131-ancient-power	131	Ancient Power	native	131	35	35
+131-disarming-voice	131	Disarming Voice	native	131	1	1
+131-life-dew	131	Life Dew	native	131	28	28
+131-confuse-ray	131	Confuse Ray	native	131	38	38
+131-protect	131	Protect	native	131	45	45
+131-roar	131	Roar	native	131	40	40
+131-future-sight	131	Future Sight	native	131	24	24
+131-haze	131	Haze	native	131	12	12
+132-transform	132	Transform	native	132	1	1
+133-tackle	133	Tackle	native	133	1	1
+133-helping-hand	133	Helping Hand	native	133	1	1
+133-rest	133	Rest	native	133	12	12
+133-quick-attack	133	Quick Attack	native	133	1	1
+133-bite	133	Bite	native	133	2	2
+133-wish	133	Wish	native	133	33	33
+133-swift	133	Swift	native	133	30	30
+133-growl	133	Growl	native	133	6	6
+133-tail-whip	133	Tail Whip	native	133	9	9
+133-calm-mind	133	Calm Mind	native	133	21	21
+133-fake-tears	133	Fake Tears	native	133	15	15
+133-trailblaze	133	Trailblaze	native	133	18	18
+133-reflect	133	Reflect	native	133	24	24
+133-substitute	133	Substitute	native	133	36	36
+133-roar	133	Roar	native	133	27	27
+133-baton-pass	133	Baton Pass	native	133	1	1
+134-tackle	134	Tackle	inherited	133	1	1
+134-helping-hand	134	Helping Hand	inherited	133	1	1
+134-rest	134	Rest	inherited	133	12	12
+134-water-gun	134	Water Gun	native	134	6	6
+134-surf	134	Surf	native	134	17	17
+134-ferry	134	Ferry	native	134	1	1
+134-rain-dance	134	Rain Dance	native	134	28	28
+134-whirlpool	134	Whirlpool	native	134	36	36
+134-hydro-pump	134	Hydro Pump	native	134	15	15
+134-bubble	134	Bubble	native	134	1	1
+134-quick-attack	134	Quick Attack	native	134	52	52
+134-bite	134	Bite	inherited	133	2	2
+134-wish	134	Wish	inherited	133	33	33
+134-swift	134	Swift	inherited	133	30	30
+134-waterfall	134	Waterfall	native	134	47	47
+134-ice-beam	134	Ice Beam	native	134	31	31
+134-growl	134	Growl	native	134	9	9
+134-tail-whip	134	Tail Whip	native	134	11	11
+134-calm-mind	134	Calm Mind	native	134	33	33
+134-fake-tears	134	Fake Tears	native	134	20	20
+134-trailblaze	134	Trailblaze	native	134	25	25
+134-chilling-water	134	Chilling Water	native	134	1	1
+134-icy-wind	134	Icy Wind	native	134	1	1
+134-water-pulse	134	Water Pulse	native	134	22	22
+134-reflect	134	Reflect	native	134	41	41
+134-substitute	134	Substitute	native	134	55	55
+134-roar	134	Roar	native	134	44	44
+134-baton-pass	134	Baton Pass	native	134	50	50
+134-aqua-ring	134	Aqua Ring	native	134	39	39
+134-haze	134	Haze	native	134	12	12
+135-tackle	135	Tackle	inherited	133	1	1
+135-helping-hand	135	Helping Hand	inherited	133	1	1
+135-rest	135	Rest	inherited	133	12	12
+135-thunderbolt	135	Thunderbolt	native	135	1	1
+135-thunder-shock	135	Thunder Shock	native	135	1	1
+135-thunder-wave	135	Thunder Wave	native	135	25	25
+135-storm-call	135	Storm Call	native	135	6	6
+135-quick-attack	135	Quick Attack	native	135	1	1
+135-thunder	135	Thunder	native	135	21	21
+135-shadow-ball	135	Shadow Ball	native	135	9	9
+135-bite	135	Bite	inherited	133	2	2
+135-wish	135	Wish	inherited	133	33	33
+135-false-swipe	135	False Swipe	native	135	5	5
+135-swift	135	Swift	native	135	11	11
+135-growl	135	Growl	native	135	14	14
+135-tail-whip	135	Tail Whip	native	135	17	17
+135-calm-mind	135	Calm Mind	native	135	36	36
+135-agility	135	Agility	native	135	33	33
+135-metal-sound	135	Metal Sound	native	135	22	22
+135-fake-tears	135	Fake Tears	native	135	28	28
+135-trailblaze	135	Trailblaze	native	135	1	1
+135-electroweb	135	Electroweb	native	135	31	31
+135-reflect	135	Reflect	native	135	41	41
+135-light-screen	135	Light Screen	native	135	47	47
+135-substitute	135	Substitute	native	135	55	55
+135-roar	135	Roar	native	135	44	44
+135-volt-switch	135	Volt Switch	native	135	50	50
+135-baton-pass	135	Baton Pass	native	135	52	52
+135-shock-wave	135	Shock Wave	native	135	39	39
+136-tackle	136	Tackle	inherited	133	1	1
+136-helping-hand	136	Helping Hand	inherited	133	1	1
+136-rest	136	Rest	inherited	133	12	12
+136-ember	136	Ember	native	136	6	6
+136-fire-spin	136	Fire Spin	native	136	18	18
+136-sunny-day	136	Sunny Day	native	136	1	1
+136-flamethrower	136	Flamethrower	native	136	15	15
+136-fire-fang	136	Fire Fang	native	136	1	1
+136-quick-attack	136	Quick Attack	native	136	29	29
+136-bite	136	Bite	native	136	1	1
+136-wish	136	Wish	inherited	133	33	33
+136-swift	136	Swift	inherited	133	30	30
+136-iron-tail	136	Iron Tail	native	136	49	49
+136-growl	136	Growl	native	136	9	9
+136-tail-whip	136	Tail Whip	native	136	12	12
+136-calm-mind	136	Calm Mind	native	136	32	32
+136-fake-tears	136	Fake Tears	native	136	20	20
+136-trailblaze	136	Trailblaze	native	136	26	26
+136-mystical-fire	136	Mystical Fire	native	136	35	35
+136-flame-charge	136	Flame Charge	native	136	1	1
+136-heat-wave	136	Heat Wave	native	136	41	41
+136-reflect	136	Reflect	native	136	43	43
+136-substitute	136	Substitute	native	136	55	55
+136-roar	136	Roar	native	136	46	46
+136-will-o-wisp	136	Will-O-Wisp	native	136	38	38
+136-baton-pass	136	Baton Pass	native	136	52	52
+136-fire-blast	136	Fire Blast	native	136	24	24
+137-tackle	137	Tackle	native	137	6	6
+137-rest	137	Rest	native	137	18	18
+137-thunderbolt	137	Thunderbolt	tm	137	1	1
+137-teleport	137	Teleport	native	137	1	1
+137-hyper-beam	137	Hyper Beam	native	137	33	33
+137-recover	137	Recover	native	137	1	1
+137-swift	137	Swift	tm	137	1	1
+137-tri-attack	137	Tri Attack	native	137	1	1
+137-ice-beam	137	Ice Beam	native	137	27	27
+137-psybeam	137	Psybeam	native	137	1	1
+137-agility	137	Agility	native	137	12	12
+137-icy-wind	137	Icy Wind	native	137	15	15
+137-electroweb	137	Electroweb	native	137	9	9
+137-confuse-ray	137	Confuse Ray	native	137	21	21
+137-substitute	137	Substitute	native	137	36	36
+137-volt-switch	137	Volt Switch	native	137	30	30
+137-shock-wave	137	Shock Wave	native	137	24	24
+138-water-gun	138	Water Gun	native	138	1	1
+138-surf	138	Surf	native	138	24	24
+138-ferry	138	Ferry	native	138	36	36
+138-rain-dance	138	Rain Dance	native	138	1	1
+138-whirlpool	138	Whirlpool	native	138	51	51
+138-hydro-pump	138	Hydro Pump	native	138	18	18
+138-rock-wall	138	Rock Wall	native	138	21	21
+138-rock-tomb	138	Rock Tomb	native	138	42	42
+138-rock-throw	138	Rock Throw	native	138	48	48
+138-rock-slide	138	Rock Slide	native	138	54	54
+138-bite	138	Bite	native	138	1	1
+138-bubble-beam	138	Bubble Beam	native	138	39	39
+138-mud-shot	138	Mud Shot	native	138	6	6
+138-icy-wind	138	Icy Wind	native	138	9	9
+138-water-pulse	138	Water Pulse	native	138	1	1
+138-rock-smash	138	Rock Smash	native	138	12	12
+138-ancient-power	138	Ancient Power	native	138	30	30
+138-sandstorm	138	Sandstorm	native	138	27	27
+138-protect	138	Protect	native	138	45	45
+138-withdraw	138	Withdraw	native	138	15	15
+138-smack-down	138	Smack Down	native	138	33	33
+138-haze	138	Haze	native	138	11	11
+139-water-gun	139	Water Gun	native	139	1	1
+139-surf	139	Surf	native	139	1	1
+139-ferry	139	Ferry	native	139	32	32
+139-rain-dance	139	Rain Dance	native	139	49	49
+139-whirlpool	139	Whirlpool	native	139	52	52
+139-hydro-pump	139	Hydro Pump	native	139	18	18
+139-rock-wall	139	Rock Wall	native	139	1	1
+139-rock-tomb	139	Rock Tomb	native	139	41	41
+139-rock-throw	139	Rock Throw	native	139	46	46
+139-rock-slide	139	Rock Slide	native	139	55	55
+139-bite	139	Bite	native	139	23	23
+139-bubble-beam	139	Bubble Beam	inherited	138	39	40
+139-ice-beam	139	Ice Beam	native	139	38	38
+139-mud-shot	139	Mud Shot	native	139	6	6
+139-icy-wind	139	Icy Wind	native	139	12	12
+139-water-pulse	139	Water Pulse	native	139	9	9
+139-rock-smash	139	Rock Smash	native	139	15	15
+139-ancient-power	139	Ancient Power	native	139	1	1
+139-sandstorm	139	Sandstorm	native	139	26	26
+139-crunch	139	Crunch	native	139	35	35
+139-protect	139	Protect	native	139	43	43
+139-withdraw	139	Withdraw	native	139	20	20
+139-smack-down	139	Smack Down	native	139	29	29
+139-haze	139	Haze	native	139	11	11
+140-water-gun	140	Water Gun	native	140	3	3
+140-surf	140	Surf	native	140	22	22
+140-ferry	140	Ferry	native	140	25	25
+140-rain-dance	140	Rain Dance	native	140	50	50
+140-whirlpool	140	Whirlpool	native	140	55	55
+140-hydro-pump	140	Hydro Pump	native	140	1	1
+140-rock-wall	140	Rock Wall	native	140	9	9
+140-rock-tomb	140	Rock Tomb	native	140	39	39
+140-rock-throw	140	Rock Throw	native	140	47	47
+140-rock-slide	140	Rock Slide	native	140	1	1
+140-absorb	140	Absorb	native	140	1	1
+140-waterfall	140	Waterfall	native	140	52	52
+140-metal-sound	140	Metal Sound	native	140	6	6
+140-mud-shot	140	Mud Shot	native	140	11	11
+140-icy-wind	140	Icy Wind	native	140	17	17
+140-water-pulse	140	Water Pulse	native	140	14	14
+140-rock-smash	140	Rock Smash	native	140	20	20
+140-ancient-power	140	Ancient Power	native	140	31	31
+140-sandstorm	140	Sandstorm	native	140	28	28
+140-confuse-ray	140	Confuse Ray	native	140	33	33
+140-protect	140	Protect	native	140	44	44
+140-scratch	140	Scratch	native	140	1	1
+140-smack-down	140	Smack Down	native	140	36	36
+140-leech-life	140	Leech Life	native	140	41	41
+141-feint	141	Feint	native	141	55	55
+141-water-gun	141	Water Gun	native	141	20	20
+141-surf	141	Surf	native	141	6	6
+141-ferry	141	Ferry	native	141	37	37
+141-rain-dance	141	Rain Dance	native	141	47	47
+141-whirlpool	141	Whirlpool	native	141	49	49
+141-hydro-pump	141	Hydro Pump	native	141	1	1
+141-rock-wall	141	Rock Wall	native	141	24	24
+141-rock-tomb	141	Rock Tomb	native	141	41	41
+141-rock-throw	141	Rock Throw	native	141	43	43
+141-rock-slide	141	Rock Slide	native	141	53	53
+141-slash	141	Slash	native	141	1	1
+141-absorb	141	Absorb	inherited	140	1	40
+141-waterfall	141	Waterfall	native	141	51	51
+141-x-scissor	141	X-Scissor	native	141	45	45
+141-swords-dance	141	Swords Dance	native	141	22	22
+141-metal-sound	141	Metal Sound	native	141	10	10
+141-mud-shot	141	Mud Shot	native	141	12	12
+141-icy-wind	141	Icy Wind	native	141	16	16
+141-night-slash	141	Night Slash	native	141	1	1
+141-water-pulse	141	Water Pulse	native	141	14	14
+141-rock-smash	141	Rock Smash	native	141	18	18
+141-ancient-power	141	Ancient Power	native	141	28	28
+141-sandstorm	141	Sandstorm	native	141	26	26
+141-brick-break	141	Brick Break	native	141	1	1
+141-confuse-ray	141	Confuse Ray	native	141	31	31
+141-protect	141	Protect	native	141	39	39
+141-scratch	141	Scratch	native	141	8	8
+141-smack-down	141	Smack Down	native	141	33	33
+141-leech-life	141	Leech Life	native	141	35	35
+142-flamethrower	142	Flamethrower	tm	142	1	1
+142-earthquake	142	Earthquake	tm	142	1	1
+142-tailwind	142	Tailwind	native	142	8	8
+142-fly	142	Fly	native	142	1	1
+142-air-lift	142	Air lift	native	142	51	51
+142-cyclone	142	Cyclone	native	142	53	53
+142-wing-attack	142	Wing Attack	native	142	6	6
+142-rock-wall	142	Rock Wall	native	142	19	19
+142-rock-tomb	142	Rock Tomb	native	142	23	23
+142-rock-throw	142	Rock Throw	native	142	49	49
+142-rock-slide	142	Rock Slide	native	142	1	1
+142-bite	142	Bite	native	142	10	10
+142-hyper-beam	142	Hyper Beam	native	142	33	33
+142-giga-impact	142	Giga Impact	native	142	36	36
+142-swift	142	Swift	tm	142	1	1
+142-dragon-breath	142	Dragon Breath	native	142	55	55
+142-agility	142	Agility	native	142	12	12
+142-dragon-dance	142	Dragon Dance	native	142	25	25
+142-bulldoze	142	Bulldoze	native	142	21	21
+142-steel-wing	142	Steel Wing	native	142	15	15
+142-dragon-claw	142	Dragon Claw	native	142	1	1
+142-heat-wave	142	Heat Wave	native	142	40	40
+142-psychic-fangs	142	Psychic Fangs	native	142	27	27
+142-rock-smash	142	Rock Smash	native	142	17	17
+142-ancient-power	142	Ancient Power	native	142	34	34
+142-sandstorm	142	Sandstorm	native	142	29	29
+142-crunch	142	Crunch	native	142	1	1
+142-detect	142	Detect	native	142	46	46
+142-roar	142	Roar	native	142	42	42
+142-whirlwind	142	Whirlwind	native	142	44	44
+142-smack-down	142	Smack Down	native	142	38	38
+143-tackle	143	Tackle	native	143	1	1
+143-helping-hand	143	Helping Hand	native	143	6	6
+143-rest	143	Rest	native	143	1	1
+143-flamethrower	143	Flamethrower	tm	143	1	1
+143-thunderbolt	143	Thunderbolt	tm	143	1	1
+143-earthquake	143	Earthquake	tm	143	1	1
+143-rock-tomb	143	Rock Tomb	tm	143	1	1
+143-hyper-beam	143	Hyper Beam	native	143	33	33
+143-giga-impact	143	Giga Impact	native	143	36	36
+143-body-slam	143	Body Slam	native	143	1	1
+143-fire-punch	143	Fire Punch	native	143	27	27
+143-thunder-punch	143	Thunder Punch	tm	143	1	1
+143-ice-punch	143	Ice Punch	native	143	9	9
+143-amnesia	143	Amnesia	native	143	21	21
+143-trailblaze	143	Trailblaze	native	143	12	12
+143-chilling-water	143	Chilling Water	native	143	15	15
+143-bulldoze	143	Bulldoze	native	143	24	24
+143-seed-bomb	143	Seed Bomb	native	143	30	30
+143-water-pulse	143	Water Pulse	tm	143	1	1
+143-rock-smash	143	Rock Smash	native	143	18	18
+143-seismic-toss	143	Seismic Toss	native	143	39	39
+143-brick-break	143	Brick Break	native	143	42	42
+143-crunch	143	Crunch	native	143	45	45
+143-protect	143	Protect	native	143	1	1
+143-substitute	143	Substitute	native	143	51	51
+143-whirlwind	143	Whirlwind	native	143	48	48
+144-hail	144	Hail	native	144	1	1
+144-blizzard	144	Blizzard	native	144	1	1
+144-gust	144	Gust	native	144	1	1
+144-tailwind	144	Tailwind	native	144	12	12
+144-fly	144	Fly	native	144	24	24
+144-air-lift	144	Air lift	native	144	9	9
+144-cyclone	144	Cyclone	native	144	45	45
+144-hyper-beam	144	Hyper Beam	native	144	33	33
+144-swift	144	Swift	tm	144	1	1
+144-ice-beam	144	Ice Beam	native	144	36	36
+144-agility	144	Agility	native	144	15	15
+144-icy-wind	144	Icy Wind	native	144	1	1
+144-steel-wing	144	Steel Wing	native	144	6	6
+144-air-slash	144	Air Slash	native	144	18	18
+144-water-pulse	144	Water Pulse	tm	144	1	1
+144-ancient-power	144	Ancient Power	native	144	21	21
+144-reflect	144	Reflect	native	144	27	27
+144-roar	144	Roar	native	144	30	30
+144-whirlwind	144	Whirlwind	native	144	39	39
+144-u-turn	144	U-turn	native	144	42	42
+144-haze	144	Haze	native	144	11	11
+145-thunderbolt	145	Thunderbolt	native	145	1	1
+145-thunder-shock	145	Thunder Shock	native	145	6	6
+145-thunder-wave	145	Thunder Wave	native	145	9	9
+145-storm-call	145	Storm Call	native	145	1	1
+145-thunder	145	Thunder	native	145	1	1
+145-tailwind	145	Tailwind	native	145	15	15
+145-fly	145	Fly	native	145	23	23
+145-air-lift	145	Air lift	native	145	49	49
+145-cyclone	145	Cyclone	native	145	55	55
+145-swift	145	Swift	tm	145	1	1
+145-drill-peck	145	Drill Peck	native	145	1	1
+145-agility	145	Agility	native	145	20	20
+145-metal-sound	145	Metal Sound	native	145	18	18
+145-steel-wing	145	Steel Wing	native	145	8	8
+145-heat-wave	145	Heat Wave	native	145	29	29
+145-ancient-power	145	Ancient Power	native	145	26	26
+145-light-screen	145	Light Screen	native	145	38	38
+145-roar	145	Roar	native	145	35	35
+145-whirlwind	145	Whirlwind	native	145	41	41
+145-u-turn	145	U-turn	native	145	46	46
+145-volt-switch	145	Volt Switch	native	145	43	43
+145-baton-pass	145	Baton Pass	native	145	52	52
+145-shock-wave	145	Shock Wave	native	145	32	32
+146-ember	146	Ember	native	146	1	1
+146-fire-spin	146	Fire Spin	native	146	40	40
+146-sunny-day	146	Sunny Day	native	146	1	1
+146-flamethrower	146	Flamethrower	native	146	15	15
+146-gust	146	Gust	native	146	29	29
+146-tailwind	146	Tailwind	native	146	9	9
+146-fly	146	Fly	native	146	1	1
+146-air-lift	146	Air lift	native	146	52	52
+146-cyclone	146	Cyclone	native	146	55	55
+146-wing-attack	146	Wing Attack	native	146	19	19
+146-sky-attack	146	Sky Attack	native	146	27	27
+146-swift	146	Swift	tm	146	1	1
+146-solar-beam	146	Solar Beam	native	146	24	24
+146-agility	146	Agility	native	146	16	16
+146-mystical-fire	146	Mystical Fire	native	146	32	32
+146-flame-charge	146	Flame Charge	native	146	11	11
+146-steel-wing	146	Steel Wing	native	146	6	6
+146-air-slash	146	Air Slash	native	146	21	21
+146-heat-wave	146	Heat Wave	native	146	42	42
+146-ancient-power	146	Ancient Power	native	146	34	34
+146-roar	146	Roar	native	146	45	45
+146-whirlwind	146	Whirlwind	native	146	47	47
+146-will-o-wisp	146	Will-O-Wisp	native	146	37	37
+146-u-turn	146	U-turn	native	146	50	50
+146-fire-blast	146	Fire Blast	native	146	1	1
+147-flamethrower	147	Flamethrower	tm	147	1	1
+147-ferry	147	Ferry	native	147	9	9
+147-thunderbolt	147	Thunderbolt	tm	147	1	1
+147-thunder-wave	147	Thunder Wave	native	147	33	33
+147-thunder	147	Thunder	native	147	21	21
+147-swift	147	Swift	tm	147	1	1
+147-wrap	147	Wrap	native	147	27	27
+147-dragon-breath	147	Dragon Breath	native	147	1	1
+147-agility	147	Agility	native	147	1	1
+147-dragon-dance	147	Dragon Dance	native	147	24	24
+147-chilling-water	147	Chilling Water	native	147	12	12
+147-breaking-swipe	147	Breaking Swipe	native	147	15	15
+147-icy-wind	147	Icy Wind	native	147	18	18
+147-water-pulse	147	Water Pulse	native	147	6	6
+147-dragon-rush	147	Dragon Rush	native	147	30	30
+147-dragon-tail	147	Dragon Tail	native	147	1	1
+147-bind	147	Bind	native	147	1	1
+147-haze	147	Haze	native	147	11	11
+148-flamethrower	148	Flamethrower	tm	148	1	1
+148-ferry	148	Ferry	inherited	147	9	30
+148-thunderbolt	148	Thunderbolt	tm	148	1	1
+148-thunder-wave	148	Thunder Wave	native	148	1	1
+148-thunder	148	Thunder	inherited	147	21	30
+148-swift	148	Swift	tm	148	1	1
+148-wrap	148	Wrap	inherited	147	27	30
+148-ice-beam	148	Ice Beam	native	148	27	27
+148-dragon-breath	148	Dragon Breath	native	148	1	1
+148-agility	148	Agility	native	148	6	6
+148-dragon-dance	148	Dragon Dance	native	148	18	18
+148-chilling-water	148	Chilling Water	native	148	9	9
+148-breaking-swipe	148	Breaking Swipe	native	148	12	12
+148-icy-wind	148	Icy Wind	native	148	15	15
+148-water-pulse	148	Water Pulse	native	148	1	1
+148-protect	148	Protect	native	148	24	24
+148-dragon-rush	148	Dragon Rush	native	148	30	30
+148-dragon-tail	148	Dragon Tail	native	148	21	21
+148-bind	148	Bind	native	148	1	1
+148-haze	148	Haze	native	148	11	11
+149-flamethrower	149	Flamethrower	tm	149	1	1
+149-ferry	149	Ferry	inherited	147	9	55
+149-thunderbolt	149	Thunderbolt	tm	149	1	1
+149-thunder-wave	149	Thunder Wave	inherited	148	1	55
+149-thunder	149	Thunder	inherited	147	21	55
+149-earthquake	149	Earthquake	tm	149	1	1
+149-tailwind	149	Tailwind	native	149	10	10
+149-fly	149	Fly	native	149	1	1
+149-air-lift	149	Air lift	native	149	53	53
+149-cyclone	149	Cyclone	native	149	55	55
+149-rock-tomb	149	Rock Tomb	tm	149	1	1
+149-hyper-beam	149	Hyper Beam	native	149	33	33
+149-giga-impact	149	Giga Impact	native	149	36	36
+149-swift	149	Swift	tm	149	1	1
+149-wrap	149	Wrap	inherited	147	27	55
+149-fire-punch	149	Fire Punch	tm	149	1	1
+149-thunder-punch	149	Thunder Punch	native	149	30	30
+149-ice-punch	149	Ice Punch	tm	149	1	1
+149-ice-beam	149	Ice Beam	inherited	148	27	55
+149-dragon-breath	149	Dragon Breath	native	149	8	8
+149-agility	149	Agility	native	149	13	13
+149-dragon-dance	149	Dragon Dance	native	149	1	1
+149-chilling-water	149	Chilling Water	native	149	15	15
+149-breaking-swipe	149	Breaking Swipe	native	149	17	17
+149-bulldoze	149	Bulldoze	native	149	28	28
+149-icy-wind	149	Icy Wind	native	149	19	19
+149-steel-wing	149	Steel Wing	native	149	22	22
+149-air-slash	149	Air Slash	native	149	37	37
+149-dragon-claw	149	Dragon Claw	native	149	1	1
+149-water-pulse	149	Water Pulse	native	149	6	6
+149-heat-wave	149	Heat Wave	native	149	42	42
+149-rock-smash	149	Rock Smash	native	149	26	26
+149-protect	149	Protect	native	149	51	51
+149-roar	149	Roar	native	149	44	44
+149-whirlwind	149	Whirlwind	native	149	46	46
+149-dragon-rush	149	Dragon Rush	native	149	1	1
+149-fire-blast	149	Fire Blast	native	149	24	24
+149-dragon-tail	149	Dragon Tail	native	149	48	48
+149-bind	149	Bind	native	149	39	39
+149-haze	149	Haze	native	149	11	11
+150-flamethrower	150	Flamethrower	tm	150	1	1
+150-thunderbolt	150	Thunderbolt	tm	150	1	1
+150-earthquake	150	Earthquake	tm	150	1	1
+150-transpose	150	Transpose	native	150	1	1
+150-teleport	150	Teleport	native	150	12	12
+150-rock-tomb	150	Rock Tomb	tm	150	1	1
+150-shadow-ball	150	Shadow Ball	native	150	51	51
+150-recover	150	Recover	native	150	44	44
+150-swift	150	Swift	native	150	1	1
+150-fire-punch	150	Fire Punch	tm	150	1	1
+150-thunder-punch	150	Thunder Punch	tm	150	1	1
+150-ice-punch	150	Ice Punch	tm	150	1	1
+150-ice-beam	150	Ice Beam	native	150	53	53
+150-psychic	150	Psychic	native	150	1	1
+150-calm-mind	150	Calm Mind	native	150	1	1
+150-nasty-plot	150	Nasty Plot	native	150	21	21
+150-bulk-up	150	Bulk Up	native	150	8	8
+150-amnesia	150	Amnesia	native	150	15	15
+150-trailblaze	150	Trailblaze	native	150	6	6
+150-chilling-water	150	Chilling Water	native	150	10	10
+150-aura-sphere	150	Aura Sphere	native	150	34	34
+150-water-pulse	150	Water Pulse	tm	150	1	1
+150-dark-pulse	150	Dark Pulse	native	150	25	25
+150-power-gem	150	Power Gem	native	150	27	27
+150-energy-ball	150	Energy Ball	native	150	36	36
+150-life-dew	150	Life Dew	native	150	17	17
+150-seismic-toss	150	Seismic Toss	native	150	38	38
+150-confuse-ray	150	Confuse Ray	native	150	29	29
+150-reflect	150	Reflect	native	150	42	42
+150-light-screen	150	Light Screen	native	150	46	46
+150-detect	150	Detect	native	150	49	49
+150-substitute	150	Substitute	native	150	55	55
+150-will-o-wisp	150	Will-O-Wisp	native	150	32	32
+150-confusion	150	Confusion	native	150	19	19
+150-future-sight	150	Future Sight	native	150	24	24
+150-shock-wave	150	Shock Wave	native	150	40	40
+151-transform	151	Transform	native	151	1	1
+151-flamethrower	151	Flamethrower	tm	151	1	1
+151-thunderbolt	151	Thunderbolt	native	151	1	1
+151-earthquake	151	Earthquake	tm	151	1	1
+151-transpose	151	Transpose	native	151	6	6
+151-teleport	151	Teleport	native	151	1	1
+151-rock-tomb	151	Rock Tomb	tm	151	1	1
+151-false-swipe	151	False Swipe	native	151	5	5
+151-hyper-beam	151	Hyper Beam	native	151	33	33
+151-blast-burn	151	Blast Burn	native	151	39	39
+151-soft-boiled	151	Soft-Boiled	native	151	51	51
+151-swift	151	Swift	tm	151	1	1
+151-fire-punch	151	Fire Punch	tm	151	1	1
+151-thunder-punch	151	Thunder Punch	tm	151	1	1
+151-ice-punch	151	Ice Punch	tm	151	1	1
+151-sludge-bomb	151	Sludge Bomb	tm	151	1	1
+151-psychic	151	Psychic	native	151	18	18
+151-calm-mind	151	Calm Mind	native	151	13	13
+151-nasty-plot	151	Nasty Plot	native	151	16	16
+151-metal-sound	151	Metal Sound	native	151	3	3
+151-bulk-up	151	Bulk Up	native	151	9	9
+151-dragon-dance	151	Dragon Dance	native	151	17	17
+151-trailblaze	151	Trailblaze	native	151	10	10
+151-chilling-water	151	Chilling Water	native	151	11	11
+151-breaking-swipe	151	Breaking Swipe	native	151	12	12
+151-snarl	151	Snarl	native	151	7	7
+151-pounce	151	Pounce	native	151	4	4
+151-dragon-claw	151	Dragon Claw	native	151	23	23
+151-dazzling-gleam	151	Dazzling Gleam	native	151	19	19
+151-flash-cannon	151	Flash Cannon	native	151	30	30
+151-aura-sphere	151	Aura Sphere	native	151	31	31
+151-water-pulse	151	Water Pulse	tm	151	1	1
+151-dark-pulse	151	Dark Pulse	native	151	25	25
+151-power-gem	151	Power Gem	native	151	26	26
+151-energy-ball	151	Energy Ball	native	151	32	32
+151-psychic-fangs	151	Psychic Fangs	native	151	20	20
+151-disarming-voice	151	Disarming Voice	native	151	8	8
+151-life-dew	151	Life Dew	native	151	1	1
+151-toxic	151	Toxic	native	151	48	48
+151-seismic-toss	151	Seismic Toss	native	151	34	34
+151-brick-break	151	Brick Break	native	151	37	37
+151-confuse-ray	151	Confuse Ray	native	151	28	28
+151-reflect	151	Reflect	native	151	38	38
+151-light-screen	151	Light Screen	native	151	42	42
+151-crunch	151	Crunch	native	151	40	40
+151-protect	151	Protect	native	151	49	49
+151-substitute	151	Substitute	native	151	54	54
+151-roar	151	Roar	native	151	41	41
+151-whirlwind	151	Whirlwind	native	151	43	43
+151-will-o-wisp	151	Will-O-Wisp	native	151	29	29
+151-confusion	151	Confusion	native	151	14	14
+151-bug-bite	151	Bug Bite	native	151	21	21
+151-u-turn	151	U-turn	native	151	46	46
+151-volt-switch	151	Volt Switch	native	151	44	44
+151-baton-pass	151	Baton Pass	native	151	52	52
+151-fire-blast	151	Fire Blast	native	151	24	24
+151-future-sight	151	Future Sight	native	151	27	27
+151-grass-knot	151	Grass Knot	native	151	50	50
+151-sand-tomb	151	Sand Tomb	native	151	35	35
+151-sludge-wave	151	Sludge Wave	native	151	55	55
+151-infestation	151	Infestation	native	151	22	22
+151-shock-wave	151	Shock Wave	native	151	36	36
+151-dragon-tail	151	Dragon Tail	native	151	47	47
+151-power-whip	151	Power Whip	native	151	53	53
+151-leech-life	151	Leech Life	native	151	45	45
+151-poison-tail	151	Poison Tail	native	151	15	15
+151-haze	151	Haze	native	151	2	2

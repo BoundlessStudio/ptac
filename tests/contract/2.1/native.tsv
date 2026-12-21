@@ -1,0 +1,2983 @@
+id	move	level
+1	Vine Whip	1
+1	Vine Wall	1
+1	Synthesis	1
+1	Tackle	1
+1	False Swipe	5
+1	Sleep Powder	6
+1	Seed Bomb	9
+1	Rock Smash	10
+1	Sludge Bomb	12
+1	Growth	15
+1	Energy Ball	18
+1	Grass Knot	21
+1	Solar Beam	24
+1	Skull Bash	27
+1	Razor Leaf	28
+1	Growl	31
+1	Trailblaze	33
+1	Acid Spray	35
+1	Swords Dance	38
+1	Amnesia	40
+1	Leech Seed	43
+1	Ingrain	45
+1	Protect	48
+1	Power Whip	50
+1	Sludge Wave	53
+1	Mega Drain	55
+2	Mega Drain	1
+2	Leech Seed	1
+2	Synthesis	1
+2	Razor Leaf	1
+2	False Swipe	5
+2	Rock Smash	6
+2	Vine Wall	9
+2	Growl	11
+2	Growth	14
+2	Trailblaze	16
+2	Acid Spray	19
+2	Vine Whip	21
+2	Solar Beam	24
+2	Swords Dance	27
+2	Amnesia	29
+2	Seed Bomb	32
+2	Sleep Powder	34
+2	Energy Ball	37
+2	Ingrain	40
+2	Roar	42
+2	Sludge Bomb	45
+2	Protect	47
+2	Grass Knot	50
+2	Power Whip	52
+2	Sludge Wave	55
+3	Solar Beam	1
+3	Vine Wall	1
+3	Acid Spray	1
+3	Razor Leaf	1
+3	False Swipe	5
+3	Rock Smash	6
+3	Growl	8
+3	Growth	11
+3	Vine Whip	13
+3	Trailblaze	16
+3	Swords Dance	18
+3	Amnesia	21
+3	Bulldoze	23
+3	Seed Bomb	26
+3	Leech Seed	28
+3	Synthesis	31
+3	Energy Ball	33
+3	Ingrain	35
+3	Roar	38
+3	Sludge Bomb	40
+3	Protect	43
+3	Grass Knot	45
+3	Power Whip	48
+3	Sludge Wave	50
+3	Body Slam	53
+3	Mega Drain	55
+4	Ember	1
+4	Fire Spin	1
+4	Flame Charge	1
+4	Tackle	1
+4	False Swipe	5
+4	Iron Tail	6
+4	Flame Burst	7
+4	Dragon Claw	9
+4	Sunny Day	12
+4	Flamethrower	15
+4	Dragon Dance	18
+4	Fire Fang	19
+4	Heat Wave	21
+4	Fire Blast	24
+4	Growl	26
+4	Scratch	28
+4	Breaking Swipe	30
+4	Rock Smash	33
+4	Swords Dance	35
+4	Ancient Power	37
+4	Will-O-Wisp	39
+4	Seismic Toss	42
+4	Brick Break	44
+4	Crunch	46
+4	Roar	48
+4	Slash	51
+4	Dragon Tail	53
+4	Dragon Rush	55
+5	Flame Burst	1
+5	Breaking Swipe	1
+5	Ember	1
+5	Fire Fang	1
+5	False Swipe	5
+5	Fire Spin	6
+5	Growl	8
+5	Scratch	11
+5	Flame Charge	13
+5	Flamethrower	15
+5	Rock Smash	18
+5	Swords Dance	21
+5	Fire Blast	24
+5	Sunny Day	26
+5	Dragon Dance	28
+5	Dragon Claw	31
+5	Will-O-Wisp	33
+5	Heat Wave	35
+5	Seismic Toss	38
+5	Brick Break	40
+5	Crunch	43
+5	Roar	45
+5	Slash	48
+5	Dragon Tail	50
+5	Fire Punch	53
+5	Dragon Rush	55
+6	Flamethrower	1
+6	Fly	1
+6	Fire Blast	1
+6	Fire Fang	1
+6	False Swipe	5
+6	Breaking Swipe	6
+6	Tailwind	8
+6	Growl	9
+6	Scratch	11
+6	Ember	13
+6	Flame Charge	14
+6	Steel Wing	16
+6	Rock Smash	17
+6	Dragon Breath	19
+6	Swords Dance	21
+6	Slash	22
+6	Solar Beam	24
+6	Bulldoze	26
+6	Air Slash	27
+6	Fire Spin	29
+6	Dragon Dance	31
+6	Mystical Fire	32
+6	Dragon Claw	34
+6	Will-O-Wisp	35
+6	Heat Wave	37
+6	Blast Burn	39
+6	Seismic Toss	40
+6	Brick Break	42
+6	Crunch	44
+6	Roar	45
+6	Dragon Tail	47
+6	Flame Burst	48
+6	Dragon Rush	50
+6	Air lift	52
+6	Sunny Day	53
+6	Cyclone	55
+7	Water Gun	1
+7	Surf	1
+7	Withdraw	1
+7	Tackle	1
+7	False Swipe	5
+7	Rain Dance	6
+7	Mud Shot	7
+7	Ice Beam	9
+7	Haze	11
+7	Life Dew	12
+7	Aura Sphere	15
+7	Hydro Pump	18
+7	Chilling Water	21
+7	Skull Bash	24
+7	Bubble	27
+7	Ferry	29
+7	Tail Whip	32
+7	Water Pulse	34
+7	Icy Wind	37
+7	Rock Smash	40
+7	Whirlpool	42
+7	Confusion	45
+7	Aqua Ring	47
+7	Brick Break	50
+7	Protect	52
+7	Waterfall	55
+8	Surf	1
+8	Hydro Pump	1
+8	Whirlpool	1
+8	Bubble	1
+8	False Swipe	5
+8	Icy Wind	6
+8	Tail Whip	9
+8	Haze	11
+8	Water Gun	12
+8	Mud Shot	15
+8	Water Pulse	18
+8	Chilling Water	20
+8	Skull Bash	24
+8	Rock Smash	26
+8	Withdraw	29
+8	Ferry	32
+8	Ice Beam	35
+8	Confusion	38
+8	Rain Dance	41
+8	Aqua Ring	43
+8	Aura Sphere	46
+8	Brick Break	49
+8	Protect	52
+8	Bubble Beam	55
+9	Hydro Pump	1
+9	Surf	1
+9	Water Gun	1
+9	Bubble	1
+9	False Swipe	5
+9	Rain Dance	6
+9	Ice Beam	9
+9	Tail Whip	10
+9	Haze	11
+9	Ferry	12
+9	Mud Shot	14
+9	Water Pulse	16
+9	Chilling Water	18
+9	Icy Wind	20
+9	Rock Smash	22
+9	Skull Bash	24
+9	Withdraw	26
+9	Bulldoze	28
+9	Confusion	31
+9	Whirlpool	33
+9	Dark Pulse	35
+9	Aqua Ring	37
+9	Flash Cannon	39
+9	Aura Sphere	41
+9	Brick Break	43
+9	Crunch	45
+9	Roar	47
+9	Dragon Tail	49
+9	Protect	51
+9	Waterfall	53
+9	Body Slam	55
+10	String Shot	1
+10	Electroweb	1
+10	Bug Bite	1
+10	Tackle	1
+11	Harden	1
+11	Tackle	1
+11	String Shot	1
+11	Bug Bite	1
+11	Electroweb	6
+12	Sleep Powder	1
+12	Gust	1
+12	Psybeam	1
+12	Bug Bite	1
+12	Cyclone	6
+12	Tailwind	9
+12	Electroweb	12
+12	Draining Kiss	15
+12	Psychic	18
+12	String Shot	21
+12	Solar Beam	24
+12	Confusion	27
+12	Air Slash	30
+12	Harden	33
+12	Bug Buzz	36
+12	Infestation	39
+12	Energy Ball	42
+12	Whirlwind	45
+12	U-turn	48
+12	Baton Pass	51
+12	Air lift	54
+13	String Shot	1
+13	Poison Sting	1
+13	Bug Bite	1
+14	Harden	1
+14	Poison Sting	1
+14	String Shot	1
+14	Bug Bite	1
+15	Poison Sting	1
+15	X-Scissor	1
+15	Rock Smash	1
+15	Bug Bite	1
+15	False Swipe	5
+15	Agility	6
+15	String Shot	9
+15	Swords Dance	12
+15	Harden	15
+15	Infestation	18
+15	Sludge Bomb	21
+15	U-turn	24
+15	Toxic	27
+15	Baton Pass	30
+16	Gust	1
+16	Tailwind	1
+16	Quick Attack	1
+16	Tackle	1
+16	Fly	3
+16	Wing Attack	6
+16	Steel Wing	9
+16	Agility	12
+16	Air Slash	15
+16	Rest	18
+16	Air lift	21
+16	Whirlwind	24
+16	Detect	27
+16	U-turn	30
+16	Cyclone	33
+17	Fly	1
+17	Tailwind	1
+17	Gust	1
+17	Steel Wing	1
+17	Wing Attack	6
+17	Tackle	9
+17	Agility	12
+17	Quick Attack	15
+17	Air Slash	18
+17	Rest	21
+17	Air lift	24
+17	Whirlwind	27
+17	Detect	30
+17	U-turn	33
+17	Cyclone	36
+18	Air Slash	1
+18	Whirlwind	1
+18	Tailwind	1
+18	Gust	1
+18	Steel Wing	6
+18	Cyclone	9
+18	Air lift	12
+18	Wing Attack	15
+18	Tackle	18
+18	Agility	21
+18	Fly	24
+18	Detect	27
+18	U-turn	30
+18	Hyper Beam	33
+18	Rest	36
+19	Tackle	1
+19	Bite	1
+19	Quick Attack	1
+19	Tail Whip	1
+19	Pursuit	6
+19	Rock Smash	9
+19	Rest	12
+19	Crunch	15
+19	Iron Tail	18
+19	U-turn	21
+19	Substitute	24
+20	Bite	1
+20	Quick Attack	1
+20	Crunch	1
+20	Rock Smash	1
+20	Tackle	6
+20	Tail Whip	9
+20	Pursuit	12
+20	Swords Dance	15
+20	Rest	18
+20	Roar	21
+20	U-turn	24
+20	Substitute	27
+20	Hyper Beam	33
+21	Peck	1
+21	Wing Attack	1
+21	Detect	1
+21	Quick Attack	1
+21	False Swipe	5
+21	Steel Wing	6
+21	Cyclone	9
+21	Drill Peck	12
+21	Growl	15
+21	Tailwind	18
+21	Agility	21
+21	Sky Attack	24
+21	Fly	27
+21	Rest	30
+21	Air lift	33
+21	Whirlwind	36
+21	U-turn	39
+21	Baton Pass	42
+22	Drill Peck	1
+22	Whirlwind	1
+22	Peck	1
+22	Wing Attack	1
+22	False Swipe	5
+22	Pursuit	6
+22	Tailwind	9
+22	Growl	12
+22	Agility	15
+22	Steel Wing	18
+22	Fly	21
+22	Rest	24
+22	Air lift	27
+22	Detect	30
+22	U-turn	33
+22	Baton Pass	36
+22	Cyclone	39
+23	Poison Sting	1
+23	Wrap	1
+23	Snarl	1
+23	Glare	1
+23	Poison Fang	6
+23	Mud Shot	9
+23	Trailblaze	11
+23	Haze	12
+23	Acid Spray	14
+23	Bulldoze	17
+23	Poison Tail	20
+23	Seed Bomb	22
+23	Bind	25
+23	Skitter Smack	28
+23	Psychic Fangs	31
+23	Infestation	33
+23	Dark Pulse	36
+23	Crunch	39
+23	Leech Life	41
+23	Toxic	44
+23	Protect	47
+23	Bite	50
+23	Sludge Bomb	52
+23	Sludge Wave	55
+24	Acid Spray	1
+24	Poison Tail	1
+24	Bite	1
+24	Glare	1
+24	Breaking Swipe	6
+24	Snarl	8
+24	Mud Shot	11
+24	Haze	12
+24	Trailblaze	13
+24	Bulldoze	16
+24	Seed Bomb	18
+24	Bind	21
+24	Poison Fang	23
+24	Skitter Smack	26
+24	Psychic Fangs	28
+24	Infestation	31
+24	Dark Pulse	33
+24	Crunch	35
+24	Wrap	38
+24	Leech Life	40
+24	Dragon Tail	43
+24	Toxic	45
+24	Protect	48
+24	Sludge Wave	50
+24	Iron Tail	53
+24	Sludge Bomb	55
+25	Thunderbolt	1
+25	Thunder Wave	1
+25	Quick Attack	1
+25	Thunder Shock	1
+25	Iron Tail	5
+25	Trailblaze	6
+25	Play Rough	9
+25	Agility	12
+25	Growl	13
+25	Nasty Plot	15
+25	Electroweb	18
+25	Thunder	21
+25	Tail Whip	22
+25	Volt Switch	24
+25	Storm Call	27
+25	Fake Tears	29
+25	Disarming Voice	32
+25	Draining Kiss	34
+25	Shock Wave	36
+25	Brick Break	39
+25	Reflect	41
+25	Swift	43
+25	Light Screen	46
+25	Detect	48
+25	Feint	50
+25	Grass Knot	53
+25	Substitute	55
+26	Trailblaze	1
+26	Thunder	1
+26	Thunderbolt	1
+26	Thunder Shock	1
+26	Thunder Punch	6
+26	Growl	8
+26	Tail Whip	10
+26	Thunder Wave	12
+26	Fake Tears	15
+26	Electroweb	17
+26	Disarming Voice	19
+26	Agility	21
+26	Draining Kiss	23
+26	Storm Call	25
+26	Iron Tail	27
+26	Quick Attack	29
+26	Nasty Plot	32
+26	Play Rough	34
+26	Shock Wave	36
+26	Brick Break	38
+26	Reflect	40
+26	Swift	42
+26	Light Screen	44
+26	Volt Switch	46
+26	Detect	49
+26	Feint	51
+26	Grass Knot	53
+26	Substitute	55
+27	Fault line	1
+27	Sand Tomb	1
+27	Night Slash	1
+27	Metal Claw	1
+27	Scratch	3
+27	False Swipe	5
+27	Slash	6
+27	Mud Shot	9
+27	Agility	12
+27	Rock Smash	15
+27	Earthquake	19
+27	Dig	21
+27	Swords Dance	24
+27	Amnesia	27
+27	Bulldoze	30
+27	Sandstorm	33
+27	Smack Down	36
+27	Brick Break	39
+27	Leech Life	42
+27	Protect	45
+28	Fault line	1
+28	Earthquake	1
+28	Mud Shot	1
+28	Slash	1
+28	False Swipe	5
+28	Scratch	6
+28	Smack Down	9
+28	Dig	12
+28	Agility	15
+28	Rock Smash	18
+28	Swords Dance	21
+28	Amnesia	24
+28	Bulldoze	27
+28	Sandstorm	30
+28	Sand Tomb	33
+28	Giga Impact	36
+28	Brick Break	39
+28	Rock Slide	42
+28	Leech Life	45
+28	Protect	48
+28	Metal Claw	51
+29	Poison Sting	1
+29	Poison Fang	1
+29	Growl	1
+29	Poison Tail	1
+29	Water Pulse	6
+29	Scratch	9
+29	Tail Whip	12
+29	Rock Smash	15
+29	Crunch	18
+29	Toxic	21
+29	Skull Bash	24
+29	Body Slam	27
+30	Water Pulse	1
+30	Crunch	1
+30	Poison Fang	1
+30	Iron Tail	1
+30	Growl	6
+30	Scratch	9
+30	Tail Whip	12
+30	Rock Smash	15
+30	Poison Tail	18
+30	Poison Sting	21
+30	Toxic	24
+31	Water Pulse	1
+31	Rock Smash	1
+31	Mud Shot	1
+31	Rock Wall	1
+31	Growl	6
+31	Scratch	8
+31	Tail Whip	11
+31	Icy Wind	13
+31	Poison Fang	15
+31	Bulldoze	18
+31	Poison Tail	20
+31	Body Slam	22
+31	Earthquake	24
+31	Smack Down	27
+31	Sand Tomb	29
+31	Brick Break	32
+31	Crunch	34
+31	Giga Impact	36
+31	Roar	39
+31	Ice Beam	41
+31	Dragon Tail	43
+31	Toxic	46
+31	Sludge Wave	48
+31	Sludge Bomb	50
+31	Dig	53
+31	Fault line	55
+32	Poison Sting	1
+32	Water Pulse	1
+32	Peck	1
+32	Horn Attack	1
+32	Rock Smash	6
+32	Amnesia	9
+32	Confusion	12
+32	Poison Tail	15
+32	Toxic	18
+33	Poison Sting	1
+33	Horn Attack	1
+33	Amnesia	1
+33	Poison Tail	1
+33	Iron Tail	6
+33	Water Pulse	9
+33	Rock Smash	12
+33	Confusion	15
+33	Sludge Bomb	18
+33	Toxic	21
+34	Earthquake	1
+34	Mud Shot	1
+34	Horn Attack	1
+34	Brick Break	1
+34	Fault line	6
+34	Poison Tail	9
+34	Water Pulse	12
+34	Icy Wind	15
+34	Rock Smash	18
+34	Amnesia	20
+34	Bulldoze	23
+34	Confusion	26
+34	Smack Down	29
+34	Sludge Bomb	32
+34	Giga Impact	36
+34	Sand Tomb	38
+34	Roar	41
+34	Thunder Punch	43
+34	Dragon Tail	46
+34	Toxic	49
+34	Sludge Wave	52
+34	Dig	55
+35	Soft-Boiled	1
+35	Chilling Water	1
+35	Disarming Voice	1
+35	Reflect	1
+35	Charm	6
+35	Growl	8
+35	Fake Tears	11
+35	Icy Wind	13
+35	Draining Kiss	16
+35	Calm Mind	18
+35	Amnesia	21
+35	Life Dew	23
+35	Thunderbolt	26
+35	Mystical Fire	28
+35	Dazzling Gleam	31
+35	Play Rough	33
+35	Sing	35
+35	Seismic Toss	38
+35	Shock Wave	40
+35	Swift	43
+35	Light Screen	45
+35	Protect	48
+35	Body Slam	50
+35	Baton Pass	53
+35	Substitute	55
+36	Dazzling Gleam	1
+36	Life Dew	1
+36	Disarming Voice	1
+36	Light Screen	1
+36	Chilling Water	6
+36	Calm Mind	8
+36	Growl	11
+36	Wish	13
+36	Fake Tears	16
+36	Psychic	18
+36	Icy Wind	21
+36	Future Sight	24
+36	Draining Kiss	26
+36	Charm	28
+36	Amnesia	31
+36	Mystical Fire	33
+36	Play Rough	35
+36	Soft-Boiled	38
+36	Seismic Toss	40
+36	Shock Wave	43
+36	Reflect	45
+36	Protect	48
+36	Ice Beam	50
+36	Baton Pass	53
+36	Substitute	55
+37	Ember	1
+37	Sunny Day	1
+37	Confuse Ray	1
+37	Quick Attack	1
+37	Snarl	6
+37	Tail Whip	9
+37	Fire Spin	12
+37	Flamethrower	15
+37	Flame Charge	18
+37	Flame Burst	20
+37	Fire Blast	24
+37	Nasty Plot	26
+37	Mystical Fire	29
+37	Dark Pulse	32
+37	Will-O-Wisp	35
+37	Energy Ball	38
+37	Heat Wave	41
+37	Roar	43
+37	Flame Wheel	46
+37	Baton Pass	49
+37	Hypnosis	52
+37	Substitute	55
+38	Fire Spin	1
+38	Snarl	1
+38	Hypnosis	1
+38	Ember	1
+38	Sunny Day	6
+38	Tail Whip	9
+38	Fake Tears	11
+38	Flamethrower	15
+38	Flame Charge	16
+38	Calm Mind	19
+38	Flame Burst	21
+38	Fire Blast	24
+38	Solar Beam	27
+38	Nasty Plot	29
+38	Mystical Fire	32
+38	Dark Pulse	34
+38	Confuse Ray	37
+38	Will-O-Wisp	40
+38	Energy Ball	42
+38	Heat Wave	45
+38	Roar	47
+38	Quick Attack	50
+38	Baton Pass	52
+38	Substitute	55
+39	Sing	1
+39	Disarming Voice	1
+39	Reflect	1
+39	Tackle	1
+39	Trailblaze	6
+39	Helping Hand	8
+39	Fake Tears	10
+39	Chilling Water	12
+39	Icy Wind	14
+39	Draining Kiss	16
+39	Calm Mind	18
+39	Amnesia	20
+39	Fire Punch	22
+39	Confusion	24
+39	Wish	26
+39	Nasty Plot	28
+39	Dazzling Gleam	31
+39	Play Rough	33
+39	Dark Pulse	35
+39	Charm	37
+39	Energy Ball	39
+39	Seismic Toss	41
+39	Shock Wave	43
+39	Body Slam	45
+39	Light Screen	47
+39	Rest	49
+39	Baton Pass	51
+39	Swift	53
+39	Substitute	55
+40	Dazzling Gleam	1
+40	Sing	1
+40	Light Screen	1
+40	Tackle	1
+40	Trailblaze	6
+40	Helping Hand	8
+40	Fake Tears	10
+40	Disarming Voice	12
+40	Chilling Water	15
+40	Icy Wind	17
+40	Draining Kiss	19
+40	Calm Mind	21
+40	Amnesia	23
+40	Confusion	25
+40	Wish	27
+40	Nasty Plot	29
+40	Hyper Beam	33
+40	Play Rough	34
+40	Dark Pulse	36
+40	Charm	38
+40	Energy Ball	40
+40	Seismic Toss	42
+40	Shock Wave	44
+40	Reflect	46
+40	Body Slam	49
+40	Rest	51
+40	Baton Pass	53
+40	Substitute	55
+41	Confuse Ray	1
+41	Absorb	1
+41	Air Slash	1
+41	Wing Attack	1
+41	Gust	6
+41	Tailwind	9
+41	Haze	11
+41	Agility	12
+41	Steel Wing	15
+41	Poison Fang	18
+41	Nasty Plot	21
+41	Fly	24
+41	Heat Wave	27
+41	Crunch	30
+41	Whirlwind	33
+41	Leech Life	36
+41	Detect	39
+41	U-turn	42
+41	Toxic	45
+41	Air lift	48
+41	Bite	51
+41	Cyclone	54
+42	Bite	1
+42	Poison Fang	1
+42	Air lift	1
+42	Air Slash	1
+42	Tailwind	6
+42	Agility	9
+42	Haze	11
+42	Steel Wing	12
+42	Gust	15
+42	Nasty Plot	18
+42	Confuse Ray	21
+42	Fly	24
+42	Heat Wave	27
+42	Crunch	30
+42	Absorb	33
+42	Whirlwind	36
+42	Leech Life	39
+42	Detect	42
+42	U-turn	45
+42	Toxic	48
+42	Cyclone	51
+42	Shadow Ball	54
+43	Sleep Powder	1
+43	Growth	1
+43	Razor Leaf	1
+43	Acid	1
+43	Dazzling Gleam	6
+43	Vine Wall	9
+43	Trailblaze	12
+43	Acid Spray	15
+43	Absorb	18
+43	Swords Dance	21
+43	Seed Bomb	24
+43	Leech Seed	27
+43	Infestation	30
+43	Synthesis	33
+43	Energy Ball	36
+43	Ingrain	39
+43	Toxic	42
+43	Grass Knot	45
+43	Mega Drain	48
+44	Absorb	1
+44	Vine Wall	1
+44	Leech Seed	1
+44	Razor Leaf	1
+44	Dazzling Gleam	6
+44	Growth	9
+44	Trailblaze	12
+44	Acid Spray	15
+44	Acid	18
+44	Swords Dance	21
+44	Seed Bomb	24
+44	Synthesis	27
+44	Infestation	30
+44	Energy Ball	33
+44	Ingrain	36
+44	Sleep Powder	39
+44	Toxic	42
+44	Grass Knot	45
+44	Sludge Bomb	48
+44	Mega Drain	51
+45	Mega Drain	1
+45	Sludge Bomb	1
+45	Synthesis	1
+45	Razor Leaf	1
+45	Dazzling Gleam	6
+45	Vine Wall	9
+45	Growth	12
+45	Trailblaze	15
+45	Acid Spray	18
+45	Sleep Powder	21
+45	Solar Beam	24
+45	Swords Dance	27
+45	Seed Bomb	30
+45	Leech Seed	33
+45	Infestation	36
+45	Energy Ball	39
+45	Ingrain	42
+45	Toxic	45
+45	Grass Knot	48
+45	Sludge Wave	51
+46	String Shot	1
+46	Absorb	1
+46	Synthesis	1
+46	Bug Bite	1
+46	False Swipe	5
+46	Rock Smash	6
+46	Vine Wall	9
+46	Scratch	12
+46	Growth	15
+46	Spore	18
+46	Dig	21
+46	Swords Dance	24
+46	Slash	27
+46	Leech Seed	30
+46	Leech Life	33
+46	Protect	36
+46	Mega Drain	39
+47	Spore	1
+47	Leech Life	1
+47	X-Scissor	1
+47	Absorb	1
+47	False Swipe	5
+47	Rock Smash	6
+47	Synthesis	9
+47	Scratch	12
+47	Growth	15
+47	Vine Wall	18
+47	Slash	21
+47	Swords Dance	24
+47	Sludge Bomb	27
+47	Leech Seed	30
+47	Bug Bite	33
+47	Energy Ball	36
+47	Protect	39
+47	Mega Drain	42
+48	String Shot	1
+48	Sleep Powder	1
+48	Bug Bite	1
+48	Pounce	1
+48	Psybeam	6
+48	Agility	9
+48	Acid Spray	12
+48	Lunge	15
+48	Confusion	18
+48	Poison Fang	21
+48	Skitter Smack	24
+48	Bug Buzz	27
+48	Infestation	30
+48	Confuse Ray	33
+48	Energy Ball	36
+48	Leech Life	39
+48	Toxic	42
+48	Baton Pass	45
+49	Sleep Powder	1
+49	Psybeam	1
+49	Gust	1
+49	U-turn	1
+49	Acid Spray	6
+49	Pounce	9
+49	Agility	11
+49	Lunge	14
+49	Confusion	16
+49	Psychic	18
+49	Air Slash	21
+49	Poison Fang	24
+49	Skitter Smack	27
+49	Bug Buzz	29
+49	Bug Bite	32
+49	Infestation	34
+49	Confuse Ray	37
+49	Energy Ball	40
+49	Sludge Bomb	42
+49	Whirlwind	45
+49	Leech Life	47
+49	Toxic	50
+49	Baton Pass	52
+49	Sludge Wave	55
+50	Fault line	1
+50	Dig	1
+50	Rock Slide	1
+50	Mud Shot	1
+50	Scratch	2
+50	Slash	3
+50	Growl	6
+50	Agility	9
+50	Swords Dance	12
+50	Bulldoze	15
+50	Sandstorm	18
+50	Ancient Power	21
+50	Earthquake	24
+50	Smack Down	27
+50	Sand Tomb	30
+50	Substitute	33
+51	Night Slash	1
+51	Dig	1
+51	Earthquake	1
+51	Mud Shot	1
+51	Fault line	6
+51	Growl	9
+51	Scratch	12
+51	Agility	15
+51	Slash	18
+51	Swords Dance	21
+51	Bulldoze	24
+51	Sandstorm	27
+51	Smack Down	30
+51	Sand Tomb	33
+51	Rock Slide	36
+51	Tri Attack	39
+51	Substitute	42
+51	Sludge Wave	45
+52	Feint	1
+52	Snarl	1
+52	Bite	1
+52	Scratch	1
+52	False Swipe	5
+52	Helping Hand	6
+52	Growl	9
+52	Tail Whip	11
+52	Fake Tears	14
+52	Water Pulse	16
+52	Agility	19
+52	Trailblaze	21
+52	Chilling Water	24
+52	Seed Bomb	27
+52	Nasty Plot	29
+52	Play Rough	32
+52	Dark Pulse	34
+52	Power Gem	37
+52	Shock Wave	40
+52	Slash	42
+52	Detect	45
+52	U-turn	47
+52	Rest	50
+52	Substitute	52
+52	Swift	55
+53	Slash	1
+53	U-turn	1
+53	Fake Tears	1
+53	Bite	1
+53	False Swipe	5
+53	Helping Hand	6
+53	Growl	8
+53	Scratch	11
+53	Snarl	13
+53	Water Pulse	15
+53	Agility	18
+53	Trailblaze	20
+53	Chilling Water	22
+53	Seed Bomb	25
+53	Swift	27
+53	Nasty Plot	29
+53	Skitter Smack	32
+53	Play Rough	34
+53	Dark Pulse	36
+53	Power Gem	39
+53	Shock Wave	41
+53	Roar	43
+53	Shadow Ball	46
+53	Detect	48
+53	Rest	50
+53	Feint	53
+53	Substitute	55
+54	Confusion	1
+54	Surf	1
+54	Bubble	1
+54	Low Sweep	1
+54	Water Gun	3
+54	Rain Dance	5
+54	Scratch	6
+54	Tail Whip	9
+54	Haze	11
+54	Mud Shot	12
+54	Water Pulse	15
+54	Clear Smog	16
+54	Hydro Pump	18
+54	Psychic	21
+54	Future Sight	24
+54	Trailblaze	27
+54	Chilling Water	30
+54	Ferry	33
+54	Calm Mind	36
+54	Amnesia	39
+54	Nasty Plot	42
+54	Confuse Ray	45
+54	Whirlpool	48
+54	Bubble Beam	51
+54	Ice Beam	54
+55	Water Pulse	1
+55	Water Gun	1
+55	Whirlpool	1
+55	Bubble	1
+55	Surf	6
+55	Confusion	9
+55	Scratch	11
+55	Haze	12
+55	Tail Whip	14
+55	Ferry	16
+55	Clear Smog	17
+55	Hydro Pump	18
+55	Psychic	21
+55	Future Sight	24
+55	Mud Shot	27
+55	Low Sweep	29
+55	Trailblaze	32
+55	Chilling Water	34
+55	Calm Mind	37
+55	Amnesia	40
+55	Rain Dance	42
+55	Nasty Plot	45
+55	Power Gem	47
+55	Confuse Ray	50
+55	Waterfall	52
+55	Ice Beam	55
+56	Karate Chop	1
+56	Low Sweep	1
+56	Circle Throw	1
+56	Night Slash	1
+56	Scratch	6
+56	Bulk Up	9
+56	Rock Smash	12
+56	Fire Punch	15
+56	Bulldoze	18
+56	Seed Bomb	21
+56	Skull Bash	24
+56	Submission	27
+56	Seismic Toss	30
+56	Brick Break	33
+56	Roar	36
+56	Low Kick	39
+56	Detect	42
+56	U-turn	45
+57	Brick Break	1
+57	Ice Punch	1
+57	Bulk Up	1
+57	Low Kick	1
+57	Scratch	6
+57	Low Sweep	9
+57	Rock Smash	12
+57	Bulldoze	15
+57	Seed Bomb	18
+57	Submission	21
+57	Skull Bash	24
+57	Seismic Toss	27
+57	Roar	30
+57	Circle Throw	33
+57	Karate Chop	36
+57	Detect	39
+57	U-turn	42
+58	Ember	1
+58	Flame Charge	1
+58	Bite	1
+58	Fire Fang	1
+58	Fire Spin	6
+58	Flame Burst	9
+58	Snarl	12
+58	Flamethrower	15
+58	Agility	18
+58	Sunny Day	21
+58	Fire Blast	24
+58	Psychic Fangs	27
+58	Play Rough	30
+58	Will-O-Wisp	33
+58	Heat Wave	36
+58	Crunch	39
+58	Roar	42
+58	Flame Wheel	45
+58	Body Slam	48
+59	Flame Burst	1
+59	Bite	1
+59	Roar	1
+59	Fire Fang	1
+59	Ember	6
+59	Fire Spin	9
+59	Snarl	12
+59	Flamethrower	15
+59	Flame Charge	18
+59	Agility	20
+59	Fire Blast	24
+59	Solar Beam	27
+59	Bulldoze	29
+59	Psychic Fangs	32
+59	Giga Impact	36
+59	Play Rough	38
+59	Will-O-Wisp	41
+59	Sunny Day	43
+59	Heat Wave	46
+59	Crunch	49
+59	Flame Wheel	52
+59	Iron Tail	55
+60	Water Gun	1
+60	Hypnosis	1
+60	Bubble	1
+60	Surf	1
+60	Mud Shot	6
+60	Ferry	9
+60	Haze	11
+60	Water Pulse	12
+60	Chilling Water	15
+60	Hydro Pump	18
+60	Icy Wind	21
+60	Rain Dance	24
+60	Amnesia	27
+60	Bulldoze	30
+60	Ice Beam	33
+60	Whirlpool	36
+60	Bubble Beam	39
+60	Protect	42
+60	Waterfall	45
+61	Water Gun	1
+61	Ice Punch	1
+61	Bubble	1
+61	Surf	1
+61	Ferry	6
+61	Mud Shot	9
+61	Haze	11
+61	Low Sweep	12
+61	Water Pulse	15
+61	Hydro Pump	18
+61	Chilling Water	21
+61	Icy Wind	24
+61	Rock Smash	27
+61	Rain Dance	30
+61	Amnesia	33
+61	Bulldoze	36
+61	Whirlpool	39
+61	Hypnosis	42
+61	Protect	45
+61	Body Slam	48
+62	Bulk Up	1
+62	Surf	1
+62	Rock Smash	1
+62	Circle Throw	1
+62	Mud Shot	6
+62	Low Sweep	8
+62	Water Pulse	11
+62	Haze	12
+62	Chilling Water	13
+62	Icy Wind	16
+62	Hydro Pump	18
+62	Water Gun	21
+62	Ice Punch	23
+62	Amnesia	26
+62	Bulldoze	28
+62	Ferry	31
+62	Submission	33
+62	Seismic Toss	35
+62	Brick Break	38
+62	Hypnosis	40
+62	Protect	43
+62	Rain Dance	45
+62	Baton Pass	48
+62	Whirlpool	50
+62	Waterfall	53
+62	Bubble	55
+63	Teleport	1
+63	Calm Mind	1
+63	Confusion	1
+63	Dazzling Gleam	1
+63	Transpose	6
+63	Fire Punch	9
+63	Energy Ball	12
+63	Shock Wave	15
+63	Psychic	18
+63	Reflect	21
+63	Light Screen	24
+63	Grass Knot	27
+63	Substitute	30
+64	Psybeam	1
+64	Teleport	1
+64	Confusion	1
+64	Calm Mind	1
+64	Shadow Ball	6
+64	Transpose	9
+64	Dazzling Gleam	12
+64	Recover	15
+64	Psychic	18
+64	Energy Ball	21
+64	Future Sight	24
+64	Shock Wave	27
+64	Reflect	30
+64	Light Screen	33
+64	Grass Knot	36
+64	Substitute	39
+65	Psychic	1
+65	Recover	1
+65	Teleport	1
+65	Psybeam	1
+65	Shadow Ball	6
+65	Transpose	9
+65	Calm Mind	12
+65	Confusion	15
+65	Nasty Plot	18
+65	Dazzling Gleam	21
+65	Future Sight	24
+65	Energy Ball	27
+65	Shock Wave	30
+65	Reflect	33
+65	Light Screen	36
+65	Grass Knot	39
+65	Substitute	42
+66	Karate Chop	1
+66	Low Sweep	1
+66	Bulk Up	1
+66	Brick Break	1
+66	Fire Punch	6
+66	Rock Smash	9
+66	Bulldoze	12
+66	Submission	15
+66	Smack Down	18
+66	Seismic Toss	21
+66	Low Kick	24
+66	Detect	27
+67	Submission	1
+67	Karate Chop	1
+67	Bulk Up	1
+67	Thunder Punch	1
+67	Low Sweep	6
+67	Rock Smash	9
+67	Bulldoze	12
+67	Smack Down	15
+67	Seismic Toss	18
+67	Brick Break	21
+67	Low Kick	24
+67	Detect	27
+68	Seismic Toss	1
+68	Rock Smash	1
+68	Ice Punch	1
+68	Karate Chop	1
+68	Low Sweep	6
+68	Bulk Up	9
+68	Bulldoze	12
+68	Submission	15
+68	Smack Down	18
+68	Brick Break	21
+68	Detect	24
+68	Thunder Punch	27
+68	Fire Punch	30
+68	Giga Impact	36
+69	Vine Whip	1
+69	Growth	1
+69	Acid	1
+69	Razor Leaf	1
+69	Pounce	6
+69	Vine Wall	9
+69	Trailblaze	11
+69	Acid Spray	14
+69	Sleep Powder	16
+69	Clear Smog	17
+69	Swords Dance	19
+69	Lunge	21
+69	Seed Bomb	24
+69	Bind	27
+69	Synthesis	29
+69	Infestation	32
+69	Energy Ball	34
+69	Ingrain	37
+69	Wrap	40
+69	Leech Life	42
+69	Toxic	45
+69	Grass Knot	47
+69	Power Whip	50
+69	Sludge Wave	52
+69	Mega Drain	55
+70	Vine Whip	1
+70	Acid	1
+70	Razor Leaf	1
+70	Vine Wall	1
+70	Pounce	6
+70	Growth	8
+70	Trailblaze	11
+70	Acid Spray	13
+70	Synthesis	16
+70	Clear Smog	17
+70	Swords Dance	18
+70	Lunge	21
+70	Seed Bomb	23
+70	Bind	26
+70	Bug Bite	28
+70	Infestation	31
+70	Energy Ball	33
+70	Ingrain	35
+70	Sleep Powder	38
+70	Leech Life	40
+70	Toxic	43
+70	Grass Knot	45
+70	Power Whip	48
+70	Sludge Wave	50
+70	Wrap	53
+70	Mega Drain	55
+71	Vine Whip	1
+71	Vine Wall	1
+71	Sleep Powder	1
+71	Razor Leaf	1
+71	Pounce	6
+71	Growth	8
+71	Trailblaze	11
+71	Acid Spray	13
+71	Swords Dance	16
+71	Clear Smog	17
+71	Lunge	18
+71	Seed Bomb	21
+71	Solar Beam	24
+71	Bind	26
+71	Synthesis	28
+71	Bug Bite	31
+71	Infestation	33
+71	Energy Ball	35
+71	Ingrain	38
+71	Sludge Bomb	40
+71	Leech Life	43
+71	Toxic	45
+71	Grass Knot	48
+71	Power Whip	50
+71	Sludge Wave	53
+71	Mega Drain	55
+72	Acid	1
+72	Whirlpool	1
+72	Ferry	1
+72	Mud Shot	1
+72	Pounce	6
+72	Water Pulse	8
+72	Chilling Water	11
+72	Haze	12
+72	Icy Wind	13
+72	Acid Spray	16
+72	Hydro Pump	18
+72	Water Gun	21
+72	Swords Dance	23
+72	Bind	26
+72	Dazzling Gleam	28
+72	Infestation	31
+72	Confuse Ray	33
+72	Aqua Ring	35
+72	Surf	38
+72	Wrap	40
+72	Toxic	43
+72	Protect	45
+72	Rain Dance	48
+72	Sludge Wave	50
+72	Sludge Bomb	53
+72	Bubble	55
+73	Water Gun	1
+73	Aqua Ring	1
+73	Acid Spray	1
+73	Bubble	1
+73	Pounce	6
+73	Mud Shot	8
+73	Water Pulse	11
+73	Haze	12
+73	Chilling Water	13
+73	Icy Wind	15
+73	Hydro Pump	18
+73	Swords Dance	20
+73	Bind	22
+73	Surf	25
+73	Skitter Smack	27
+73	Dazzling Gleam	29
+73	Infestation	32
+73	Confuse Ray	34
+73	Acid	36
+73	Sludge Bomb	39
+73	Ferry	41
+73	Toxic	43
+73	Protect	46
+73	Rain Dance	48
+73	Sludge Wave	50
+73	Ice Beam	53
+73	Whirlpool	55
+74	Rock Wall	1
+74	Rock Smash	1
+74	Mud Shot	1
+74	Harden	1
+74	Fault line	6
+74	Body Slam	9
+74	Bulldoze	12
+74	Sandstorm	15
+74	Smack Down	18
+74	Rock Tomb	21
+74	Earthquake	24
+74	Rock Throw	27
+74	Protect	30
+74	Dig	33
+74	Rock Slide	36
+75	Mud Shot	1
+75	Rock Smash	1
+75	Rock Tomb	1
+75	Rock Throw	1
+75	Bulldoze	6
+75	Rock Wall	9
+75	Sandstorm	12
+75	Smack Down	15
+75	Protect	18
+75	Dig	21
+75	Earthquake	24
+75	Rock Slide	27
+75	Fault line	30
+76	Earthquake	1
+76	Rock Wall	1
+76	Rock Smash	1
+76	Rock Slide	1
+76	Mud Shot	6
+76	Bulldoze	9
+76	Fire Punch	12
+76	Sandstorm	15
+76	Smack Down	18
+76	Roar	21
+76	Thunder Punch	24
+76	Rock Tomb	27
+76	Protect	30
+76	Rock Throw	33
+76	Giga Impact	36
+76	Dig	39
+76	Fault line	42
+77	Ember	1
+77	Flame Charge	1
+77	Flamethrower	1
+77	Stomp	1
+77	Low Kick	3
+77	Fire Spin	6
+77	Growl	9
+77	Tail Whip	12
+77	Agility	15
+77	Flame Wheel	18
+77	Mystical Fire	21
+77	Fire Blast	24
+77	Play Rough	27
+77	Will-O-Wisp	30
+77	Sunny Day	33
+77	Heat Wave	36
+77	Quick Attack	39
+78	Ember	1
+78	Flame Wheel	1
+78	Mystical Fire	1
+78	Stomp	1
+78	Play Rough	6
+78	Fire Spin	9
+78	Growl	12
+78	Flamethrower	15
+78	Tail Whip	18
+78	Flame Charge	21
+78	Fire Blast	24
+78	Solar Beam	27
+78	Agility	30
+78	Swords Dance	33
+78	Giga Impact	36
+78	Sunny Day	39
+78	Will-O-Wisp	42
+78	Heat Wave	45
+78	Baton Pass	48
+79	Rest	1
+79	Surf	1
+79	Confusion	1
+79	Amnesia	1
+79	Mud Shot	6
+79	Teleport	9
+79	Growl	11
+79	Water Pulse	14
+79	Chilling Water	16
+79	Hydro Pump	18
+79	Psychic	21
+79	Future Sight	24
+79	Icy Wind	27
+79	Water Gun	29
+79	Calm Mind	32
+79	Bulldoze	34
+79	Ice Beam	37
+79	Transpose	40
+79	Ferry	42
+79	Reflect	45
+79	Light Screen	47
+79	Protect	50
+79	Rain Dance	52
+79	Whirlpool	55
+80	Ferry	1
+80	Whirlpool	1
+80	Ice Beam	1
+80	Water Gun	1
+80	Growl	6
+80	Mud Shot	8
+80	Water Pulse	11
+80	Chilling Water	13
+80	Icy Wind	15
+80	Hydro Pump	18
+80	Psychic	21
+80	Rock Smash	22
+80	Future Sight	24
+80	Withdraw	27
+80	Calm Mind	29
+80	Amnesia	32
+80	Bulldoze	34
+80	Confusion	36
+80	Surf	39
+80	Nasty Plot	41
+80	Transpose	43
+80	Reflect	46
+80	Light Screen	48
+80	Teleport	50
+80	Protect	53
+80	Rain Dance	55
+81	Thunder Shock	1
+81	Thunderbolt	1
+81	Flash Cannon	1
+81	Metal Sound	1
+81	Swift	6
+81	Electroweb	9
+81	Thunder Wave	12
+81	Confuse Ray	15
+81	Shock Wave	18
+81	Thunder	21
+81	Light Screen	24
+81	Volt Switch	27
+81	Storm Call	30
+81	Substitute	33
+82	Volt Switch	1
+82	Thunder	1
+82	Flash Cannon	1
+82	Thunder Shock	1
+82	Metal Sound	6
+82	Tri Attack	9
+82	Electroweb	12
+82	Thunderbolt	15
+82	Confuse Ray	18
+82	Thunder Wave	21
+82	Shock Wave	24
+82	Swift	27
+82	Light Screen	30
+82	Storm Call	33
+82	Substitute	36
+83	Air Slash	1
+83	Feint	1
+83	Peck	1
+83	Detect	1
+83	False Swipe	5
+83	Steel Wing	6
+83	Helping Hand	9
+83	Tailwind	12
+83	Agility	15
+83	Night Slash	18
+83	Slash	21
+83	Sky Attack	24
+83	Swords Dance	27
+83	Gust	30
+83	Heat Wave	33
+83	Whirlwind	36
+83	U-turn	39
+83	Fly	42
+83	Rest	45
+83	Baton Pass	48
+83	Air lift	51
+83	Cyclone	54
+84	Peck	1
+84	Helping Hand	1
+84	Low Kick	1
+84	Jump Kick	1
+84	Air lift	6
+84	Cyclone	9
+84	Haze	11
+84	Tailwind	12
+84	Growl	15
+84	Quick Attack	18
+84	Agility	21
+84	Sky Attack	24
+84	Steel Wing	27
+84	Fly	30
+84	Swords Dance	33
+84	Lunge	36
+84	Drill Peck	39
+84	Rest	42
+84	Whirlwind	45
+84	Baton Pass	48
+85	Drill Peck	1
+85	Tri Attack	1
+85	Jump Kick	1
+85	Quick Attack	1
+85	Helping Hand	6
+85	Growl	9
+85	Haze	11
+85	Pounce	12
+85	Tailwind	15
+85	Agility	18
+85	Trailblaze	21
+85	Steel Wing	24
+85	Low Kick	27
+85	Swords Dance	30
+85	Lunge	33
+85	Fly	36
+85	Wing Attack	39
+85	Whirlwind	42
+85	Rest	45
+85	Air lift	48
+85	Baton Pass	51
+85	Cyclone	54
+86	Ferry	1
+86	Icy Wind	1
+86	Aqua Ring	1
+86	Water Gun	1
+86	Ice Beam	6
+86	Growl	9
+86	Haze	11
+86	Surf	12
+86	Water Pulse	15
+86	Hydro Pump	18
+86	Chilling Water	21
+86	Rain Dance	24
+86	Whirlpool	27
+86	Bubble Beam	30
+87	Icy Wind	1
+87	Surf	1
+87	Ferry	1
+87	Water Gun	1
+87	Play Rough	6
+87	Growl	9
+87	Haze	11
+87	Water Pulse	12
+87	Chilling Water	15
+87	Hydro Pump	18
+87	Aqua Ring	21
+87	Blizzard	24
+87	Ice Beam	27
+87	Rain Dance	30
+87	Hail	33
+87	Whirlpool	36
+87	Waterfall	39
+88	Sludge Bomb	1
+88	Vine Wall	1
+88	Harden	1
+88	Mud Shot	1
+88	Lick	6
+88	Acid Spray	9
+88	Haze	11
+88	Shadow Sneak	12
+88	Infestation	15
+88	Confuse Ray	18
+88	Toxic	21
+88	Substitute	24
+88	Sludge Wave	27
+89	Acid Spray	1
+89	Sludge Bomb	1
+89	Rock Smash	1
+89	Shadow Sneak	1
+89	Mud Shot	6
+89	Lunge	9
+89	Haze	11
+89	Infestation	12
+89	Dark Pulse	15
+89	Confuse Ray	18
+89	Lick	21
+89	Toxic	24
+89	Body Slam	27
+89	Substitute	30
+89	Sludge Wave	33
+90	Water Gun	1
+90	Ferry	1
+90	Surf	1
+90	Life Dew	1
+90	Icy Wind	6
+90	Rain Dance	9
+90	Ice Beam	12
+90	Mud Shot	15
+90	Hydro Pump	18
+90	Water Pulse	21
+90	Chilling Water	24
+90	Withdraw	27
+90	Whirlpool	30
+90	Aqua Ring	33
+90	Bubble Beam	36
+90	Protect	39
+91	Ice Beam	1
+91	Surf	1
+91	Water Gun	1
+91	Withdraw	1
+91	Mud Shot	6
+91	Water Pulse	9
+91	Chilling Water	12
+91	Icy Wind	15
+91	Hydro Pump	18
+91	Aqua Ring	21
+91	Blizzard	24
+91	Ferry	27
+91	Protect	30
+91	Rain Dance	33
+91	Hail	36
+91	Tri Attack	39
+91	Whirlpool	42
+92	Lick	1
+92	Hypnosis	1
+92	Acid Spray	1
+92	Shadow Sneak	1
+92	Confusion	6
+92	Nasty Plot	9
+92	Haze	11
+92	Skitter Smack	12
+92	Dazzling Gleam	15
+92	Clear Smog	16
+92	Infestation	18
+92	Dark Pulse	21
+92	Confuse Ray	24
+92	Will-O-Wisp	27
+92	Energy Ball	30
+92	Toxic	33
+92	Substitute	36
+92	Shadow Ball	39
+92	Sludge Wave	42
+93	Shadow Ball	1
+93	Acid Spray	1
+93	Shadow Sneak	1
+93	Will-O-Wisp	1
+93	Confusion	6
+93	Nasty Plot	9
+93	Haze	11
+93	Skitter Smack	12
+93	Dazzling Gleam	15
+93	Clear Smog	16
+93	Infestation	18
+93	Dark Pulse	21
+93	Confuse Ray	24
+93	Energy Ball	27
+93	Lick	30
+93	Toxic	33
+93	Substitute	36
+93	Sludge Wave	39
+93	Hypnosis	42
+94	Shadow Sneak	1
+94	Shadow Ball	1
+94	Hypnosis	1
+94	Thunderbolt	1
+94	Acid Spray	6
+94	Rock Smash	9
+94	Haze	11
+94	Confusion	12
+94	Nasty Plot	15
+94	Clear Smog	16
+94	Psychic	18
+94	Skitter Smack	21
+94	Dazzling Gleam	24
+94	Infestation	27
+94	Dark Pulse	30
+94	Confuse Ray	33
+94	Will-O-Wisp	36
+94	Energy Ball	39
+94	Lick	42
+94	Toxic	45
+94	Sludge Bomb	48
+94	Substitute	51
+94	Sludge Wave	54
+95	Breaking Swipe	1
+95	Rock Wall	1
+95	Rock Throw	1
+95	Rock Smash	1
+95	Bulldoze	6
+95	Bind	9
+95	Body Slam	12
+95	Dragon Dance	15
+95	Sandstorm	18
+95	Smack Down	21
+95	Earthquake	24
+95	Flash Cannon	27
+95	Sand Tomb	30
+95	Roar	33
+95	Iron Tail	36
+95	Dragon Tail	39
+95	Rock Tomb	42
+95	Protect	45
+95	Dig	48
+95	Rock Slide	51
+95	Fault line	54
+96	Hypnosis	1
+96	Psybeam	1
+96	Confusion	1
+96	Low Sweep	1
+96	Transpose	6
+96	Teleport	9
+96	Haze	11
+96	Trailblaze	12
+96	Draining Kiss	15
+96	Psychic	18
+96	Calm Mind	21
+96	Future Sight	24
+96	Nasty Plot	27
+96	Dazzling Gleam	30
+96	Reflect	33
+96	Light Screen	36
+96	Substitute	39
+97	Hypnosis	1
+97	Psychic	1
+97	Confuse Ray	1
+97	Low Sweep	1
+97	Teleport	6
+97	Trailblaze	9
+97	Haze	11
+97	Draining Kiss	12
+97	Calm Mind	15
+97	Confusion	18
+97	Nasty Plot	21
+97	Future Sight	24
+97	Dazzling Gleam	27
+97	Transpose	30
+97	Reflect	33
+97	Light Screen	36
+97	Baton Pass	39
+97	Shadow Ball	42
+97	Substitute	45
+98	Water Gun	1
+98	Surf	1
+98	Bubble	1
+98	Ferry	1
+98	False Swipe	5
+98	Mud Shot	6
+98	Rain Dance	9
+98	Haze	11
+98	Water Pulse	12
+98	Agility	15
+98	Icy Wind	18
+98	Night Slash	21
+98	Rock Smash	24
+98	Whirlpool	27
+98	Swords Dance	30
+98	Amnesia	33
+98	X-Scissor	36
+98	Bubble Beam	39
+98	Ancient Power	42
+98	Brick Break	45
+98	Body Slam	48
+98	Protect	51
+99	Water Gun	1
+99	Rock Smash	1
+99	Harden	1
+99	Metal Claw	1
+99	False Swipe	5
+99	Rain Dance	6
+99	Surf	9
+99	Haze	11
+99	Mud Shot	12
+99	Water Pulse	15
+99	Hydro Pump	18
+99	Agility	21
+99	Icy Wind	24
+99	Ferry	27
+99	Swords Dance	30
+99	Amnesia	33
+99	Whirlpool	36
+99	Brick Break	39
+99	X-Scissor	42
+99	Protect	45
+99	Bubble	48
+99	Slash	51
+100	Thunderbolt	1
+100	Swift	1
+100	Thunder Wave	1
+100	Thunder Shock	1
+100	Storm Call	6
+100	Metal Sound	9
+100	Electroweb	12
+100	Agility	15
+100	Shock Wave	18
+100	Thunder	21
+100	Light Screen	24
+100	Volt Switch	27
+100	Substitute	30
+101	Thunder	1
+101	Volt Switch	1
+101	Electroweb	1
+101	Thunder Shock	1
+101	Swift	6
+101	Metal Sound	9
+101	Thunderbolt	12
+101	Agility	15
+101	Thunder Wave	18
+101	Storm Call	21
+101	Shock Wave	24
+101	Light Screen	27
+101	Substitute	30
+101	Hyper Beam	33
+102	Absorb	1
+102	Hypnosis	1
+102	Leech Seed	1
+102	Psybeam	1
+102	Sludge Bomb	6
+102	Vine Wall	9
+102	Swords Dance	12
+102	Confusion	15
+102	Seed Bomb	18
+102	Transpose	21
+102	Infestation	24
+102	Ancient Power	27
+102	Synthesis	30
+102	Energy Ball	33
+102	Ingrain	36
+102	Reflect	39
+102	Light Screen	42
+102	Teleport	45
+102	Grass Knot	48
+102	Mega Drain	51
+103	Vine Wall	1
+103	Seed Bomb	1
+103	Psychic	1
+103	Absorb	1
+103	Bulldoze	6
+103	Growth	9
+103	Transpose	11
+103	Synthesis	14
+103	Calm Mind	16
+103	Swords Dance	19
+103	Confusion	21
+103	Future Sight	24
+103	Solar Beam	27
+103	Sludge Bomb	29
+103	Teleport	32
+103	Leech Seed	34
+103	Infestation	37
+103	Energy Ball	40
+103	Ingrain	42
+103	Reflect	45
+103	Light Screen	47
+103	Grass Knot	50
+103	Power Whip	52
+103	Mega Drain	55
+104	Iron Tail	1
+104	Growl	1
+104	Bonemerang	1
+104	Smack Down	1
+104	False Swipe	5
+104	Fault line	6
+104	Tail Whip	9
+104	Rock Smash	12
+104	Swords Dance	15
+104	Bulldoze	18
+104	Dig	21
+104	Skull Bash	24
+104	Earthquake	27
+104	Sandstorm	30
+104	Ancient Power	33
+104	Brick Break	36
+104	Detect	39
+105	Fault line	1
+105	Bonemerang	1
+105	Iron Tail	1
+105	Rock Smash	1
+105	False Swipe	5
+105	Growl	6
+105	Tail Whip	9
+105	Swords Dance	12
+105	Bulldoze	15
+105	Dig	18
+105	Sandstorm	21
+105	Earthquake	24
+105	Smack Down	27
+105	Brick Break	30
+105	Rock Slide	33
+105	Detect	36
+105	Fire Punch	39
+106	Rock Smash	1
+106	Jump Kick	1
+106	Low Kick	1
+106	Low Sweep	1
+106	Bulldoze	6
+106	Bulk Up	9
+106	Swords Dance	12
+106	Lunge	15
+106	Rock Slide	18
+106	Submission	21
+106	Aura Sphere	24
+106	Seismic Toss	27
+106	Brick Break	30
+106	Body Slam	33
+106	Detect	36
+106	Feint	39
+106	Baton Pass	42
+107	Low Sweep	1
+107	Fire Punch	1
+107	Ice Punch	1
+107	Thunder Punch	1
+107	Agility	6
+107	Bulk Up	9
+107	Trailblaze	12
+107	Rock Smash	15
+107	Swords Dance	18
+107	Bulldoze	21
+107	Submission	24
+107	Aura Sphere	27
+107	Seismic Toss	30
+107	Brick Break	33
+107	Low Kick	36
+107	Detect	39
+107	Feint	42
+107	Baton Pass	45
+108	Tackle	1
+108	Helping Hand	1
+108	Bind	1
+108	Lick	1
+108	Rest	6
+108	Wrap	9
+108	Rock Smash	12
+108	Swords Dance	15
+108	Amnesia	18
+108	Bulldoze	21
+108	Stomp	24
+108	Dragon Tail	27
+108	Protect	30
+108	Power Whip	33
+108	Body Slam	36
+109	Thunderbolt	1
+109	Sludge Bomb	1
+109	Acid Spray	1
+109	Toxic	1
+109	Infestation	6
+109	Dark Pulse	9
+109	Haze	11
+109	Will-O-Wisp	12
+109	Shock Wave	15
+109	Clear Smog	16
+109	Substitute	18
+109	Sludge Wave	21
+110	Dark Pulse	1
+110	Sludge Bomb	1
+110	Shock Wave	1
+110	Toxic	1
+110	Heat Wave	6
+110	Acid Spray	9
+110	Haze	11
+110	Infestation	12
+110	Flamethrower	15
+110	Clear Smog	16
+110	Will-O-Wisp	18
+110	Substitute	21
+110	Sludge Wave	24
+111	Horn Attack	1
+111	Rock Wall	1
+111	Bulldoze	1
+111	Mud Shot	1
+111	Rock Smash	6
+111	Smack Down	9
+111	Rock Slide	12
+111	Tail Whip	15
+111	Swords Dance	18
+111	Stomp	21
+111	Skull Bash	24
+111	Earthquake	27
+111	Sandstorm	30
+111	Crunch	33
+111	Roar	36
+111	Rock Tomb	39
+111	Protect	42
+111	Dig	45
+111	Rock Throw	48
+111	Dragon Rush	51
+111	Fault line	54
+112	Earthquake	1
+112	Rock Throw	1
+112	Brick Break	1
+112	Horn Attack	1
+112	Tail Whip	6
+112	Mud Shot	8
+112	Breaking Swipe	11
+112	Rock Smash	13
+112	Swords Dance	16
+112	Bulldoze	18
+112	Rock Wall	21
+112	Sandstorm	23
+112	Smack Down	26
+112	Crunch	28
+112	Roar	31
+112	Iron Tail	33
+112	Giga Impact	36
+112	Dragon Tail	38
+112	Protect	40
+112	Rock Tomb	43
+112	Dig	45
+112	Dragon Rush	48
+112	Thunder Punch	50
+112	Rock Slide	53
+112	Fault line	55
+113	Soft-Boiled	1
+113	Swift	1
+113	Sing	1
+113	Disarming Voice	1
+113	Helping Hand	6
+113	Tail Whip	9
+113	Tackle	12
+113	Water Pulse	15
+113	Psychic	18
+113	Trailblaze	21
+113	Chilling Water	24
+113	Calm Mind	27
+113	Life Dew	30
+113	Dazzling Gleam	33
+113	Rest	36
+113	Seismic Toss	39
+113	Shock Wave	42
+113	Reflect	45
+113	Body Slam	48
+113	Light Screen	51
+113	Protect	54
+114	Vine Wall	1
+114	Vine Whip	1
+114	Sleep Powder	1
+114	Absorb	1
+114	Confusion	6
+114	Synthesis	9
+114	Growth	12
+114	Mega Drain	15
+114	Swords Dance	18
+114	Amnesia	21
+114	Solar Beam	24
+114	Seed Bomb	27
+114	Sludge Bomb	30
+114	Bind	33
+114	Leech Seed	36
+114	Infestation	39
+114	Ancient Power	42
+114	Energy Ball	45
+114	Ingrain	48
+114	Grass Knot	51
+114	Power Whip	54
+115	Fire Punch	1
+115	Circle Throw	1
+115	Helping Hand	1
+115	Tackle	1
+115	Growl	6
+115	Tail Whip	9
+115	Body Slam	12
+115	Water Pulse	15
+115	Rock Smash	18
+115	Rest	21
+115	Bulldoze	24
+115	Stomp	27
+115	Submission	30
+115	Seismic Toss	33
+115	Giga Impact	36
+115	Brick Break	39
+115	Crunch	42
+115	Roar	45
+115	Protect	48
+116	Water Gun	1
+116	Surf	1
+116	Bubble	1
+116	Whirlpool	1
+116	Icy Wind	6
+116	Rain Dance	9
+116	Water Pulse	12
+116	Agility	15
+116	Clear Smog	16
+116	Hydro Pump	18
+116	Chilling Water	21
+116	Bubble Beam	24
+116	Ice Beam	27
+116	Dragon Dance	30
+116	Flash Cannon	33
+117	Hydro Pump	1
+117	Icy Wind	1
+117	Dragon Dance	1
+117	Bubble	1
+117	Whirlpool	6
+117	Rain Dance	9
+117	Water Gun	12
+117	Water Pulse	15
+117	Clear Smog	16
+117	Agility	18
+117	Chilling Water	21
+117	Surf	24
+117	Ice Beam	27
+117	Ferry	30
+117	Flash Cannon	33
+117	Waterfall	36
+118	Horn Attack	1
+118	Peck	1
+118	Ferry	1
+118	Water Gun	1
+118	Whirlpool	6
+118	Tail Whip	9
+118	Haze	11
+118	Surf	12
+118	Mud Shot	15
+118	Hydro Pump	18
+118	Water Pulse	21
+118	Skull Bash	24
+118	Agility	27
+118	Icy Wind	30
+118	Rain Dance	33
+118	Swords Dance	36
+118	Aqua Ring	39
+118	Waterfall	42
+119	Waterfall	1
+119	Rain Dance	1
+119	Aqua Ring	1
+119	Horn Attack	1
+119	Peck	6
+119	Tail Whip	9
+119	Haze	11
+119	Surf	12
+119	Mud Shot	15
+119	Hydro Pump	18
+119	Water Pulse	21
+119	Agility	24
+119	Icy Wind	27
+119	Ferry	30
+119	Swords Dance	33
+119	Whirlpool	36
+119	Water Gun	39
+120	Water Gun	1
+120	Whirlpool	1
+120	Rain Dance	1
+120	Recover	1
+120	Icy Wind	6
+120	Surf	9
+120	Ferry	12
+120	Water Pulse	15
+120	Hydro Pump	18
+120	Ice Beam	21
+120	Dazzling Gleam	24
+120	Power Gem	27
+120	Confuse Ray	30
+120	Flash Cannon	33
+120	Reflect	36
+120	Swift	39
+120	Light Screen	42
+121	Psybeam	1
+121	Surf	1
+121	Teleport	1
+121	Water Gun	1
+121	Icy Wind	6
+121	Water Pulse	9
+121	Agility	12
+121	Transpose	15
+121	Hydro Pump	18
+121	Psychic	21
+121	Ice Beam	24
+121	Ferry	27
+121	Dazzling Gleam	30
+121	Power Gem	33
+121	Confuse Ray	36
+121	Flash Cannon	39
+121	Reflect	42
+121	Recover	45
+121	Light Screen	48
+121	Rain Dance	51
+121	Whirlpool	54
+122	Calm Mind	1
+122	Rock Wall	1
+122	Dazzling Gleam	1
+122	Confusion	1
+122	Thunder Punch	6
+122	Transpose	9
+122	Haze	11
+122	Nasty Plot	12
+122	Mystical Fire	15
+122	Psychic	18
+122	Infestation	21
+122	Future Sight	24
+122	Confuse Ray	27
+122	Teleport	30
+122	Energy Ball	33
+122	Reflect	36
+122	Psybeam	39
+122	Light Screen	42
+122	Charm	45
+122	Grass Knot	48
+122	Baton Pass	51
+122	Substitute	54
+123	Slash	1
+123	U-turn	1
+123	Night Slash	1
+123	X-Scissor	1
+123	False Swipe	5
+123	Tailwind	6
+123	Pounce	9
+123	Agility	12
+123	Trailblaze	15
+123	Steel Wing	18
+123	Rock Smash	20
+123	Swords Dance	23
+123	Lunge	26
+123	Air Slash	29
+123	Skitter Smack	32
+123	Bug Buzz	35
+123	Bug Bite	38
+123	Brick Break	41
+123	Detect	43
+123	Wing Attack	46
+123	Cyclone	49
+123	Baton Pass	52
+123	Feint	55
+124	Icy Wind	1
+124	Sing	1
+124	Confusion	1
+124	Water Pulse	1
+124	Fake Tears	6
+124	Teleport	9
+124	Draining Kiss	12
+124	Calm Mind	15
+124	Psychic	18
+124	Shadow Ball	21
+124	Future Sight	24
+124	Blizzard	27
+124	Transpose	30
+124	Nasty Plot	33
+124	Energy Ball	36
+124	Reflect	39
+124	Ice Punch	42
+124	Light Screen	45
+124	Hail	48
+124	Substitute	51
+124	Ice Beam	54
+125	Thunderbolt	1
+125	Low Sweep	1
+125	Storm Call	1
+125	Thunder	1
+125	Thunder Punch	6
+125	Thunder Wave	9
+125	Low Kick	12
+125	Metal Sound	15
+125	Thunder Shock	18
+125	Electroweb	21
+125	Bulk Up	24
+125	Trailblaze	27
+125	Rock Smash	30
+125	Quick Attack	33
+125	Shock Wave	36
+125	Brick Break	39
+125	Ice Punch	42
+125	Light Screen	45
+125	Volt Switch	48
+125	Detect	51
+126	Flamethrower	1
+126	Ember	1
+126	Flame Burst	1
+126	Fire Punch	1
+126	Low Sweep	3
+126	Fire Spin	6
+126	Thunder Punch	9
+126	Flame Charge	12
+126	Acid Spray	15
+126	Clear Smog	16
+126	Rock Smash	18
+126	Sunny Day	21
+126	Fire Blast	24
+126	Confuse Ray	27
+126	Will-O-Wisp	30
+126	Heat Wave	33
+126	Brick Break	36
+126	Roar	39
+126	Low Kick	42
+127	Rock Smash	1
+127	X-Scissor	1
+127	Bulk Up	1
+127	Bug Bite	1
+127	False Swipe	5
+127	String Shot	6
+127	Harden	9
+127	Swords Dance	12
+127	Bulldoze	15
+127	Bind	18
+127	Submission	21
+127	Smack Down	24
+127	Seismic Toss	27
+127	Brick Break	30
+127	Circle Throw	33
+127	Giga Impact	36
+127	Body Slam	39
+127	Detect	42
+127	Feint	45
+128	Horn Attack	1
+128	Body Slam	1
+128	Earthquake	1
+128	Tackle	1
+128	Helping Hand	6
+128	Tail Whip	9
+128	Trailblaze	12
+128	Icy Wind	15
+128	Rock Smash	18
+128	Rest	21
+128	Bulldoze	24
+128	Stomp	27
+128	Giga Impact	36
+129	Splash	1
+129	Flail	1
+129	Tackle	1
+130	Hydro Pump	1
+130	Dragon Breath	1
+130	Bind	1
+130	Bite	1
+130	Waterfall	6
+130	Water Pulse	8
+130	Chilling Water	10
+130	Icy Wind	13
+130	Rock Smash	15
+130	Water Gun	17
+130	Bulldoze	19
+130	Ice Beam	22
+130	Dragon Dance	24
+130	Dark Pulse	26
+130	Surf	28
+130	Crunch	30
+130	Hyper Beam	33
+130	Giga Impact	36
+130	Roar	37
+130	Iron Tail	39
+130	Dragon Tail	42
+130	Power Whip	44
+130	Rain Dance	46
+130	Dragon Rush	48
+130	Air lift	51
+130	Whirlpool	53
+130	Cyclone	55
+131	Ferry	1
+131	Surf	1
+131	Ice Beam	1
+131	Disarming Voice	1
+131	Growl	6
+131	Water Gun	8
+131	Water Pulse	11
+131	Haze	12
+131	Chilling Water	13
+131	Icy Wind	16
+131	Hydro Pump	18
+131	Bulldoze	21
+131	Future Sight	24
+131	Blizzard	27
+131	Life Dew	28
+131	Thunderbolt	31
+131	Dragon Dance	33
+131	Ancient Power	35
+131	Confuse Ray	38
+131	Roar	40
+131	Rain Dance	43
+131	Protect	45
+131	Hail	48
+131	Whirlpool	50
+131	Body Slam	53
+131	Sing	55
+132	Transform	1
+133	Baton Pass	1
+133	Quick Attack	1
+133	Helping Hand	1
+133	Tackle	1
+133	Bite	2
+133	Growl	6
+133	Tail Whip	9
+133	Rest	12
+133	Fake Tears	15
+133	Trailblaze	18
+133	Calm Mind	21
+133	Reflect	24
+133	Roar	27
+133	Swift	30
+133	Wish	33
+133	Substitute	36
+134	Ferry	1
+134	Icy Wind	1
+134	Chilling Water	1
+134	Bubble	1
+134	Water Gun	6
+134	Growl	9
+134	Tail Whip	11
+134	Haze	12
+134	Hydro Pump	15
+134	Surf	17
+134	Fake Tears	20
+134	Water Pulse	22
+134	Trailblaze	25
+134	Rain Dance	28
+134	Ice Beam	31
+134	Calm Mind	33
+134	Whirlpool	36
+134	Aqua Ring	39
+134	Reflect	41
+134	Roar	44
+134	Waterfall	47
+134	Baton Pass	50
+134	Quick Attack	52
+134	Substitute	55
+135	Thunderbolt	1
+135	Quick Attack	1
+135	Trailblaze	1
+135	Thunder Shock	1
+135	False Swipe	5
+135	Storm Call	6
+135	Shadow Ball	9
+135	Swift	11
+135	Growl	14
+135	Tail Whip	17
+135	Thunder	21
+135	Metal Sound	22
+135	Thunder Wave	25
+135	Fake Tears	28
+135	Electroweb	31
+135	Agility	33
+135	Calm Mind	36
+135	Shock Wave	39
+135	Reflect	41
+135	Roar	44
+135	Light Screen	47
+135	Volt Switch	50
+135	Baton Pass	52
+135	Substitute	55
+136	Flame Charge	1
+136	Bite	1
+136	Sunny Day	1
+136	Fire Fang	1
+136	Ember	6
+136	Growl	9
+136	Tail Whip	12
+136	Flamethrower	15
+136	Fire Spin	18
+136	Fake Tears	20
+136	Fire Blast	24
+136	Trailblaze	26
+136	Quick Attack	29
+136	Calm Mind	32
+136	Mystical Fire	35
+136	Will-O-Wisp	38
+136	Heat Wave	41
+136	Reflect	43
+136	Roar	46
+136	Iron Tail	49
+136	Baton Pass	52
+136	Substitute	55
+137	Tri Attack	1
+137	Recover	1
+137	Teleport	1
+137	Psybeam	1
+137	Tackle	6
+137	Electroweb	9
+137	Agility	12
+137	Icy Wind	15
+137	Rest	18
+137	Confuse Ray	21
+137	Shock Wave	24
+137	Ice Beam	27
+137	Volt Switch	30
+137	Hyper Beam	33
+137	Substitute	36
+138	Water Pulse	1
+138	Water Gun	1
+138	Rain Dance	1
+138	Bite	1
+138	Mud Shot	6
+138	Icy Wind	9
+138	Haze	11
+138	Rock Smash	12
+138	Withdraw	15
+138	Hydro Pump	18
+138	Rock Wall	21
+138	Surf	24
+138	Sandstorm	27
+138	Ancient Power	30
+138	Smack Down	33
+138	Ferry	36
+138	Bubble Beam	39
+138	Rock Tomb	42
+138	Protect	45
+138	Rock Throw	48
+138	Whirlpool	51
+138	Rock Slide	54
+139	Surf	1
+139	Rock Wall	1
+139	Ancient Power	1
+139	Water Gun	1
+139	Mud Shot	6
+139	Water Pulse	9
+139	Haze	11
+139	Icy Wind	12
+139	Rock Smash	15
+139	Hydro Pump	18
+139	Withdraw	20
+139	Bite	23
+139	Sandstorm	26
+139	Smack Down	29
+139	Ferry	32
+139	Crunch	35
+139	Ice Beam	38
+139	Rock Tomb	41
+139	Protect	43
+139	Rock Throw	46
+139	Rain Dance	49
+139	Whirlpool	52
+139	Rock Slide	55
+140	Scratch	1
+140	Rock Slide	1
+140	Hydro Pump	1
+140	Absorb	1
+140	Water Gun	3
+140	Metal Sound	6
+140	Rock Wall	9
+140	Mud Shot	11
+140	Water Pulse	14
+140	Icy Wind	17
+140	Rock Smash	20
+140	Surf	22
+140	Ferry	25
+140	Sandstorm	28
+140	Ancient Power	31
+140	Confuse Ray	33
+140	Smack Down	36
+140	Rock Tomb	39
+140	Leech Life	41
+140	Protect	44
+140	Rock Throw	47
+140	Rain Dance	50
+140	Waterfall	52
+140	Whirlpool	55
+141	Night Slash	1
+141	Hydro Pump	1
+141	Brick Break	1
+141	Slash	1
+141	Surf	6
+141	Scratch	8
+141	Metal Sound	10
+141	Mud Shot	12
+141	Water Pulse	14
+141	Icy Wind	16
+141	Rock Smash	18
+141	Water Gun	20
+141	Swords Dance	22
+141	Rock Wall	24
+141	Sandstorm	26
+141	Ancient Power	28
+141	Confuse Ray	31
+141	Smack Down	33
+141	Leech Life	35
+141	Ferry	37
+141	Protect	39
+141	Rock Tomb	41
+141	Rock Throw	43
+141	X-Scissor	45
+141	Rain Dance	47
+141	Whirlpool	49
+141	Waterfall	51
+141	Rock Slide	53
+141	Feint	55
+142	Rock Slide	1
+142	Fly	1
+142	Dragon Claw	1
+142	Crunch	1
+142	Wing Attack	6
+142	Tailwind	8
+142	Bite	10
+142	Agility	12
+142	Steel Wing	15
+142	Rock Smash	17
+142	Rock Wall	19
+142	Bulldoze	21
+142	Rock Tomb	23
+142	Dragon Dance	25
+142	Psychic Fangs	27
+142	Sandstorm	29
+142	Hyper Beam	33
+142	Ancient Power	34
+142	Giga Impact	36
+142	Smack Down	38
+142	Heat Wave	40
+142	Roar	42
+142	Whirlwind	44
+142	Detect	46
+142	Rock Throw	49
+142	Air lift	51
+142	Cyclone	53
+142	Dragon Breath	55
+143	Rest	1
+143	Body Slam	1
+143	Protect	1
+143	Tackle	1
+143	Helping Hand	6
+143	Ice Punch	9
+143	Trailblaze	12
+143	Chilling Water	15
+143	Rock Smash	18
+143	Amnesia	21
+143	Bulldoze	24
+143	Fire Punch	27
+143	Seed Bomb	30
+143	Hyper Beam	33
+143	Giga Impact	36
+143	Seismic Toss	39
+143	Brick Break	42
+143	Crunch	45
+143	Whirlwind	48
+143	Substitute	51
+144	Blizzard	1
+144	Hail	1
+144	Gust	1
+144	Icy Wind	1
+144	Steel Wing	6
+144	Air lift	9
+144	Haze	11
+144	Tailwind	12
+144	Agility	15
+144	Air Slash	18
+144	Ancient Power	21
+144	Fly	24
+144	Reflect	27
+144	Roar	30
+144	Hyper Beam	33
+144	Ice Beam	36
+144	Whirlwind	39
+144	U-turn	42
+144	Cyclone	45
+145	Storm Call	1
+145	Thunder	1
+145	Thunderbolt	1
+145	Drill Peck	1
+145	Thunder Shock	6
+145	Steel Wing	8
+145	Thunder Wave	9
+145	Tailwind	15
+145	Metal Sound	18
+145	Agility	20
+145	Fly	23
+145	Ancient Power	26
+145	Heat Wave	29
+145	Shock Wave	32
+145	Roar	35
+145	Light Screen	38
+145	Whirlwind	41
+145	Volt Switch	43
+145	U-turn	46
+145	Air lift	49
+145	Baton Pass	52
+145	Cyclone	55
+146	Fire Blast	1
+146	Fly	1
+146	Sunny Day	1
+146	Ember	1
+146	Steel Wing	6
+146	Tailwind	9
+146	Flame Charge	11
+146	Flamethrower	15
+146	Agility	16
+146	Wing Attack	19
+146	Air Slash	21
+146	Solar Beam	24
+146	Sky Attack	27
+146	Gust	29
+146	Mystical Fire	32
+146	Ancient Power	34
+146	Will-O-Wisp	37
+146	Fire Spin	40
+146	Heat Wave	42
+146	Roar	45
+146	Whirlwind	47
+146	U-turn	50
+146	Air lift	52
+146	Cyclone	55
+147	Dragon Breath	1
+147	Bind	1
+147	Agility	1
+147	Dragon Tail	1
+147	Water Pulse	6
+147	Ferry	9
+147	Haze	11
+147	Chilling Water	12
+147	Breaking Swipe	15
+147	Icy Wind	18
+147	Thunder	21
+147	Dragon Dance	24
+147	Wrap	27
+147	Dragon Rush	30
+147	Thunder Wave	33
+148	Dragon Breath	1
+148	Water Pulse	1
+148	Thunder Wave	1
+148	Bind	1
+148	Agility	6
+148	Chilling Water	9
+148	Haze	11
+148	Breaking Swipe	12
+148	Icy Wind	15
+148	Dragon Dance	18
+148	Dragon Tail	21
+148	Protect	24
+148	Ice Beam	27
+148	Dragon Rush	30
+149	Dragon Rush	1
+149	Dragon Dance	1
+149	Fly	1
+149	Dragon Claw	1
+149	Water Pulse	6
+149	Dragon Breath	8
+149	Tailwind	10
+149	Haze	11
+149	Agility	13
+149	Chilling Water	15
+149	Breaking Swipe	17
+149	Icy Wind	19
+149	Steel Wing	22
+149	Fire Blast	24
+149	Rock Smash	26
+149	Bulldoze	28
+149	Thunder Punch	30
+149	Hyper Beam	33
+149	Giga Impact	36
+149	Air Slash	37
+149	Bind	39
+149	Heat Wave	42
+149	Roar	44
+149	Whirlwind	46
+149	Dragon Tail	48
+149	Protect	51
+149	Air lift	53
+149	Cyclone	55
+150	Psychic	1
+150	Calm Mind	1
+150	Transpose	1
+150	Swift	1
+150	Trailblaze	6
+150	Bulk Up	8
+150	Chilling Water	10
+150	Teleport	12
+150	Amnesia	15
+150	Life Dew	17
+150	Confusion	19
+150	Nasty Plot	21
+150	Future Sight	24
+150	Dark Pulse	25
+150	Power Gem	27
+150	Confuse Ray	29
+150	Will-O-Wisp	32
+150	Aura Sphere	34
+150	Energy Ball	36
+150	Seismic Toss	38
+150	Shock Wave	40
+150	Reflect	42
+150	Recover	44
+150	Light Screen	46
+150	Detect	49
+150	Shadow Ball	51
+150	Ice Beam	53
+150	Substitute	55
+151	Transform	1
+151	Teleport	1
+151	Life Dew	1
+151	Thunderbolt	1
+151	Haze	2
+151	Metal Sound	3
+151	Pounce	4
+151	False Swipe	5
+151	Transpose	6
+151	Snarl	7
+151	Disarming Voice	8
+151	Bulk Up	9
+151	Trailblaze	10
+151	Chilling Water	11
+151	Breaking Swipe	12
+151	Calm Mind	13
+151	Confusion	14
+151	Poison Tail	15
+151	Nasty Plot	16
+151	Dragon Dance	17
+151	Psychic	18
+151	Dazzling Gleam	19
+151	Psychic Fangs	20
+151	Bug Bite	21
+151	Infestation	22
+151	Dragon Claw	23
+151	Fire Blast	24
+151	Dark Pulse	25
+151	Power Gem	26
+151	Future Sight	27
+151	Confuse Ray	28
+151	Will-O-Wisp	29
+151	Flash Cannon	30
+151	Aura Sphere	31
+151	Energy Ball	32
+151	Hyper Beam	33
+151	Seismic Toss	34
+151	Sand Tomb	35
+151	Shock Wave	36
+151	Brick Break	37
+151	Reflect	38
+151	Blast Burn	39
+151	Crunch	40
+151	Roar	41
+151	Light Screen	42
+151	Whirlwind	43
+151	Volt Switch	44
+151	Leech Life	45
+151	U-turn	46
+151	Dragon Tail	47
+151	Toxic	48
+151	Protect	49
+151	Grass Knot	50
+151	Soft-Boiled	51
+151	Baton Pass	52
+151	Power Whip	53
+151	Substitute	54
+151	Sludge Wave	55
