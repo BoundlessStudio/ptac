@@ -138,7 +138,7 @@ test('The seventh available Gym is named, then the League route follows the actu
   assert.match(access(c,'indigo'),/eight Badges/)
   const order=[3,5,0,2,4,6,1].filter(i=>i!==left)
   gyms(c,order)
-  assert.ok(gymHint(c).includes(landmarks[gymPlaces[left]].name))
+  assert.equal(gymHint(c),'The last open Gym is '+(gymPlaces[left]==='cinnabar'?'on ':'in ')+landmarks[gymPlaces[left]].name+'.')
   assert.ok(adviceFor(c).text.includes(gymHint(c)))
   assert.doesNotMatch(adviceFor(c).text,/first seven/)
   gyms(c,[left])

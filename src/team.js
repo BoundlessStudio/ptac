@@ -43,7 +43,12 @@ export const typesOf=id=>species[id].types.map(t=>badge(t)).join(' ')
 const arrow=ico('ChevronRight',16)
 const disabled=(a)=>a?'disabled':''
 const broughtHome=(app,i)=>['win','escaped'].includes(app.b?.end)&&app.b.reward?.arrivals?.some(g=>g.index===i)
-const title=(m)=>esc((m.luminous?'✦ ':'')+(m.nickname||species[m.id].name))
+const partnerName=m=>m.nickname||species[m.id].name
+function learnerName(c,index){
+ const name=partnerName(c.box[index]),slot=c.order.indexOf(index)
+ return slot>=0&&c.order.some(i=>i!==index&&partnerName(c.box[i])===name)?name+' (Party '+(slot+1)+')':name
+}
+const title=m=>esc((m.luminous?'✦ ':'')+partnerName(m))
 const worth=(s)=>s.rarity===3?'Legendary':s.rarity===2?'Rare':s.rarity===1?'Uncommon':'Common'
 const category=k=>!gear[k]?'Supplies':stone(k)?'Stones':'Held items'
 const itemIcon=k=>balls.includes(k)?'Ball':category(k)==='Stones'?'Gem':gear[k]?'Package':k==='Ether'?'Zap':'FlaskRound'
@@ -102,7 +107,8 @@ function training(m,edit){
  <div class="tree">${trainingOptions(s.types).map((pair,i)=>{
   const tier=i>>1,on=m.skills.includes(i),open=m.skills.length===tier&&skillPoints(m)>0&&edit
   const tint=i%2&&!s.types[1]?'#f5d386':color(branches[i%2])
-  const values=pair.map(({key,name,value})=>`<span>${name} <b>+${value}</b>${open?'<small>'+d[key]+' → '+(d[key]+value)+'</small>':''}</span>`).join('')
+  // Whitespace separates the bonus from the starting stat in the button's accessible name.
+  const values=pair.map(({key,name,value})=>`<span>${name} <b>+${value}</b>${open?' <small>'+d[key]+' → '+(d[key]+value)+'</small>':''}</span>`).join(' ')
   const level=4*(tier+1)
   const why=on?'Trained':!edit?'Train between battles, outside a League run':open?'Available':m.level<level?'Reach level '+level:tier<m.skills.length?'Reset to change this choice':'Choose an earlier row first'
   return textButton('learn:'+i,`<strong>${on?ico('CircleCheck',15)+' Trained':(m.level<level?ico('Lock',13):'')+' Lv. '+level}</strong>${values}`,(on?'learned':open?'can-train':''),branches[i%2]+' · '+why,'style="--path:'+tint+'" '+disabled(!open))
@@ -115,10 +121,10 @@ function gearList(c,m,edit){
   if(!k)return 'Remove held gear'
   if(category(k)!=='Stones')return esc([gear[k][0],inactiveGear(m,k)].filter(Boolean).join(' '))
   const s=species[m.id],path=s.evolutions.find(([,method,v])=>method==='Item'&&v===k)
-  return path?'Evolves '+s.name+' into '+species[path[0]].name+'. Preview below.':'No effect on '+s.name+'.'
+  return path?'Evolves '+title(m)+' into '+species[path[0]].name+'. Preview below.':'No effect on '+title(m)+'.'
  }
  const options=Object.keys(gear).filter(k=>category(k)!=='Supplies'&&(c.bag[k]||m.held===k))
- return `<h3>Held item</h3><p>Replaced items return to your bag. Evolution uses a matching held stone first.</p>
+ return `<h3>Held item</h3><p>Replaced items return to your bag. Evolution uses a matching held item first.</p>
  ${!edit?'<p class="note">Change held items and evolve between battles, outside a League run.</p>':''}
  <div class="role-list">${['',...options].map(k=>btn('equip:'+k,`<span>${m.held===k?ico('CircleCheck',18):berryIcon(k,22)||ico('Package',18)}</span><span><b>${k||'No item'}</b> <small>${describe(k)}</small></span>${k&&m.held!==k?'×'+c.bag[k]:''}`,m.held===k?'current':'',null,disabled(!edit))).join('')}</div>
  <h3>Evolution</h3>${evolutions(c,m,edit)}`
@@ -131,7 +137,7 @@ function evolutions(c,m,edit){
   return btn('evolve:'+i,artFace(e[0],42)+'<b>'+esc(evoText(e))+'<small>'+why+'</small></b>'+ico(ready?'Sparkles':'Lock',ready?19:17),'evolution',null,disabled(!edit||!ready))
  }).join(''):'<p>This is its final form.</p>'
 }
-function evolutionPreview(c,m,next,e){
+function evolutionPreview(c,m,next){
  const warning=evolutionWarning(c,m,next)
  const future=species[next.id].learn.flatMap((k,i)=>{const level=learnedAt(i,species[next.id]);return level>m.level&&!getLearn(next).includes(k)?['Lv. '+level+' '+k]:[]}).slice(0,3)
  const first=species[m.id],last=species[next.id],move=last.learn[0]
@@ -154,7 +160,7 @@ function evolutionPreview(c,m,next,e){
  ${future.length?'<div class="evo-upcoming"><b>Up next</b> · '+esc(future.join(' · '))+'</div>':''}
  <div class="evo-ability"><p><b>${passive}</b> ${esc(passives[last.passive])}</p></div>
  ${swap}
- <div class="evo-note">${ico('Info',17)}<span>Evolution is permanent. ${e[1]==='Item'?'It uses '+(m.held===e[2]?'the held ':'one ')+e[2]+(m.held===e[2]?'. ':' from your bag. '):''}You keep every learned move. Training follows the evolved types.${m.held==='Eviolite'&&inactiveGear(next,'Eviolite')?' Eviolite will stop boosting both defenses. Try another held item after evolving.':''}</span></div>
+ <p class="evo-details">You keep every learned move. Training follows the evolved types.${m.held==='Eviolite'&&inactiveGear(next,'Eviolite')?' Eviolite will stop boosting both defenses. Try another held item after evolving.':''}</p>
  </div>`
 }
 function bio(c,m,edit){
@@ -179,9 +185,11 @@ function trailBox(c,id,app){
  const lock=[when?'Wild sightings and clues unlock '+when+'.':'',access?place.name+' · '+access:''].filter(Boolean).join(' ')
  const help=lock?'Pin for later. '+lock:ready?(active?'Guaranteed in each new group in its habitat until caught.':'Resume tracking to guarantee sightings in its habitat until caught.'):
   trailSteps(c,clues)+' Two clues guarantee sightings until caught.'
- const note=trackingNote(app)||(c.hunt?.revealed?'Scouted groups stay fixed. New guarantees apply to the next group.':'')
+ const swap=!active&&c.trail?'Switch from '+species[c.trail].name+' and keep your clues.':''
+ const credit=trackingNote(app)||(c.hunt?.revealed?'Scouted groups stay fixed. New guarantees apply to the next group.':'')
+ const note=[swap,credit].filter(Boolean).join(' ')
  return `<div class="trail-box ${active?'following':''}">
-  ${btn('pinTrail:'+id,ico(active?'MapPinned':'Footprints',16)+(active?'Stop tracking':'Track '+species[id].name),'secondary',active?'Stop tracking':'Mark habitats on the atlas','aria-pressed="'+active+'"')}
+  ${textButton('pinTrail:'+id,ico(active?'MapPinned':'Footprints',16)+(active?'Stop tracking':'Track '+species[id].name),'secondary',swap||(active?'Keep your clues':'Mark habitats on the atlas'),'aria-pressed="'+active+'"')}
   <div><b>${active?'Tracking · ':''}${ready?'Trail found':clues+' / '+trailGoal+' clues'}</b><small>${help}</small>${note?'<small class="trail-credit">'+esc(note)+'</small>':''}</div>
  </div>`
 }
@@ -246,7 +254,7 @@ export const teamScreens={
   const c=this.c,origin=this.page==='profile'&&this.profileOrigin
   this.profileOrigin=null
   if(!['team','profile','swap','releasePartner'].includes(this.page)){
-   this.teamBack=this.page==='brief'?'returnBrief':this.page==='centre'?'centre':['world','choice'].includes(this.page)?'world':'menu'
+   this.teamBack=this.page==='brief'?'returnBrief':['centre','leagueDesk'].includes(this.page)?this.page:['world','choice'].includes(this.page)?'world':'menu'
    this.pc=boxDefaults();this.pcTop=0
   }
   this.pc??=boxDefaults()
@@ -254,7 +262,7 @@ export const teamScreens={
   this.boxTab=tab||'party'
   const pc=this.boxTab==='box',stored=c.box.length-c.order.length
   const editable=this.home&&!c.league
-  const header=`<div class="k-party-summary">Badge limit · Lv. ${capFor(c)}${editable&&worldOpen(c)?btn('reminder',ico('BookMarked',15)+'Move Reminder','mini'):''}</div><nav class="tabs">${btn('team:party','Party · '+c.order.length+' / 6',this.boxTab==='party'?'active':'')+btn('team:box','PC Storage · '+stored,this.boxTab==='box'?'active':'')}</nav>`
+  const header=`<div class="k-party-summary"><span>Badge limit · Lv. ${capFor(c)}</span> ${editable&&worldOpen(c)?btn('reminder',ico('BookMarked',15)+'Move Reminder','mini'):''}</div><nav class="tabs">${btn('team:party','Party · '+c.order.length+' / 6',this.boxTab==='party'?'active':'')+btn('team:box','PC Storage · '+stored,this.boxTab==='box'?'active':'')}</nav>`
   const q=editable&&(this.teamBack==='returnBrief'&&this.preview?contract(c,this.preview):chapterFor(c))
   const limit=q?(q.fieldLimit||fieldSize(q.level)):0,team=party(c),ready=team.filter(fit).length
   const count=Math.min(limit,ready)
@@ -331,7 +339,7 @@ export const teamScreens={
    const tags=[coverageMove(species[m.id],moves[k])?'Coverage':'',altersStats(moves[k])?'Stat change':''].filter(Boolean)
    return btn('teach:'+k,smallMove(k,tags.length?'<em>'+tags.join(' · ')+'</em>':''),'move-row')
   }).join('')
-  this.dialog('moveSlot',m.moves[i]?'Replace '+m.moves[i]:'Use empty slot',current+label('Select a move to compare')+(choices||'<p>Level up to learn more moves.</p>'),{back:'profile:moves',label:species[m.id].name+' · Move '+(i+1)+' of 4',width:670,cls:'teach-dialog'})
+  this.dialog('moveSlot',m.moves[i]?'Replace '+m.moves[i]:'Use empty slot',current+label('Select a move to compare')+(choices||'<p>Level up to learn more moves.</p>'),{back:'profile:moves',label:learnerName(this.c,this.monIndex)+' · Move '+(i+1)+' of 4',width:670,cls:'teach-dialog'})
  },
 
  canGrow(i){
@@ -351,9 +359,11 @@ export const teamScreens={
   if(!next)return
   this.monIndex=index
   this.evolutionChoice={path,index,id:m.id,back}
-  this.dialog('evolutionPreview','Evolve into '+species[next.id].name+'?',evolutionPreview(this.c,m,next,e),{
-   label:'Evolution · Level '+m.level,width:675,back,cls:'evo-dialog',
-   foot:btn(back,'Cancel','secondary')+btn('evolveYes:'+path,ico('Sparkles',17)+'Evolve','gold')
+  const cost=e[1]!=='Item'?'':m.held===e[2]?' It uses the held '+e[2]+'.':' It uses one '+e[2]+' from your bag.'
+  const notice='<div id="evolution-cost" class="evo-note evo-cost">'+ico('Info',17)+'<span><b>Evolution is permanent.</b>'+esc(cost)+'</span></div>'
+  this.dialog('evolutionPreview','Evolve into '+species[next.id].name+'?',evolutionPreview(this.c,m,next),{
+   label:'Evolution · '+(m.nickname?m.nickname+' · ':'')+'Level '+m.level,width:675,back,cls:'evo-dialog',
+   foot:notice+btn(back,'Cancel','secondary')+btn('evolveYes:'+path,ico('Sparkles',17)+'Evolve','gold',null,'aria-describedby="evolution-cost"')
   })
  },
  confirmEvolution(path){
@@ -366,11 +376,13 @@ export const teamScreens={
   if(!evolve(m,species[p.id].evolutions[path],c,slot))return
   this.evolutionChoice=null
   const earned=!completeDex(c)
-  registerEvolution(c,m.id);record(c,species[p.id].name+' evolved into '+species[m.id].name+'.')
+  const name=species[p.id].name
+  const from=m.nickname&&m.nickname!==name?m.nickname+' the '+name:name
+  registerEvolution(c,m.id);record(c,from+' evolved into '+species[m.id].name+'.')
   this.save();this.audio.fx('evolve')
   const dest=p.back==='result'?'result':p.back.startsWith('bagTargets:')?'bagView:Stones':'profile:bio'
   this.afterDiploma=dest
-  this.dialog('evolution',species[p.id].name+' evolved into '+species[m.id].name+'!',`<div class="evo-reveal">${view(m.id)}</div>`,
+  this.dialog('evolution',from+' evolved into '+species[m.id].name+'!',`<div class="evo-reveal">${view(m.id)}</div>`,
    {width:570,lock:true,label:'Evolution',foot:(earned&&completeDex(c)?btn('diploma',ico('Trophy',16)+' Pokédex complete','secondary'):'')+btn(dest,'Continue','gold')})
   this.showViewer(m.id,m.luminous,p.id)
  },
@@ -382,10 +394,10 @@ export const teamScreens={
   const m=this.c.box[this.monIndex]
   const awarded=this.canEquipReward(this.monIndex,k)
   if(!this.home&&!awarded||!m||!Number.isInteger(slot)||slot<0||slot>=4||slot>m.moves.length||m.moves.includes(k)||!getLearn(m).includes(k))return
-  this.oldSlot=slot;this.nextMove=k
+  this.oldSlot=slot;this.nextMove=k;this.moveLearner=m
   const back=awarded?'result':'moveSlot:'+slot
   this.dialog('moveCompare','Learn '+k+'?',reviewMoves(m,k,slot),{width:745,cls:'compare-moves',back,
-   label:(m.nickname||species[m.id].name)+' · Four moves',
+   label:learnerName(this.c,this.monIndex)+' · Four moves',
    foot:btn(back,'Cancel','secondary')+btn('confirmTeach',ico('Repeat2',16)+(m.moves[slot]?'Replace '+esc(m.moves[slot]):'Add '+esc(k)),'gold')})
  },
  inventory(tab='Supplies',shop=false){
@@ -406,7 +418,7 @@ export const teamScreens={
     (gear[k]?btn('bagTargets:give:'+k,'Give','mini use-item','Give '+k):'')+
     (k==='Master Ball'||!whereabouts(c).center?'':btn('sell:'+k,'Sell · '+sell+' ₽','mini sell-item','Sell '+k,available)):''
    const match=stone(k)?c.order.map(i=>c.box[i]).filter(m=>stoneFor(m,k)>=0):[]
-   const summary=stone(k)?match.length?'Ready in your party · '+match.map(title).join(', '):'No one in your party can use this stone.':esc(items[k][0])
+   const summary=stone(k)?match.length?'Ready in your party · '+match.map(title).join(', '):'No one in your party can use this '+(k==='Linking Cord'?'cord':'stone')+'.':esc(items[k][0])
    return `<div class="item-row">${balls.includes(k)?ballIcon(k,25):berryIcon(k,26)||ico(itemIcon(k),22)}<div><b>${k} <span>×${c.bag[k]||0}</span></b><small>${summary}</small></div><aside>${act}</aside></div>`
   }).join('')
   const note=shop?(list.some(k=>discount(c,k))?'Your discounts are included. ':'')+'Tap a price to buy one or Qty to choose how many.'+
@@ -646,7 +658,7 @@ export const teamScreens={
       }else if(applyItemPlan(c,i,k,mode)){
        this.save();this.inventory(category(k))
        if(mode!=='give')this.audio.fx('heal')
-       this.toast(species[c.box[i].id].name+' · '+(mode==='give'?'Now holding '+k:plan.summary))
+       this.toast(partnerName(c.box[i])+' · '+(mode==='give'?'Now holding '+k:plan.summary))
       }
       break
      }
@@ -680,11 +692,11 @@ export const teamScreens={
      case 'compareSlot':if(this.page==='moveCompare')this.compareMove(this.nextMove,i);break
      case 'confirmTeach':{
       const k=this.nextMove,slot=this.oldSlot
-      if(this.page!=='moveCompare'||!Number.isInteger(slot)||slot<0||slot>=4||slot>m.moves.length||!getLearn(m).includes(k)||m.moves.includes(k))break
-      m.moves[slot]=k;this.nextMove=null
+      if(this.page!=='moveCompare'||!m||m!==this.moveLearner||!Number.isInteger(slot)||slot<0||slot>=4||slot>m.moves.length||!getLearn(m).includes(k)||m.moves.includes(k))break
+      m.moves[slot]=k;this.nextMove=null;this.moveLearner=null
       if(this.home)show('moves')
       else{this.save();this.results()}
-      this.toast(species[m.id].name+' learned '+k+'!')
+      this.toast(learnerName(c,index)+' learned '+k+'!')
       break
      }
      case 'evolve':{

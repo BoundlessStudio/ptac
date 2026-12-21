@@ -8,10 +8,22 @@ import {finalTick,waveBlocked,bannerState} from './objectives.js'
 import {moves,moveInWeather} from './rules.js'
 import {wet,dist,valid} from './boards.js'
 import {
- active,queuedMove,missedTurn,unit,alive,where,occupant,atSeal,beaconGuard,protectsBeacon,footprint,actions,affordable,targets,validTarget,area,affected,
- forecast,projectImpact,projectLanding,projectStart,ballChoices,startDamage,exposure,terrainCost,movementBudget,movement,connected,lightningArea,routeAlarm,reviveTarget,
+ active,queuedMove,missedTurn,unit,alive,where,occupant,atSeal,beaconGuard,protectsBeacon,footprint,actions,affordable,tooLate,targets,validTarget,area,affected,attackFrom,los,range,
+ forecast,projectImpact,projectLanding,projectStart,ballChoices,captureOdds,itemMove,startDamage,exposure,terrainCost,movementBudget,movement,connected,lightningArea,routeAlarm,reviveTarget,
  waitGain,projectReplacement,projectSwitch,timeline,speedDelay,gap,flank,projectGuard,projectCharge,stormHit,shiftsCover,movableCover
 } from './combat.js'
+
+// Ask the same range and sight checks that rejected the tile. In particular,
+// high ground can allow a shot one tile beyond the listed range.
+export function aimObstacle(b,u,m,t){
+ if(!t||t.kind==='void')return 'Choose a highlighted tile'
+ if(!m.r)return 'This move starts on your tile'
+ const src=where(b,u)
+ if(attackFrom(b,u,m,t,src))return 'Choose another tile'
+ if(!los(b,src,t,u,m))return 'Terrain blocks your view'
+ const d=dist(src,t)
+ return d>range(b,u,m)?'Too far · '+d+' tiles away':'Too steep for a close attack'
+}
 
 export function targetPoints(b,u,m){
  const points=new Map()
@@ -147,15 +159,19 @@ export function preview(b,u,m,t,passenger,catchFor=null,inspectImpact){
   // The charge cost already appears in EP left. Isolate any absorption
   // recovery when a delayed Electric hit catches its own user.
   const energy=v.energy-(before===u&&m.delay?turn.ep??before.energy:before.energy)
-  if(!stats.length&&!hit&&!delta&&!moved&&!interrupted&&!added.length&&!removed.length&&!phase&&!copied&&(!energy||v.uid===u.uid))continue
+  // Use the actual damage receipts. Confusion and recoil can both occur,
+  // and a Berry, immunity or early knockout can change either amount.
+  const selfDamage=before===u?after.events.filter(e=>e.type==='hp'&&e.uid===u.uid&&e.amount>0&&
+   ['Confusion','Recoil','Substitute'].includes(e.source)).map(({source,amount})=>({source,amount})):[]
+  if(!selfDamage.length&&!stats.length&&!hit&&!delta&&!moved&&!interrupted&&!added.length&&!removed.length&&!phase&&!copied&&(!energy||v.uid===u.uid))continue
   const report=reports.get(before.uid),notes=report?.notes||[]
   const f=report?.hit||(hit?forecast(b,u,m,before,where(b,u),null,notes):{})
   const immune=hit&&(f.mult===0||m.p>0&&!f.power&&!f.decoy)
   if(m.stageChance&&hit&&!immune&&!f.decoy&&v.hp&&!stats.length&&(!m.afterHit||!after.events.some(e=>e.uid===u.uid&&e.stage!=null)))notes.push('No secondary stat change')
   const clearsBoost=m.effect==='haze'&&stats.some(q=>q.prior>0)
-  const recoil=before===u&&(m.effect==='struggle'||m.effect==='recoil'||m.effect==='substitute'||m.p>0&&u.status.confusion&&delta<0)
+  const cost=selfDamage.reduce((sum,e)=>sum+e.amount,0)
   const directRisk=hit&&m.target==='tile'&&!immune&&(m.p>0||added.length>0||stats.length>0||moved||interrupted)
-  const friendly=!recoil&&v.side===u.side&&(delta<0||directRisk||clearsBoost)
+  const friendly=v.side===u.side&&(delta< -cost||directRisk||clearsBoost)
   const gust=after.events.find(e=>e.type==='hp'&&e.uid===v.uid&&e.source==='Crosswind')
   if(gust)notes.push('Crosswind −'+gust.amount+' HP')
   if(friendly)risks.push(v.uid)
@@ -164,19 +180,34 @@ export function preview(b,u,m,t,passenger,catchFor=null,inspectImpact){
   if(!before.decoy&&v.decoy)notes.push('Substitute · '+v.decoy+' HP')
   const row={uid:v.uid,...(stats.length?{stats}:{}),...(notes.length?{notes}:{}),delta,hp:v.hp,ko:!v.hp,energy,added,removed,interrupted,phase,copied,
    immune,friendly,...(f.decoy?{decoy:f.decoy}:{}),...(f.blockedBy?{blockedBy:f.blockedBy}:{}),offense:f.offense,defense:f.defense,same:f.same,gearBoost:f.gearBoost,weather:f.weather,friendship:f.friendship,reason:f.reason,stopped:f.stopped,angle:f.angle,high:f.high,mult:f.mult,landing:moved?v.i:null}
+  // A phase can also start from a landing hazard. Only call out a cap
+  // when the move's own damage was actually reduced at impact.
+  if(phase&&after.events.some(e=>e.type==='hp'&&e.uid===v.uid&&e.by===u.uid&&e.move===m.name&&e.amount<f.power))row.phaseCapped=true
   if(gust&&!directRisk)row.hazard='Crosswind'
   if(clearsBoost)row.hazard='Clears boosts'
   if(before===u&&turn.pivot?.pass)row.passing=true
   if(copied)row.form={id:v.transformed,moves:v.moves,types:v.types,passive:v.passive,mode:v.mode,
    attack:v.attack,defense:v.defense,spAttack:v.spAttack,spDefense:v.spDefense,speed:v.speed,steps:v.steps,jump:v.jump}
   if(hit&&m.effect==='copy')row.source=true
-  if(recoil)row.recoil=true
+  if(selfDamage.length)row.selfDamage=selfDamage
+  if(selfDamage.some(e=>e.source==='Recoil'))row.recoil=true
   // A catch estimate is conditional on the field at impact. No time advances
   // and no ball or roll is spent. Include damage due on the target's turn.
   const protectedTarget=v.luminous||v.uid===b.trailUid||b.objective==='capture'&&v.uid===b.mark
   if(!u.side&&hit&&v.wild&&v.hp&&v.side&&(protectedTarget||m.name==='False Swipe'||v.uid===catchFor)){
-   const [best]=ballChoices(after,unit(after,u.uid),v)
+   // The Master Ball is always guaranteed. Show how weakening this target
+   // changes an available alternative without changing the actual throw.
+   const thrower=unit(after,u.uid),choices=ballChoices(after,thrower,v)
+   const best=choices.find(o=>o.name!=='Master Ball')||choices[0]
    if(best)row.afterCatch={name:best.name,chance:best.chance}
+   // A flinch can expire before anyone gets to throw. Compare the same
+   // ball and field with only flinch removed, keeping other status bonuses.
+   if(best&&v.status.flinch){
+    const status={...v.status}
+    delete status.flinch
+    const chance=captureOdds(after,thrower,{...v,status},itemMove(best.name))
+    if(chance!==best.chance)row.withoutFlinch=chance
+   }
    if(startDamage(after,v)>=v.hp)row.danger=true
   }
   rows.push(row)
@@ -211,9 +242,14 @@ export function preview(b,u,m,t,passenger,catchFor=null,inspectImpact){
  const reaction=contactConsequences(u,unit(after,u.uid),m)
  const phase=after.events.find(e=>e.type==='cast'&&e.phase)
  const wish=m.effect==='wish'?after.wishes.at(-1):null
- return {cells,rows,changes,landings,arrivals,risks,turn,...(phase?{phase}:{}),...(reaction?{reaction}:{}),...(wish?{wish}:{}),...(berries.length?{berries}:{}),relocation,entry,banner,shelter,delay:m.delay||0,goal,ownBeacon,objectiveRisk,trailRisk,shinyRisk,weather,follow,exposed,...alarm}
+ // Read the actual landing after knockouts, shoves and terrain changes.
+ // Charged moves leave the user on the launch tile until a later impact.
+ const arrived=unit(after,u.uid)
+ const landing=!m.delay&&arrived?.hp&&!arrived.reserve&&arrived.i!==u.i?
+  {i:arrived.i,threats:reachableEnemies(after,arrived)}:null
+ return {cells,rows,changes,landings,...(landing?{landing}:{}),arrivals,risks,turn,...(phase?{phase}:{}),...(reaction?{reaction}:{}),...(wish?{wish}:{}),...(berries.length?{berries}:{}),relocation,entry,banner,shelter,delay:m.delay||0,goal,ownBeacon,objectiveRisk,trailRisk,shinyRisk,weather,follow,exposed,...alarm}
 }
-export const needsWarning=p=>!!(p&&(p.reaction||p.turn?.interruption||p.turn?.pivot?.hp===0||p.risks.length||p.ownBeacon||p.objectiveRisk||p.trailRisk||p.shinyRisk?.length||p.rows?.some(row=>row.danger||row.recoil&&row.ko)||p.alarmLoss))
+export const needsWarning=p=>!!(p&&(p.reaction||p.turn?.interruption||p.turn?.pivot?.hp===0||p.risks.length||p.ownBeacon||p.objectiveRisk||p.trailRisk||p.shinyRisk?.length||p.rows?.some(row=>row.danger||row.selfDamage&&row.ko)||p.alarmLoss))
 
 export function incoming(b){
  const pending=[]
@@ -269,7 +305,7 @@ export function switchOutlook(b,uid){
  const v=unit(field,uid),delay=v.at-b.time
  // Stop at the partner rather than the HUD cutoff. Slow or delayed
  // replacements can appear beyond the first screen of turn portraits.
- const turns=timeline(field,256,uid),index=turns.findIndex(o=>o.uid===uid)
+ const turns=timeline(field,256,uid,{includeReserves:true}),index=turns.findIndex(o=>o.uid===uid)
  const first=index<0?delay:turns[index].tick,remaining=finalTick(b)-b.time
  const before=turns.slice(0,index<0?turns.length:index).filter(o=>(index>=0||o.tick<=first)&&o.tick<remaining&&unit(field,o.uid).side!==v.side)
  const impacts=[]
@@ -337,11 +373,36 @@ export function routeInfo(b,u,t,path,orders=incoming(b)){
  return {...effects,...(landing?.berry?{berry:landing.berry.name}:{}),cost,budget:movementBudget(u),shelter,seal:!fatal&&atSeal(b,u,t),alarm,alarmLoss:alarm&&b.progress>=2,danger,fatal,hp:result,change:result-u.hp}
 }
 
+// In Oak's first catch, even a startled Pidgey only walks and waits.
+// The meadow lesson and wild expeditions do allow the target to hit back.
+export const peacefulTarget=(b,u)=>b.tutorial==='catch'&&u.wild
+
+// Only Formation looks ahead to a walk. Compare describes an immediate
+// response from the current square. Both count each foe once, including
+// area attacks and water, and respect the selected partner's immunities.
+export function reachableEnemies(f,a,includeMovement=false){
+ const cells=new Set(footprint(f,a))
+ const result=[]
+ for(const foe of alive(f)){
+  if(foe.side===a.side||missedTurn(foe)||peacefulTarget(f,foe))continue
+  const starts=[where(f,foe)]
+  if(includeMovement&&!foe.moved)for(const i of movement(f,foe).keys())starts.push(f.tiles[i])
+  for(const m of actions(foe,f)){
+   if(m.p<=0||!affordable(foe,m)||tooLate(f,m)||!forecast(f,foe,m,a).power)continue
+   const direct=m.shape==='single'&&m.type!=='Electric'&&m.effect!=='chain'
+   const aim=direct?[...cells]:f.tiles
+   if(!starts.some(src=>(m.r?aim:[src]).some(t=>validTarget(f,foe,m,t,src)&&area(f,foe,m,t,src).some(p=>cells.has(p)))))continue
+   result.push(foe.uid);break
+  }
+ }
+ return result
+}
+
 // Distinguish immediate reach from move-then-attack. This is a view of the
 // current terrain and energy, including indirect attacks and water networks.
 export function threatMap(b,u,includeMovement=true){
  const result=new Map(),start=where(b,u)
- if(!u.hp||missedTurn(u))return result
+ if(!u.hp||missedTurn(u)||peacefulTarget(b,u))return result
  const choices=actions(u,b).filter(m=>affordable(u,m)&&(m.p>0||['sleep','flinch'].includes(m.effect)))
  const spaces=[start]
  if(includeMovement&&!u.moved)for(const i of movement(b,u).keys())spaces.push(b.tiles[i])

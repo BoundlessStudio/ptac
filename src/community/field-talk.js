@@ -1,7 +1,7 @@
 // Don't choose a fresh invitation for somebody who is already fighting.
 // Never write back into the field or recalculate the opponent from today's
 // Badges. In particular a replay uses Oak's loan team, not the current PC.
-import {fieldTask,turnTip} from '../kanto/battle-advice.js'
+import {battleQuest,fieldTask,turnTip} from '../kanto/battle-advice.js'
 import {attention,joyCall,medicineTopic} from './team-call.js'
 import {personalTopic} from './phone-stories.js'
 import {complete} from '../story.js'
@@ -44,6 +44,10 @@ export function fieldTalk(c,id,party,options,oakText){
   }else if(b.objective==='capture'){
    const target=b.units.find(u=>u.uid===b.mark)
    text=target?'You’ve got your eye on '+target.name+'! I’m holding my breath.':'I’m rooting for you. And trying very hard to keep quiet!'
+  }else if(battleQuest(b,ctx)?.rival>0){
+   const here=u=>u.hp&&!u.reserve&&!u.left&&!u.npc
+   const friend=b.units.find(u=>!u.side&&here(u)),rival=b.units.findLast(u=>u.side&&here(u))
+   text=friend&&rival?'Can '+friend.name+' move before my '+rival.name+'? Check the turn order!':'I’m watching the turn order. A lot can happen in one turn!'
   }else{
    const foe=b.units.find(u=>u.side&&u.hp&&!u.reserve&&!u.left)
    text=foe?'I’m watching '+foe.name+'. Check when it gets to move again!':'I’m watching the turn order. A lot can happen in one turn!'

@@ -1,6 +1,7 @@
 import {labPartners} from '../trainer.js'
 import {freeSpaces} from '../capacity.js'
 import {species,createMon} from '../roster.js'
+import {items} from '../rules.js'
 import {catalogByKey,complete,choices,passes} from '../story.js'
 import {missionAt,firstTeam,mistyGift,gyms,capFor,standing,ranks,benefits,honor,honors,notorietyNames,notoriety,pendingChoice} from './progress.js'
 import {mixSeed} from '../wild-odds.js'
@@ -23,13 +24,34 @@ export function recruit(c,m,r){
  if(c.order.length<6)c.order.push(index)
  return index
 }
+const receipt=(k,n)=>(n>1?n+' × ':'')+k
 function issue(c,r,k,n=1){
- add(c,k,n);r?.extras.push((n>1?n+' × ':'')+k)
+ add(c,k,n);r?.extras.push(receipt(k,n))
 }
 const packs={
  Research:[{}, {},{'Ultra Ball':5},{'Quick Ball':5},{'Ultra Ball':10,'Catching Charm':1}],
  Rescue:[{},{Revive:3},{},{'Full Restore':4},{Revive:5,'Full Restore':5}],
  League:[{},{'Eviolite':1},{'Wise Glasses':1,'Muscle Band':1},{'Expert Belt':1,'Shell Bell':1},{'Leftovers':1,'Choice Scarf':1,'Metronome':1}]
+}
+const rankNotice=(org,i)=>ranks[org][i]+' · '+benefits[org][i]
+// Saved wins include both the rank description and its item receipts. For a
+// one-item pack the receipt already explains the benefit, including quantity.
+const singleGifts=new Map()
+for(const [org,levels] of Object.entries(packs))levels.forEach((pack,i)=>{
+ const goods=Object.entries(pack)
+ if(goods.length===1)singleGifts.set(rankNotice(org,i),{rank:ranks[org][i],gift:receipt(...goods[0])})
+})
+export function rewardLines(extras=[]){
+ const lines=[],counts=new Map()
+ for(const [i,line] of extras.entries()){
+  const single=singleGifts.get(line)
+  if(single&&extras[i+1]===single.gift){lines.push(single.rank);continue}
+  const match=/^(\d+) × (.+)$/.exec(line),key=match?.[2]||line
+  if(!Object.hasOwn(items,key)){lines.push(line);continue}
+  if(!counts.has(key))lines.push(key)
+  counts.set(key,(counts.get(key)||0)+(match?Number(match[1]):1))
+ }
+ return lines.map(line=>counts.has(line)?line+' ×'+counts.get(line):line)
 }
 // Reaching an unchosen organization's fourth rank remains possible after
 // Silph. Until a commitment is made no group can cross the final threshold.
@@ -41,7 +63,7 @@ export function grant(c,org,amount,r){
  c.bond[org]+=delta
  r?.extras.push(org+' +'+delta)
  for(let i=previous;i<standing(c,org);i++){
-  r?.extras.push(ranks[org][i]+' · '+benefits[org][i])
+  r?.extras.push(rankNotice(org,i))
   for(const [k,n] of Object.entries(packs[org][i]))issue(c,r,k,n)
  }
  return delta

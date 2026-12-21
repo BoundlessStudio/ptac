@@ -34,7 +34,7 @@ import {guideFor} from '../src/traversal.js'
 import {moves} from '../src/rules.js'
 import {leagueMoves} from './kanto-tactics.mjs'
 import {enterLeague,leagueContext,leagueHeal,leagueLead} from '../src/kanto/league.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTarget,catchTurn,recordCatchTurn,throwLimit} from '../src/auto-catch.js'
 import {opening} from './kanto-guide.mjs'
 import {save,verify,visit} from './kanto-path.mjs'
 
@@ -68,6 +68,25 @@ function rematchAid(b,u,action,attempt){
   if(E.validTarget(b,u,revive,t)&&E.reviveTarget(b,u,t)===v)return {i:u.i,m:revive,target:t.i}
  }
 }
+// The original clock and counter regressions started with up to six outings of
+// direct throws. Play those openings manually so a new Auto strategy doesn't
+// replace the teams whose later losses and recoveries these tests reproduce.
+function directThrow(app){
+ const v=catchTarget(app)
+ if(!v||(app.autoThrows.get(v.uid)||0)>=throwLimit)return
+ const {b}=app,u=E.active(b),t=E.where(b,v)
+ const key=v.types.includes('Water')&&b.bag['Net Ball']?'Net Ball':b.bag['Poké Ball']?'Poké Ball':'Great Ball'
+ if(!b.bag[key])return
+ const m=E.itemMove(key)
+ const i=[u.i,...E.movement(b,u).keys()].find(i=>E.validTarget(b,u,m,t,b.tiles[i]))
+ if(i==null){
+  // The Standard League route needs several walks before it can throw.
+  const walk=catchTurn(app)
+  assert.ok(walk?.i!=null&&!walk.m,'Expected a walk into throwing range')
+  return walk
+ }
+ return {i,m,target:t.i,catchUid:v.uid}
+}
 // The same inputs as the UI, with no stat, inventory, money, travel or result overrides.
 export function playJourney(options={}){
  const {id=1,difficulty='Standard',route='Research',path=route,seed=483,profile='trained',compact=false,
@@ -92,7 +111,7 @@ export function playJourney(options={}){
   fs.writeFileSync(join(out,label+'-'+suffix+'.json'),JSON.stringify(data))
  }
  let lostMatch
- function fight(ctx,attempt=0){
+ function fight(ctx,attempt=0,chooseCatch=catchTurn){
   const q=C.contract(c,ctx),b=C.encounter(c,ctx,difficulty)
   assert.equal(C.need(c,q),'',q.title+' '+C.need(c,q))
   // The formation screen allows a legal placement on the home side.
@@ -144,7 +163,7 @@ export function playJourney(options={}){
   }
   const stats={key:q.key||'hunt',chapter:ctx.main,side:ctx.side,league:ctx.league,attempt,mode:b.mode,map:q.map,objective:q.objective,label:b.label,level:q.level,weather:b.weather,turns:0,rounds:0,lead:members(b).slice(0,b.fieldLimit).map(v=>v.id),party:C.party(c).map(m=>[m.id,m.level]),switches:0}
   const exchange=options.retryClock&&q.gym?[null,null]:null
-  const actions=[],app={c,b,ctx,settings:{autoCatch:options.autoCatch||'Unregistered'},autoThrows:new Map()}
+  const actions=[],app={c,b,ctx,settings:{autoCatch:options.autoCatch||'Unregistered'},autoThrows:new Map(),autoSetups:new Map()}
   while(!b.end&&stats.turns<500){
    const u=E.active(b)
    // In the varying-seed campaigns, follow the post-blackout advice.
@@ -159,8 +178,7 @@ export function playJourney(options={}){
     ;(log.safeReturns??=[]).push({place:q.place,kept})
     break
    }
-   const aim=ctx.expedition&&options.catch!==false&&c.order.length<6?catchTurn(app):undefined
-   if(aim?.catchUid!=null)app.autoThrows.set(aim.catchUid,(app.autoThrows.get(aim.catchUid)||0)+1)
+   const aim=ctx.expedition&&options.catch!==false&&c.order.length<6?chooseCatch(app):undefined
    let action=aim&&!aim.pause?aim:plan(b)
    if(attempt>=2&&endurance(q)&&!u.side&&!u.npc&&!ctx.expedition&&!c.league){
     action=rematchAid(b,u,action,attempt)??action
@@ -176,6 +194,15 @@ export function playJourney(options={}){
      ;(log.recoveries??=[]).push({key:q.key,turn:stats.turns,tip:tip.text})
     }
    }
+   // Replay one manual decision, with the same movement, move and target
+   // checks as any other action. The rest of the journey stays on Auto.
+   const input=options.manualAttack
+   if(input&&q.key===input.key&&attempt===input.attempt&&stats.turns===input.turn){
+    assert.ok(!u.side&&!u.npc&&u.id===input.actor)
+    const m=E.actions(u,b).find(move=>move.name===input.move)
+    assert.ok(m,'The selected partner must know '+input.move)
+    action={i:input.i,m,target:input.target}
+   }
    const round=b.round
    const verb=action.switch?'Switch':action.m?.name||'Wait or Guard'
    count(u.side?log.enemyMoves:log.moves,verb)
@@ -184,6 +211,7 @@ export function playJourney(options={}){
    actions.push([b.time,u.uid,u.i,action.i,verb,action.inBall?{inBall:action.inBall}:action.target??action.switch])
    if(action.inBall)assert.ok(E.useReserveMedicine(b,action.inBall,verb))
    else strictAction(b,action)
+   if(aim===action)recordCatchTurn(app,action)
    if(exchange)recordExchange(b,exchange,round)
    b.events=[]
    stats.turns++
@@ -199,6 +227,10 @@ export function playJourney(options={}){
   stats.ko=members(b).filter(v=>!v.hp).length
   stats.deployed=members(b).filter(v=>v.deployed).length
   stats.caught=b.captured.map(key=>E.unit(b,key).id)
+  if(ctx.expedition){
+   stats.throws=[...app.autoThrows.values()]
+   stats.setups=[...app.autoSetups.values()]
+  }
   stats.lastTeam=members(b).map(v=>[v.id,v.hp,v.energy])
   if(!stats.won){
    stats.history=b.log.slice(0,9)
@@ -339,7 +371,7 @@ export function playJourney(options={}){
   else C.healAtCentre(c)
  }
  const trainAt=['viridian','cerulean','pewter','saffron','vermilion','celadon','fuchsia']
- function wild(place){
+ function wild(place,chooseCatch){
   // Restock at the destination if it has a Center. Otherwise heal first
   // so the subsequent search actually happens in the chosen habitat.
   if(landmarks[place].center)walk(place)
@@ -351,7 +383,7 @@ export function playJourney(options={}){
   C.revealExpedition(c,q)
   const ctx={expedition:C.expedition(c)}
   assert.equal(ctx.expedition.place,place,'The search moved away from its habitat')
-  return fight(ctx)
+  return fight(ctx,0,chooseCatch)
  }
  function scoutAt(goal,where,level,routeTest=false){
   const from=routeTest?c.box.length:0
@@ -502,8 +534,8 @@ export function playJourney(options={}){
   throw Error('Failed to win the Pokémon League')
  }
  try{
-  // Two voluntary outings after Route 1, then train while following leads.
-  if(!resumed)for(let i=0;i<6&&c.order.length<6;i++)wild(trainAt[i])
+  // Fill out the team after Route 1. Counter hunts always use today's Auto.
+  if(!resumed)for(let i=0;i<6&&c.order.length<6;i++)wild(trainAt[i],options.directOpening?directThrow:catchTurn)
   const order=options.order??[0,1,2,3,4,5,6]
   assert.deepEqual(order.toSorted(),[0,1,2,3,4,5,6])
   const branches=options.late?['bridge','harbor','raid','scope','fossils']:['fossils','bridge','harbor','raid','scope']

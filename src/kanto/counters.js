@@ -23,6 +23,14 @@ const routes=[
  water,electric,[50,'diglett','Mud Shot'],fire,
  [96,'saffron','Psybeam'],[52,'r5','Bite'],water,[60,'cerulean','Bubble']
 ]
+// A weather or immunity lesson can still suggest a catch when the
+// current leads already have a safe attack against every opponent.
+export function gymTrail(c,leader){
+ if(!routes[leader]||!freeSpaces(c))return
+ const [id,place]=routes[leader]
+ if(c.box.some(m=>m.id===id)||!availablePool(c,landmarks[place]).includes(id)||trailTo(c,place).blocked)return
+ return {id,name:species[id].name,place}
+}
 // A late visit to Route 22 can face evolved leads or extra partners.
 // Test a potential catch against the actual front line before suggesting it.
 const rock=[95,'pewter','Rock Throw'],spearow=[21,'r1','Peck'],smash=[95,'pewter','Rock Smash']

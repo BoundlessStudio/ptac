@@ -6,7 +6,7 @@ import {artFace,btn,esc,ico} from './icons.js'
 import {badge,nameOf,typeIcon} from './ui.js'
 import {ballIcon} from './balls.js'
 import {color} from './rules.js'
-import {typeReading,strongest,recommendation} from './move-reading.js'
+import {typeReading,strongest,recommendation,catchEstimate} from './move-reading.js'
 
 function change(hit){
  if(hit.ko)return 'KO'
@@ -30,7 +30,7 @@ function card(entry,index,best,rows){
  else if(walk)note.push('Compare positions')
  else if(hit&&!entry.direct&&m.r)note.push('Indirect')
  if(hit?.added.length&&hit.delta&&!hit.ko)note.push(conditionName(hit.added[0]))
- if(hit?.afterCatch&&!hit.immune&&!hit.danger&&(hit.delta<0||hit.added.length))note.push('Catch '+hit.afterCatch.chance+'%')
+ if(hit?.afterCatch&&!hit.immune&&!hit.danger&&(hit.delta<0||hit.added.length))note.push('Catch '+catchEstimate(hit))
  if(hit?.danger)note.push('May faint')
  const kind=blocked?'unready':risk?'warning':mult>1?'advantage':mult<1?'resisted':''
  const icon=walk?'Footprints':risk?'TriangleAlert':'ChevronRight'
@@ -77,7 +77,7 @@ export function tryMove(app,arg){
  const {m,aim,walk}=entry
  app.close()
  app.back=m.item?'capture':'skills'
- app.select('aim',m)
+ app.select('aim',m,entry.support?null:v.uid)
  app.versus={uid:v.uid,preferred:pick.preferred}
  if(walk){
   if(app.compare(where(b,v),true))app.positions.fromMatch=true

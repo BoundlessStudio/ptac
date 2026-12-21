@@ -230,9 +230,9 @@ function advance(b,time){
   }
  }
 }
-// Auto and simulations keep party order. A manual action may stop the
-// queue only when the Trainer has a real choice. This scope is never
-// copied into forecasts, replays or save files.
+// The controller can pause for a manual or Auto pick when the Trainer
+// has a real choice. Simulations and older match tapes keep party order.
+// This scope is never copied into forecasts, replays or save files.
 const asking=new WeakSet()
 export function withReplacementChoice(b,fn){
  if(asking.has(b))return fn()
@@ -422,11 +422,14 @@ export function projectedTurn(b,move,aim,passenger){
  const user=active(field)
  if(user.hp)user.at=b.time+(turn.skip??turn.ticks)
  tickStatus(user)
+ // The opponent's next reserve and its entry delay are already known.
+ // Stop at a real choice of our own, just as a manual turn would.
+ withReplacementChoice(field,()=>fillField(field))
  return field
 }
 // Project normal recovery with the same status clock as finish() and
 // next(). Future movement, attacks and changes of weather remain unknown.
-export function timeline(b,count=8,throughUid=null,{skips,faints,move,aim,passenger,projected=projectedTurn(b,move,aim,passenger)}={}){
+export function timeline(b,count=8,throughUid=null,{skips,faints,move,aim,passenger,projected=projectedTurn(b,move,aim,passenger),arrivals,includeReserves=!!projected||!!arrivals}={}){
  const list=[]
  if(projected&&count>0){
   list.push({uid:b.cur,tick:0})
@@ -463,7 +466,16 @@ export function timeline(b,count=8,throughUid=null,{skips,faints,move,aim,passen
    }
    if(u.uid===throughUid)return true
   }
-  check(copy)
+  // Poison and other known damage can open a spot later in the forecast.
+  // Queue the incoming partner at its actual arrival time on the copy.
+  if(includeReserves&&copy.fieldLimit){
+   withReplacementChoice(copy,()=>check(copy))
+   for(const v of alive(copy)){
+    if(!unit(b,v.uid)?.reserve||queue.includes(v))continue
+    queue.push(v)
+    arrivals?.set(v.uid,{i:v.i,dir:v.dir})
+   }
+  }else check(copy)
   return !!copy.end
  }
  while(queue.length&&list.length<count){
@@ -1243,13 +1255,24 @@ function condition(b,u,v,e,duration,immediate=true,mirror=true){
 }
 function contactEffects(b,u,v,m,close,immediate){
  if(!u.hp||u===v||m.category!=='Physical'||!close)return
+ function inflict(source,target,key){
+  const before=target.status[key]||0,turns=2
+  if(!condition(b,u,target,key,turns,immediate))return
+  signal(b,source,'ability',source.passive)
+  // Several neighbors can react to one hit. Record only an actual change.
+  if(target.status[key]<=before)return
+  const verb={poison:'poisoned',burn:'burned',paralysis:'paralyzed'}[key]
+  log(b,source.name+'’s '+source.passive+' '+verb+' '+target.name+' for '+turns+' turns.')
+ }
  const react=contactStatus(v.passive)
- if(react&&!u.decoy&&u.passive!=='Shield Dust'&&condition(b,u,u,react,2,immediate))signal(b,v,'ability',v.passive)
+ if(react&&!u.decoy&&u.passive!=='Shield Dust')inflict(v,u,react)
  if(v.passive==='Cursed Body'&&u.moves.includes(m.name)){
-  u.disabled={name:m.name,duration:immediate?2:1}
+  const duration=immediate?2:1
+  if(u.disabled?.name!==m.name||u.disabled.duration<duration)log(b,v.name+'’s Cursed Body disabled '+u.name+'’s '+m.name+' for 1 turn.')
+  u.disabled={name:m.name,duration}
   signal(b,u,'ability','Disabled · '+m.name)
  }
- if(u.passive==='Poison Touch'&&v.passive!=='Shield Dust'&&condition(b,u,v,'poison',2,immediate))signal(b,u,'ability',u.passive)
+ if(u.passive==='Poison Touch'&&v.passive!=='Shield Dust')inflict(u,v,'poison')
 }
 function status(b,u,v,m,immediate,lost=0){
  if(!v.hp)return
@@ -1402,7 +1425,7 @@ function applyItem(b,u,m,t){
    v.caughtRound=b.round;v.caughtUnhurt=v.hp===v.max
    v.hp=0;revert(v);clearStats(v);delete v.status.recharge;v.left=true;v.captured=true;v.caughtIn=m.name;cancelCharge(b,v)
    b.captured.push(v.uid);log(b,'Caught '+v.name+' in '+(m.name==='Ultra Ball'?'an ':'a ')+m.name+'!');event(b,'label',{i:t.i,text:'Caught!'})
-  }else{noticeWild(b,u,v,'throw');log(b,v.name+' broke free.');event(b,'label',{i:t.i,text:'Broke free'})}
+  }else{noticeWild(b,u,v,'throw');log(b,v.name+' broke free of the '+m.name+'.');event(b,'label',{i:t.i,text:'Broke free'})}
   return
  }
  log(b,u.name+' used '+m.name+' on '+v.name+'.')
@@ -1841,8 +1864,9 @@ function strike(b,cells){
   else signal(b,u,'block','Lightning · Immune',{reason:u.passive==='Magic Guard'?'Magic Guard':'Ground'})
  }
 }
+export const sandImmune=u=>u.types.some(t=>['Steel','Rock','Ground'].includes(t))||['Magic Guard','Sand Veil'].includes(u.passive)
 function applySandstorm(b){
- for(const u of alive(b))if(!u.types.some(t=>['Steel','Rock','Ground'].includes(t))&&!['Magic Guard','Sand Veil'].includes(u.passive))harm(b,u,4,'Sandstorm')
+ for(const u of alive(b))if(!sandImmune(u))harm(b,u,4,'Sandstorm')
 }
 function cycle(b){
  b.round++;b.nextRound+=105

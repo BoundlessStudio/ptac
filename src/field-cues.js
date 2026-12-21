@@ -42,9 +42,12 @@ export function resultMark(r,delayed=false,opponent=false){
   r.stopped?'1 HP':r.blockedBy==='Alert'?'Alert':r.immune?'Immune':r.interrupted?'Break':recovery?word:r.landing!=null?'Move':
   r.energy>0?'+'+r.energy+' EP':word||(r.removed?.length?'Clear':r.copied?'Transform':r.source?'Form':'No change')
  const edge=damage&&r.mult!=null&&r.mult!==1&&r.mult>0?'×'+r.mult:''
- const note=r.ko?'KO':r.recoil?'Recoil':edge||(damage&&stage?stage:'')
+ const cost=r.selfDamage?.map(e=>e.source).join(' + ')
+ const note=r.ko?'KO':cost||edge||(damage&&stage?stage:'')
  const icon=r.friendly?'TriangleAlert':recovery?'Hourglass':delayed?'Clock':catching?'Ball':r.immune?'Shield':gain?'Heart':''
- const label=(r.friendly?(r.hazard||'Friendly fire')+' · ':'')+(delayed?'At impact · ':'')+text+(r.delta?' HP':'')+(note?' · '+note:'')+(r.stats?.length&&!r.passing?' · '+r.stats.map(statSummary).join(' · '):'')
+ const breakdown=cost&&(r.selfDamage.length>1||r.selfDamage[0].amount!==-r.delta)
+ const detail=cost?(breakdown?r.selfDamage.map(e=>e.source+' −'+e.amount+' HP').join(' · '):cost)+(r.ko?' · KO':''):note
+ const label=(r.friendly?(r.hazard||'Friendly fire')+' · ':'')+(delayed?'At impact · ':'')+text+(r.delta?' HP':'')+(detail?' · '+detail:'')+(r.stats?.length&&!r.passing?' · '+r.stats.map(statSummary).join(' · '):'')
  return {kind,text,note,icon,label}
 }
 

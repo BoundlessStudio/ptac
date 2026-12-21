@@ -4,7 +4,7 @@ const fs=require('node:fs')
 fs.mkdirSync('.work/traversal',{recursive:true})
 require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
  const {fieldParty}=await import('./kanto-fixtures.mjs')
- const {visit,helper,clear,verify,save,rocketRoute,solutions}=await import('./kanto-path.mjs')
+ const {visit,helper,clear,champion,verify,save,rocketRoute,solutions}=await import('./kanto-path.mjs')
  const {guideFor,canTraverse,compatible,findHelper,travelNote,teachers}=await import('../src/traversal.js')
  const {passes,catalogByKey}=await import('../src/story.js')
  const {species}=await import('../src/roster.js')
@@ -26,11 +26,22 @@ require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
  }
  const arrive=id=>wait(id=>game.c.place===id&&game.page==='world',id)
  const fit=async name=>{
-  for(const [width,height] of sizes){
+  for(const [width,height] of name==='victory'?[...sizes,[810,1080],[1080,710]]:sizes){
    await page.setViewportSize({width,height});await page.waitForTimeout(110)
    const bad=await page.locator('.dialog,.dialog-body,.k-board,.k-control,.k-task,.k-journal-tabs,.foot,.k-ready').evaluateAll(els=>
     els.filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2&&!el.matches('.tabs')).map(el=>[el.className,el.scrollWidth,el.clientWidth]))
    assert.deepEqual(bad,[],name+' at '+width+' '+JSON.stringify(bad))
+   if(name==='victory'){
+    const controls=await page.locator('.k-pass .k-control button').evaluateAll(items=>items.map(e=>{
+     const r=e.getBoundingClientRect(),p=e.closest('.dialog-body').getBoundingClientRect()
+     return [r.width,r.height,r.top-p.top,p.bottom-r.bottom]
+    }))
+    assert.equal(controls.length,4)
+    for(const [w,h,top,bottom] of controls){
+     assert.ok(w>=44&&h>=44,'Room to push the boulder at '+width)
+     if(width>=768&&height>=700)assert.ok(top>=0&&bottom>=0,'See every arrow at '+width)
+    }
+   }
    if([390,568].includes(width))await snap('traversal/'+name+'-'+width)
   }
   await page.setViewportSize({width:1280,height:720})
@@ -51,6 +62,7 @@ require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
    assert.equal(await row.count(),1,k)
    assert.equal(await row.locator('b').first().innerText(),name+(earned?' · Earned':''),k)
    const words=(await row.innerText()).replace(/\s+/g,' ')
+   if(k==='fly')assert.match(words,/outdoors.*town or city.*visited.*Pokémon Center/i)
    const address='Finish “'+job.title+'” · '+landmarks[job.place].name
    assert.equal(words.includes(address),!earned,k+' · '+words)
    const pc=helper&&c.order.every(i=>c.box[i]!==helper)
@@ -85,7 +97,10 @@ require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
   assert.ok(travelNote(c,key).includes('(PC)'),key)
  }
  await fit('earned')
- await page.keyboard.press('Escape');await locate('pallet');await cmd('go:pallet:fly')
+ await page.keyboard.press('Escape')
+ await locate('r1')
+ assert.equal(await page.locator('[data-act="go:r1:fly"]').count(),0)
+ await locate('pallet');await cmd('go:pallet:fly')
  await arrive('pallet')
  assert.deepEqual((await state()).order,c.order)
  assert.equal((await state()).hour,(c.hour+1)%24)
@@ -102,6 +117,19 @@ require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
   await cmd('puzzle:cancel')
   assert.ok(!(await state()).puzzle&&!(await state()).opened.includes(id))
   await locate(id);await cmd('go:'+id);await cmd('puzzle:reset')
+  if(id==='victory'){
+   assert.match(await page.locator('.dialog-body').innerText(),/arrow moves the boulder one square/)
+   const grid=page.locator('.k-pass .k-board')
+   assert.equal(await grid.getByRole('img',{name:/^Wall,/}).count(),17)
+   assert.equal(await grid.getByRole('img',{name:/^Pressure plate,/}).count(),1)
+   assert.equal(await grid.getByRole('img',{name:/^Boulder,/}).count(),1)
+   await cmd('puzzle:left')
+   assert.equal((await state()).puzzle.rock,11)
+   await cmd('puzzle:down');await cmd('puzzle:right')
+   assert.equal(await grid.getByRole('img',{name:'Boulder, row 4, column 3'}).count(),1)
+   await cmd('puzzle:reset')
+   assert.equal(await grid.getByRole('img',{name:'Boulder, row 3, column 2'}).count(),1)
+  }
   const [first,...rest]=solutions[id]
   await cmd('puzzle:'+first)
   const mid=await state()
@@ -131,5 +159,27 @@ require('./launch.cjs')(async({page,cmd,ready,wait,snap,assert})=>{
  await check('rock','r9',390,844)
  await check('seafoam','r19',844,390)
  await check('victory','r23',320,568)
+ const summit=await state()
+ clear(summit,'gate');clear(summit,'summit');visit(summit,'indigo');champion(summit)
+ await load(summit)
+ const rematch=page.locator('.k-challenge')
+ assert.match(await rematch.textContent(),/League rematch/)
+ const contrast=await rematch.evaluate(el=>{
+  const light=color=>color.match(/[\d.]+/g).slice(0,3).reduce((n,v,i)=>{
+   const c=v/255
+   return n+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+  },0)
+  const gold=Math.min(...getComputedStyle(el).backgroundImage.match(/rgb\([^)]+\)/g).map(light))
+  const ink=Math.max(...[el,el.querySelector('svg')].map(node=>light(getComputedStyle(node).color)))
+  return (gold+.05)/(ink+.05)
+ })
+ assert.ok(contrast>=4.5,'League rematch text and trophy contrast '+contrast)
+ const services=page.locator('.k-fold[data-hub="services"]')
+ assert.match(await services.textContent(),/League services.*fly from Indigo Plateau, but you can’t fly back here/s)
+ await cmd('destinations:fly');await cmd('go:viridian:fly');await arrive('viridian')
+ assert.match(await services.textContent(),/City services/)
+ assert.doesNotMatch(await services.textContent(),/fly back here/)
+ await cmd('destinations:fly')
+ assert.equal(await page.locator('[data-act="go:indigo:fly"]').count(),0)
  console.log('All seven techniques, four PC helpers, four saved puzzles, cancel, reset, revisit and equipped moves passed.')
 },1280,720,null,true)

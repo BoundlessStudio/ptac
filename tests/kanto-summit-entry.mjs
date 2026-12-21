@@ -42,20 +42,27 @@ export function entry(){
  const gate=contextOf(catalogByKey.gate)
  visit(c,'victory',true)
  assert.equal(need(c,contract(c,gate)),'')
+ const party=c.order.slice()
  prepare(c,gate,'Standard',tips)
- const climb=()=>{
-  const b=encounter(c,gate,'Standard')
+ const climb=(team=c)=>{
+  const b=encounter(team,gate,'Standard')
   for(let turn=0;turn<500&&!b.end;turn++){
    b.events=[]
    auto(b)
   }
   invariant(b)
-  settle(c,b,gate)
-  verify(c)
+  settle(team,b,gate)
+  verify(team)
   return b
  }
- // Under the current rules Graveler and Onix survive the old opener.
- // Preserve the loss, including the cash, clock and trip back to Viridian.
+ // Today the recommendation keeps Raticate, replacing Charizard with
+ // Tangela. Follow it on a separate copy of the same earned approach.
+ assert.deepEqual(c.order,swapLeads(party,1,4))
+ const advised=climb(structuredClone(c))
+ assert.deepEqual([advised.end,advised.round],['win',2])
+ // Manually put Tangela in Raticate's place for the historic loss and
+ // recovery. Keep the same moves, cash, clock and trip back to Viridian.
+ assert.ok(setOrder(c,swapLeads(party,0,4)))
  const initial=c.order.slice()
  const first=climb()
  assert.deepEqual([first.end,first.round],['loss',4])

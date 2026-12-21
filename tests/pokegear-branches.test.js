@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {personalTopic} from '../src/community/phone-stories.js'
 import {fieldTalk} from '../src/community/field-talk.js'
-import {newCampaign,skipLesson} from '../src/campaign.js'
+import {newCampaign,skipLesson,encounter} from '../src/campaign.js'
 import {fresh,champion,viridian,clear,visit,helper,verify,save,rocketRoute} from './kanto-path.mjs'
 import {postgame} from './kanto-fixtures.mjs'
 import {field} from './combat-fixture.mjs'
@@ -15,10 +15,10 @@ import {talkWith,invitationLine} from '../src/community/conversation.js'
 import {caseReport,checkIn,nextTrip} from '../src/kanto/check-in.js'
 import {adviceFor} from '../src/kanto/advice.js'
 import {choosePartner} from '../src/trainer.js'
-import {species} from '../src/roster.js'
+import {evolve,species} from '../src/roster.js'
 import {restoreSave} from '../src/saves.js'
 import {catalogByKey} from '../src/story.js'
-import {register} from '../src/kanto/rewards.js'
+import {register,registerEvolution} from '../src/kanto/rewards.js'
 import {healAtCentre} from '../src/kanto/care.js'
 import {enterLeague} from '../src/kanto/league.js'
 
@@ -68,6 +68,9 @@ test('The rival invites the current starter only when it can battle. A full, dow
  assert.doesNotMatch(contact(c,1),/catch another partner/)
  assert.match(contact(c,1),/Poké Mart|Poké Balls/)
  helper(c,16)
+ // An incomplete roster cannot turn a different lead into the lab partner.
+ const partial={...c,box:[c.box[1]],order:[0]}
+ assert.doesNotMatch(talkWith(partial,1,currentInvitation(c,1)),/Bring your/)
  c.order=[1]
  assert.doesNotMatch(callInfo(c,1).text,/Bring your Pikachu/)
  assert.match(contact(c,1),/bringing Pikachu from your PC/)
@@ -259,6 +262,55 @@ test('Rival directions without an invitation still know when the player is at th
  }
 })
 
+test('The rival remembers the lab, follows the original partner through evolution and storage, and sees the actual Route 22 field',()=>{
+ for(const starter of [1,4,7,25]){
+  const c=viridian(starter),book=newBook(),m=c.box[0]
+  helper(c,16);helper(c,19)
+  synchronize(c,book)
+  const letter=structuredClone(book.messages.find(v=>v.mission==='west'))
+  const original=rememberCall(c,book,1)
+  const early=structuredClone(book.messages.find(v=>v.outgoing))
+  assert.ok(original.questions[0][1].includes('your '+species[starter].name))
+  m.nickname='Flash'
+  assert.ok(callInfo(c,1).text.includes('Bring Flash the '+species[starter].name))
+  for(const n of [1,5,3,0])for(const prefix of ['coach','gym'])clear(c,prefix+n)
+  const path=species[m.id].evolutions[0]
+  if(path[1]==='Item')c.bag[path[2]]=1
+  else m.level=Math.max(m.level,path[2])
+  assert.ok(evolve(m,path,c))
+  registerEvolution(c,m.id)
+  const form=species[m.id].name
+  delete m.nickname
+  const live=rememberCall(c,book,1,{from:letter.key})
+  const ace=species[live.job.enemy.at(-1)].name
+  assert.ok(live.questions[0][1].includes(ace)&&live.questions[0][1].includes('your '+form))
+  assert.ok(live.questions.at(-1)[1].includes(form))
+  assert.deepEqual(book.messages.find(v=>v.key===early.key),early)
+  assert.deepEqual(book.messages.find(v=>v.key===letter.key),letter)
+  assert.ok(validBook(structuredClone(book)))
+  m.nickname='Flash'
+  c.order=[1,2]
+  const boxed=callInfo(c,1).questions[0][1]
+  assert.ok(boxed.includes('Flash the '+form))
+  assert.doesNotMatch(boxed,/Bring|can do/)
+  c.order=[1,0,2]
+  const ready=callInfo(c,1)
+  assert.ok(ready.questions[0][1].includes('Flash the '+form))
+  assert.match(ready.questions.at(-1)[1],/Pidgey/)
+  c.order=[0,1,2]
+  visit(c,'r22',true)
+  const at=callInfo(c,1)
+  assert.ok(at.text.includes(ace)&&at.questions[0][1].includes('Flash the '+form))
+  const ctx={main:at.job.n},b=encounter(c,ctx)
+  verify(c,b,ctx)
+  const now=()=>callInfo(c,1,{b,ctx}).text
+  assert.ok(now().includes('Flash')&&now().includes('my '+ace))
+  b.units.at(-1).hp=0
+  assert.ok(!now().includes(ace))
+  for(const u of b.units)if(!u.side)u.hp=0
+  assert.match(now(),/watching the turn order/)
+ }
+})
 test('On Route 22 the rival notices you, and only mentions a Badge you have earned',()=>{
  for(const first of [1,4,7,25])for(const won of [false,true]){
   const c=viridian(first)

@@ -3,7 +3,8 @@ const fs=require('node:fs')
 const folder='.work/kanto/field-notes'
 fs.mkdirSync(folder,{recursive:true})
 require('./launch.cjs')(async({page,cmd,wait,ready,assert})=>{
- const {charmParty}=await import('./kanto-fixtures.mjs')
+ const {charmParty,fieldParty}=await import('./kanto-fixtures.mjs')
+ const {encounter,prepareExpedition,leaveWild,settle}=await import('../src/campaign.js')
  const {save,helper,visit,verify}=await import('./kanto-path.mjs')
  const at=k=>wait(name=>game.page===name,k)
  const pathTo=async id=>{
@@ -36,14 +37,43 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert})=>{
    assert.deepEqual(bad,[],key+' '+width+' '+JSON.stringify(bad))
   }
  }
+ // Both outcomes leave a note for the existing local collection screen.
+ for(const [place,id,key,explore,services] of [['cerulean',118,'pool','Explore city','City services'],['forest',10,'bugs','Explore area','Field services']]){
+  const team=fieldParty(212);team.cityStep=5;visit(team,place)
+  const ctx={expedition:prepareExpedition(team)}
+  ctx.expedition.enemy[0]=id
+  const b=encounter(team,ctx),v=b.units.find(u=>u.side)
+  Object.assign(v,{hp:0,caughtIn:key==='pool'?'Net Ball':'Poké Ball',left:true,captured:true})
+  b.captured=[v.uid];b.cur=b.units[0].uid
+  if(key==='pool')assert.ok(leaveWild(team,b,ctx))
+  else{b.end='win';settle(team,b,ctx)}
+  verify(team,b,ctx)
+  await page.evaluate(d=>game.load(d),save(team,b,ctx));await at('result')
+  for(const [width,height] of [[1080,810],[810,1080]]){
+   await page.setViewportSize({width,height})
+   const text=await page.locator('.result').innerText()
+   assert.equal(text.match(/Field note ·/g)?.length,1)
+   assert.equal(text.includes(explore),width<height)
+   assert.ok(text.includes(services+' → Discoveries'),text)
+  }
+  await tap(key==='pool'?'world':'review');await at('world')
+  assert.equal(await page.locator('[data-act="hubLocation"]').innerText(),explore)
+  await tap('hubLocation')
+  await page.locator('.k-fold[data-hub="services"] > summary').filter({hasText:services}).tap()
+  await tap('discoveries');await tap('discovery:'+key)
+  assert.equal(await page.locator('[data-act="collectFind:'+key+'"]').count(),1)
+ }
  const c=charmParty(4114);c.order=[0,1,2,3];const order=c.order.slice();helper(c,50);c.order=order
  c.trail=19
  visit(c,'pallet')
  await load(c);await tap('discoveries');await check('home')
  assert.match(await page.locator('.post-letter').innerText(),/Rin/)
  await tap('discovery:porch');await tap('collectFind:porch');await tap('revisit');await check('revisit')
- await tap('locate:moon');await tap('go:moon:fly');await at('world')
+ await tap('locate:moon')
+ assert.equal(await page.locator('[data-act="go:moon:fly"]').count(),0)
+ await tap('go:moon');await at('world')
  assert.equal((await state()).place,'moon')
+ assert.equal(await page.locator('[data-act="destinations:fly"]').count(),0)
  await tap('discoveries');await tap('discovery:shaft');await tap('mine');await check('mine')
  for(const dir of ['right','up','right'])await tap('quarry:'+dir)
  assert.equal((await state()).quarry.stage,1)

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {viridian} from './kanto-path.mjs'
+import {viridian,clear,visit,rocketRoute,save} from './kanto-path.mjs'
+import {restoreSave} from '../src/saves.js'
 import {habitats,postgame} from './kanto-fixtures.mjs'
 import {setPlace} from '../src/kanto/travel.js'
 import {localPool} from '../src/kanto/atlas.js'
@@ -149,6 +150,31 @@ test('Every rival and Rocket lineup follows the Badge tier and story, preserves 
   }
  }
  assert.ok(choices.size>=5)
+})
+test('A late rival changes openings without rerolling the same five partners or a suspended battle',()=>{
+ for(const first of [1,4,7,25]){
+  const c=viridian(first),cover=first===4?59:130,ace=first===25?135:rivalFirst(first)+2
+  const usual=[18,65,112,cover,ace]
+  const openings={riverside:usual,ship:[18,cover,65,112,ace],farewell:[18,112,cover,65,ace],lift:[18,65,cover,112,ace]}
+  for(let i=0;i<6;i++)for(const prefix of ['coach','gym'])clear(c,prefix+i,{check:false})
+  for(const key of rocketRoute){
+   if(openings[key]){
+    visit(c,catalogByKey[key].place)
+    const q=missionAt(c,catalogByKey[key]),ctx=contextOf(q)
+    assert.deepEqual(q.enemy,openings[key])
+    // The original river order in this same encounter gives the same
+    // individual rolls, even when the partner now starts on another tile.
+    const original=opponentsFor(c,ctx,{...q,rival:2,enemy:usual})
+    assert.deepEqual(opponentsFor(c,ctx),openings[key].map(id=>original.find(m=>m.id===id)))
+    const b=encounter(c,ctx),reload=restoreSave(JSON.parse(JSON.stringify(save(c,b,ctx))))
+    const leads=field=>field.units.filter(v=>v.side&&!v.reserve).map(v=>v.id)
+    assert.deepEqual(leads(b),openings[key].slice(0,3))
+    assert.deepEqual(leads(reload.b),leads(b))
+   }
+   clear(c,key,{check:false})
+   if(key==='lift')break
+  }
+ }
 })
 test('The original learnset stays intact even when the opponent picks a different set of four moves',()=>{
  for(const id of ids)for(const lv of [2,5,6,10,15,55]){

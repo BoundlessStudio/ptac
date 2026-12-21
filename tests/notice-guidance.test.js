@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {fieldParty} from './kanto-fixtures.mjs'
 import {field,plainFight} from './combat-fixture.mjs'
-import {places,adjacent} from '../src/kanto/atlas.js'
+import {places,adjacent,landmarks} from '../src/kanto/atlas.js'
 import {access,travelPlan} from '../src/kanto/travel.js'
 import {mapArt,pinInfo} from '../src/kanto/map.js'
 import {roadNotice} from '../src/kanto/world-ui.js'
-import {catalogByKey} from '../src/story.js'
+import {catalogByKey,storyline} from '../src/story.js'
 import {partyMarker,partyStrip,heldEffect,initiative,missionContent,battleHUD} from '../src/ui.js'
+import {orderPanel} from '../src/orders.js'
 import {readMoves} from '../src/move-reading.js'
 import {actions,actionRestriction} from '../src/combat.js'
 import {affectedLinks} from '../src/tactical-ui.js'
@@ -15,6 +16,18 @@ import {esc} from '../src/icons.js'
 import {fieldGear,weatherRules} from '../src/rules.js'
 
 const campaign=()=>fieldParty(44,[1,4,7,25,19,74],7)
+test('The story HUD names the map stop, even when the battlefield belongs to a different scenery region',()=>{
+ const {b}=plainFight()
+ const header=(battle,isStory)=>battleHUD({b:battle,isStory,player:()=>true,key:k=>k,settings:{sound:true}})
+  .match(/<span class="eyebrow">([^<]+) <i><\/i> Round 01<\/span><b>(.*?)<\/b>/).slice(1)
+ for(const q of storyline){
+  const [location,title]=header({...b,mode:'Story',place:q.place,label:q.title,region:q.region},true)
+  assert.equal(location,esc(landmarks[q.place].name),q.key)
+  assert.equal(title.replace(/<[^>]+>/g,''),esc(q.title),q.key)
+  assert.notEqual(location,title,q.key)
+ }
+ assert.deepEqual(header({...b,place:'cerulean',mode:'Sandbox',label:'My custom field'},false),['Sandbox','My custom field'])
+})
 test('Map pins expose the lock reason and the filtered number and kind of missions',()=>{
  const c=campaign(),initial=JSON.stringify(c)
  for(const settings of [{},{mapRequests:false}]){
@@ -88,6 +101,24 @@ test('Held-item warnings follow the inspected individual and actual active move 
  assert.match(heldEffect(u),/No special attacks/)
  u.held='Focus Sash'
  assert.equal(heldEffect(u),fieldGear[u.held][0])
+})
+test('Only one Pokémon acts now, even when several share a tick in both turn order views',()=>{
+ const {b,u,g,v,w}=plainFight({team:[18,26],enemy:[65,112]})
+ u.name='Nugget';v.at=w.at=b.time;g.at=b.time+1
+ const before=structuredClone(b)
+ const strip=initiative(b,{key:k=>k}),panel=orderPanel(b)
+ for(const view of [strip,panel]){
+  const labels=[...view.matchAll(/aria-label="([^"]+)"/g)].map(m=>m[1])
+  assert.equal(labels.filter(s=>s.includes('Acting now')).length,1)
+  assert.match(labels[0],/Nugget.*Acting now/)
+  assert.match(labels[1],/Alakazam.*Acts next · Same tick/)
+  assert.match(labels[2],/Rhydon.*Later this tick/)
+  assert.match(labels[3],/Raichu.*Turn in 1 tick$/)
+  assert.doesNotMatch(view,/\b[01] ticks\b|<time>\+0</)
+ }
+ assert.deepEqual([...panel.matchAll(/<time>(.*?)<\/time>/g)].slice(0,4).map(m=>m[1]),['Now','Next','Tied','1 tick'])
+ assert.match(panel,/Same tick · Opponent/)
+ assert.deepEqual(b,before)
 })
 test('Order and forecast markers name the actor, consequence, timing and next action',()=>{
  const {b,u,v,w}=plainFight({team:[1,4],enemy:[25,7]})

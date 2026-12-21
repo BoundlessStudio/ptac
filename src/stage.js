@@ -492,7 +492,8 @@ export class Field{
  markBeacon(){
   const b=this.b
   this.goalPin?.node.remove()
-  this.goalPin=b.goalHP&&!b.end&&!this.editor?makePin(b,this.labels):null
+  this.goalPin=b.tiles[b.goal]&&!b.end&&!this.editor?makePin(b,this.labels):null
+  if(this.goalPin?.fixture)this.goalPin.focus=[{point:coord(b,b.tiles[b.goal],this.goalPin.elevation),height:.45,radius:.28}]
  }
  anchor(u){return groundPoint(this.b,u)}
  hp(a){
@@ -634,8 +635,10 @@ export class Field{
    }else bar.classList.remove('forecast')
   }
   if(!this.editor&&mode!=='acting'){
-   if(b.rescue&&!projection?.cells.includes(b.goal))draw(b.tiles[b.goal],b.rescue.uid?'beacon':'seal',this.over,5)
-   if(b.goalHP&&!projection?.cells.includes(b.goal))draw(b.tiles[b.goal],b.goalSide?'redBeacon':'beacon',this.over,5)
+   if(b.tiles[b.goal]&&b.objective!=='control'&&!projection?.cells.includes(b.goal)){
+    const seal=b.rescue&&!b.rescue.uid
+    draw(b.tiles[b.goal],seal?'seal':b.goalSide?'redBeacon':'beacon',this.over,5)
+   }
    if(!planning)for(const t of shieldTiles(b))if(!plan.escort?.includes(t.i))draw(t,'shield',this.over,5)
    for(const t of bannerZone(b))draw(t,'banner',this.over,6)
    if(mode==='move')for(const i of plan.escort||[])draw(b.tiles[i],'escort',this.over,6)

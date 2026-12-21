@@ -18,12 +18,12 @@ import {explain} from './terms.js'
 import {wildStars} from './collection.js'
 import {person} from './portraits.js'
 import {incoming} from './planning.js'
-import {pendingAim,aimedOrders} from './orders.js'
+import {pendingAim,aimedOrders,tickCount,tickDelay,turnTiming} from './orders.js'
 import {currentStep,stepHUD,riverSteps,riverCoaching} from './lesson.js'
 import {textButton,ico,esc,btn,facingArrow,ib,artFace,fieldFace,label,cost,weatherIcon,ornament,pad,dexno} from './icons.js'
 import {sameTypeBonus,types,color,iconNames,balls,items,fieldGear,moveInfo,moves,weatherRules,dangerousWeather,terrainRules} from './rules.js'
 import {species,passives,instincts} from './roster.js'
-import {roundLimit,finalTick,bannerState,canRally,progressText,timed,travelPartner,waveBlocked,waveNote,waveTiles} from './objectives.js'
+import {roundLimit,finalTick,bannerState,canRally,progressText,timed,travelPartner,waveBlocked,waveFull,waveNote,waveTiles} from './objectives.js'
 import {canRun} from './campaign.js'
 import {regions,dist} from './boards.js'
 import {ballIcon,specialBall,ballCount} from './balls.js'
@@ -128,7 +128,7 @@ function missionReadout(app){
   info=good?'Finish turn to free':app.guide?.remaining.length?'Follow gold dots':'End beside ball'
   icon=good?'Check':'Flag'
  }else if(flag||timed(b)){
-  info=(flag?'Round end':b.round<5?'Next round':'Final round')+' · '+(b.nextRound-b.time)+' ticks'
+  info=(flag?'Round end':b.round<5?'Next round':'Final round')+' · '+tickCount(b.nextRound-b.time)
   icon='Clock'
  }
  if(!info)return ''
@@ -136,7 +136,7 @@ function missionReadout(app){
 }
 export function initiativeQueue(b,count=8,orders=incoming(b),move=null,aim=null,projected,skips=[]){
  const end=finalTick(b)-b.time
- const list=timeline(b,count,null,{move,aim,projected,skips}).filter(o=>o.tick<end).map((row,i)=>({...row,priority:i?3:-1}))
+ const list=timeline(b,count,null,{move,aim,projected,skips,includeReserves:true}).filter(o=>o.tick<end).map((row,i)=>({...row,priority:i?3:-1}))
  for(const skip of skips)if(skip.tick<end)list.push({...skip,priority:3})
  for(const impact of orders)list.push({impact,tick:impact.tick,priority:impact.heal?-.5:impact.uid?2:1})
  return list.sort((a,c)=>a.tick-c.tick||a.priority-c.priority||(a.priority===3?a.uid-c.uid:0)).slice(0,count)
@@ -154,25 +154,25 @@ export function initiative(b,app,aim=b.tiles[app.target]){
  const tip=!pending&&!skip&&!app.acting&&assistance(b)
  const play=tip?.offer
  const high=play?(tip.foe?'Watch ':'After ')+esc(tip.foe?play.move:play.first):''
- const title=pending?ico('Clock',13)+(pending.preview?'Preview · ':'')+esc(pending.name)+' · '+pending.tick+' ticks'+(orders.length>1?' +'+(orders.length-1)+' more':''):
-  skip?ico('Hourglass',13)+esc(unit(b,skip.uid).name)+' · '+(skip.reason==='Recharging'?'Recharge':skip.reason)+' +'+skip.tick:high?ico('PawPrint',13)+high+' · Turn order':'Turn order'
+ const title=pending?ico('Clock',13)+(pending.preview?'Preview · ':'')+esc(pending.name)+' · '+(pending.tick?tickCount(pending.tick):'This tick')+(orders.length>1?' +'+(orders.length-1)+' more':''):
+  skip?ico('Hourglass',13)+esc(unit(b,skip.uid).name)+' · '+(skip.reason==='Recharging'?'Recharge':skip.reason)+(skip.tick?' +'+skip.tick:' this tick'):high?ico('PawPrint',13)+high+' · Turn order':'Turn order'
  return `<div class="order">
   <div class="order-strip">${list.map(({uid,tick,impact,reason},i)=>{
    if(impact){
     const source=unit(b,impact.uid),type=moves[impact.name]?.type
-    const hint=(impact.preview?'Preview · ':'')+(source?source.name+' · ':'')+impact.name+' lands in '+tick+' ticks'
+    const hint=(impact.preview?'Preview · ':'')+(source?source.name+' · ':'')+impact.name+' lands '+tickDelay(tick)
     return btn(impact.heal?'orders':'chargeOrder',`${type?typeIcon(type,19):ico(impact.name==='Lightning'?'Zap':'Mountain',17)}<b>+${tick}</b>`,'order-face impact-token'+(impact.preview?' planned':'')+(source?.side?' foe':''),hint,'data-notice style="--t:'+color(type)+'"')
    }
    const u=unit(i&&move?.effect==='copy'&&projected?projected:b,uid),role=roleOf(u)
    const who=u.name+(u.transformed?' as '+formNameOf(u):'')
    if(reason){
     const charging=reason==='Recharging',preview=charging&&move?.recharge&&uid===b.cur
-    const hint=(preview?'Preview · ':'')+who+(charging?' recharges':' · '+reason)+' in '+tick+' ticks and skips this turn'
+    const hint=(preview?'Preview · ':'')+who+(charging?' recharges':' · '+reason)+' '+tickDelay(tick)+' and skips this turn'
     const picture=charging?'Hourglass':reason==='Asleep'?'Moon':'Zap'
     return btn('orders',artFace(u,45)+ico(picture,18)+'<b>+'+tick+'</b>','order-face impact-token '+(charging?'recharge-token':'status-token')+(preview?' planned':'')+(u.side?' foe':''),hint,'data-notice style="--t:#ffc275"')
    }
    const mark=role?'<span class="side-mark">'+ico(role.icon,12)+'</span>':'<span class="side-mark"></span>'
-   return btn('inspect:'+uid,`${fieldFace(u,50)}${mark}${!i?'<i class="now"></i>':''}`,'order-face '+(u.side?'foe ':role?'companion ':'')+(i?'':'first'),who+' · '+(u.side?'Opponent':role?role.title+' · Auto':'Ally')+' · '+(i?tick+' ticks':'Acting now'),'data-notice')
+   return btn('inspect:'+uid,`${fieldFace(u,50)}${mark}${!i?'<i class="now"></i>':''}`,'order-face '+(u.side?'foe ':role?'companion ':'')+(i?'':'first'),who+' · '+(u.side?'Opponent':role?role.title+' · Auto':'Ally')+' · '+turnTiming(tick,i),'data-notice')
   }).join('')}</div>
   ${btn('orders','<span>'+ico('Clock',17)+'</span>'+title+ico('ChevronDown',13),'turn-label'+(pending?' incoming':play?' relay-ready'+(tip.foe?' relay-foe':''):''),'View turn order ['+app.key('orders')+']'+(play?' · '+play.name+' can use '+play.move:''),app.acting?'disabled':'')}
  </div>`
@@ -291,14 +291,14 @@ function openingLesson(app,u,step){
  </div>`
 }
 function watchButton(watch){
- const {auto,warning,lines,risks,name,attempts,uid}=watch
+ const {auto,paused,warning,lines,risks,name,attempts,uid}=watch
  const risk=risks[0],same=uid!=null&&risk?.uid===uid
  const cause=risk?.reasons[0]
  const reason=auto?cause?.replace(/^.+ in (\d+) ticks$/,'Hit +$1'):cause?.replace(/ in (\d+) ticks$/,' +$1')
  const prefix=risk?.shiny?'Shiny':'Tracked'
  const title=auto?'Auto Catch · '+attempts+' left':prefix+' '+risk.name
- const short=auto&&warning&&!same?'Auto · '+name+' · '+attempts+' left':title
- const note=auto?name+(same?' · '+reason:''):reason
+ const short=paused?'Auto paused':auto&&warning&&!same?'Auto · '+name+' · '+attempts+' left':title
+ const note=paused||(auto?name+(same?' · '+reason:''):reason)
  const detail=warning&&auto&&!same?risk.name+' · '+reason:note
  const tip=lines.join(' ')+' Open mission details.'
  const long=[auto,warning].filter(Boolean).map(line=>'<b>'+esc(line)+'</b>').join('')
@@ -309,11 +309,16 @@ function watchButton(watch){
 export function battleHUD(app){
  const b=app.b,u=active(b)
  if(app.ctx?.opening&&currentStep(b))return openingLesson(app,u,currentStep(b))
- const round=pad(b.round)+(b.community?' / '+roundLimit(b):''),isStory=app.isStory
+ const round=pad(b.round)+(b.community?' / '+roundLimit(b):'')
+ // Kanto battles share scenery across distant towns. The map stop identifies
+ // the location, while the title still names the mission or Gym.
+ const place=app.isStory&&landmarks[b.place]
+ const heading=place?.name||(app.isStory?regions[b.region].name:b.mode)
+ const title=place?esc(b.label).replace(/^(.+ )(Gym training)$/,'<span class="gym-prefix">$1</span>$2'):esc(b.label)
  const progress=progressText(b),watch=catchWatch(app)
  return `<header class="hud-top">
  <div class="mission-block">
-  ${textButton('objective',`<span class="banner-icon">${ico('Flag',23)}</span><span class="mission-info"><span class="eyebrow">${esc(isStory?regions[b.region].name:b.mode)} <i></i> Round ${round}</span><b>${esc(b.label)}</b></span>`,'mission-title','Mission details')}
+  ${textButton('objective',`<span class="banner-icon">${ico('Flag',23)}</span><span class="mission-info"><span class="eyebrow">${esc(heading)} <i></i> Round ${round}</span><b>${title}</b></span>`,'mission-title','Mission details')}
   ${currentStep(b)?stepHUD(app):watch?watchButton(watch):btn('objective',`<span class="obj-dot"></span><span>${b.objective==='control'?'<span class="guard-verb">Hold flag · </span>'+bannerState(b).text:objectiveTitle(b,true)}</span>${progress?'<em>'+progress+'</em>':''}`,'obj'+(b.objective==='guard'||b.objective==='control'?' key-progress':'')+(progress&&b.objective!=='defeat'?' tracked':'')+(travelPartner(b)?' escort-goal':''))}
   ${missionReadout(app)}
  </div>
@@ -357,7 +362,7 @@ export function helpContent(app){
  ['Route','Compare positions','Choose a move and select Compare positions. Pick a target, then a blue tile or a row. The eye counts enemies who can hit you without moving. Review the damage before you commit.'],
  ['Ball','Catch','A wild Pokémon is easier to catch at low HP or when it has a condition like sleep. False Swipe leaves at least 1 HP, but it won’t hit Ghost types. Check for a burn or poison that could make your target faint.'],
  ['Ball','Choosing a Poké Ball','Pick a target to compare your chances. Try a Quick Ball in round 1, a Net Ball for Water or Bug types, a Dusk Ball at night or a Timer Ball in a long battle. You keep your catches if you win or use Run on an expedition.'],
- ['Ball','After a Pokémon faints','If you have a choice of partners, the clock pauses. Compare their timing and check the landing tile. You only pay the time to send one out. Auto picks the first ready partner in party order.'],
+ ['Ball','After a Pokémon faints','If you have a choice of partners, the clock pauses. Compare their timing and check the landing tile. You only pay the time to send one out. Auto follows party order but looks for a safer pick if a foe could knock it out before your next turn.'],
  ['FlaskRound','Party medicine','In the Bag, choose an item and then a portrait. On the field, reach an ally within three tiles. Partners in Poké Balls can take medicine from anywhere. If a teammate has already filled the spot, Revive restores half HP in the ball. Either way, using one item ends your turn.'],
  ['Shield','Guard or wait','Face your opponent to protect your back. Guard halves most attack damage, but won’t reduce fixed damage. End Turn restores up to 2 EP and can bring your next turn forward.'],
  ['Grid2x2','Formation','Choose Formation in the briefing or from Menu before your first move. Swap allies, set facing and check which starting tiles enemies can reach.'],
@@ -396,19 +401,26 @@ export function inspectContent(b,u){
  <div class="rule-grid">${actions(u,b).map(m=>`<div class="rule"><h3>${badge(m.type,true)} ${esc(m.name)} ${cost(m.c)}</h3><p>${m.effect==='haze'?'Entire field':'Range '+range(b,u,m)} · ${explain(moveInfo(m),m)}</p></div>`).join('')}</div>
  <p>${tileInfo(b,t)} · ${terrainRules[t.kind]}</p></div> `
 }
+function entryNote(b){
+ if(!b.wave)return ''
+ const blocked=waveBlocked(b)
+ const entry=waveFull(b)?'The entry marker is green because their side is full. A foe could join next round if a spot opens.':
+  blocked?'The green marker shows a blocked entry.':'The red marker shows where a foe can arrive next round.'
+ return '<h3>'+ico(blocked?'ShieldCheck':'ChevronsDown')+' '+waveNote(b)+'</h3><p>'+entry+' Keep a Pokémon or wall on that tile when the round starts to block the arrival. Flames and poison affect arrivals.</p>'
+}
 export function missionContent(b,watch,c){
  const r=regions[b.region],site=landmarks[b.place],note=fieldNote(b,c)
  const weather='<h3>'+ico(weatherIcon[b.weather])+' '+b.weather+'</h3><p>'+weatherRules[b.weather]+'</p>'
  return `<div class="brief"><h3>${ico('Flag')} ${objectiveTitle(b)}</h3>${b.objective==='guard'?'<p class="task-meter">'+b.goalHP+' / '+b.goalMax+' HP · '+Math.min(5,b.round-1)+' / 5 rounds complete</p>':''}<p>${b.rescue?.uid?esc(species[b.rescue.id].name)+' is free! ':''}${esc(goalHelp(b))}</p>
  ${watch?.lines.map(line=>'<p class="catch-detail">'+esc(line)+'</p>').join('')||''}
   ${dangerousWeather(b.weather)?weather:''}
- ${b.wave?'<h3>'+ico('ChevronsDown')+' '+waveNote(b)+'</h3><p>Red chevrons mark the entry. Occupy that tile or raise a wall there before the next round to block arrival. A green check means the route is blocked. Flames and poison affect arrivals.</p>':''}
+ ${entryNote(b)}
  ${b.objective==='guard'&&b.fieldLimit?'<p>'+(beaconGuard(b)?esc(beaconGuard(b).name)+' is shielding the beacon. It takes half damage.':'No partner is guarding the beacon. Move beside it to halve damage.')+'</p>':''}
  ${b.objective==='control'?'<p>'+bannerState(b).text+' · '+b.progress+' of 3 rounds secured. The dashed gold line marks the area around the flag.</p>':''}
  ${alive(b).map(v=>companionInfo(v)).join('')}
  ${travelPartner(b)&&canRally(b)?'<p>The way is clear. Use Escort to flag to travel together.</p>':''}
  ${note?'<p>'+esc(note)+'</p>':''}
- <h3>${ico('MapPin')} ${esc(b.name)}</h3><p>${esc(site&&c?placeDetail(c,site):site?.detail||r.name)}</p>
+ <h3>${ico('MapPin')} ${esc(b.name)}</h3><p>${esc(site?placeDetail(c,site,b):r.name)}</p>
   ${dangerousWeather(b.weather)?'':weather}
  <p>Round ${b.round} of ${roundLimit(b)} · ${b.difficulty} · ${b.wild?'Wild encounter':legendaryAdvice(b)?'Legendary encounter':missionField(b)?(b.mode==='Request'?'Local request':'Story encounter'):'Trainer battle'}</p>
  </div>`

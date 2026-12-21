@@ -105,7 +105,8 @@ export function goalText(c){
  return goalTitle({...c,wild:false})
 }
 export const rounds=roundLimit
-export const ruleText=c=>c.levels+'  ·  '+c.active+' active  ·  '+rounds(c)+' round'+(rounds(c)===1?'':'s')+'  ·  '+c.items
+export const countText=(n,one,many=one+'s')=>n+' '+(n===1?one:many)
+export const ruleText=c=>c.levels+'  ·  '+c.active+' active  ·  '+countText(rounds(c),'round')+'  ·  '+c.items
 function fighters(ctx,a,row,x,y,w,blind=false){
  const step=Math.min(160,w/row.length)
  row.forEach((m,i)=>{
@@ -167,12 +168,12 @@ export async function resultPNG(c,r,trainer,award,reciprocal=''){
  text(ctx,won?'Victory':'Defeat',68,210,108,won?gold:'#ffb7a8',810,'left','Lora')
  text(ctx,c.name,76,280,43,paper,942)
  text(ctx,trainer+'   vs   '+c.author+'  ·  '+c.strategy+' AI',76,334,32,teal,941)
- text(ctx,r.turns+' turns    ·    Round '+r.round+'    ·    '+ruleText(c),75,391,25,paper,945)
+ text(ctx,countText(r.turns,'turn')+'    ·    Round '+r.round+'    ·    '+ruleText(c),75,391,25,paper,945)
  rect(ctx,69,431,943,186,26,'#1c415bcc','#77aabf')
  face(ctx,art,r.mvp,165,525,68)
  text(ctx,'MVP     '+nameOf(r.mvp),267,509,39,paper,718,'left','Lora')
- text(ctx,r.mvp.damage+' damage    ·    '+r.mvp.kos+' knockout'+(r.mvp.kos===1?'':'s'),267,566,31,teal,680)
- text(ctx,r.effective+' super-effective hit'+(r.effective===1?'':'s')+'     ·     '+r.combos+' coordinated hit'+(r.combos===1?'':'s'),76,693,31,paper,943)
+ text(ctx,r.mvp.damage+' damage    ·    '+countText(r.mvp.kos,'knockout'),267,566,31,teal,680)
+ text(ctx,countText(r.effective,'super-effective hit')+'     ·     '+countText(r.combos,'coordinated hit'),76,693,31,paper,943)
  const side=(row,y,title)=>{
   text(ctx,title,76,y+17,26,mist,184)
   row.forEach((m,i)=>{

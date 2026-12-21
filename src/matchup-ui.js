@@ -1,4 +1,4 @@
-import {partyCounter,gymCourt,opponents,counterOption} from './kanto/counters.js'
+import {partyCounter,gymCourt,gymTrail,opponents,counterOption} from './kanto/counters.js'
 import {list} from './kanto/wording.js'
 import {rainPartner,rainLevel} from './rain-advice.js'
 import {whereabouts} from './kanto/atlas.js'
@@ -6,12 +6,13 @@ import {capacity} from './mart.js'
 export {counterOption}
 import {gymLesson,gymFocus,teamTips} from './move-reminder.js'
 import {enterLeague,leagueContext,leagueFormation} from './kanto/league.js'
-import {remindAction,reminderLink,indigoLink} from './reminder-ui.js'
+import {remindAction,reminderLink,indigoLink,moveTargets} from './reminder-ui.js'
 import {applyLineup} from './move-reminder.js'
 import {runBattle,stageFor} from './challenges.js'
 import {contract,encounter,price} from './campaign.js'
 import {species,derive,health,getLearn,evolutionPlan} from './roster.js'
 import {weatherRules,moves,fixedDamage} from './rules.js'
+import {dampens} from './abilities.js'
 import {catalogByKey} from './story.js'
 import {applyItemPlan,itemPlan,inactiveGear} from './bag.js'
 import {sharedWeakness,compareTypes,typeOptions,multiplier,battleHint,huntLead,suggestedLead,swapLeads,setOrder} from './matchups.js'
@@ -19,13 +20,30 @@ import {badge,nameOf} from './ui.js'
 import {btn,esc,artFace,ico,weatherIcon} from './icons.js'
 
 const name=m=>m.nickname||species[m.id].name
-const noHit=m=>m.moves.includes('Transform')?'Transform':'No attack'
-function cell(hit,owner,back=false){
- if(!hit)return '<span class="match-hit"><small>'+noHit(owner)+'</small></span>'
+// Type ranks pick the move first. Explain a separate defensive ability
+// only when it changes this hit. Fixed damage skips that step in combat.
+function defenseNote(move,mult,target){
+ if(!mult||fixedDamage(move))return ''
+ const factor=dampens(target,move,mult)
+ if(factor===1)return ''
+ const amount=Math.round(Math.abs(1-factor)*100)
+ const change=factor===.5?' halves damage':(factor<1?' cuts damage by ':' adds ')+amount+'%'+(factor>1?' damage':'')
+ return target.passive+change+(target.passive==='Multiscale'?' at full HP':'')
+}
+function cell(hit,owner,target,back=false){
+ if(!hit){
+  const text=owner.moves.includes('Transform')?'Transform':'No attack'
+  return {text,html:'<span class="match-hit"><small>'+text+'</small></span>'}
+ }
  const {mult,move}=hit
  const color=mult===1?'neutral':(mult>1)!==back?'advantage':'caution'
- const hint=move.name+' · '+move.type+' · '+move.category+' · '+(mult===0?'No effect':mult===1?'Normal damage':mult>1?'Super effective':'Resisted')
- return `<span class="match-hit ${color}" title="${esc(hint)}">${badge(move.type,true)}<span>${esc(move.name)}</span><strong>${multiplier(mult)}</strong></span>`
+ const note=defenseNote(move,mult,target)
+ const type=mult===0?'No effect':mult===1?'Neutral type matchup':mult>1?'Super effective':'Resisted'
+ const hint=[move.name,move.type,move.category,type,note].filter(Boolean).join(' · ')
+ const text=move.name+' '+multiplier(mult)+(note?' by type · '+note:'')
+ const main=badge(move.type,true)+'<span>'+esc(move.name)+'</span><strong>'+multiplier(mult)+'</strong>'
+ const body=note?'<span class="match-attack">'+main+'</span><small class="match-defense">'+esc(note)+'</small>':main
+ return {text,html:'<span class="match-hit '+color+'" title="'+esc(hint)+'">'+body+'</span>'}
 }
 export function weakLead(c,b){
  if(!b.fieldLimit||b.wild)return
@@ -53,29 +71,35 @@ export function leadWarning(c,ctx,difficulty){
  return btn('matchups:'+risk.index,artFace(risk.face,42)+'<span><strong>Shared weakness</strong>'+risk.body+'</span>'+ico('ChevronRight',16),'weak-lead','Check type matchups')
 }
 // Offer a counter the player can actually teach or find at this point.
-export function gymAdvice(c,leader,weather='Sun',mentioned){
- if(![2,6].includes(leader))return ''
+export const gymAdvice=(...args)=>gymGuide(...args).text
+export function gymGuide(c,leader,weather='Sun',mentioned){
+ if(![2,6].includes(leader))return {text:''}
  const fire=leader===6
  const options=c.order.map(i=>c.box[i]).filter(m=>m.condition!==0)
  const move=gymFocus(leader,options)?.name
- if(!move)return 'Ground types are immune to Electric moves. Look for Diglett in Diglett’s Cave.'
+ if(!move){
+  const trail=gymTrail(c,leader)
+  return {text:'Ground types are immune to Electric moves.'+(trail?' Look for Diglett in Diglett’s Cave.':''),trail}
+ }
  const knows=options.find(m=>m.moves.includes(move))
  const learner=knows||options.find(m=>getLearn(m).includes(move))
  if(!learner){
   const rain=rainPartner(c)
   if(rain){
    const who=nameOf(rain.m)+(rain.pc?' in your PC':'')
-   if(rain.ready)return who+' can use Rain Dance. Bring it along to weaken Fire and boost Water.'
+   if(rain.ready)return {text:who+' can use Rain Dance. Bring it along to weaken Fire and boost Water.'}
    const help=rain.m.condition===0?'Heal '+who+' at the Center. ':rain.pc?'Bring '+who+' into your party. ':''
-   if(rain.m.level<rainLevel)return help+nameOf(rain.m)+' learns Rain Dance at Lv. '+rainLevel+'. A healthy reserve earns EXP from wild wins.'
-   return help+'Use the Move Reminder for Rain Dance. Rain weakens Fire and boosts Water.'
+   if(rain.m.level<rainLevel)return {text:help+nameOf(rain.m)+' learns Rain Dance at Lv. '+rainLevel+'. A healthy reserve earns EXP from wild wins.'}
+   return {text:help+'Use the Move Reminder for Rain Dance. Rain weakens Fire and boosts Water.'}
   }
-  return (weather==='Sandstorm'?'Sandstorm limits range. ':'Sun powers up Fire. ')+'Track Psyduck in Cerulean City. It can learn Rain Dance to weaken Fire and boost Water.'
+  const trail=gymTrail(c,leader)
+  const start=weather==='Sandstorm'?'Sandstorm limits range. ':'Sun powers up Fire. '
+  return {text:start+(trail?'Track Psyduck in Cerulean City. It can learn Rain Dance to weaken Fire and boost Water.':'Rain Dance weakens Fire and boosts Water.'),trail}
  }
  const named=knows&&mentioned?.m===learner&&mentioned.move.name===move
  const how=named?'':knows?nameOf(learner)+' has '+move+'. ':'In Type matchups, use the free Move Reminder to teach '+nameOf(learner)+' '+move+'. '
- if(move==='Mud Shot')return how+'Lower an Electric foe’s Speed. Base range is three tiles.'
- return how+(fire?'Rain weakens Fire and boosts Water.':'Hit several targets to lower their Speed. Keep allies clear.')
+ if(move==='Mud Shot')return {text:how+'Lower an Electric foe’s Speed. Base range is three tiles.'}
+ return {text:how+(fire?'Rain weakens Fire and boosts Water.':'Hit several targets to lower their Speed. Keep allies clear.')}
 }
 // A real loss can leave the strongest answer in the party unprotected.
 // Restrict the shortcut to the rival at Victory Road and gear already in the Bag.
@@ -177,10 +201,14 @@ export function surgeAction(app){
  app.profile(plan.index,'gear')
  app.previewEvolution(plan.index,plan.path,'profile:gear')
 }
+export function counterButton(option){
+ if(!option)return ''
+ const scout=option.m?'PC · '+nameOf(option.m):'Pokédex · '+option.name
+ return btn('findCounter',ico(option.m?'Users':'BookMarked',16)+scout,'mini')
+}
 function partyTip(face,title,text,option,action='',stone=''){
- const scout=option&&(option.m?'PC · '+nameOf(option.m):'Pokédex · '+option.name)
  const buttons=btn('regroup',ico('ArrowLeftRight',16)+'Review party','mini')+
-  (scout?btn('findCounter',ico(option.m?'Users':'BookMarked',16)+scout,'mini'):'')+
+  counterButton(option)+
   (action?btn('retryGear',ico('Package',16)+action,'mini'):'')+
   (stone?btn('retryStone',ico('Gem',16)+stone,'mini'):'')
  return `<aside class="retry-party">${artFace(face,54)}<div><strong>${title}</strong><p>${text}</p></div>
@@ -234,7 +262,8 @@ export function rematchTip(c,b){
   escape:'Flying Pokémon can cross gaps as the edges fall away.'
  }[b.objective]
  const gym=gymCourt(b)
- const strategy=gymAdvice(c,gym,b.weather,!rule&&!risk?best:null)||b.place==='victory'&&b.objective==='duel'&&'Open Type matchups to review an attacking plan for the League.'
+ const guide=gymGuide(c,gym,b.weather,!rule&&!risk?best:null)
+ const strategy=guide.text||b.place==='victory'&&b.objective==='duel'&&'Open Type matchups to review an attacking plan for the League.'
  const advice=[rule,risk?.body,strategy||evolution].filter(Boolean)
  if(gym===6&&c.order.some(i=>c.box[i].condition!==0&&c.box[i].moves.includes('Rain Dance'))){
   const setter=foes.find(v=>v.moves.includes('Sunny Day'))
@@ -307,7 +336,7 @@ export function rematchTip(c,b){
  if(gear)return partyTip(gear.m,'Before the rematch',gear.tip+' Try a held item from your Bag.',null,
   gear.options.length===2?'Compare gear':'Review gear')
  const face=risk?.face||(!rule&&best?.m)||c.box[ready]||c.box[c.order[0]]
- return partyTip(face,'Before the rematch',advice.join(' '))
+ return partyTip(face,'Before the rematch',advice.join(' '),guide.trail)
 }
 function huntComparison(tip){
  const {m,replaced,hp,was,danger}=tip
@@ -319,10 +348,9 @@ function leadTip(c,d){
  if(!tip)return ''
  if(tip.hunt)return btn('stageLead',artFace(tip.m,40)+'<span><b>Start '+nameOf(tip.m)+' in place of '+nameOf(tip.replaced)+'</b><small>'+
   huntComparison(tip)+'</small></span>'+ico('ArrowLeftRight',17),'reminder-link match-suggestion')
- const {m,move,hit,replaced}=tip
- const target=hit.length===1?nameOf(hit[0]):hit.length===d.other.length?'all opponents':hit.length+' opponents'
+ const {m,move,replaced}=tip
  return btn('stageLead',artFace(m,40)+'<span><b>Start '+nameOf(m)+' in place of '+nameOf(replaced)+'</b><small>'+
-  esc(move.name)+' is super effective against '+target+'.</small></span>'+ico('ArrowLeftRight',17),'reminder-link match-suggestion')
+  esc(move.name)+' · '+moveTargets(tip,d,'lead')+'</small></span>'+ico('ArrowLeftRight',17),'reminder-link match-suggestion')
 }
 function comparison(c,d){
  const {order,focus,other,selected,limit,weather}=d
@@ -335,11 +363,12 @@ function comparison(c,d){
   const m=d.draft?.get(ix)||c.box[ix],rank=starts.indexOf(ix),start=rank>=0,stats=derive(m)
   const {out,back}=compareTypes(m,current)
   const state=start?'Lead '+(rank+1):m.condition===0?'Fainted':'Reserve'
-  const speak=(hit,owner)=>hit?hit.move.name+' '+multiplier(hit.mult):noHit(owner)
-  const description=state+' · '+name(m)+' · '+speak(out,m)+' · Facing '+speak(back,current)
+  const hp=health(m,stats.max)
+  const ours=cell(out,m,current),theirs=cell(back,current,{passive:species[m.id].passive,hp,max:stats.max},true)
+  const description=state+' · '+name(m)+' · '+ours.text+' · Facing '+theirs.text
   return btn('orderPick:'+j,`<span class="match-partner">${artFace(m,47)}<span>
-   <b>${nameOf(m)}</b><small>Lv. ${m.level} <span>${health(m,stats.max)}/${stats.max} HP</span></small></span></span>
-   ${cell(out,m)}${cell(back,current,true)}<span class="match-place">${selected===j?ico('ArrowLeftRight',17):state}</span>`,
+   <b>${nameOf(m)}</b><small>Lv. ${m.level} <span>${hp}/${stats.max} HP</span></small></span></span>
+   ${ours.html}${theirs.html}<span class="match-place">${selected===j?ico('ArrowLeftRight',17):state}</span>`,
    'match-row'+(start?' leading':'')+(selected===j?' picked':''),description,'aria-pressed="'+(selected===j)+'"')
  }).join('')
  const types=current.types.map(t=>badge(t)).join('')
@@ -354,7 +383,7 @@ function comparison(c,d){
  <div class="match-instructions" role="status">${ico('ArrowLeftRight',17)}<span>${prompt}</span></div>
  <div class="match-head"><span>Your party</span><span>Your attack</span><span>Their attack</span><span>Starts</span></div>
  <div class="match-rows">${rows}</div>
- <p class="match-help">Choose an opponent above. The table shows each side’s highest type multiplier among its equipped moves. Power, stats, weather and position affect final damage.${copy?' Transform copies an ally or opponent. Its attacks depend on the form you choose.':''}</p>`
+ <p class="match-help">Choose an opponent above. The table shows each side’s highest type multiplier among its equipped moves. Abilities, power, stats, weather and position affect final damage.${copy?' Transform copies an ally or opponent. Its attacks depend on the form you choose.':''}</p>`
 }
 function render(app,focus){
  const d=app.lineupPreview,c=d.team||app.c,back=d.league||d.entry?'leagueDesk':d.team?'returnRun':'returnBrief'
@@ -469,7 +498,7 @@ export function switchTypes(foes,partner,quick=false){
  <div class="match-head"><span>Opponent</span><span>Your attack</span><span>Their attack</span></div>
  ${rows.map(({v,out,back})=>`<div class="match-row">
  <span class="match-partner">${artFace(v,32)}<span><b>${esc(v.name)}</b><small>${v.types.join(' / ')}</small></span></span>
- ${cell(out,partner)}${cell(back,v,true)}</div>`).join('')}
+ ${cell(out,partner,v).html}${cell(back,v,partner,true).html}</div>`).join('')}
  </div>`
 }
 

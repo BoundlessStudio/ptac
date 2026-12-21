@@ -30,7 +30,7 @@ export const milestones={
  protect:['Rescue','Prevent a hit from dealing full damage to an escorted Pokémon or friendly beacon. Win that battle.'],
  freed:['Rescue','Recover a stolen Pokémon from Team Rocket.'],
  medic:['Rescue','Help the injured wild Pokémon in Viridian Forest.'],
- intercept:['Rescue','Stop the Rocket shipment or protect Zapdos at the Power Plant.'],
+ intercept:['Rescue','Stop the Rocket shipment at Vermilion City’s harbor or protect Zapdos at the Power Plant.'],
  flawless:['League','Defeat a trainer without a partner fainting.'],
  higher:['League','Win a trainer battle against a team with a higher top level.'],
  tactics:['League','Win a control, stealth or siege challenge.'],

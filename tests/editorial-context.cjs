@@ -51,7 +51,7 @@ require('./kanto-story-driver.cjs')(async({page,assert,wait,hit,state,resize,put
   assert.match(await call(),/Call Rescue.*free healing/)
   await view('words-field-care')
   await hit('rescueCall')
-  assert.match(await read('rescueCall'),/1 needs care/)
+  assert.ok((await read('rescueCall')).includes('1 of '+before.order.length+' needs care.'))
   await view('words-field-confirm')
   assert.deepEqual(await state(),before)
   await hit('callJoy');await at('world')

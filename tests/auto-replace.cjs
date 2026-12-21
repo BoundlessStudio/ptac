@@ -4,8 +4,9 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  fs.mkdirSync('.work/reserves',{recursive:true})
  // Hold the last frames of the hit so that the user can press the button
  // precisely after the knockout but before the acting HUD is removed.
- async function pending(rare=false,two=false){
-  const d=lineup({two})
+ async function pending(rare=false,two=false,follow=false){
+  const d=lineup({two,follow})
+  if(follow)d.b.units[2].hp=1
   if(rare){
    d.b.wild=true
    d.b.units.filter(v=>v.side).forEach(v=>{v.wild=true;v.luminous=true})
@@ -27,7 +28,7 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  }
  const finish=()=>page.evaluate(()=>{window.finishHit();delete window.finishHit})
  const paused=key=>wait(k=>!game.acting&&game.page===k,key)
- const entered=()=>wait(()=>!game.acting&&game.auto&&!game.b.replacement&&!!game.b.units[2].deployed)
+ const entered=(index=2)=>wait(i=>!game.acting&&game.auto&&!game.b.replacement&&!!game.b.units[i].deployed,index)
  const probe=()=>page.evaluate(()=>({
   active:game.b.units.filter(v=>!v.side&&v.hp&&!v.reserve).map(v=>v.uid),
   count:game.b.actions,auto:game.auto,choice:game.b.replacement||null
@@ -42,6 +43,12 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
  await cmd('auto');await cmd('auto');await finish();await paused('replace')
  assert.deepEqual(await probe(),{choice:1,count:1,active:[2],auto:false})
  await cmd('auto');await entered();await cmd('auto')
+ // From the manual picker, Auto avoids a known Solar Beam knockout.
+ await pending(false,false,true)
+ await finish();await paused('replace')
+ await cmd('auto');await entered(3)
+ assert.deepEqual((await probe()).active,[2,4])
+ await cmd('auto')
  await pending(false,true)
  await cmd('auto');await finish();await entered()
  assert.deepEqual((await probe()).active,[3,4])

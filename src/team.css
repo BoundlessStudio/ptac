@@ -1,3 +1,4 @@
+.k-party-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px}
 .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .team-grid.swap-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .swap-grid .location>b{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -104,6 +105,24 @@ body:has(.cutscene) #hud,body:has(.cutscene) #float,body:has(.cutscene) #tags{vi
 .guide-layout .mon-caption h3{font-size:18px}
 .guide-layout .viewer{height:clamp(188px,37vh,398px)}
 .guide-layout .tabs button{min-height:36px;font-size:14px}
+/* Fit both columns between the title and footer on short tablets. The
+   gallery takes the space left by the party link. Only the tab content
+   needs to scroll, even when the browser bars are visible. */
+@media(min-width:900px) and (min-height:640px) and (max-height:900px){
+ .dialog.dex-entry{height:92dvh}
+ .dex-entry .dialog-head{padding-block:11px}
+ .dex-entry .dialog-body{flex:1;padding-block:12px}
+ .dex-entry .guide-layout{height:100%;grid-template-rows:minmax(0,1fr)}
+ .dex-entry .guide-layout>div{display:flex;flex-direction:column}
+ .dex-entry .gallery{flex:1;min-height:230px}
+ .dex-entry .viewer{height:auto;flex:1}
+ .dex-entry .mon-caption{margin-top:8px;gap:5px}
+ .dex-entry .mon-caption h3{width:auto}
+ .dex-entry .own-record{min-height:44px;margin-top:3px}
+ .dex-entry .detail-box .tabs{flex:none}
+ .dex-entry .dex-info{max-height:none}
+ .dialog.dex-entry .foot{padding-block:9px}
+}
 .dex-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;font-weight:700;font-size:15px;margin-top:5px}
 .dex-measures span+span{border-left:1px solid var(--line)}
 .dex-measures small{display:block;color:var(--dim);font-size:12px;margin-bottom:3px}
@@ -139,6 +158,17 @@ body:has(.cutscene) #hud,body:has(.cutscene) #float,body:has(.cutscene) #tags{vi
 .evo-teach .outgoing-move:empty{display:none}
 .evo-teach .outgoing-move{padding-top:8px;border-top:1px solid var(--line)}
 .evo-dialog .evo-stats{grid-template-columns:repeat(3,1fr);gap:9px 2px}
+.evo-dialog .evo-details{margin:0;color:var(--dim);font-size:13px}
+.evo-dialog .foot .evo-cost{flex:1 1 215px;align-items:center;gap:8px;color:var(--ivory);line-height:1.35;text-wrap:balance}
+.evo-cost b{color:var(--gold)}
+@media(min-width:656px){
+ .evo-dialog .evo-preview{gap:12px}
+ .evo-dialog .dialog-body{padding-block:16px}
+ .evo-dialog .foot .evo-cost{font-size:14px}
+}
+@media(max-width:510px){
+ .evo-dialog .foot .evo-cost{flex-basis:100%}
+}
 .tree-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:center;place-items:center;margin-top:14px}
 .tree-head>span{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-weight:700}
 .tree button{color:var(--ivory);font-size:13px;gap:4px;position:relative}

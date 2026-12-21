@@ -36,19 +36,35 @@ require('./launch.cjs')(async({page,wait,snap,ready,assert})=>{
   assert.equal(await slots().count(),4)
  }
  await at('world')
- await touch('partyHome');await touch('detail:0');await touch('profile:moves')
+ await touch('partyHome')
+ const summary=page.locator('.k-party-summary')
+ assert.match(await summary.textContent(),/Lv\. \d+ Move Reminder/)
+ assert.ok(await summary.evaluate(el=>el.querySelector('button').getBoundingClientRect().left>el.querySelector('span').getBoundingClientRect().right))
+ await touch('detail:0');await touch('profile:moves')
  const before=await snapshot()
  await compare('Vine Wall')
- for(const [width,height] of [[1440,900],[1366,768],[430,932],[390,844],[320,568],[568,320],[844,390]]){
+ const {completeControls}=await import('./ipad-checks.mjs')
+ const slotRow=async()=>{
+  // Inspect the edges before Playwright can scroll the choices into view.
+  await completeControls(slots(),4)
+  const note=page.locator('.compare-moves p.note')
+  assert.match(await note.innerText(),/free/)
+  assert.ok(await note.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.compare-moves .foot').getBoundingClientRect().top))
+  return slots().first().evaluate(el=>Math.round(el.getBoundingClientRect().top))
+ }
+ for(const [width,height] of [[1440,900],[1366,768],[430,932],[390,844],[320,568],[568,320],[844,390],[1024,680],[1080,710]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(130)
   assert.deepEqual(await checkStats(page,0,true),['attack'])
   assert.match(await page.locator('.move-facts').first().innerText(),/Vine Whip/)
   const bad=await page.locator('.move-stats,.move-facts,.dialog-body,.choose-slot,.foot').evaluateAll(list=>list.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.className))
   assert.deepEqual(bad,[])
+  if(width===1024||width===1080)await slotRow()
   if([1440,390,844].includes(width))await snap('kanto/growth/vine-wall-'+width)
  }
+ const top=await slotRow()
  for(const [i,expected] of [[1,['spAttack']],[2,[]],[3,[]],[0,['attack']]]){
   await touch('compareSlot:'+i)
+  assert.equal(await slotRow(),top,'Move choices shifted after selection')
   assert.deepEqual(await checkStats(page,0),expected)
   assert.equal(await snapshot(),before)
  }
@@ -61,6 +77,7 @@ require('./launch.cjs')(async({page,wait,snap,ready,assert})=>{
  await page.keyboard.press('Escape');await page.keyboard.press('Escape')
  await compare('Vine Wall')
  await touch('compareSlot:2');await touch('confirmTeach');await at('profile')
+ assert.equal(await page.locator('#toast').textContent(),'Bulbasaur learned Vine Wall!')
  const equipped=JSON.parse(before)
  equipped.box[0].moves[2]='Vine Wall'
  assert.deepEqual(JSON.parse(await snapshot()),equipped)
@@ -96,5 +113,5 @@ require('./launch.cjs')(async({page,wait,snap,ready,assert})=>{
  await touch('compareSlot:0');await touch('confirmTeach');await at('profile')
  assert.equal(await snapshot(),beforeVest)
  console.log('Assault Vest and Rest, four layouts, active and inactive previews, slot change and free reversal passed.')
- console.log('Vine Wall on 7 viewports, keyboard, touch, six individual stats, cancel, confirm, reload and free relearning passed.')
+ console.log('Vine Wall on 9 viewports, stable tablet choices, keyboard, touch, six individual stats, cancel, confirm, reload and free relearning passed.')
 },1440,900,null,true,state)

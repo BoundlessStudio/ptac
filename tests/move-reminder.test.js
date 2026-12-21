@@ -7,6 +7,58 @@ import {effectiveness} from '../src/combat.js'
 import {moves,skies} from '../src/rules.js'
 import {storyline,requests,catalogByKey} from '../src/story.js'
 import {recallTip,teamTips,recallMove,initialSlot,applyLineup} from '../src/move-reminder.js'
+import {reminderLink,remindAction,moveTargets} from '../src/reminder-ui.js'
+
+test('Lead swaps name all strong targets and only warn about the selected opponent',()=>{
+ const d={focus:0,other:[53,31,34,112,115].map(id=>createMon(id,37))}
+ const tip={move:moves.Bulldoze,hit:[d.other[1]]}
+ assert.equal(moveTargets(tip,d,'lead'),'Strong vs Nidoqueen, Nidoking and Rhydon.')
+ d.other=[18,65,112,130,135].map(id=>createMon(id,37))
+ const thunder={move:moves.Thunderbolt}
+ const strong='Strong vs Pidgeot and Gyarados.'
+ assert.equal(moveTargets(thunder,d,'lead'),strong)
+ d.focus=2
+ assert.equal(moveTargets(thunder,d,'lead'),strong+' No damage to Rhydon.')
+ d.focus=4
+ assert.equal(moveTargets(thunder,d,'lead'),strong+' No damage to Jolteon.')
+})
+
+test('The Fuchsia reminder names Bulldoze targets and both immunities before replacing Tackle',()=>{
+ const tank=createMon(143,28)
+ tank.nickname='Tank'
+ const c={box:[tank],order:[0]},other=[42,24,89,110].map(id=>createMon(id,28))
+ const d={order:c.order,draft:new Map(),other,targets:other,focus:0}
+ const app={c,home:true,preview:{},page:'matchups',modal:{querySelector(){}},dialog(key,title,body){this.body=body}}
+ for(const focus of other.keys()){
+  d.focus=focus
+  assert.match(reminderLink(c,d),/Tank can remember Bulldoze\. Strong vs Arbok and Muk\. No damage to Golbat or Weezing\./)
+  assert.ok(remindAction(app,d,'reminders'))
+  assert.match(app.body,/Super effective against Arbok and Muk\. No damage to Golbat or Weezing\./)
+  assert.doesNotMatch(app.body,/resists it|2 opponents/)
+ }
+ other.push(createMon(11,28),createMon(143,28))
+ d.focus=4
+ assert.match(reminderLink(c,d),/Metapod resists it\./)
+ d.focus=5
+ assert.doesNotMatch(reminderLink(c,d),/resists it/)
+ assert.equal(d.draft.size,0)
+ assert.equal(tank.moves[3],'Tackle')
+})
+
+test('Type advice includes already covered foes and keeps catch and weather reminders distinct',()=>{
+ const offer=(m,other,extra={})=>reminderLink({box:[m]},{order:[0],draft:new Map(),other,targets:other,focus:0,...extra})
+ const venusaur=createMon(3,44),foes=[18,112,65,130,59,6].map(id=>createMon(id,44))
+ // Bulldoze improves only the Arcanine matchup, but it also hits Rhydon for 2×.
+ assert.deepEqual(recallTip(venusaur,foes).hits.map(v=>v.id),[59])
+ assert.match(offer(venusaur,foes),/Bulldoze\. Strong vs Rhydon and Arcanine\./)
+ const wild=[92,19,16].map(id=>({...createMon(id,7),wild:true}))
+ const swipe=offer(createMon(4,7),wild)
+ assert.match(swipe,/False Swipe\. Leave Rattata or Pidgey with at least 1 HP\. No damage to Gastly\./)
+ assert.doesNotMatch(swipe,/Strong vs/)
+ const rain=offer(createMon(7,25),[38,58].map(id=>createMon(id,25)),{gymId:6,weather:'Sun'})
+ assert.match(rain,/Rain Dance/)
+ assert.doesNotMatch(rain,/Strong vs|No damage to|resists it/)
+})
 
 test('Every move suggestion is known, affordable from full EP, super effective and optional',()=>{
  let total=0

@@ -40,6 +40,15 @@ export function gymTeam(g,badges,rematch=false){
  return [...base.slice(0,-1),featured,base.at(-1)].slice(-6)
 }
 export const rivalFirst=id=>({1:4,4:7,7:1,25:133})[id]||4
+// At six Badges the river, ship, Tower and Silph all have the same five.
+// Keep Pidgeot first and the starter last. Alternate Rhydon in and out
+// while Gyarados (Arcanine for a Blastoise team) changes starting tiles.
+export function rivalSlots(stage,badges){
+ if(badges<6)return
+ if(stage===3)return [0,3,1,2,4] // S.S. Anne
+ if(stage===4)return [0,2,3,1,4] // Pokémon Tower
+ if(stage===5)return [0,1,3,2,4] // Silph Co.
+}
 export function rivalTeam(first,stage,badges=8){
  const start=rivalFirst(first)
  if(!stage)return [start]
@@ -61,7 +70,8 @@ export function rivalTeam(first,stage,badges=8){
  const psychic=badges>=5?65:badges>=2?64:63
  const fourth=badges>=4?112:111
  const fifth=start===7?(badges>=4?59:58):(badges>=4?130:129)
- return [...[bird,psychic,fourth,fifth].slice(0,size-1),ace]
+ const team=[...[bird,psychic,fourth,fifth].slice(0,size-1),ace]
+ return rivalSlots(stage,badges)?.map(i=>team[i])||team
 }
 // Between matches, plan for the next team without seeing the same
 // dialogue at the entry desk, in the briefing and on the battlefield.
@@ -70,7 +80,7 @@ export const leagueAdvice=[
  'Bruno · Fighting. Check your party for lingering status. A Full Restore treats it along with missing HP.',
  'Agatha · Ghost. Bring an attack that can hit Ghost types. Normal and Fighting attacks won’t connect.',
  'Lance · Dragon. Try Ice moves against Dragonite and Electric moves against Gyarados. Leave room for a switch.',
- 'Your rival · Mixed team. This is the last battle. Use any remaining medicine and choose your starting Pokémon.'
+ 'Your rival · Mixed team. Last battle! Use any medicine left. Swap two starters to try new angles with the same team.'
 ]
 // The challenger and the defending Champion see different lineups.
 // Each speaker calls out the partner they brought to the rematch.

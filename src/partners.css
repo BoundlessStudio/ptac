@@ -83,6 +83,25 @@
 .choose-slot button>svg{color:var(--tone)}
 .choose-slot button:hover,.choose-slot button.active{background:color-mix(in srgb,var(--tone) 15%,#102135);border-color:var(--tone)}
 .compare-moves p.note{font-size:13px;margin:12px 0 0}
+/* Keep all four choices in the same place as the current move changes.
+   Long descriptions scroll together above the choices and relearn note. */
+@media(min-width:900px) and (min-height:640px) and (orientation:landscape){
+ .dialog.compare-moves{width:min(900px,100%);height:min(92dvh,680px)}
+ .compare-moves .dialog-head{padding-block:11px}
+ .compare-moves .dialog-body{display:flex;flex-direction:column;flex:1;padding-block:12px}
+ .compare-moves .move-stats{flex:none;margin-bottom:10px}
+ .compare-moves .move-stats>div{padding-block:5px}
+ .compare-moves .move-duel{flex:1;overflow:auto}
+ .compare-moves .move-facts{padding-block:13px}
+ .compare-moves .move-facts h3{margin-block:6px}
+ .compare-moves .move-facts p{line-height:1.45;margin-block:3px}
+ .compare-moves .move-source{padding-top:7px}
+ .compare-moves .choose-slot{margin-top:10px}
+ .compare-moves .choose-slot>div{margin-top:5px}
+ .compare-moves .choose-slot button,.compare-moves .foot button{min-height:44px;font-size:14px}
+ .compare-moves p.note{margin-top:9px;padding:7px 12px;font-size:14px}
+ .dialog.compare-moves .foot{padding-block:9px}
+}
 @media(max-width:620px){
  .move-duel{grid-template-columns:minmax(0,1fr);gap:8px}
  .move-facts{padding:10px 12px}
@@ -97,6 +116,19 @@
 
 .battle-report .result{gap:9px}
 .battle-report .prizes{font-size:17px}
+/* Only the split map needs an Explore step. Match splitQuery in kanto/hub.js. */
+.survey-guide>span{display:none}
+@media(max-width:850px),(max-height:570px) and (max-width:1100px),(orientation:portrait) and (pointer:coarse){
+ .survey-guide>span{display:inline}
+}
+.result .k-treatment{width:100%;margin:0;text-align:left;overflow-wrap:anywhere}
+/* Make room for the recovery tip without shrinking the text or tap targets. */
+@media(min-width:900px) and (min-height:640px) and (max-height:780px){
+ .battle-report:has(.k-treatment) .dialog-head,.battle-report:has(.k-treatment) .foot{padding-block:9px}
+ .battle-report:has(.k-treatment) .dialog-body{padding-block:10px}
+ .battle-report .result:has(.k-treatment){gap:6px}
+ .battle-report .result:has(.k-treatment) :is(.new-partner,.xp-row,.k-treatment){padding-block:6px}
+}
 .party-growth,.joins{width:100%;display:grid;gap:7px;text-align:left}
 .party-growth p{text-align:center;color:var(--dim);font-size:14px;margin:5px 0}
 .new-partner,.xp-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;text-align:left;padding:11px 15px;border-radius:10px;border:1px solid var(--line);background:#0c1f32aa}

@@ -5,7 +5,7 @@ import {changes,statGroups,changeStat,stageOf,stageAmount,stageApplies} from './
 import {innateBlock} from './conditions.js'
 import {moves} from './rules.js'
 import {dist,near,wet} from './boards.js'
-import {missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget,affected} from './combat.js'
+import {missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget,affected,timeline,projectStart,targets} from './combat.js'
 import {species} from './roster.js'
 import {preview} from './planning.js'
 import {finalTick} from './objectives.js'
@@ -280,9 +280,29 @@ function recoveryRisk(b,u,p,orders){
  return (downs?7:18)+pressure*(downs?32:58)+(hazard?28:0)
 }
 
+// When two moves each take out one foe, raw HP removed can favor an
+// opponent who just acted. Protect the next partner if the intervening
+// foe already has a lethal shot, without predicting its walk or decision.
+export function coverNextPartner(b,best,finishes){
+ const [,reply,next]=timeline(b,3)
+ if(!next||next.uid===b.cur||reply.uid===finishes.get(best))return best
+ const foe=unit(b,reply.uid),partner=unit(b,next.uid)
+ if(!foe.side||partner.side||partner.npc||missedTurn(foe))return best
+ let cover
+ for(const [choice,uid] of finishes){
+  if(uid===foe.uid&&choice.m.c<=best.m.c&&choice.score>(cover?.score??0))cover=choice
+ }
+ if(!cover)return best
+ const attacker={...foe,...projectStart(b,foe)}
+ if(!attacker.hp||missedTurn(attacker))return best
+ const lethal=actions(attacker,b).some(m=>m.p>0&&!m.delay&&affordable(attacker,m)&&
+  forecast(b,attacker,m,partner).power>=partner.hp&&targets(b,attacker,m).some(t=>affected(b,attacker,m,t).includes(partner)))
+ return lethal?cover:best
+}
+
 // Re-evaluate the best concrete targeting options with the real impact
 // solver. Keep this step bounded so a six-on-six decision stays responsive.
-export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0,landing){
+export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0,landing,finishes){
  const {m,i,target,passenger}=choice
  if(!m||m.item||m.effect==='copy')return costsAlarm&&choice.spotted&&i===u.i?{...choice,score:choice.score-costsAlarm}:choice
  const arriving=landing?.actor||u
@@ -368,5 +388,11 @@ export function reviewPlan(b,u,choice,orders,smart,costsAlarm=0,landing){
   const electricity=field.units.some(v=>v.hp&&!v.reserve&&u.side!==v.side&&actions(v).some(k=>k.type==='Electric'&&k.p>0&&affordable(v,k)))
   if(electricity)bonus+=endangered.length*9
  }
- return {...choice,score:choice.score+bonus}
+ const reviewed={...choice,score:choice.score+bonus}
+ if(finishes&&m.p>0&&!m.delay&&!m.recharge&&!p.turn.pivot&&!p.reaction&&!p.risks.length&&
+    p.rows.length===1&&p.rows[0].ko&&unit(b,p.rows[0].uid).side){
+  const risk=exposure(b,u,b.tiles[i])
+  if(!risk.scorch&&!risk.poison&&!(i!==u.i&&u.status.pursuit))finishes.set(reviewed,p.rows[0].uid)
+ }
+ return reviewed
 }

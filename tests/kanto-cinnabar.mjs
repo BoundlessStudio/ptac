@@ -13,7 +13,7 @@ import {strictAction} from './battle-runner.mjs'
 import {plan} from '../src/ai.js'
 import {active,actions,affordable,where,validTarget,unit} from '../src/combat.js'
 import {pinTrail} from '../src/trails.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {trade} from '../src/mart.js'
 import {contextOf,catalogByKey} from '../src/story.js'
 import {gymPlan,applyLineup,recallMove,initialSlot,gymLesson} from '../src/move-reminder.js'
@@ -31,7 +31,7 @@ const result={count,battles:0,turns:0,casts:0,taught:0,sightings:0,balls:0,escap
 const stops=['coach6','gym6'].map(key=>catalogByKey[key])
 function play(c,ctx,change=false,retryPlan=false){
  const b=encounter(c,ctx,'Standard')
- const app={b,c,ctx,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map(),autoSetups:new Map()}
  let rain=false
  for(let turn=0;turn<500&&!b.end;turn++){
   if(ctx.expedition&&b.captured.some(uid=>unit(b,uid).id===54)&&canRun(b,ctx)){
@@ -39,10 +39,6 @@ function play(c,ctx,change=false,retryPlan=false){
    break
   }
   const aim=ctx.expedition&&catchTurn(app)
-  if(aim?.catchUid!=null){
-   app.autoThrows.set(aim.catchUid,(app.autoThrows.get(aim.catchUid)||0)+1)
-   result.balls++
-  }
   const u=active(b)
   const action=aim&&!aim.pause?aim:plan(b)
   const move=!u.side&&change&&b.weather==='Sun'&&actions(u,b).find(m=>m.name==='Rain Dance')
@@ -53,7 +49,11 @@ function play(c,ctx,change=false,retryPlan=false){
    strictAction(b,{i:u.i,m:move,target:u.i})
    result.casts++
    rain=true
-  }else strictAction(b,action)
+  }else{
+   strictAction(b,action)
+   recordCatchTurn(app,action)
+   if(b.events.some(e=>e.type==='capture'))result.balls++
+  }
   result.turns++
   b.events=[]
  }

@@ -46,7 +46,7 @@ export function chooseReplacement(app){
  app.dialog('replace','Who will you send out?',`<div class="next-header">${artFace(down,56)}
   <div><b>${esc(down.name)} fainted.</b><p>Check a partner’s entry before you choose. Only send-out time applies.</p></div></div>
   <div class="switch-list">${rows}</div>`,{width:638,label:'Battle paused · Round '+b.round,lock:true,cls:'next-partner',
-    foot:btn('auto',ico('FastForward',16)+'Auto battle','secondary','Send out in party order and use Auto battle')})
+    foot:btn('auto',ico('FastForward',16)+'Auto battle','secondary','Let Auto choose a partner and battle')})
 }
 export function reviewSwitch(app,id){
  const b=app.b,next=app.page==='replace'&&!!b.replacement

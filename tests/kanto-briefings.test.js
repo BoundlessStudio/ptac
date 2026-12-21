@@ -1,24 +1,124 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {cast,catalogByKey,contextOf} from '../src/story.js'
-import {contract,opponentsFor,encounter,need} from '../src/campaign.js'
+import {contract,opponentsFor,encounter,need,party} from '../src/campaign.js'
 import {gymPlan} from '../src/move-reminder.js'
 import {gymAdvice} from '../src/matchup-ui.js'
 import {species} from '../src/roster.js'
 import {moves} from '../src/rules.js'
 import {rematches} from '../src/kanto/arenas.js'
 import {missionAt} from '../src/kanto/progress.js'
+import {fieldLines} from '../src/kanto/field-lines.js'
 import {questions,talkWith,invitationLine} from '../src/community/conversation.js'
 import {viridian,helper,clear,visit,rocketRoute,save} from './kanto-path.mjs'
-import {postgame} from './kanto-fixtures.mjs'
+import {postgame,withParty} from './kanto-fixtures.mjs'
 import {restoreSave} from '../src/saves.js'
 globalThis.__HOSTED__=true
 const {screens}=await import('../src/screens.js')
 delete globalThis.__HOSTED__
 const opts={check:false}
 const appFor=c=>({...screens,c,settings:{difficulty:1},home:true,page:'journal',stage:{},audio:{setScene(){}},
- dialog(page,title,body){this.page=page;this.output=body}})
+ dialog(page,title,body,opts){this.page=page;this.output=body;this.previous=opts?.back;this.foot=opts?.foot}})
 const read=app=>app.output.replaceAll('&#39;',"'").replaceAll('&amp;','&')
+test('Pewter’s survey crew is underground while Oak and the player guard the lamp outside',()=>{
+ const c=viridian(25,48),ctx=contextOf(catalogByKey.beacon)
+ visit(c,'pewter')
+ const app=appFor(c)
+ for(const [day,hour] of [[11,7],[12,22]]){
+  Object.assign(c,{day,hour})
+  const q=contract(c,ctx),b=encounter(c,ctx)
+  assert.equal(b.place,'pewter')
+  assert.equal(b.objective,'guard')
+  if(day===11)assert.equal(b.weather,'Sun')
+  else assert.ok(b.night)
+  assert.match(invitationLine(c,q,q.speaker),/Pewter Quarry.*watch outside/)
+  app.brief(ctx)
+  assert.match(read(app),/museum crew.*below us.*survey lamp outside.*way back/)
+  const [[who,line]]=fieldLines(q,c)
+  assert.equal(cast[who][0],'Professor Oak')
+  assert.match(line,/called down to the crew.*echo up here/)
+  assert.doesNotMatch(line,/dark|shadow|down here/i)
+ }
+})
+test('briefings explain free lead changes only when Party can change the starters',()=>{
+ const c=viridian(25,48),ctx=contextOf(catalogByKey.coach1)
+ visit(c,'cerulean')
+ const app=appFor(c)
+ app.brief(ctx)
+ assert.doesNotMatch(read(app),/Switch position/)
+ for(const id of [143,17,38,70,102])helper(c,id)
+ const order=[...c.order]
+ app.brief(ctx)
+ assert.match(read(app),/Change who starts for free.*Party.*Switch position.*switching takes a turn/)
+ app.home=false
+ app.brief(ctx)
+ assert.doesNotMatch(read(app),/Switch position/)
+ assert.deepEqual(c.order,order)
+})
+test('Moltres warns about low starting HP and returns to the same brief after declining or accepting Rescue',async()=>{
+ const c=withParty(postgame(48),[18,55,62,26,143,38],45),ctx=contextOf(catalogByKey.legend146a)
+ visit(c,'victory')
+ c.commitment='Rescue'
+ const [bird,duck,,reserve]=party(c)
+ Object.assign(bird,{nickname:'Nugget',condition:.05})
+ Object.assign(duck,{nickname:'Puddles',condition:.22})
+ reserve.condition=.05
+ const app=appFor(c),before=structuredClone(c)
+ let saved=0
+ app.save=()=>saved++;app.audio.fx=app.toast=()=>{}
+ app.brief(ctx,'journal')
+ const low=encounter(c,ctx).units.filter(v=>!v.side&&v.deployed&&v.hp<=v.max/4)
+ assert.deepEqual(low.map(v=>v.name),['Nugget','Puddles'])
+ assert.ok(read(app).includes('Low HP · '+low.map(v=>v.name+' '+v.hp+'/'+v.max).join(', ')+'</strong>'))
+ assert.match(read(app),/data-act="rescueCall"/)
+ await app.journey('rescueCall',[])
+ assert.equal(app.page,'rescueCall')
+ assert.match(read(app),/for free.*once a day/)
+ assert.match(app.foot,/data-act="returnBrief".*Cancel/)
+ await app.journey(app.previous,[])
+ assert.equal(app.page,'brief')
+ assert.deepEqual(c,before)
+ await app.journey('rescueCall',[])
+ await app.journey('callJoy',[])
+ assert.equal(saved,1)
+ assert.equal(app.page,'brief')
+ assert.deepEqual(app.preview,ctx)
+ assert.equal(app.previous,'journal')
+ assert.deepEqual([c.day,c.hour,c.coins,c.rescueDay],[before.day,before.hour,before.coins,c.day])
+ assert.ok(party(c).every(m=>!m.condition))
+ assert.doesNotMatch(read(app),/starter-care|rescueCall/)
+ reserve.condition=.25
+ app.brief(ctx)
+ assert.doesNotMatch(read(app),/starter-care/)
+ bird.condition=0
+ app.brief(ctx)
+ assert.match(read(app),/Low HP · Raichu 55\/220.*Tap Party to change who starts/)
+ assert.doesNotMatch(read(app),/rescueCall/)
+ app.home=false
+ app.brief(ctx)
+ assert.doesNotMatch(read(app),/starter-care/)
+})
+test('free care at a Center uses battle HP rounding and leaves one heal button when a partner fainted too',async()=>{
+ const c=viridian(25,48),ctx=contextOf(catalogByKey.coach1)
+ visit(c,'cerulean')
+ helper(c,143)
+ const [lead,partner]=party(c),app=appFor(c)
+ app.save=app.audio.fx=app.toast=()=>{}
+ lead.condition=.25 // 20/77 is above the low HP threshold after rounding.
+ app.brief(ctx)
+ assert.doesNotMatch(read(app),/starter-care/)
+ lead.condition=.24
+ app.brief(ctx)
+ assert.match(read(app),/Low HP · Pikachu 19\/77.*data-act="healBrief"/)
+ await app.journey('healBrief',[])
+ assert.equal(lead.condition,undefined)
+ assert.doesNotMatch(read(app),/starter-care/)
+ lead.condition=.24;partner.condition=0
+ app.brief(ctx)
+ assert.match(read(app),/Low HP .*Tap Heal free below/)
+ assert.doesNotMatch(read(app),/data-act="healBrief"/)
+ assert.match(app.foot,/data-act="healBrief".*Snorlax fainted/)
+})
 function compare(c,key){
  const original=catalogByKey[key],ctx=contextOf(original),snapshot=JSON.stringify(c)
  const q=contract(c,ctx),team=opponentsFor(c,ctx)
@@ -39,6 +139,10 @@ function compare(c,key){
  assert.equal(b.desc,[q.details,q.branch].filter(Boolean).join(' · '))
  const foes=b.units.filter(u=>u.side)
  assert.deepEqual(foes.map(u=>[u.id,...u.moves]),team.map(m=>[m.id,...m.moves]))
+ const levels=foes.map(u=>u.level)
+ const shown=read(local).match(/Opponents · Lv\. (\d+)(?:–(\d+))?/)
+ assert.ok(shown,key+' opponent levels')
+ assert.deepEqual([+shown[1],+(shown[2]||shown[1])],[Math.min(...levels),Math.max(...levels)],key)
  const knows=k=>foes.find(u=>u.moves.includes(k))
  if(q.gym)assert.ok(foes.at(-1).moves.includes(q.signature))
  if(q.coach===2||q.gymId===2){

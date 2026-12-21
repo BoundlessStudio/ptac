@@ -43,6 +43,12 @@ test('every briefed mission has its own short field line, with the same conversa
  assert.deepEqual(catalogByKey,source)
 })
 
+test('The rival’s ship victory refers to the Gym loss he mentioned in Cerulean',()=>{
+ const c=viridian()
+ assert.match(check(missionAt(c,catalogByKey.riverside),c),/lost my first Gym match/)
+ assert.match(check(missionAt(c,catalogByKey.ship),c),/beat that Gym Leader!.*flank.*high ground/)
+})
+
 test('the field scene keeps evidence, Rocket reactions and all three Silph acknowledgements in order',()=>{
  for(const evidence of ['fossils','bridge']){
   const c=viridian()

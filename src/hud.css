@@ -46,6 +46,8 @@ body.night #sky{filter:brightness(.42) saturate(1.15) hue-rotate(26deg)}
 .banner-icon:before{content:"";position:absolute;inset:0 3px 4px;border:1px solid #ffd79091;clip-path:inherit}
 .banner-icon svg{margin-top:-5px;fill:#f4c66831}
 .mission-info{text-align:left;display:grid;gap:4px;line-height:1.1}
+/* Phones omit the location line, so keep the town in the training title there. */
+body:not(.phone-field) .mission-info .gym-prefix{display:none}
 .eyebrow,.overline{display:flex;align-items:center;gap:9px;color:var(--gold);font:800 11px/1.1 var(--sans);text-transform:uppercase;letter-spacing:.135em}
 .eyebrow i,.diamond{width:4px;height:4px;display:inline-block;transform:rotate(45deg);background:currentColor;flex:none}
 .mission-info b{font:600 clamp(20px,1.52vw,28px)/1.2 var(--serif);letter-spacing:-.025em;text-shadow:0 2px 1px #0004;max-width:19vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

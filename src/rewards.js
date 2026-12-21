@@ -1,9 +1,24 @@
 import {species,costForLevel,canEvolve,skillPoints} from './roster.js'
 import {moveAwards} from './kanto/move-practice.js'
+import {list} from './kanto/wording.js'
 import {moves,color} from './rules.js'
 import {esc,btn,ico,artFace,label,dexno} from './icons.js'
 import {badge,nameOf} from './ui.js'
 import {completeDex} from './collection.js'
+
+export function faintedReport(c,b){
+ if(b.end!=='win'||!b.reward?.xp)return ''
+ const names=[]
+ for(const v of b.units){
+  if(v.side||v.npc||v.escort||!v.deployed||v.hp!==0)continue
+  // A loan can share its battle slot with a new catch after settlement.
+  const index=c.order[v.index],m=c.box[index]
+  if(m?.condition===0&&m.id===v.id&&!b.reward.arrivals?.some(a=>a.index===index))names.push(nameOf(m))
+ }
+ if(!names.length)return ''
+ const care=c.bag.Revive?'Use a Revive from your Bag or heal':'Heal'
+ return `<div class="k-treatment">${ico('HeartPulse',19)}<span class="k-care-list"><span>${list(names)} fainted and earned no EXP.</span><small>${care} for free at a Pokémon Center.</small></span></div>`
+}
 
 export function joined(c,r){
  if(!r.arrivals?.length)return r.names?.length?'<p>Joined your collection · '+esc(r.names.join(', '))+'</p>':''

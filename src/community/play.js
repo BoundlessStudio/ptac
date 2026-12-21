@@ -7,7 +7,7 @@ import {replay,summary} from './match.js'
 import {cardId} from './codec.js'
 import {requireRule,fixedParty,requireWin,prepared,companion,teamOK} from './design.js'
 import {previewField} from './field-preview.js'
-import {goalText,resultPNG} from './cards.js'
+import {countText,goalText,resultPNG} from './cards.js'
 import {objectiveDetail,editChallenge,challengeLink} from './builder.js'
 import {orderPanel,partnerLine} from './teams.js'
 import {lounge} from './profile.js'
@@ -48,7 +48,7 @@ export function prepareMatch(app,reset=false){
    foot:adjust+button('start',trial?'Start test':'Accept & battle','Play','gold',!!running)})
  mount(app,'arena',()=>previewField(c,s.chosen))
 }
-const savedKeys=['c','b','ctx','home','front','run','drafting','loadingDraft','editor','preview','resumeEditor','resume','craft','mapSelected','mapCamera','lastJourney','slot','slotVersion','autosave','tool','edHistory','edFuture','folded','mode','auto','isStory','acting','introduce','positions','frame','loadingHome','notice','kbd','ready','switchId','returnSettings','manual','foePick','versus','swapping','formation','target','passenger','hover','skill','back','autoThrows','matchUid','matchRead','selected','skillIndex','paths','projection','actionMode','previewPath','modeSetup']
+const savedKeys=['c','b','ctx','home','front','run','drafting','loadingDraft','editor','preview','resumeEditor','resume','craft','mapSelected','mapCamera','lastJourney','slot','slotVersion','autosave','tool','edHistory','edFuture','folded','mode','auto','isStory','acting','introduce','positions','frame','loadingHome','notice','kbd','ready','switchId','returnSettings','manual','foePick','versus','swapping','formation','target','passenger','hover','skill','back','autoThrows','matchUid','matchRead','aimSubject','noPositions','selected','skillIndex','paths','projection','actionMode','previewPath','modeSetup']
 function remember(app){
  return Object.fromEntries(savedKeys.map(k=>[k,app[k]]))
 }
@@ -145,7 +145,7 @@ function showResult(app){
  const report=band(person(c.portrait,61)+intro(c.author+' · '+c.strategy+' AI',won?c.victory:c.loss))+
   (why?note(why):'')+(conflict?note('A different tab changed this match. This result was not recorded.'):'')+
   (award?band(badgeArt(c.badge,70)+intro(c.badge.name+' Badge','Added to your community Badge case.')):'')+
-  (personal?note('New personal best · '+r.turns+' turns'):'')+
+  (personal?note('New personal best · '+countText(r.turns,'turn')):'')+
   (trial&&!conflict?note(won?'Test complete. This edition can now be shared.':'Test battle · Try another approach or adjust the draft.'):'')
  const controls=trial?button('returnDraft','Edit challenge','Brush')+(won&&!conflict?button('shareTest','Share','Download','gold'):''):
   button('again','Rematch','Repeat2')+button('saveResult','Save result','Download','gold')
@@ -156,8 +156,8 @@ function showResult(app){
  mount(app,'result',()=>resultPNG(c,r,ownerName(app),award,qr))
 }
 function groupSummary(r){
- return section(intro('MVP · '+monName(r.mvp),r.mvp.damage+' damage · '+r.mvp.kos+' knockouts · '+r.turns+' total turns')+
-  note(r.effective+' super-effective hits · '+r.combos+' coordinated hits')+faceList(r.team.filter(v=>v.hp)))
+ return section(intro('MVP · '+monName(r.mvp),r.mvp.damage+' damage · '+countText(r.mvp.kos,'knockout')+' · '+countText(r.turns,'total turn'))+
+  note(countText(r.effective,'super-effective hit')+' · '+countText(r.combos,'coordinated hit'))+faceList(r.team.filter(v=>v.hp)))
 }
 export async function finishCommunity(app){
  const m=app.clubMatch,b=app.b

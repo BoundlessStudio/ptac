@@ -161,7 +161,7 @@ test('Walking onto a rare trail and reopening the expedition show the same rare 
  }
  assert.equal(result.size,2)
  c.box.push(createMon(16))
- assert.equal(travel(c,'r1','fly'),false,'A bird alone does not grant flight')
+ assert.equal(travel(c,'pallet','fly'),false,'A bird alone does not grant flight')
 })
 
 test('Campaign catch rolls are independent of the four level offsets and survive reloads and previews',()=>{

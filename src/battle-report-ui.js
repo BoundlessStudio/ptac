@@ -21,9 +21,10 @@ function attacks(b,side){
  }).join('')
 }
 
-export function oakDebrief(c,b){
- const text=oakResponse(c,b)
- return text?'<aside class="retry-oak">'+person(0,56)+'<div>'+label('Professor Oak')+'<p>'+esc(text)+'</p></div></aside>':''
+export function oakDebrief(c,b,formation){
+ const text=formation||oakResponse(c,b)
+ const link=formation?btn('retryFormation',ico('Grid2x2',17)+'Formation','mini'):''
+ return text?'<aside class="retry-oak">'+person(0,56)+'<div>'+label('Professor Oak')+'<p>'+esc(text)+'</p>'+link+'</div></aside>':''
 }
 
 export function reportLink(b){

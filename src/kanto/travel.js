@@ -1,4 +1,4 @@
-import {landmarks,adjacent,whereabouts,homeTown,towns} from './atlas.js'
+import {landmarks,adjacent,whereabouts,homeTown,towns,places,flyRule} from './atlas.js'
 import {localFor} from './requests.js'
 import {complete,catalogByKey,passes} from '../story.js'
 import {guideFor,travelHint,teachers} from '../traversal.js'
@@ -62,6 +62,17 @@ export function trailTo(c,id){
 // Ferries sail at 00, 06, 12 and 18. Waiting is part of the quoted trip,
 // including a crossing in the middle of a longer, already visited route.
 export const ferryWait=hour=>(6-hour%6)%6
+function flightBlock(c){
+ if(c.league)return 'Finish or leave the League challenge first.'
+ if(c.puzzle)return 'Return to the map before using Fly.'
+ const here=whereabouts(c)
+ if(here.cave||here.indoor)return 'Go outside to use Fly.'
+ return guideFor(c,'fly')?'':travelHint(c,'fly')
+}
+const landing=(c,p)=>p.kind==='town'&&p.center&&p.id!==c.place&&c.visited.includes(p.id)
+export function flyStops(c){
+ return flightBlock(c)?[]:places.filter(p=>landing(c,p))
+}
 export function travelPlan(c,id,how='walk'){
  const dest=landmarks[id]
  if(!dest||id===c.place)return {steps:[],blocked:id===c.place?'You are here.':'Unknown destination.'}
@@ -70,7 +81,9 @@ export function travelPlan(c,id,how='walk'){
  if(!c.league&&how==='teleport'&&id===homeTown(c).id&&guideFor(c,'phase'))
   return {steps:[id],to:id,how,hours:1}
  if(how==='fly'){
-  if(!guideFor(c,'fly')||!c.visited.includes(id)||c.league)return {steps:[],blocked:'Fly requires a visited location and a partner.'}
+  const blocked=flightBlock(c)
+  if(blocked)return {steps:[],blocked}
+  if(!landing(c,dest))return {steps:[],blocked:flyRule}
   return {steps:[id],to:id,how,hours:1}
  }
  if(how!=='walk')return {steps:[],blocked:how==='dig'?'Dig returns to the cave entrance.':how==='teleport'?'Teleport returns to the last Pokémon Center.':'Unknown travel method.'}
@@ -96,7 +109,6 @@ export function setPlace(c,id,from=c.place){
  if(!p)return false
  if(p.cave&&id!==c.place){
   // A walk through several known stops exits at the mouth of the cave.
-  // A flight in should never let Dig teleport back across the region.
   const exits=adjacent(id).filter(r=>roadOpen(c,r)).map(r=>r.to).filter(k=>c.visited.includes(k))
   c.entrance=exits.includes(from)?from:exits[0]
  }
@@ -112,7 +124,7 @@ export const puzzles={
  grove:{gate:'cut',title:'The tangled path',hint:'Select the small tree in the gap, then use Cut.',rows:['##.##','##.##','##T##','##.##','##@##'],answer:12},
  rock:{gate:'flash',title:'Light the tunnel',hint:'Use Flash, then follow the three glints in order.',rows:['##.##','#..##','#.###','#..##','##@##'],path:[16,11,6]},
  seafoam:{gate:'strength',title:'Stop the current',hint:'Push the stone into the whirlpool. Choose a direction to push.',rows:['#####','#..O#','#.B.#','#.@.#','#####'],rock:12,hole:8},
- victory:{gate:'strength',title:'Unlock the pass',hint:'Push the stone onto the pressure plate. You can reset at any time.',rows:['#####','#..O#','#B.##','#.@.#','#####'],rock:11,hole:8}
+ victory:{gate:'strength',title:'Unlock the pass',hint:'Each arrow moves the boulder one square. Push it onto the pressure plate.',rows:['#####','#..O#','#B.##','#.@.#','#####'],rock:11,hole:8}
 }
 export function startPuzzle(c,id){
  if(!puzzles[id]||travelPlan(c,id).puzzle!==puzzles[id].gate)return false

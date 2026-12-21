@@ -1,5 +1,6 @@
 // Advice follows the current board. No lesson locks a battle command.
-import {active,unit,alive,actions,where,validTarget,forecast,affordable,itemMove,reserves,switchPlan} from '../combat.js'
+import {active,unit,alive,actions,where,validTarget,forecast,affordable,itemMove,reserves,switchPlan,movement} from '../combat.js'
+import {canCompare} from '../positions.js'
 import {preview} from '../planning.js'
 import {dist} from '../boards.js'
 import {followThrough} from '../teamwork.js'
@@ -169,17 +170,32 @@ export function recommendation(app){
      return hint('Check your aim','That square misses '+v.name+'. Tap the marked Pokémon'+(cue?' or its picture next to Target':'')+'.',cue,v.i)
    }
    if(app.projection.risks?.length||app.projection.objectiveRisk)return hint('Check the warning','That could hurt a partner or knock out the catch target. Go back to try another move.','back')
-   if(app.skill.target==='wild')return hint('Ready to throw','The percentage is your chance on this throw. Confirm to try. We can try again if it breaks free.','confirm')
+   if(app.skill.target==='wild')return hint('Ready to throw','The percentage is your chance on this throw. Tap Throw when you’re ready.','confirm')
    if(pair&&app.projection.cells.includes(v.i))return hint(pair.title,pair.text,'confirm')
-   return hint('Read the preview','Look above each target for the expected HP change. If you like the result, confirm the move.','confirm')
+   const row=app.projection.rows?.find(r=>r.uid===v.uid)
+   if(wild&&row?.afterCatch&&!row.delta&&row.added.includes('paralysis'))
+    return hint('PAR means paralysis','It slows '+v.name+' and can make it easier to catch. Check the percentage before you confirm.','confirm')
+   return hint('Read the preview',app.projection.rows?.some(r=>r.delta)?
+    'Check the HP changes before you confirm the move.':
+    'Check what '+app.skill.name+' will do before you confirm.','confirm')
   }
   const legal=validTarget(b,u,app.skill,target)
   const cue=app.points?.has(v.uid)?'aimAt:'+v.uid:''
-  return legal?hint('Choose a target','Tap '+v.name+' on the board'+(cue?' or its picture next to Target':'')+' to preview the hit.',cue,v.i):
+  if(!legal&&wild&&app.skill.target==='wild'){
+   const canThrow=canCompare(b,u,app.skill)&&[...movement(b,u).keys()].some(i=>validTarget(b,u,app.skill,target,b.tiles[i]))
+   if(canThrow)return hint('Move into range','Tap Compare positions to find a spot to throw from. Walking won’t use a ball.','compare')
+   const next=!u.moved?'Walk closer to '+v.name:u.undo&&!u.status.recharge?'Undo your step and try another path':'choose End Turn and wait for a closer shot'
+   return hint('Out of reach','Close the panels, then '+next+'.','back')
+  }
+  return legal?hint('Choose a target','Tap '+v.name+' on the board'+(cue?' or its picture next to Target':'')+(app.skill.target==='wild'?' to see your catch chance.':' to preview the move.'),cue,v.i):
    hint('Check the range','The colored squares show where this move can reach. Go back if you need a closer position.','back')
  }
  if(mode==='capture')return hint('Choose a Poké Ball',wild?'These are my practice supplies. Aim at '+v.name+', then check the catch chance.':'Save your Poké Balls for the wild.','aim:Poké Ball')
  if(mode==='guard')return hint('Choose a facing','Guard reduces incoming damage. Face the opponent to protect your back.')
+ if((mode==='move'||mode==='skills')&&b.tutorial==='relay'&&!state.swapped&&reserves(b,u).length){
+  if(u.moved&&u.undo&&!u.status.recharge)return hint('Switch before moving','Tap Undo to take back your step, then choose Switch.','move')
+  if(reserves(b,u).some(p=>switchPlan(b,u,p)?.reason===''))return hint('Rest a partner',u.name+' has '+u.energy+'/'+u.cap+' EP. Choose Switch before walking. Your partner can regain energy in its Poké Ball.','switch')
+ }
  if(mode==='skills'){
   if(pair)return hint('Try '+skill.name,pair.text,'aim:'+skill.name,v.i)
   if(skill?.item&&validTarget(b,u,skill,target))return hint('Time for a catch',state.weakened?'That hit lowered its HP. Check the higher catch chance and try a Poké Ball.':v.name+' is in reach of a throw. Choose Catch, then a Poké Ball.','capture',v.i)
@@ -198,14 +214,13 @@ export function recommendation(app){
    const option=other?'Check '+other.name:validTarget(b,u,itemMove('Poké Ball'),target)?'Try Catch':''
    return hint(skill.name+' can’t reach',(option?option+' or ':'')+(u.moved?'End Turn to wait for a closer shot.':'Walk closer to '+v.name+'.'),u.moved?'wait':'move')
   }
-  return u.moved?hint('Just out of reach','Choose End Turn. The portraits at the top show who acts next.','wait'):
-   hint('Change your position','Choose Walk to get closer, or try a move with longer range.','move')
+  const indirect=app.matchRead?.best
+  if(!wild&&indirect&&!indirect.direct)return hint('Try '+indirect.m.name,'This move can hit '+app.matchRead.v.name+' indirectly. Check the preview before you confirm.','aim:'+indirect.m.name)
+  if(u.moved)return hint('Just out of reach','Choose End Turn. The portraits at the top show who acts next.','wait')
+  if(b.tutorial==='duel'&&skill)return hint(skill.name+' can’t reach','Tap Walk, then the gold footprints to get closer to '+v.name+'.','move')
+  return hint('Change your position','Choose Walk to get closer to '+v.name+'.','move')
  }
  if(mode!=='move')return
- if(b.tutorial==='relay'&&!state.swapped&&reserves(b,u).length){
-  if(u.moved&&u.undo&&!u.status.recharge)return hint('Switch before moving','A switch costs your action. Undo your step if you want to try it now.','move')
-  if(reserves(b,u).some(p=>switchPlan(b,u,p)?.reason===''))return hint('Rest a partner',u.name+' has '+u.energy+'/'+u.cap+' EP. Choose Switch before walking. Your partner can regain energy in its Poké Ball.','switch')
- }
  const resting=b.tutorial==='relay'&&state.swapped&&reserves(b,u).find(p=>p.deployed)
  const energy=resting?resting.name+' now has '+resting.energy+'/'+resting.cap+' EP in its Poké Ball. ':''
  if(b.tutorial==='relay'&&state.swapped&&!state.acted&&inReach)return hint('A fresh partner',energy+'Land a hit with either partner to finish.','skills')
@@ -258,8 +273,8 @@ export function renderGuidance(app){
   box.setAttribute('aria-live','polite')
   const detail=tip.walk?esc(tip.walk[0])+btn('oakWalk:'+tip.cell,'gold footprints','oak-walk','Move '+active(b).name+' to the gold footprints')+esc(tip.walk[1]):esc(tip.text)
   box.innerHTML=person(0,53)+`<div><b>${esc(tip.title)}</b><p>${detail}</p></div>${btn('oakSkip','Skip'+ico('SkipForward',13),'oak-dismiss','Skip lesson')}`
-  if(kind==='skills'&&['wait','move','capture'].includes(cue)){
-   const action={wait:'End Turn',move:'Walk',capture:'Catch'}[cue]
+  if(kind==='skills'&&['wait','move','capture','switch'].includes(cue)){
+   const action={wait:'End Turn',move:active(b).moved?'Undo':'Walk',capture:'Catch',switch:'Switch'}[cue]
    box.querySelector('div').insertAdjacentHTML('beforeend',btn(cue,action,'oak-quick gold oak-lit'))
   }
   hud.append(box)

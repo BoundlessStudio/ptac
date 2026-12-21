@@ -8,7 +8,10 @@ import {contextOf,catalogByKey} from '../src/story.js'
 import {at} from '../src/boards.js'
 import {preview} from '../src/planning.js'
 import {barriers,barrierUp,layerHP,coreMax} from '../src/barriers.js'
-import {fortMoves} from '../src/fort.js'
+import {fortMoves,aimAtFort} from '../src/fort.js'
+import {planPositions,comparePositions} from '../src/positions.js'
+import {positionControls} from '../src/position-controls.js'
+import {positionHUD,aimHUD} from '../src/tactical-ui.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {forts,fortSetup} from './fort-fixture.mjs'
 
@@ -68,6 +71,64 @@ test('Movement and the current weather determine which of the four moves can hit
  assert.equal(hit.goal,option.hit.power)
  u.energy=0
  assert.ok(fortMoves(b).every(x=>x.m.c===0||!x.aim&&x.reason==='Not enough EP'))
+})
+
+test('Siege comparisons re-aim cones from each walk tile while free aim keeps the original target',()=>{
+ for(const ctx of forts){
+  const {b}=fortSetup({ctx,squad:[38,26,3,6,18,134]}),u=active(b)
+  u.i=at(b,6,7).i;u.moves=['Flamethrower']
+  for(const hp of [b.goalMax,coreMax(b)]){
+   b.goalHP=hp
+   changeWeather(b,barrierUp(b)?barriers[b.barrier].sky:barriers[b.barrier].after)
+   const before=structuredClone(b),[pick]=fortMoves(b)
+   assert.ok(pick.aim.walk&&pick.aim.aim!==b.goal)
+   const app={...positionControls,b,page:'fort',player:()=>true,close(){this.page=null},
+    select(mode,m,subject){this.skill=m;this.aimSubject=subject},redraw(){}}
+   aimAtFort(app,0)
+   assert.equal(app.aimSubject,'fort')
+   const p=app.positions,{byCell}=p.options
+   assert.equal(p.selected.i,pick.aim.i)
+   const manual=comparePositions(p,null,pick.aim.aim)
+   assert.ok([...manual.byCell.values()].some(c=>!c.impact.goal&&!byCell.has(c.i)))
+   assert.ok([...manual.byCell.values()].some(c=>!c.impact.goal&&byCell.get(c.i)?.aim===b.goal))
+   const viable=new Set()
+   for(const origins of p.tiles.values())for(const {position:{field:f,actor:a,i},aim} of origins.values()){
+    if(area(f,a,p.m,f.tiles[aim]).includes(f.tiles[f.goal]))viable.add(i)
+   }
+   assert.deepEqual(new Set(byCell.keys()),viable)
+   for(const c of byCell.values()){
+    assert.equal(c.impact.goal,pick.hit.power)
+    const live=structuredClone(b)
+    assert.ok(move(live,c.i)&&act(live,p.m,c.aim))
+    assert.equal(hp-live.goalHP,c.impact.goal)
+   }
+   assert.deepEqual(b,before)
+  }
+ }
+})
+
+test('Guarded beacon damage leads the position row and confirmation, with the defender still in the details',()=>{
+ const {b}=fortSetup({squad:[18,26,3,6,38,134]}),u=active(b),v=b.units.find(v=>v.side)
+ Object.assign(v,{i:at(b,7,4).i,hp:v.max,replaced:false})
+ b.goalHP=60;u.moves=['Wing Attack']
+ const m=moves['Wing Attack'],plan=planPositions(b,m)
+ plan.options=comparePositions(plan,'fort')
+ const c=plan.selected=plan.options.featured[0]
+ const goal='−'+c.impact.goal+' HP',foe='−'+-c.impact.rows.find(r=>r.uid===v.uid).delta+' HP'
+ assert.notEqual(goal,foe)
+ const html=positionHUD({b,positions:plan})
+ const rows=html.split('class="position-list">')[1].split('</div>')[0]
+ const visible=rows.replace(/<[^>]*>/g,'')
+ assert.ok(visible.includes(goal)&&!visible.includes(foe))
+ assert.ok(visible.includes('+1 foe'))
+ assert.ok(rows.includes(goal+' · Also hits '+v.name+' '+foe))
+ const detail=html.split('class="position-details">')[1]
+ assert.ok(detail.includes(v.name)&&detail.includes(foe))
+ const f=c.position.field
+ const aim=aimHUD({b:f,skill:m,target:c.aim,optionsInRange:[],points:new Map(),aimSubject:'fort'},f.tiles[c.aim],c.impact)
+ assert.ok(aim.includes('Beacon '+goal)&&aim.indexOf('Beacon '+goal)<aim.indexOf(foe))
+ const lock=comparePositions(plan,v.uid)
+ assert.equal(lock.byCell.get(c.i).row.uid,v.uid)
 })
 
 test('Both phases use the current type matchup, stat and damage cap for every damaging move',()=>{

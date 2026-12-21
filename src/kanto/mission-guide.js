@@ -1,6 +1,6 @@
 // The speaker can tell a story. The instructions below it come from the
 // actual encounter, including its active branch, objective and rewards.
-import {ico,label,esc,artFace} from '../icons.js'
+import {btn,ico,label,esc,artFace} from '../icons.js'
 import {species} from '../roster.js'
 import {complete,catalogByKey,passes} from '../story.js'
 import {fieldTask} from './battle-advice.js'
@@ -10,7 +10,7 @@ import {roundLimit} from '../objectives.js'
 import {freeSpaces,rewardSpace,canBringBalls} from '../capacity.js'
 import {compatible,findHelper,teachers} from '../traversal.js'
 import {companionInfo} from '../field-cues.js'
-import {landmarks,atPlace} from './atlas.js'
+import {landmarks,atPlace,flyRule} from './atlas.js'
 import {gyms,honors,rocketLeads,leadProgress} from './progress.js'
 import {localFor} from './requests.js'
 import {requiredMove} from './travel.js'
@@ -32,6 +32,10 @@ export function questTitle(c,q){
  return goalTitle(q)
 }
 
+export function firstTrialReward(c,q){
+ const id=q.enemy[0],locked=!c.ending&&!q.post&&catalogByKey['legend'+id+'b']?.post
+ return 'First win · '+q.trial.gift+'. '+(locked?'Become Champion, then win':'Win')+' the second trial to recruit '+species[id].name+'.'
+}
 export function questReward(c,q){
  if(!q.key||q.league!=null||complete(c,q)||q.tutorial&&!q.side)return ''
  const perks=[]
@@ -51,8 +55,7 @@ export function questReward(c,q){
  }
  if(q.partner)perks.push(species[giftId(c,q)].name+' can join your team.')
  if(q.pick)perks.push('Choose '+(q.key==='fossilLab'?'the Helix or Dome Fossil':q.pick.map(id=>species[id].name).join(' or '))+'.')
- if(q.trial&&!q.trial.joined)perks.push(q.trial.previous?species[q.enemy[0]].name+' can join without a Poké Ball.':
-  q.trial.gift+' for your first win. Win both battles to earn its trust.')
+ if(q.trial&&!q.trial.joined)perks.push(q.trial.previous?species[q.enemy[0]].name+' can join without a Poké Ball.':firstTrialReward(c,q))
  if(q.tech)perks.push('Learn '+passes[q.tech]+' for travel.')
  if(q.keyItem)perks.push(q.keyItem)
  if(q.key==='flute')perks.push('Open both shortcuts on Routes 12 and 16.')
@@ -101,8 +104,9 @@ export function questGuide(c,q,brief=false,icon='Flag'){
  const action=q.traveler?companionInfo({npc:true,id:q.traveler,escort:true},esc(plan.action)):
   line('action',title.endsWith('.')&&plan.action.startsWith(title)?plan.action.slice(title.length).trim():plan.action)
  const header='<h3>'+ico(icon,17)+esc(title)+'</h3> '
+ const tip=brief&&q.league!=null?'Your healing items must last all five League battles.':canCatch&&plan.tip
  return '<section class="task-guide" data-goal="'+q.objective+'">'+header+
-  action+line('tip',canCatch&&plan.tip,'Tip')+line('loss',plan.loss)+line('gift',gift,'Reward')+localPrize(c,q)+line('issue',issue)+'</section>'
+  action+line('tip',tip,'Tip')+line('loss',plan.loss)+line('gift',gift,'Reward')+localPrize(c,q)+line('issue',issue)+'</section>'
 }
 
 // The story and invitation are snapshots. During a battle the marker,
@@ -114,16 +118,16 @@ export function activeGuide(b){
   [next===title+'.'?'':next,help,loss].filter(Boolean).map(text=>'<p>'+esc(text)+'</p>').join('')+'</section>'
 }
 
-export function reportChips(c){
+export function reportChips(c,back=''){
  return '<div class="k-case-leads">'+rocketLeads.map(k=>{
-  const q=catalogByKey[k],done=complete(c,q)
-  return '<span class="'+(done?'cleared':'')+'">'+ico(done?'CircleCheck':'Search',16)+
-   '<span class="task-access">'+(done?'Done · ':'Investigate · ')+'</span>'+esc(landmarks[q.place].name)+'</span>'
+  const q=catalogByKey[k],place=landmarks[q.place].name
+  if(complete(c,q))return '<span class="cleared">'+ico('CircleCheck',16)+'<span class="task-access">Done · </span>'+esc(place)+'</span>'
+  return btn('mission:'+k+(back?':'+back:''),ico('Search',16)+esc(place)+ico('ChevronRight',14),'mini','Investigate · '+place)
  }).join('')+'</div>'
 }
-export function caseStatus(c,q){
+export function caseStatus(c,q,back='world'){
  if(q.key!=='raid'&&q.key!=='lift')return ''
- return '<section class="task-check">'+label('Team Rocket investigation')+'<p>'+esc(leadProgress(c,q.key==='lift'))+'</p>'+reportChips(c)+'</section>'
+ return '<section class="task-check">'+label('Team Rocket investigation')+'<p>'+esc(leadProgress(c,q.key==='lift'))+'</p>'+reportChips(c,'mission:'+q.key+':'+back)+'</section>'
 }
 
 export function missingMove(c,p){
@@ -142,6 +146,6 @@ export function helperNote(c,k,showSource=false,inList=false){
  const source=showSource&&!ready?'<small>Finish “'+esc(q.title)+'” · '+landmarks[q.place].name+'</small>':''
  const row=helper?artFace(helper,36)+'<span>'+ico('CircleCheck',15)+' '+esc(helper.nickname||species[helper.id].name)+(inPC?' (PC)':'')+
   ' can help with '+passes[k]+'.</span>':'<span>'+ico('Search',15)+' '+esc(findHelper(k))+'</span>'
- const help=inList?'':'<small>Pokémon in your PC can help. No battle move slot needed.</small>'
+ const help=(k==='fly'?'<small>'+flyRule+'</small>':'')+(inList?'':'<small>Pokémon in your PC can help. No battle move slot needed.</small>')
  return '<span class="task-helper">'+source+'<span>'+row+'</span>'+help+'</span>'
 }

@@ -6,30 +6,53 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  const {counterOption}=await import('../src/matchup-ui.js')
  const {getLearn}=await import('../src/roster.js')
  let firstTwo
- function journey(remaining){
+ function journey(remaining,stages,checkpoint,manualAttack){
   const losses=[],order=[0,1,...remaining]
-  let checkpoint=firstTwo,run
-  for(let n=checkpoint?3:1;n<=7;n++){
+  let run,silphTurn
+  const start=checkpoint?7:firstTwo?3:1
+  checkpoint??=firstTwo
+  for(let n=start;n<=7;n++){
    run=playJourney({id:1,pick:69,profile:'trained',difficulty:'Expert',route:'Research',path:'Research',
-    seed:900738903,order,fieldTips:true,compact:true,leagueStudy:true,
-    onBattle({c,b,ctx}){
+    seed:900738903,order,fieldTips:true,compact:true,leagueStudy:true,manualAttack,
+    onBattle({c,b,ctx,stats,actions}){
+     if(stats.key==='takeover'&&!stats.attempt)silphTurn=actions[7]
      if(ctx.league!=null&&b.end==='loss'){
       verify(c,b,ctx)
       losses.push(structuredClone(save(c,b,ctx)))
      }
     },checkpoint,stopAfter:n===7?undefined:n})
-   checkpoint=JSON.stringify(save(run.c))
+   if(n<7)checkpoint=JSON.stringify(save(run.c))
    if(n===2)firstTwo=checkpoint
   }
   assert.deepEqual(run.c.badges,[...order,7])
-  assert.ok(run.c.hall&&losses.filter(row=>row.ctx.league===4).length>=2)
+  assert.equal(run.c.ending,'Research')
+  assert.ok(run.c.hall)
+  assert.deepEqual(losses.map(row=>row.ctx.league),stages)
   assert.ok(run.log.battles.slice(-5).every((row,i)=>row.league===i&&row.won))
-  return {...run,losses}
+  return {...run,losses,checkpoint,silphTurn}
  }
- // Exercise both paths on current combat, then load actual Update 41
- // results from these routes to keep the original encounters covered.
- const run=journey([2,3,5,4,6]),{losses}=run
- const forest=journey([4,3,6,2,5])
+ const indigoOrder=[2,3,5,4,6],forestOrder=[4,3,6,2,5]
+ // Both paths start in Pallet and share only the first two Badges.
+ const persian=journey(indigoOrder,[4,4,4]),lapras=journey(forestOrder,[3,4,3])
+ // At Silph, Auto takes out Nidoking before it can hit the next partner.
+ // From the same six-Badge save, manually choose Nidoqueen as before.
+ const alternate=journey(forestOrder,[4,4,3],lapras.checkpoint,
+  {key:'takeover',attempt:0,turn:7,actor:122,i:61,move:'Confusion',target:50})
+ assert.deepEqual(lapras.silphTurn,[101,1,39,47,'Confusion',36])
+ assert.deepEqual(alternate.silphTurn,[101,1,39,61,'Confusion',50])
+ // The new catches and Silph lineup change the teams that reach the League.
+ // These earned v48 files stop after Silph, before Badge 8. Replay all
+ // remaining battles, counter hunts and League attempts on today's rules.
+ const replay=(order,stages)=>{
+  const state=require('./fixtures/update48/01'+order.join('')+'-silph.json')
+  verify(state.c)
+  assert.deepEqual(state.c.badges,[0,1,...order])
+  assert.equal(state.c.place,'silph')
+  assert.ok(state.home&&!state.c.hall&&!state.c.league)
+  return journey(order,stages,JSON.stringify(state))
+ }
+ const run=replay(indigoOrder,[3,4,4,4]),{losses}=run
+ const forest=replay(forestOrder,[4,4,4,4,3,4,4,4])
  const {restoreSave}=await import('../src/saves.js')
  const earlier=key=>restoreSave(require('./fixtures/update41/'+key+'.json'))
  assert.equal(losses[0].ctx.league,3)
@@ -43,7 +66,7 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  assert.equal(plan.id,125)
  assert.equal(plan.place,'plant')
  assert.equal(plan.move,'Thunder')
- // The current first Lance loss still recommends that legal attack.
+ // The first Lance loss on the v48 team still recommends that legal attack.
  const initial=counterOption(losses[0].c,losses[0].b)
  assert.deepEqual([initial.id,initial.place,initial.move],[125,'plant','Thunder'])
  const tap=name=>page.locator('[data-act="'+name+'"]:visible').last().tap()
@@ -56,6 +79,28 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  const fitted=async()=>{
   const overflow=await page.locator('.retry-party,.retry-actions,.dialog,.dialog-body').evaluateAll(es=>es.filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className))
   assert.deepEqual(overflow,[])
+ }
+ const checkCounter=async(defeat,id,place,move,label)=>{
+  const plan=counterOption(defeat.c,defeat.b)
+  assert.deepEqual([plan.id,plan.place,plan.move],[id,place,move])
+  await open(defeat)
+  await fitted()
+  const tip=await match()
+  assert.ok(tip.includes(label+' can learn '+move),tip)
+  await tap('findCounter')
+  await wait(id=>game.page==='dexEntry'&&game.entryId===id,id)
+  await tap('result');await wait(()=>game.page==='result')
+  assert.deepEqual(await page.evaluate(()=>game.c),defeat.c)
+ }
+ await checkCounter(lapras.losses[0],25,'meadow','Thunder','Pikachu (Route 1 meadow)')
+ await checkCounter(alternate.losses[0],39,'moon','Energy Ball','Jigglypuff (Mt. Moon)')
+ for(const path of [persian,lapras,alternate]){
+  const [id,place,move,label]=path===persian?[53,'r7','Skitter Smack','Persian (Route 7)']:
+   [131,'vermilion','Blizzard','Lapras (Vermilion City)']
+  assert.deepEqual(path.log.leagueSearches,[{id,place,hunts:2,caught:true}])
+  assert.deepEqual(path.log.leagueStudy.map(p=>[p.id,p.from,p.move]),[[id,place,move]])
+  assert.ok(path.c.hall.team.some(m=>m.id===id&&getLearn(m).includes(move)))
+  await checkCounter(path.losses[2],id,place,move,label)
  }
  const champion=forest.losses[2]
  assert.equal(champion.ctx.league,4)
@@ -112,5 +157,5 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  await tap('findCounter');await wait(()=>game.page==='profile')
  assert.match(await page.locator('.dialog').innerText(),/Dynamo/)
  assert.deepEqual(await page.evaluate(()=>game.c),pc.c)
- console.log('Expert 0123546 and 0143625 reached the title with Butterfree and Raichu. Updated and Update 41 advice for Electabuzz, Butterfree and Magnemite checked. Real defeats, legal trails, PC alternatives, five layouts and cancellation passed.')
+ console.log('Expert 0123546 and 0143625 won with Persian and Lapras. The Update 48 teams won with Butterfree and Raichu. Current and historical advice, real defeats, legal trails, PC alternatives, five layouts and cancellation passed.')
 },1440,900,undefined,true)

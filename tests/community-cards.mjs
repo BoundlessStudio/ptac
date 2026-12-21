@@ -50,6 +50,7 @@ try{
   try{
    art.fillText=function(label,...args){words.push(String(label));return draw.call(this,label,...args)}
    qr=await challengePNG(card,link)
+   await resultPNG(card,{...resultData,turns:1,round:1,effective:1,combos:1,mvp:{...resultData.mvp,kos:1}},c.trainer.name,true)
   }finally{art.fillText=draw}
   const challenge=await put('card',qr,link)
   document.querySelector('main').append(qr)
@@ -69,6 +70,7 @@ try{
   const earlier=await png(old)
   const reason=e=>/Unsupported Challenge Card version.*new card/.test(e.message)
   checks.printedEdition=words.some(t=>/^Edition 1\s+•\s+[0-9A-F]{8}$/.test(t))
+  checks.singularResult=['1 turn','1 knockout','1 super-effective hit','1 coordinated hit'].every(s=>words.some(t=>t.split('·').some(part=>part.trim()===s)))
   checks.oldQR=scanPixels(old)===prior&&await importImage(earlier).then(()=>false,reason)
   checks.oldMetadata=await bytes(earlier).then(v=>embed(v,prior)).then(()=>false,reason)
   checks.oldConflict=await reject(async()=>importImage(new Blob([embed(await bytes(earlier),link)])))

@@ -50,6 +50,9 @@ export function compareOpponent(b,v,preferred=v?.i,includeWalk=true){
    steps??=steppingFields(b,u)
    const places=planPositions(b,m,null,steps)
    if(places?.byUnit.has(v.uid))return {...base,walk:true}
+   // The named foe may be out of reach while another foe or an empty
+   // tile is legal. Only rule out Compare if the entire search was empty.
+   return {...base,blocked:'Out of reach',noPositions:!places?.tiles.size}
   }
   return {...base,blocked:'Out of reach'}
  }

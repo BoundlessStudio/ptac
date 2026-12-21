@@ -4,11 +4,70 @@ import {saveTag} from '../src/saves.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {battlefields,valid} from '../src/boards.js'
-import {battle,footprint,alive,unit} from '../src/combat.js'
-import {squad,placement,lineup,applyLineup} from '../src/formation.js'
+import {battle,footprint,alive,unit,active,wait} from '../src/combat.js'
+import {squad,placement,lineup,applyLineup,openingOrder} from '../src/formation.js'
+import {battlefield} from './field-fixture.mjs'
 import {template} from '../src/workshop.js'
 import {validSave} from '../src/saves.js'
 import {newCampaign,encounter} from '../src/campaign.js'
+import {clear,visit,rocketRoute} from './kanto-path.mjs'
+import {catalogByKey,contextOf} from '../src/story.js'
+import {formationRetry,openingQuake} from '../src/formation-rules.js'
+import {reachableEnemies} from '../src/planning.js'
+import {oakDebrief} from '../src/battle-report-ui.js'
+import {auto} from '../src/ai.js'
+
+test('Viridian Formation counts a walking Earthquake and only offers a rematch placement that reduces its reach',()=>{
+ const c=fieldParty(483,[143,55,62,26,18,38],45)
+ for(const i of [1,5,3,0,4,2,6])for(const name of ['coach','gym'])clear(c,name+i,{check:false})
+ for(const k of rocketRoute)clear(c,k,{check:false})
+ visit(c,'viridian')
+ c.box[c.order[0]].nickname='Tank'
+ for(const key of ['coach7','gym7']){
+  const ctx=contextOf(catalogByKey[key]),b=encounter(c,ctx)
+  const loss={...b,end:'loss',reward:{}},before=structuredClone({c,b})
+  const tip=formationRetry(c,loss,ctx)
+  assert.match(tip,/Dugtrio.*three starters.*Earthquake.*Tank 3 tiles back/)
+  assert.match(oakDebrief(c,loss,tip),/retryFormation/)
+  assert.equal(formationRetry(c,b,ctx),undefined)
+  assert.equal(formationRetry(c,loss,{...ctx,replay:true}),undefined)
+  const flying=structuredClone(c)
+  ;[flying.order[0],flying.order[4]]=[flying.order[4],flying.order[0]]
+  assert.equal(formationRetry(flying,loss,ctx),undefined,'Pidgeot is immune to Ground')
+  const lead=b.units[0],foe=b.units.find(v=>v.name==='Dugtrio')
+  assert.deepEqual(openingQuake(b),{foe:foe.name,count:3})
+  assert.ok(!reachableEnemies(b,lead).includes(foe.uid))
+  assert.ok(reachableEnemies(b,lead,true).includes(foe.uid))
+  assert.deepEqual({c,b},before)
+  const moved=structuredClone(b)
+  applyLineup(moved,placement(moved,moved.units[0],moved.tiles[44],lineup(moved)))
+  assert.equal(openingQuake(moved).count,2)
+  assert.ok(!reachableEnemies(moved,moved.units[0],true).includes(foe.uid))
+  if(key==='coach7'){
+   auto(b);auto(moved)
+   assert.ok(b.log.includes('Dugtrio used Earthquake.'))
+   assert.equal(squad(b).filter(v=>v.hp<v.max).length,3)
+   assert.equal(squad(moved).filter(v=>v.hp<v.max).length,1)
+  }
+  clear(c,key,{check:false})
+ }
+})
+
+test('Formation ranks tied turns in actual battle order and counts delays from the start',()=>{
+ const {b,a,g,v,w}=battlefield({team:[25,16],enemy:[60,118]})
+ b.time=a.at=v.at=31
+ g.at=44;w.at=45
+ const before=structuredClone(b),html=openingOrder(b)
+ assert.deepEqual(b,before)
+ assert.deepEqual([...html.matchAll(/<small>(.*?)<\/small><em>(.*?)<\/em>/g)].map(m=>m.slice(1)),[
+  ['1st','Start'],['2nd','Start'],['3rd','13 ticks'],['4th','14 ticks']])
+ const labels=[...html.matchAll(/aria-label="([^"]+ goes [^"]+)"/g)].map(m=>m[1])
+ for(const rank of ['1st','2nd','3rd','4th']){
+  const ticks=b.time-before.time
+  assert.equal(labels.shift(),active(b).name+' goes '+rank+(ticks?', '+ticks+' ticks after the start':' at the start'))
+  wait(b)
+ }
+})
 
 test('Formation keeps every footprint separate on all built-in fields, with six partners, an ally and a guardian',()=>{
  let count=0

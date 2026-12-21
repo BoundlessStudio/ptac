@@ -20,6 +20,62 @@ function field(team,enemy,starts,options={}){
  b.cur=b.mark;b.time=0
  return b
 }
+// Champion's Court after a Trailblaze and Power Gem. Snorlax wins
+// the Speed tie with Rhydon and Raichu is next, three ticks later.
+function tiedFinish(){
+ const b=battle({team:[143,26,55],enemy:[18,65,112],level:48,map:39,objective:'duel',fieldLimit:3,wild:false,mode:'League'})
+ const [u,ally,other,bird,,foe]=b.units
+ Object.assign(b,{journeyKey:101,cur:u.uid,time:57,nextRound:105})
+ for(const [j,v] of b.units.entries())Object.assign(v,{at:[57,60,109,90,86,57][j],i:[47,40,49,48,5,51][j],dir:[0,1,2,2,1,2][j]})
+ u.moves=['Ice Punch','Seed Bomb']
+ ally.hp=97;bird.hp=102;foe.hp=44;foe.moves=['Earthquake']
+ return {b,u,ally,other,bird,foe}
+}
+test('Between clean KOs at the same cost, Auto stops a lethal attack on the next partner',()=>{
+ const {b,ally,other,bird,foe}=tiedFinish()
+ const before=structuredClone(b),action=plan(b)
+ assert.deepEqual(b,before)
+ assert.equal(action.m.name,'Seed Bomb')
+ const hp=other.hp
+ auto(b,action)
+ assert.equal(foe.hp,0)
+ assert.equal(bird.hp,102)
+ assert.equal(other.hp,hp)
+ assert.equal(ally.hp,97)
+ assert.equal(active(b),ally)
+ const lost=structuredClone(before)
+ auto(lost,{m:moves['Ice Punch'],i:47,target:48})
+ assert.equal(active(lost).uid,foe.uid)
+ auto(lost)
+ assert.equal(unit(lost,ally.uid).hp,0)
+})
+test('Auto leaves ordinary targeting alone if the threat cannot land or the other KO costs extra',()=>{
+ for(const change of [
+  ({foe})=>foe.status.flinch=1,({foe})=>foe.energy=0,({foe})=>foe.at=61,
+  ({ally})=>ally.status.protect=1,({ally})=>ally.decoy=12,({ally})=>ally.types=['Flying'],
+  ({foe})=>foe.moves=['Rock Throw'],({u})=>u.moves=['Ice Punch','Psychic'],
+  ({u})=>u.npc=true,({b})=>delete b.journeyKey,
+  ({b})=>{b.difficulty='Expert';for(const v of b.units)v.side=1-v.side},
+  ({u})=>{u.moved=true} // The remaining splash would hit Golduck.
+ ]){
+  const state=tiedFinish()
+  change(state)
+  assert.equal(plan(state.b).m.name,'Ice Punch',String(change))
+ }
+})
+test('The same ranged move can save a teammate by changing targets before the next turn',()=>{
+ const b=battle({team:[68,38,135],enemy:[130,148,142],level:48,map:33,objective:'duel',fieldLimit:3,wild:false,mode:'League'})
+ const [,ally,u,gyarados,,foe]=b.units
+ Object.assign(b,{journeyKey:102,cur:u.uid,time:75,nextRound:105})
+ for(const [j,v] of b.units.entries())Object.assign(v,{at:[257,103,75,120,134,76][j],i:[38,39,36,41,14,49][j],dir:[1,2,0,2,1,2][j]})
+ u.moves=['Thunderbolt']
+ ally.hp=48;gyarados.hp=61;foe.hp=43;foe.moves=['Ancient Power']
+ auto(b)
+ assert.equal(foe.hp,0)
+ assert.equal(gyarados.hp,61)
+ assert.equal(active(b),ally)
+})
+
 test('A real Electric follow-up changes an expert’s decision from Whirlpool to Surf',()=>{
  const b=field([143,7],[7,25],[[49,60],[46,35]])
  const [v,w,user,ally]=b.units

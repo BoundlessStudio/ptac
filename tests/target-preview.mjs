@@ -77,8 +77,8 @@ for(const [i,id] of ids.entries())for(const [j,weather] of skies.entries()){
    assert.equal(actor.energy,impact.turn.ep+gain,stamp+' EP')
   }
   if(hit.afterCatch){
-   const best=ballChoices(f,actor,target)[0]
-   assert.deepEqual(hit.afterCatch,{name:best.name,chance:best.chance},stamp+' best throw')
+   const best=ballChoices(f,actor,target).find(o=>o.name!=='Master Ball')
+   assert.deepEqual(hit.afterCatch,{name:best.name,chance:best.chance},stamp+' best non-Master throw')
    totals.catch++
   }
   totals.resolved++;if(m.delay)totals.delayed++;if(hit.immune)totals.immune++;if(!direct)totals.indirect++

@@ -1,7 +1,7 @@
 import {firstId} from '../trainer.js'
 import {gyms,rivalTeam} from './leaders.js'
 import {species} from '../roster.js'
-import {landmarks} from './atlas.js'
+import {landmarks,flyRule} from './atlas.js'
 import {stronghold} from '../barriers.js'
 
 export const wireBriefing=trusted=>(trusted?
@@ -171,12 +171,12 @@ mission('boulder','fuchsia','A heavy favor',15,'control',[66,111,75],
  'You can now use Strength. A partner in your PC can help push the stones on Victory Road.',
  {tech:'strength',org:'League',map:15})
 mission('beacon','pewter','Light in the quarry',0,'guard',[41,46,27],
- 'The survey lamp is our way out. Protect it while the museum crew maps the new passage.',
+ 'The museum crew is mapping the passage below us. Guard the survey lamp outside so they can find their way back.',
  'The lamp is yours. A partner who can use Flash will help you through Rock Tunnel.',
  {tech:'flash',org:'Research'})
 mission('post','r16','Air mail',14,'duel',[21,16,84],
  'The mail carriers are testing a new line. Keep up with my birds and I’ll show you the way back.',
- 'You earned Fly! A Pokémon that can fly, even one in your PC, can take you back to a place you’ve visited.',
+ 'You earned Fly! '+flyRule+' A flying partner can help from your PC, too.',
  {tech:'fly',org:'League'})
 mission('tunnel','diglett','Under the road',15,'escape',[50,27],
  'The ground is giving way! Get one partner to the exit flag by the end of round five.',

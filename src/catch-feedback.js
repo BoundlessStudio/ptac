@@ -12,6 +12,7 @@ export function catchWatch(app){
  const {b}=app
  if(!b.wild||b.practice||b.end||b.objective!=='defeat')return
  const target=app.auto&&!app.clubMatch&&app.c&&catchTarget(app)
+ const pause=!app.auto&&!app.acting&&app.autoPause
  const attempts=target?Math.max(0,throwLimit-(app.autoThrows?.get(target.uid)||0)):0
  const rare=b.units.filter(v=>v.wild&&v.side&&v.hp&&!v.reserve&&(v.luminous||v.uid===b.trailUid))
  const orders=rare.length?incoming(b).map(o=>[o,orderImpact(b,o).hits]):[]
@@ -39,15 +40,16 @@ export function catchWatch(app){
   if(reasons.length)risks.push({uid:v.uid,name:v.name,shiny:!!v.luminous,lethal,reasons})
  }
  risks.sort((a,b)=>Number(b.lethal)-Number(a.lethal)||Number(b.shiny)-Number(a.shiny))
- if(!target&&!risks.length)return
- const auto=target?'Auto Catch · '+target.name+' · '+attempts+' left':''
+ if(!target&&!pause&&!risks.length)return
+ const auto=pause?'Auto paused · '+pause.reason:target?'Auto Catch · '+target.name+' · '+attempts+' left':''
  const first=risks[0]
  const warning=first?(first.shiny?'Shiny ':'Tracked ')+first.name+' · '+first.reasons[0]:''
  const tip=blockedCatch(b)?'There’s no room left for a catch.':!ballCount(b.bag)?'You’re out of Poké Balls.':'Try a ball on your turn if you’re in range.'
  const lines=risks.map(r=>(r.shiny?'Shiny ':'Tracked ')+r.name+' · '+r.reasons.join(', ')+
   (r.lethal?' can knock it out.':' can harm it.')+' '+tip)
- if(auto)lines.unshift('Auto Catch is targeting '+target.name+'. '+attempts+' of '+throwLimit+' automatic throws left. Use Auto to take over.')
- return {uid:target?.uid,name:target?.name,attempts,risks,auto,warning,lines}
+ if(pause)lines.unshift(pause.pause)
+ else if(auto)lines.unshift('Auto Catch is targeting '+target.name+'. '+attempts+' of '+throwLimit+' automatic throws left. Use Auto to take over.')
+ return {uid:target?.uid,name:target?.name,attempts,risks,auto,paused:pause?.reason,warning,lines}
 }
 
 export function captureMoment(app,before,event){

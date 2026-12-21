@@ -9,6 +9,7 @@ import {innateBlock} from '../conditions.js'
 export const party=c=>c.order.map(i=>c.box[i])
 export const fit=m=>m.condition!==0
 export const fitCount=c=>party(c).filter(fit).length
+export const needsCare=m=>m.condition<1||!!m.fieldAilments
 export const bagCeiling=100_000_000
 export const add=(c,k,n=1)=>c.bag[k]=Math.min(bagCeiling,(c.bag[k]||0)+n)
 export const lasting=['burn','poison','sleep','paralysis','toxic']
@@ -26,7 +27,7 @@ export function carryHealth(b,team){
 export function healTeam(team){
  let count=0
  for(const m of team){
-  if(m.condition<1||m.fieldAilments)count++
+  if(needsCare(m))count++
   delete m.condition
   delete m.fieldAilments
  }

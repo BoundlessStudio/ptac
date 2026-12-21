@@ -113,6 +113,7 @@
 .form-order .rival .face{border-color:var(--red)}
 .form-order small{color:var(--blue);font-size:11px;font-weight:800}
 .form-order .rival small{color:#ffb095}
+.form-order em{font-size:11px;font-style:normal;font-weight:700;color:var(--dim);white-space:nowrap}
 .formation-view .formation-tray{bottom:var(--edge);left:50%;translate:-50%;width:max-content;max-width:calc(100% - var(--edge)*2);padding:12px 20px;display:flex;align-items:center;gap:22px}
 .form-selection{display:grid;gap:3px;min-width:166px}
 .form-selection b{font:600 20px var(--serif);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -141,6 +142,14 @@
  .formation-view .form-order{left:56%;padding:9px}
  .form-order .face{width:27px;height:27px}
  .formation-view #formTerrain{bottom:calc(108px + var(--edge))}
+}
+/* Leave the back row visible when a large partner starts at the far
+   edge. The short tablet layout has room beside each portrait. */
+@media(min-width:1000px) and (max-height:850px) and (orientation:landscape){
+ .formation-view .form-order{left:58%;padding:6px 12px}
+ .form-order>div:last-child{gap:11px;margin-top:5px}
+ .form-order span[role=img]{grid-template-columns:29px auto;grid-auto-rows:14px;gap:0 4px}
+ .form-order .face{grid-row:1/3;width:28px;height:28px}
 }
 @media(max-aspect-ratio:1/1) and (max-width:1120px),(max-width:719px){
  .formation-view .camera-tools{bottom:155px}
@@ -341,19 +350,77 @@
 .position-title b{font:600 17px var(--serif);color:var(--ivory)}
 .position-title span{color:var(--gold);font-weight:800;font-size:12px}
 .position-list{display:grid;gap:4px}
-.position-choice{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:3px;padding:5px 8px;border-radius:7px;
+.position-choice{width:100%;min-height:44px;display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:3px;padding:5px 8px;border-radius:7px;
  font-size:13px;background:#081a2da8;border:1px solid #7297b558;color:#edf6ff}
 .position-choice:hover{background:#204666}
 .position-choice>span{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:4px}
 .position-choice>span+span{border-left:1px solid #ffffff20}
 .position-choice small{grid-column:1/-1;font-size:11px;color:#becfde;font-weight:700}
+.position-list:has(.position-extra) .position-choice{grid-template-columns:.8fr 1.4fr 1fr}
+.position-extra{font:800 11px/1.2 var(--sans);white-space:nowrap;color:#112d37;background:#89efcf;border-radius:4px;padding:1px 3px}
 .position-choice.chosen{border-color:#7de7ff;background:linear-gradient(90deg,#144678,#1d596e);box-shadow:inset 4px 0 #88ebff}
-.position-choice.warning>span:last-child svg{color:#ffc17f}
+.position-choice.warning>span:last-of-type svg{color:#ffc17f}
+.position-choice:has(.position-ally):not(.chosen){border-color:#fc9784}
+.position-ally{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;border-radius:4px;background:#782d33;color:#fff2d0;font:800 12px/1.25 var(--sans);padding:2px;overflow-wrap:anywhere}
+.position-ally svg{flex:none}
+.position-ally span:first-of-type{display:flex;gap:3px;min-width:0;white-space:nowrap}
+.position-ally b{overflow:hidden;text-overflow:ellipsis}
+.position-ally span:last-child{display:none}
 .position-panel .position-hint,.position-help{font-size:12px;color:#c0d5e5;line-height:1.22;font-weight:700;text-align:center;display:block}
 .position-panel .position-hint{margin:8px 0}
 .position-panel .route-cost{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;background:#52272d;border-radius:7px;padding:6px 8px}
 .position-help{color:var(--gold)}
 .position-panel .confirm{gap:7px}
+/* Reserve room for the objective and the party button above the HP card
+   in the compact, standard and large landscape battle layouts. */
+@media(min-width:941px) and (min-height:620px) and (orientation:landscape){
+ #hud:has(.party-strip)+#float .position-panel{top:calc(50% - 15px);max-height:calc(100dvh - 292px)}
+ @media(max-width:1030px),(max-height:670px){
+  #hud:has(.party-strip)+#float .position-panel{max-height:calc(100dvh - 240px)}
+ }
+ @media(min-width:1261px) and (min-height:671px){
+  #hud:has(.party-strip)+#float .position-panel{max-height:calc(100dvh - 336px)}
+ }
+}
+/* Use the width below the board in tablet portrait. Stacking the forecast
+   below all three choices hid the final choice behind the Walk button. */
+@media(min-width:661px) and (max-width:1120px) and (orientation:portrait){
+ .position-panel:has(.position-list){
+  left:50%;translate:-50% 0;width:min(94vw,560px);max-height:max(342px,32dvh);padding:7px 12px;
+  display:grid;grid-template-columns:auto minmax(114px,1fr) auto auto;
+  grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px
+ }
+ .position-panel:has(.position-list) .panel-head{display:contents}
+ .position-panel .panel-head>*{align-self:center}
+ .position-panel .panel-head .ib{grid-area:1/4}
+ .position-panel .target-choices{grid-area:1/3;align-self:center;justify-content:flex-end}
+ .position-panel>.tactics-scroll,.position-panel>.confirm,.position-panel>.position-help{grid-column:1/-1}
+ .position-panel>.tactics-scroll{display:grid;grid-template-columns:.93fr 1.07fr;gap:10px}
+ .position-panel .hit-row{padding-block:4px}
+ /* Let the explanation use the full width below the HP bar so both
+    forecasts fit beside the choices when an area move hits two foes. */
+ .position-details:has(.hit-row+.hit-row) .hit-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;padding-block:3px}
+ .position-details:has(.hit-row+.hit-row) .hit-row>.face{grid-row:1/3}
+ .position-details:has(.hit-row+.hit-row) .hit-row>span:nth-child(2){display:contents}
+ .position-details:has(.hit-row+.hit-row) .hit-row>strong{grid-area:1/3/3}
+ .position-details:has(.hit-row+.hit-row) .hit-row>span:nth-child(2)>small{grid-column:1/-1;margin-top:2px;text-wrap:balance}
+ .position-details:has(.hit-row+.hit-row) .battle-note{padding-block:3px}
+ .position-panel .position-choice,.position-panel .confirm{min-height:44px}
+ .position-panel .position-choice:has(.position-ally){padding-block:1px;row-gap:0}
+ .position-panel .position-hint{margin:4px 0}
+}
+@media(max-width:660px) and (orientation:portrait){
+ .phone-field #float .aim-panel.position-panel{max-height:min(50dvh,350px)!important}
+}
+@media(min-width:941px) and (max-height:850px) and (orientation:landscape){
+ .position-panel{padding:7px 12px;width:min(33vw,350px)}
+ .position-panel .panel-head{margin-bottom:0}
+ .position-panel .target-choices{margin:1px 2px 3px}
+ .position-panel .position-title{margin-bottom:3px}
+ .position-panel .position-hint{margin:4px 0}
+ .position-panel .battle-note{padding:4px 6px}
+ .position-panel .hit-row{padding-block:5px}
+}
 @media(max-width:930px),(max-height:680px){
  .position-panel .target-choices{gap:4px;margin-block:2px 4px}
  .position-panel .target-choices .face{width:24px;height:24px}
@@ -364,13 +431,19 @@
  .position-help,.position-panel .position-hint{font-size:11px}
  .compare-link{margin:2px 0 4px;font-size:12px;padding:6px 8px}
 }
-@media(max-width:660px) and (min-height:520px){
+@media(max-width:660px) and (min-height:520px),(min-width:941px) and (max-height:767px) and (orientation:landscape){
  .position-panel .position-list{display:flex}
- .position-choice{display:flex;flex-direction:column;flex:1;gap:1px}
+ .position-choice{display:flex;flex-direction:column;flex:1;gap:1px;padding-inline:5px}
+ .position-ally{font-size:11px;gap:2px}
+ .position-ally span:first-of-type{display:none}
+ .position-ally span:last-child{display:inline}
  .position-choice>span{display:flex;font-size:11px;gap:4px;flex-wrap:wrap}
  .position-choice>span+span{border:0}
  .position-choice small{font-size:10px}
  .position-panel .position-hint{margin:4px 0}
+}
+@media(max-width:360px) and (min-height:520px){
+ .position-ally svg{display:none}
 }
 
 /* Match the initiative strip, with additional room for event descriptions. */
@@ -565,11 +638,15 @@ button.switch-row:hover{border-color:var(--gold)}
  background:#081928f2;border:1px solid var(--pin);box-shadow:0 2px 4px #05122772;border-radius:7px;
  line-height:1;padding:3px 6px;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .beacon-pin svg{color:var(--pin);flex:none}
+:is(.rescue-pin,.flag-pin) span{padding:2px;border-radius:50%}
+.flag-pin span{background:#07366c}
 .beacon-pin:before{content:"";position:absolute;top:-1px;height:2px;width:var(--reach);transform-origin:0 50%;
  transform:rotate(var(--angle));background:var(--pin);box-shadow:0 0 2px #0c152a;border-radius:2px}
 @media(max-width:720px),(max-height:480px){
  .beacon-pin span{font-size:10px;gap:2px;padding:2px 4px;border-radius:5px}
  .beacon-pin svg{width:12px;height:12px}
+ :is(.rescue-pin,.flag-pin) span{padding:1px}
+ :is(.rescue-pin,.flag-pin) svg{width:18px;height:18px}
 }
 
 /* Keep touch definitions distinct from the four primary move buttons. */

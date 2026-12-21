@@ -264,20 +264,20 @@ test('Fly, Teleport and Dig change the encounter only on arrival and always take
   refuse({...c,techniques:c.techniques.filter(k=>k!==tech)})
   refuse({...c,league:{n:0}})
   refuse(c,from)
-  if(how==='fly')refuse({...c,visited:c.visited.filter(k=>k!==to)})
+  if(how==='fly'){
+   refuse({...c,visited:c.visited.filter(k=>k!==to)})
+   if(!centers.includes(to)||to==='indigo')return refuse(c)
+  }
   else refuse(c,centers.find(k=>k!==to&&k!==from))
   if(how==='dig')refuse({...c,entrance:undefined})
   assert.deepEqual(travelPlan(c,to,how),{steps:[to],to,how,hours:1})
   assert.ok(travel(c,to,how))
   const p=where[to]
   assert.deepEqual([c.place,c.region,c.day,c.hour,c.hunt],[to,p.region,5,0,undefined])
-  if(how==='fly'&&caves.includes(to)){
-   assert.ok(edges.some(e=>edgeName(e.a,e.b)===edgeName(to,c.entrance)),to+' remote cave exit')
-  }
   const planned=prepareExpedition(c),expected=group(c,p,9)
   assert.deepEqual(planned?.enemy,expected?.enemy,how+' to '+to)
  }
- for(const {id} of homes)cross(id==='r1'?'pallet':'r1',id,'fly')
+ for(const id of known)cross(id==='r1'?'pallet':'r1',id,'fly')
  for(const id of centers)cross('forest',id,'teleport')
  for(const cave of caves)for(const e of edges.filter(r=>[r.a,r.b].includes(cave))){
   cross(cave,e.a===cave?e.b:e.a,'dig')

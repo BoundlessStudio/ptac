@@ -12,6 +12,7 @@ import {missionContent} from '../src/ui.js'
 import {bannerState,progressText,travelPartner} from '../src/objectives.js'
 import {helperNote,questGuide,questReward,questHeading,questTitle,reportChips} from '../src/kanto/mission-guide.js'
 import {journalScreens} from '../src/kanto/journal-ui.js'
+import {briefLine} from '../src/kanto/wild-words.js'
 import {gyms,missionAt,unmet,leadProgress,rocketLeads,nextStep,notoriety,notorietyNames,honors} from '../src/kanto/progress.js'
 import {shapes} from '../src/kanto/legend-stamps.js'
 import {landmarks} from '../src/kanto/atlas.js'
@@ -185,6 +186,15 @@ test('Guard, siege, gate, escape, survival and stealth have distinct markers, ti
 
 test('Snorlax can be caught or defeated. When the Bag is empty or storage is full the recommended task is still possible',()=>{
  const {remote,here,ctx,q}=byKey.flute
+ const plan=briefLine(here,q)
+ assert.match(plan,/Route 12.*Poké Flute will wake it when the battle starts/)
+ assert.ok(view(remote,'flute').text.includes(plan))
+ const live=encounter(here,ctx)
+ for(const state of [here,undefined]){
+  const text=clean(missionContent(live,null,state))
+  assert.match(text,/Poké Flute woke Snorlax.*Clearing the pier also opens Cycling Road/)
+  assert.doesNotMatch(text,/sleeping Snorlax|is asleep|will wake/)
+ }
  assert.match(view(remote,'flute').text,/Catch Snorlax or defeat it to clear the road.*Bring Poké Balls.*shortcuts/)
  for(const full of [true,false]){
   const c=structuredClone(here)
@@ -202,7 +212,7 @@ test('Snorlax can be caught or defeated. When the Bag is empty or storage is ful
   if(full)while(before.box.length<5000)before.box.push(before.box[0])
   else before.bag={}
   const letter=view(before,'flute').text
-  assert.match(letter,/Poké Flute woke Snorlax.*Defeat Snorlax to clear the road/)
+  assert.match(letter,/Poké Flute will wake it.*Defeat Snorlax to clear the road/)
   assert.doesNotMatch(letter,/Catch (it |Snorlax )?or defeat|Bring Poké Balls/i)
   assert.match(detail,/Defeat Snorlax/)
  }
@@ -218,6 +228,9 @@ test('Every lead order updates the required reports, actual place names, next ma
     const note=view(c,goal)
     if(i<2||goal==='lift'){
      assert.equal(note.body.match(/class="cleared"/g)?.length||0,i)
+     for(const lead of rocketLeads){
+      assert.equal(note.body.includes('data-act="mission:'+lead+':mission:'+goal+':journal:requests"'),!complete(c,lead))
+     }
      assert.match(note.text,/Mt. Moon.*Nugget Bridge.*Vermilion City/)
      assert.ok(note.text.includes(leadProgress(c,goal==='lift')))
     }
@@ -236,6 +249,33 @@ test('Every lead order updates the required reports, actual place names, next ma
   }
   assert.equal(unmet(c,catalogByKey.lift),'')
   assert.equal(mapPriority(c).action,'pin:silph')
+ }
+})
+test('the investigation opens the chosen lead, returns to the original Journal tab and pins the actual mission',()=>{
+ for(const key of rocketLeads){
+  const c=viridian(25),q=catalogByKey[key],start=structuredClone(c)
+  const ui={...journalScreens,home:true,c,page:'journal',jtab:'requests',
+   dialog(page,title,body,{back,foot}){Object.assign(this,{page,title,body,back,foot})},
+   world(place){this.location=place}}
+  const use=action=>{
+   const [cmd,...args]=action.split(':')
+   ui.journalAction(cmd,args)
+  }
+  use('mission:raid')
+  const lead=ui.body.match(new RegExp('data-act="(mission:'+key+':[^"]+)"'))[1]
+  use(lead)
+  assert.equal(ui.title,missionAt(c,q).title)
+  assert.ok(ui.foot.includes('data-act="focusMission:'+key+'"'))
+  use(ui.back)
+  assert.equal(ui.title,catalogByKey.raid.title)
+  assert.equal(ui.back,'journal:requests')
+  assert.deepEqual(c,start)
+  use(lead);use('focusMission:'+key)
+  const saved=resume(c).c
+  assert.equal(saved.focus,key)
+  assert.equal(ui.location,q.place)
+  assert.equal(mapPriority(saved).action,'pin:'+q.place)
+  assert.equal(unmet(saved,catalogByKey.raid),unmet(start,catalogByKey.raid))
  }
 })
 test('Team Rocket sees real disruptions. An unavailable challenge links to an available investigation, with no secret revealed',()=>{

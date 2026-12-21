@@ -58,5 +58,42 @@ require('./launch.cjs')(async({page,cmd,assert,wait,snap})=>{
  }
  assert.deepEqual(errors,[])
  console.log(checked,'camera positions. Targets clear HP bars and controls. Nearby legal moves still accept taps.')
+
+ // Walkable flags turn into a sliver edge-on and disappear from above.
+ // Their replacement must never redirect the tap to a mission panel.
+ for(const key of ['harbor','boulder','tunnel','fuji','advanced']){
+  const ctx=contextOf(catalogByKey[key])
+  await page.evaluate(async d=>{
+   game.c=d.c;game.autosave=false;game.settings.reduced=true
+   await game.start(d.b,d.ctx)
+  },{c,ctx,b:encounter(c,ctx)})
+  await wait(()=>game.ready&&game.player())
+  for(const [width,height] of [[1080,810],[810,1080]]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(175)
+   const issues=await page.evaluate(()=>{
+    const s=game.stage,b=game.b,pin=s.goalPin,old={...s.pose}
+    const path=[...game.paths.keys()],issues=[]
+    for(const [angle,pitch] of [[Math.PI/2,.58],[Math.PI*1.5,.58],[.507,1.52],[2.078,1.52]]){
+     s.pose.angle=angle;s.pose.pitch=pitch;s.layout();s.updateLabels(.05)
+     if(pin?.node.hidden||!pin?.node.matches('.flag-pin')){issues.push('missing flag');continue}
+     const rect=pin.node.firstElementChild.getBoundingClientRect(),p=s.point(b.tiles[b.goal],.035)
+     if(pin.tx!==Math.round(p.x)||pin.ty!==Math.round(p.y))issues.push('wrong tile')
+     for(const el of document.querySelectorAll('.unit-hp .health,#hud button')){
+      const r=el.getBoundingClientRect()
+      if(r.width&&rect.left<r.right&&rect.right>r.left&&rect.top<r.bottom&&rect.bottom>r.top)issues.push(['overlap',angle,pitch,el.className])
+     }
+     const pick=()=>s.pick(pin.x,pin.y,true,path)?.i
+     const tile=pick()
+     s.goalPin=null
+     if(pick()!==tile)issues.push('tap')
+     s.goalPin=pin
+    }
+    Object.assign(s.pose,old);s.layout();s.updateLabels(.05)
+    return issues
+   })
+   assert.deepEqual(issues,[],key+' '+width+' '+JSON.stringify(issues))
+  }
+ }
+ console.log('Gate, banner, escape, escort and stealth flags stay visible from above and edge-on in both tablet orientations.')
 })
 

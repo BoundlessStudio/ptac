@@ -128,7 +128,7 @@ export const screens={
    partyCard,
    !c.league?menuCard('bagView','Backpack','Bag','Medicine, items & stones'):'',
    menuCard('dex','BookOpen','Pokédex',c.caught.length+' caught · '+c.seen.length+' seen'),
-   menuCard('journal','ScrollText','Quest journal',c.done.length+' missions · '+c.side.length+' requests'),
+   menuCard('journal','ScrollText','Quest journal',c.done.length+' mission'+(c.done.length===1?'':'s')+' · '+c.side.length+' request'+(c.side.length===1?'':'s')),
    menuCard('trainer','Award','Trainer Card',(c.trainer?.name||'Trainer')+' · '+c.badges.length+' / 8 Badges'),
    mail?'':contacts,
    home?'':menuCard('oak','BookMarked','Call Professor Oak','Advice & lessons')
@@ -222,6 +222,9 @@ export const screens={
     {back:'mainTitle',foot:btn('mainTitle','Main menu','secondary')})
    return
   }
+  // Keep the opener across Save now, slot refreshes and cancelled overwrites.
+  if(this.page!=='saves'&&!(this.page==='confirm'&&this.previous==='saveMenu'))this.savesBack=this.page
+  const back=this.savesBack==='leagueDesk'&&this.home&&this.c.league?'leagueDesk':'menu'
   watchSlot(this)
   const conflict=!!this.slotConflict
   this.dialog('saves','Save files',[1,2,3].map(i=>{
@@ -232,7 +235,7 @@ export const screens={
     ${!here?btn('copy:'+i,'Save here','mini'):''}
     ${occupied(i)?btn('export:'+i,ico('Download',16)+'Export','mini'):''}
     ${btn('newGame:'+i,'New game','mini')}</div></div>`
-  }).join('')+`<input id="restore" type="file" accept="application/json,.json" data-opt="restore" hidden><p class="note">${conflict?conflictMessage:!this.autosave?'Autosave is paused to preserve old files. Export this game or choose a slot to overwrite.':temporary.size?'Temporary saves last only until this tab closes. Export a backup before reloading or closing.':'Progress saves after every action. Export a backup to keep it when you move the game or switch browsers.'}</p>`,{back:'menu',foot:(!this.autosave?btn('exportCurrent','Export current game','gold'):'')+btn('import',ico('Upload',16)+'Import save','secondary')+btn('saveNow',conflict?'Replace slot':'Save now',conflict?'secondary':'gold')})
+  }).join('')+`<input id="restore" type="file" accept="application/json,.json" data-opt="restore" hidden><p class="note">${conflict?conflictMessage:!this.autosave?'Autosave is paused to preserve old files. Export this game or choose a slot to overwrite.':temporary.size?'Temporary saves last only until this tab closes. Export a backup before reloading or closing.':'Progress saves after every action. Export a backup to keep it when you move the game or switch browsers.'}</p>`,{back,foot:(!this.autosave?btn('exportCurrent','Export current game','gold'):'')+btn('import',ico('Upload',16)+'Import save','secondary')+btn('saveNow',conflict?'Replace slot':'Save now',conflict?'secondary':'gold')})
  },
  onInput(el){
   if(this.page==='musicRoom')return musicInput(this,el)

@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {field,plainFight} from './combat-fixture.mjs'
-import {act,actions,area,forecast,where,range,validTarget,projectStart,exposure,waitGain,actionRestriction} from '../src/combat.js'
+import {act,actions,area,forecast,where,range,validTarget,projectStart,projectImpact,exposure,waitGain,actionRestriction} from '../src/combat.js'
 import {battleStat} from '../src/battle-stats.js'
 import {moves,gear,typeItems,fieldGear,moveInfo} from '../src/rules.js'
 import {abilityOf,passives} from '../src/abilities.js'
@@ -279,10 +279,47 @@ test('Pressure, Leftovers, contact abilities and weather Speed read correctly at
    v.passive=ability;u.moves=[skill]
    assert.match(passives[ability],/physical/)
    assert.ok(act(b,moves[skill],v.i))
+   assert.equal(b.log.filter(line=>line.includes(ability)).length,Number(skill==='Tackle'))
    if(state==='disabled')assert.equal(!!actionRestriction(b,u,moves[skill]),skill==='Tackle')
    else assert.equal(u.status[state]||0,skill==='Tackle'?2:0)
   }
  }
+})
+
+test('Wing Attack records who poisoned the attacker before pushing Nidoqueen away',()=>{
+ const {b,u,v,y}=field({team:[18,55,62],enemy:[31,51,53]})
+ u.name='Nugget';u.moves=['Wing Attack'];y.i=70
+ const before=structuredClone(b),m=moves['Wing Attack']
+ assert.ok(projectImpact(b,u,m,where(b,v)))
+ assert.deepEqual(b,before)
+ assert.ok(act(b,m,v.i))
+ assert.equal(v.i,50)
+ assert.equal(u.status.poison,2)
+ assert.equal(b.log[0],'Nidoqueen’s Poison Point poisoned Nugget for 2 turns.')
+ assert.match(b.log[1],/Nidoqueen lost .* HP/)
+})
+
+test('Contact history skips prevented or unchanged effects and identifies offensive Poison Touch',()=>{
+ for(const setup of [{held:'Lum Berry'},{passive:'Shield Dust'},{decoy:1},{types:['Poison']},{status:{toxic:3}},{status:{poison:4}}]){
+  const {b,u,v}=plainFight()
+  Object.assign(u,setup,{moves:['Tackle']})
+  v.passive='Poison Point'
+  assert.ok(act(b,moves.Tackle,v.i))
+  assert.ok(!b.log.some(line=>line.includes('Poison Point')))
+  if(setup.held)assert.match(b.log.join(' '),/Lum Berry · Prevented poison/)
+ }
+ for(const ability of ['Poison Point','Cursed Body']){
+  const {b,u,v,w}=plainFight()
+  u.moves=['Bulldoze'];w.i=59
+  v.passive=w.passive=ability
+  assert.ok(act(b,moves.Bulldoze,u.i))
+  assert.ok(v.hp<v.max&&w.hp<w.max)
+  assert.equal(b.log.filter(line=>line.includes(ability)).length,1)
+ }
+ const {b,u,v}=plainFight()
+ u.passive='Poison Touch';u.moves=['Tackle']
+ assert.ok(act(b,moves.Tackle,v.i))
+ assert.equal(b.log[0],u.name+'’s Poison Touch poisoned '+v.name+' for 2 turns.')
 })
 
 test('Protection, status berries, floor hazards and healing gear match the labels under real damage',()=>{

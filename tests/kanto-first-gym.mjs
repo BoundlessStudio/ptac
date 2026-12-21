@@ -13,7 +13,7 @@ import {difficulties} from '../src/challenges.js'
 import {gyms} from '../src/kanto/leaders.js'
 import {prepareExpedition,revealExpedition,expedition,encounter,contract,need,settle,healAtCentre} from '../src/campaign.js'
 import {plan} from '../src/ai.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {prepare} from './kanto-pregame.mjs'
 import {derive,health} from '../src/roster.js'
 
@@ -28,11 +28,11 @@ function play(c,ctx,difficulty,control){
  assert.equal(need(c,q),'',q.key||'hunt')
  if(control!=='direct'&&!ctx.expedition)prepare(c,ctx,difficulty,report)
  const b=encounter(c,ctx,difficulty)
- const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map(),autoSetups:new Map()}
  for(let n=0;n<500&&!b.end;n++){
   const aim=ctx.expedition&&catchTurn(app)
-  if(aim?.catchUid!=null)app.autoThrows.set(aim.catchUid,(app.autoThrows.get(aim.catchUid)||0)+1)
   strictAction(b,aim&&!aim.pause?aim:plan(b))
+  recordCatchTurn(app,aim)
   report.actions++
   b.events=[]
  }

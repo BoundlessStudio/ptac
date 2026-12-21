@@ -87,10 +87,11 @@ export const trainerScreens={
   const list=c.hall.team.map(m=>`<article class="champion" style="--t:${color(species[m.id].types[0])}">
     ${artFace(m,74)}<div>${label(dexno(m.id)+' · '+(m.nickname?species[m.id].name+' · ':'')+'Lv. '+m.level)}
     <b>${esc(nameOf(m))}</b><small>${m.moves.map(esc).join(' · ')}</small></div></article>`).join('')
-  const returnTo=this.page==='ending'?'ending':'trainerReturn'
+  const [returnTo,backLabel]=this.page==='ending'?['ending','Back to epilogue']:['trainerReturn','Back to Trainer Card']
+  const defenses=c.leagueRematches||0
   this.dialog('hall','Hall of Fame',`<div class="honour-roll">${ico('Trophy',37)}<div><h3>${esc(c.hall.name||'Trainer')}’s Hall of Fame team</h3>
-   <p>Day ${c.hall.day} · ${c.badges.length} Gym Badges · ${c.leagueRematches||0} title defenses</p></div></div><div class="champions">${list}</div>`,
-   {back:returnTo,width:784,cls:'trainer-hall',foot:btn(returnTo,'Continue '+ico('ChevronRight',16),'gold')})
+   <p>Day ${c.hall.day} · ${c.badges.length} Gym Badges · ${defenses} title defense${defenses===1?'':'s'}</p></div></div><div class="champions">${list}</div>`,
+   {back:returnTo,width:784,cls:'trainer-hall',foot:btn(returnTo,ico('ChevronLeft',16)+backLabel,'gold')})
  },
  trainerAction(cmd,args){
   const c=this.c

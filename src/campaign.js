@@ -233,6 +233,9 @@ export function practiceLoans(c){
  const count=Math.max(0,3-c.order.length)
  return [16,19].filter(id=>!c.order.some(i=>c.box[i].id===id)).slice(0,count)
 }
+// Oak's lesson intro and the field use the same temporary move list.
+export const catchPracticePartner=m=>m.id===25||getLearn(m).includes('False Swipe')?
+ {...m,moves:['False Swipe',...m.moves.filter(k=>k!=='False Swipe')].slice(0,4)}:m
 // A trainer who skipped BOTH catches has no one to cover a throw.
 // Oak lends the relay partner in Viridian until the first real catch
 // or Badge. It never takes a box slot or determines the encounter.
@@ -264,7 +267,7 @@ export function encounter(c,ctx,difficulty='Standard'){
  }else if(q.tutorial&&q.wild){
   // Oak lends Pikachu a practice move in both capture lessons. The
   // underlying partner and its regular Move Reminder stay untouched.
-  team=team.map(m=>m.id===25||getLearn(m).includes('False Swipe')?{...m,moves:['False Swipe',...m.moves.filter(k=>k!=='False Swipe')].slice(0,4)}:m)
+  team=team.map(catchPracticePartner)
   bag={'Poké Ball':12,Potion:4}
  }
  if(q.emergency)bag['Poké Ball']=q.emergency

@@ -232,7 +232,7 @@ export function nextStep(c,q){
 export function gymHint(c){
  const open=gymPlaces.slice(0,7).filter((_,i)=>!c.badges.includes(i))
  if(!open.length)return ''
- if(open.length===1)return 'The last open Gym is in '+landmarks[open[0]].name+'.'
+ if(open.length===1)return 'The last open Gym is '+atEnd(landmarks[open[0]])
  return open.length===7?'Any of the first seven Gyms can be next.':'You can choose any of the '+open.length+' remaining open Gyms.'
 }
 export function currentStep(c){

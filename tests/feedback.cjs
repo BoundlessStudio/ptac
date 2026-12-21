@@ -11,7 +11,10 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  await cmd('dexTab:moves')
  await escape();await is('inspect')
  await escape()
- await page.evaluate(()=>{for(const m of game.c.box)m.xp=55})
+ await page.evaluate(()=>{
+  for(const m of game.c.box)m.xp=55
+  game.c.box[2].nickname='Sea & Fin'
+ })
  const before=await state()
  await page.evaluate(()=>{game.b.units[0].moves[0]='Sky Attack';game.select('move')})
  await cmd('skills');await cmd('aim:Sky Attack')
@@ -93,6 +96,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,ready,snap})=>{
  assert.equal(await page.locator('.move-library[open]').count(),1)
  assert.deepEqual(JSON.parse(await state()),named)
  await cmd('newMove:2:Rain Dance');await cmd('compareSlot:2');await cmd('confirmTeach');await is('result')
+ assert.equal(await page.locator('#toast').textContent(),'Sea & Fin learned Rain Dance!')
  named.box[2].moves[2]='Rain Dance'
  assert.deepEqual(JSON.parse(await state()),named)
  assert.equal(await page.locator('.new-moves .equipped').count(),1)

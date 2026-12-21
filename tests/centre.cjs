@@ -39,6 +39,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
  const hp=await page.locator('.centre-partner .meter strong').allInnerTexts()
  assert.deepEqual(hp.map(s=>s.replace(/\s/g,'')),before.order.map(i=>health(before.box[i])+'/'+derive(before.box[i]).max))
  assert.match(await page.locator('.centre-care').innerText(),/6 Pokémon need care/)
+ assert.match(await page.locator('.centre-care').innerText(),/That includes 1 in the PC\./)
  assert.match(await page.locator('.centre-hours').innerText(),/wild expeditions lend/)
  await check()
  await cmd('rest:dusk');await cmd('cancelRest')

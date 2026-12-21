@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {offerReturn} from '../src/kanto/oak.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {opening} from './kanto-guide.mjs'
 import {save,verify,visit} from './kanto-path.mjs'
 import {prepareExpedition,encounter,expedition,firstOuting,revealExpedition,canRun,leaveWild} from '../src/campaign.js'
@@ -81,7 +81,7 @@ test('Finishing, running and leaving Viridian all end the opening aid. It cannot
 test('An early Farfetch’d catch can come home, and Oak never recommends leaving a live tracked or shiny partner',()=>{
  const {c}=opening(1,356145744,19)
  const {b,ctx}=hunt(c)
- const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map(),autoSetups:new Map()}
  assert.deepEqual(b.units.filter(u=>u.wild).map(v=>v.id),[83,32,21])
  assert.equal(offerReturn(c,b,ctx),false)
  for(let n=0;!offerReturn(c,b,ctx);n++){
@@ -90,7 +90,7 @@ test('An early Farfetch’d catch can come home, and Oak never recommends leavin
   assert.ok(!action?.pause)
   b.events=[]
   auto(b,action)
-  if(action?.catchUid!=null&&b.events.some(e=>e.type==='capture'))app.autoThrows.set(action.catchUid,(app.autoThrows.get(action.catchUid)||0)+1)
+  recordCatchTurn(app,action)
  }
  const other=b.units.find(v=>v.wild&&v.hp)
  assert.ok(other)

@@ -10,6 +10,7 @@ async function training(first=1,gym=6){
  c.cityStep=5
  visit(c,gym===6?'cinnabar':'vermilion',true)
  healAtCentre(c)
+ if(first===1&&gym===6)c.trail=50
  verify(c)
  return save(c)
 }
@@ -44,6 +45,18 @@ require('./launch.cjs')(async({page,cmd,ready,wait,assert,snap})=>{
  assert.ok(line.includes('Bulbasaur Lv. '+lead.level+' & Pidgey Lv. '+second.level+' start.'))
  const opening=await page.locator('.region-title').innerText()
  assert.match(opening,/Psyduck.*Cerulean City.*Rain Dance/)
+ const beforeHunt=await page.evaluate(()=>game.c)
+ await el('findCounter').tap();await at('dexEntry')
+ assert.match(await page.locator('.dex-info').innerText(),/Cerulean City/)
+ assert.equal(beforeHunt.trail,50)
+ assert.match(await page.locator('#trail-box').innerText(),/Switch from Diglett and keep your clues/)
+ assert.equal(await page.getByRole('button',{name:'Track Psyduck'}).count(),1)
+ assert.ok(await el('pinTrail:54').evaluate(e=>{
+  const r=e.getBoundingClientRect(),panel=e.closest('.dialog-body').getBoundingClientRect()
+  return r.top>=panel.top-1&&r.bottom<=panel.bottom+1
+ }),'The habitat shortcut should show Track Psyduck without another swipe')
+ await cmd('returnBrief');await at('brief')
+ assert.deepEqual(await page.evaluate(()=>game.c),beforeHunt)
  await check('before')
  const {coins,day}=await page.evaluate(()=>game.c)
  await el('deploy').tap();await cmd('enterBattle')
@@ -68,6 +81,10 @@ require('./launch.cjs')(async({page,cmd,ready,wait,assert,snap})=>{
  assert.equal(await page.evaluate(()=>game.lineupPreview.gymId),6)
  await cmd('orderSave');await at('brief')
  assert.equal(await page.locator('.region-title').innerText(),opening)
+ await el('findCounter').tap();await at('dexEntry')
+ assert.equal(await el('pinTrail:54').getAttribute('aria-pressed'),'true')
+ await cmd('returnBrief');await at('brief')
+ assert.equal(await page.evaluate(()=>game.c.trail),54)
  // Two first-Gym saves that used to get the same ineffective advice at
  // every defeat. Use the real briefing, Auto turns and the actual result.
  for(const [id,key] of [['psyduck','coach6'],['squirtle','gym6']]){
@@ -77,6 +94,7 @@ require('./launch.cjs')(async({page,cmd,ready,wait,assert,snap})=>{
   await cmd('mission:'+key);await at('brief')
   if(id==='psyduck'){
    assert.match(await page.locator('.region-title').innerText(),/Psyduck learns Rain Dance at Lv\. 5/)
+   assert.equal(await el('findCounter').count(),0)
    await check('learner')
   }
   await el('deploy').tap();await cmd('enterBattle')

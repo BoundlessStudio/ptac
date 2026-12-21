@@ -5,7 +5,7 @@ import {offerReturn} from '../src/kanto/oak.js'
 import {opening} from './kanto-guide.mjs'
 import {encounter,prepareExpedition,expedition,revealExpedition,settle,leaveWild} from '../src/campaign.js'
 import {auto} from '../src/ai.js'
-import {catchModes,catchTurn} from '../src/auto-catch.js'
+import {catchModes,catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {verify,viridian} from './kanto-path.mjs'
 const n=+(process.argv[2]||25)
 assert.ok(Number.isInteger(n)&&n>0)
@@ -14,7 +14,7 @@ const field=(mode,c)=>{
  const q=prepareExpedition(c)
  revealExpedition(c,q)
  const ctx={expedition:expedition(c)},b=encounter(c,ctx)
- const app={b,c,ctx,settings:{autoCatch:mode},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:mode},autoThrows:new Map(),autoSetups:new Map()}
  const key=JSON.stringify(b.units.filter(v=>v.side).map(v=>[v.id,v.level,v.iv,v.luminous,v.nature]))
  const tally=results[mode]??={battles:0,win:0,loss:0,paused:0,offers:0,avoidable:0,caught:0,left:0,throws:0}
  tally.battles++
@@ -40,10 +40,8 @@ const field=(mode,c)=>{
   }
   b.events=[]
   auto(b,choice)
-  if(choice?.catchUid!=null&&b.events.some(e=>e.type==='capture')){
-   app.autoThrows.set(choice.catchUid,(app.autoThrows.get(choice.catchUid)||0)+1)
-   tally.throws++
-  }
+  recordCatchTurn(app,choice)
+  if(b.events.some(e=>e.type==='capture'))tally.throws++
  }
  tally[b.end]++
  assert.ok(b.round<48)

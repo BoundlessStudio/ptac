@@ -1,7 +1,7 @@
 import {btn,ico,esc,artFace,label} from '../icons.js'
 import {person} from '../portraits.js'
 import {getBook,looks,qualifications,tiers,viewProfile,featuredIndices,wonBadges} from './records.js'
-import {trainerPNG} from './cards.js'
+import {countText,trainerPNG} from './cards.js'
 import {section,grid,band,route,button,sheet,cap,pick,portrait,put,faceList,placeholder,mount,saveImage,tabs,group,note,badgeArt,boxOptions,monName,ownerName,intro} from './shell.js'
 
 export function lounge(app){
@@ -11,7 +11,7 @@ export function lounge(app){
  const featured=p.selected
  const head=`<div class="cl-banner">${person(b.profile.portrait,82)}
   <div>${label(tiers[p.tier]+' Trainer Card · ID '+c.trainer.number)}<h3>${esc(ownerName(app))}</h3>
-  <p>${esc(p.p.title)+' · '+p.hours+' · '+p.counts.wins+' community wins'}</p></div>
+  <p>${esc(p.p.title)+' · '+p.hours+' · '+countText(p.counts.wins,'community win')}</p></div>
   <div class="cl-pins">${featured.map(r=>badgeArt(r.badge,46)).join('')}</div></div>`
  const open=active?section(band(intro(active.trial?'Test battle in progress':'Challenge in progress',active.card?.name||'Local match')+button('resume','Resume','Play','gold')+button('giveup','End','LogOut')),'cl-current'):''
  const panel=grid(
@@ -75,7 +75,7 @@ export function records(app,filter='gyms'){
  const body=rows.map(r=>section(
   band((r.badge?badgeArt(r.badge):person(r.portrait,58))+
    '<div>'+label(r.badge?r.badge.name+' Badge':r.format)+'<h3>'+esc(r.name)+'</h3>'+note(r.author+' · Edition '+r.revision+' · '+r.id)+'</div>')+
-  group('Record',band('<b>'+r.wins+' wins · '+r.losses+' losses</b><span>'+r.attempts+' attempts</span>'+(r.wins?'<strong>Best · '+r.best+' turns</strong>':''))+
+  group('Record',band('<b>'+countText(r.wins,'win')+' · '+countText(r.losses,'loss','losses')+'</b><span>'+countText(r.attempts,'attempt')+'</span>'+(r.wins?'<strong>Best · '+countText(r.best,'turn')+'</strong>':''))+
    note('First played '+r.first+' · Last '+r.last)+(r.wins?note('First victory '+r.earned+' · Best team')+faceList(r.team):'')))).join('')
  sheet(app,'records','Community Badges',tabs({gyms:'Badge case',all:'All challenges'},filter,'records')+
   (body?grid(body):section(intro(filter==='gyms'?'Your Badge case is ready':'No matches yet','Open a friend’s Challenge Card to start a local match. Test battles do not count.')))+

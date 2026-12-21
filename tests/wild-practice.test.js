@@ -63,7 +63,8 @@ test('False Swipe always leaves at least one HP, even on a rear hit. Ghost immun
   assert.deepEqual(b,start)
   assert.ok(act(b,swipe,v.i))
   assert.equal(v.hp,1)
-  const [best]=ballChoices(b,a,v)
+  const [master,best]=ballChoices(b,a,v)
+  assert.deepEqual([master.name,master.chance],['Master Ball',100])
   assert.deepEqual(row.afterCatch,{name:best.name,chance:best.chance})
  }
  const {a,b,v,t}=fixture()

@@ -102,6 +102,10 @@ export function claimDiscovery(c,k){
  return true
 }
 
+// Keep the same field note in saved rewards. The map layout can change
+// between earning the note and viewing its collection instructions.
+export const surveyNote=k=>'Field note · '+discoveries[k].title+' · Claim in '+landmarks[discoveries[k].place].name
+
 // Catches count on a successful expedition or a safe return. A battle
 // objective (the bell, relay or cavern) always requires an actual win.
 export function noteSurvey(c,b,q,r){
@@ -123,7 +127,7 @@ export function noteSurvey(c,b,q,r){
  }
  for(const k of goals)if(checks[k]()){
   ;(c.observations??=[]).push(k)
-  r.extras.push('Field note · '+discoveries[k].title+' · Claim in '+landmarks[q.place].name)
+  r.extras.push(surveyNote(k))
  }
 }
 

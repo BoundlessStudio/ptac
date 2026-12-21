@@ -1,4 +1,4 @@
-import {active,move,occupant,validTarget} from './combat.js'
+import {active,move,occupant,unit,validTarget} from './combat.js'
 import {planPositions,comparePositions} from './positions.js'
 import {positionHUD} from './tactical-ui.js'
 import {supportArea} from './move-reading.js'
@@ -7,20 +7,32 @@ import {tileInfo} from './ui.js'
 // The player can lock a subject (including indirect attacks) or a specific
 // target tile. Walking and spending the skill are separate confirmations.
 export const positionControls={
- compare(t,explicit=false){
+ compare(t,explicit=false,preferred=null){
   const b=this.b,p=planPositions(b,this.skill,this.passenger)
   if(!p||!p.tiles.size){
    if(explicit)this.toast('No position allows this move this turn.')
    return false
   }
-  const v=occupant(b,t)
-  const unit=v&&p.byUnit.has(v.uid)?v.uid:null
-  const tile=unit==null&&p.tiles.has(t?.i)?t.i:null
-  if(t&&!explicit&&tile==null&&unit==null)return false
+  const fort=preferred==='fort'||!explicit&&b.barrier&&t?.i===b.goal&&p.fort?.size
+  if(fort&&!comparePositions(p,'fort')){
+   if(explicit)this.toast('No position can hit the objective this turn.')
+   return false
+  }
+  const tracked=!t&&p.m.target==='wild'&&unit(b,b.trailUid)
+  // A damaging ring always aims at the caster's feet. Locking that tile
+  // would only allow Stay, even if a walk could spare an adjacent ally.
+  const ring=explicit&&t?.i===p.from&&!p.m.r&&p.m.shape==='ring'&&p.m.p>0
+  const v=fort?null:preferred!=null?unit(b,preferred):tracked?.hp?tracked:ring&&p.picks.length?p.picks[0]:occupant(b,t)
+  const subject=fort?'fort':v&&p.byUnit.has(v.uid)?v.uid:null
+  const tile=subject==null&&p.tiles.has(t?.i)?t.i:null
+  if(t&&!explicit&&tile==null&&subject==null)return false
   p.before=this.target;p.beforeHover=this.hover
   this.positions=p
   this.target=this.hover=null
-  this.compareTarget(unit??(tile==null?p.picks[0]?.uid:null),tile)
+  if((preferred!=null||tracked?.hp)&&subject==null){
+   p.unavailable=v
+   this.compareTarget()
+  }else this.compareTarget(subject??(tile==null?p.picks[0]?.uid:null),tile)
   return true
  },
  compareTarget(uid,tile){
@@ -32,6 +44,7 @@ export const positionControls={
    return
   }
   p.options=options
+  if(options)p.unavailable=null
   this.selectPosition(options?.featured[0].i)
  },
  selectPosition(i){
@@ -81,7 +94,7 @@ export const positionControls={
   const u=active(b)
   if(this.b!==b||!this.player()||this.page||b.end||u.uid!==p.actor||u.i!==c.i)return
   if(!validTarget(b,u,p.m,b.tiles[c.aim])){this.toast('Check your destination and aim again.');return}
-  this.select('aim',p.m)
+  this.select('aim',p.m,p.options.fort?'fort':p.options.uid)
   this.versus=match
   this.passenger=p.passenger
   this.kbd=this.target=c.aim

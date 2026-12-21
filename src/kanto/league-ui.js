@@ -3,18 +3,20 @@ import {ico,btn,artFace,esc,label} from '../icons.js'
 import {person} from '../portraits.js'
 import {meter} from '../ui.js'
 import {derive,health,species} from '../roster.js'
-import {party} from '../campaign.js'
+import {party,fit} from './care.js'
 import {elite,leagueAdvice} from './leaders.js'
 import {canEnterLeague,leagueEncounter} from './progress.js'
 import {enterLeague,leaveLeague,leagueContext,leagueKit,leagueHeal,leagueLead} from './league.js'
 
+const partner=m=>m.nickname||species[m.id].name
+const starters=run=>run.squad.filter(fit).slice(0,fieldSize(elite[run.n].level))
 function teamList(squad,pack,limit){
  let position=0
  return squad.map((m,i)=>{
   const max=derive(m).max,hp=health(m,max)
   const role=!hp?'Fainted':position++<limit?'Starter '+position:'Reserve'
   const options=hp?['Potion','Full Restore']:['Revive']
-  const name=m.nickname||species[m.id].name
+  const name=partner(m)
   const choices=pack?options.map(k=>btn('leagueHeal:'+i+':'+k,k+' ×'+pack[k],'mini','Use '+k+' on '+name,pack[k]&&(hp<max||k==='Full Restore'&&m.fieldAilments)?'':'disabled')).join(''):''
   return `<div class="k-contender">${artFace(m,42)}
     <span><b>${esc(name)} · Lv. ${m.level}</b>${meter('HP',hp,max)}<small>${[role,...Object.keys(m.fieldAilments||{})].join(' · ')}</small></span>
@@ -53,7 +55,17 @@ export const leagueScreens={
    case 'leagueDesk':this.leagueDesk();break
    case 'leagueEnter':if(this.page==='leagueDesk'&&enterLeague(c)){this.save();this.leagueDesk()}break
    case 'leagueLead':if(this.page==='leagueDesk'&&leagueLead(c,+i)){this.save();this.leagueDesk()}break
-   case 'leagueHeal':if(this.page==='leagueDesk'&&leagueHeal(c,+i,k)){this.audio.fx('heal');this.save();this.leagueDesk(true)}break
+   case 'leagueHeal':{
+    if(this.page!=='leagueDesk'||!c.league)break
+    const before=starters(c.league)
+    if(!leagueHeal(c,+i,k))break
+    const m=c.league.squad[+i],max=derive(m).max,after=starters(c.league)
+    const promoted=after.includes(m)&&!before.includes(m),reserve=before.find(v=>!after.includes(v))
+    const change=reserve?' '+partner(reserve)+' moves to reserve.':''
+    this.audio.fx('heal');this.save();this.leagueDesk(true)
+    this.toast(k+' · '+partner(m)+(promoted?' starts at ':' now has ')+health(m,max)+'/'+max+' HP.'+change,promoted?5000:3200)
+    break
+   }
    case 'leagueNext':if(c.league&&this.page==='leagueDesk')this.brief(leagueContext(c),'leagueDesk');break
    case 'leagueLeave':if(c.league)this.confirm('Withdraw from the League?','Your entry party and Bag will be restored. The next challenge starts with Lorelei.','leagueExit','leagueDesk');break
    case 'leagueExit':if(leaveLeague(c)){this.save();this.world()}break

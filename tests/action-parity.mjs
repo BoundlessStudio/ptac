@@ -14,7 +14,7 @@ const {wildCase}=await load('tests/kanto-wild-fixtures.mjs')
 const {habitats}=await load('tests/kanto-fixtures.mjs')
 const {strictAction}=await load('tests/battle-runner.mjs')
 const {plan}=await load('src/ai.js')
-const {catchTurn}=await load('src/auto-catch.js')
+const {catchTurn,recordCatchTurn}=await load('src/auto-catch.js')
 const {active,actions,itemMove,where}=await load('src/combat.js')
 // The level-up revision changed starting moves in 282 fights. Recreate
 // the former loadouts for the original commands, then check today's AI
@@ -113,7 +113,7 @@ function replay(info,steps=[],result=''){
   const frame=survey?{...b,desc:found+'Weaken it, then use Catch before clearing the field.'}:b
   sha.update(JSON.stringify(frame,clean)).update('\n')
  }
- const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:'All Wild'},autoThrows:new Map(),autoSetups:new Map()}
  if(seek){
   const target=b.units.find(v=>v.uid===b.trailUid)
   if(target){
@@ -142,11 +142,11 @@ function replay(info,steps=[],result=''){
   if(a.m?.delay)totals.delay++
   if(a.m?.recharge)totals.recharge++
   strictAction(b,a)
+  if(record)recordCatchTurn(app,a)
   if(!record)display(b)
   for(const ev of b.events){
    if(ev.type==='berry')totals.berries++
    if(ev.type!=='capture')continue
-   app.autoThrows.set(ev.target,(app.autoThrows.get(ev.target)||0)+1)
    if(ev.success)totals.success++
    else totals.failed++
    if(b.units.find(v=>v.uid===ev.target)?.luminous)totals.shiny++

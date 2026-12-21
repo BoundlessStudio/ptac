@@ -153,7 +153,11 @@ function run(i,map,dir,j){
   }
   assert.equal(after.i,row?.landing??prev.i,'landing '+prev.name)
   assert.equal(after.hp,row?.hp??prev.hp,'HP '+prev.name)
-  if(prev.side===u.side&&after.hp<prev.hp&&!(prev.uid===u.uid&&row?.recoil)){
+  const paid=prev.uid===u.uid?b.events.filter(e=>e.type==='hp'&&e.uid===u.uid&&e.amount>0&&
+   ['Confusion','Recoil','Substitute'].includes(e.source)).map(({source,amount})=>({source,amount})):[]
+  assert.deepEqual(row?.selfDamage||[],paid,'self-damage sources '+prev.name)
+  const cost=paid.reduce((sum,e)=>sum+e.amount,0)
+  if(prev.side===u.side&&after.hp<prev.hp-cost){
    assert.ok(p.risks.includes(prev.uid),'missing friendly-fire warning')
   }
  }

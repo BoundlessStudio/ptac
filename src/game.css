@@ -112,6 +112,7 @@ body:has(.aim-panel) .side-tools{display:none}
 kbd{font:800 13px var(--sans);border:1px solid var(--line);display:grid;place-items:center;min-width:21px;padding:3px;border-radius:4px;color:var(--gold)}
 input:not([type=range]),select,textarea{background:#091c2f;border:1px solid #a98f6075;padding:8px 12px;border-radius:7px;max-width:100%;font-size:14px}
 .save-row{padding:15px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.save-row>div{max-width:100%;min-width:0}.save-row h3{margin-top:7px;overflow-wrap:anywhere}.save-row p{font-size:13px}
+.save-row .mini{min-height:44px;min-width:44px}
 .result{display:grid;gap:14px;text-align:center;justify-items:center}.result-faces{display:flex;gap:7px}.result .face{border:2px solid var(--brass)}
 .prizes{display:flex;gap:10px;align-items:center;font-size:20px;color:var(--gold);font-weight:800}
 

@@ -11,6 +11,8 @@ import {postgame,charmParty,fieldParty} from './kanto-fixtures.mjs'
 import {fresh,viridian,clear,verify} from './kanto-path.mjs'
 import {browserState} from './browser-state.mjs'
 import {active} from '../src/combat.js'
+import {playAction} from '../src/community/play.js'
+import {lounge,records} from '../src/community/profile.js'
 import {ids} from '../src/roster.js'
 import {adviceFor} from '../src/kanto/advice.js'
 const db=()=>{
@@ -186,6 +188,34 @@ test('attempts, dates, win and loss, identity, edition, community Badge, best te
  assert.deepEqual(b.solution,{id:cardId(card),tape:[]})
  assert.equal(wonBadges(b).length,6)
  assert.deepEqual(c,before)
+})
+test('Community results, personal bests and records count one win, loss, attempt, hit or turn correctly',async()=>{
+ const owner=viridian(25),card=newChallenge(owner),book=newBook()
+ owner.trainer.number=92736
+ const app={club:{owner},modal:{querySelector:()=>null},dialog(page,title,content){this.html=content}}
+ const team=[{id:25,luminous:false,hp:12}]
+ for(const [attempt,outcome] of ['loss','win','win'].entries()){
+  const key='match'+attempt,turns=attempt===1?1:2
+  const r={outcome,turns,team,mvp:{...team[0],kos:attempt,damage:32},effective:attempt,combos:attempt}
+  startAttempt(book,card,{key,tape:[]})
+  const {personal}=finishAttempt(book,card,key,r)
+  putBook(owner,book)
+  app.club.recent={card,r,personal}
+  await playAction(app,'outcome')
+  if(attempt===1){
+   assert.match(app.html,/New personal best · 1 turn</)
+   assert.match(app.html,/1 knockout · 1 total turn</)
+   assert.match(app.html,/1 super-effective hit · 1 coordinated hit</)
+  }else{
+   assert.ok(app.html.includes(attempt+' knockouts · 2 total turns<'))
+   assert.ok(app.html.includes(attempt+' super-effective hits · '+attempt+' coordinated hits<'))
+  }
+  lounge(app)
+  assert.ok(app.html.includes(['0 community wins<','1 community win<','2 community wins<'][attempt]))
+  records(app,'all')
+  assert.ok(app.html.includes(['0 wins · 1 loss</b><span>1 attempt<','1 win · 1 loss</b><span>2 attempts<','2 wins · 1 loss</b><span>3 attempts<'][attempt]))
+  if(attempt)assert.match(app.html,/Best · 1 turn</)
+ }
 })
 test('real match results, statistics, interrupted play and resumes agree for every format',()=>{
  for(const format of ['Duel','Gym','Puzzle','Scenario','Rental','Boss','Mirror']){

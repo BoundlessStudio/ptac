@@ -4,10 +4,11 @@ import {stageApplies} from '../src/battle-stats.js'
 import {plainFight} from './combat-fixture.mjs'
 import {incomingBattle} from './field-fixture.mjs'
 import {moves,moveInWeather} from '../src/rules.js'
-import {act,active,itemMove,timeline,where,unit,wait,speedDelay,validTarget} from '../src/combat.js'
+import {act,active,itemMove,timeline,where,unit,wait,speedDelay,validTarget,withReplacementChoice,replacements} from '../src/combat.js'
 import {fieldOrder,aimedOrders,orderPanel,pendingAim} from '../src/orders.js'
 import {initiativeQueue} from '../src/ui.js'
-import {preview} from '../src/planning.js'
+import {preview,targetPoints} from '../src/planning.js'
+import {aimHUD} from '../src/tactical-ui.js'
 import {bannerState,waveNote} from '../src/objectives.js'
 
 function read(b,m,t){
@@ -20,6 +21,62 @@ function read(b,m,t){
  assert.deepEqual(entries,turns.slice(0,entries.length))
  return {turns,strip,panel}
 }
+
+test('Bubble accounts for the opposing reserve before promising Puddles another turn',()=>{
+ // Giovanni. Two partners act next, then Marowak at +55, then Puddles at +60.
+ for(const cause of ['Bubble','Poison','slow reserve']){
+  const {b,u,g,observer,v,w,y}=plainFight({team:[54,143,62],enemy:[112,53,34,105],fieldLimit:3})
+  const reserve=b.units[6],m=moves.Bubble,t=where(b,v)
+  Object.assign(u,{name:'Puddles',hp:6,energy:1,moves:['Bubble'],types:['Water'],speed:158,spAttack:120})
+  Object.assign(v,{hp:235,types:['Ground','Rock'],at:114})
+  g.at=8;observer.at=15;w.at=67;y.at=68
+  reserve.speed=cause==='slow reserve'?70:87
+  if(cause==='Poison'){
+   v.types=['Normal']
+   w.hp=1;w.at=2;w.turns=1;w.status.poison=1
+  }
+  const original=structuredClone(b),points=targetPoints(b,u,m)
+  const p=preview(b,u,m,t),app={b,skill:m,target:t.i,points,optionsInRange:[...points.keys()].map(uid=>unit(b,uid))}
+  if(cause!=='Poison')assert.equal(p.rows.find(row=>row.uid===v.uid).delta,-235)
+  const html=aimHUD(app,t,p),{turns,panel}=read(b,m,t)
+  const slow=cause==='slow reserve'
+  assert.match(html,slow?/Go again before the next foe/:/Marowak acts before you/)
+  const before=turns.slice(1,turns.findIndex((row,i)=>i&&row.uid===u.uid)+1)
+  assert.deepEqual(before.map(row=>row.tick),slow?[8,15,60]:[8,15,cause==='Poison'?57:55,60])
+  const entry=panel.find(e=>e.uid===reserve.uid)
+  const cell=cause==='Poison'?w.i:v.i
+  assert.equal(entry.arrival.i,cell)
+  assert.notEqual(cell,reserve.i)
+  assert.match(orderPanel(b,m,t),/Opponent · Incoming/)
+  assert.deepEqual(b,original)
+  assert.ok(act(b,m,t.i))
+  for(const row of before){
+   assert.deepEqual([active(b).uid,b.time],[row.uid,row.tick])
+   if(row.uid!==u.uid)assert.ok(wait(b))
+  }
+  assert.equal(reserve.i,cell)
+ }
+})
+
+test('A simultaneous knockout schedules both rival replacements and leaves our reserve choice open',()=>{
+ const {b,u,g,v,w}=plainFight({team:[105,7,25,1,4],enemy:[112,53,34,105,143],fieldLimit:3})
+ u.moves=['Earthquake']
+ g.hp=v.hp=w.hp=1
+ const original=structuredClone(b),m=moves.Earthquake,t=where(b,v)
+ const {projected}=aimedOrders(b,m,t)
+ assert.equal(projected.replacement,g.uid)
+ assert.deepEqual(replacements(projected).map(o=>o.uid),[4,5])
+ const {turns,panel}=read(b,m,t)
+ assert.deepEqual(turns.slice(1,3),[{uid:9,tick:50},{uid:10,tick:50}])
+ assert.ok(!turns.some(o=>o.uid===4||o.uid===5))
+ assert.deepEqual(b,original)
+ assert.ok(withReplacementChoice(b,()=>act(b,m,t.i)))
+ assert.deepEqual(replacements(b),replacements(projected))
+ for(const uid of [9,10]){
+  assert.equal(unit(b,uid).i,panel.find(e=>e.uid===uid).arrival.i)
+  assert.equal(unit(b,uid).at,unit(projected,uid).at)
+ }
+})
 
 test('All instant and recharge moves forecast turn order after impact, including a KO or waking a sleeper',()=>{
  let cases=0

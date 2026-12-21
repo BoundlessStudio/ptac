@@ -12,7 +12,7 @@ import {unit} from '../src/combat.js'
 import {prepareExpedition,revealExpedition,expedition,encounter,canRun,leaveWild,settle,healAtCentre} from '../src/campaign.js'
 import {suggestedLead,swapLeads} from '../src/matchups.js'
 import {recallMove,applyLineup} from '../src/move-reminder.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {plan} from '../src/ai.js'
 
 const trials=160,report=[]
@@ -53,15 +53,15 @@ for(const autoCatch of ['Tracked & Shiny','All Wild']){
      if(policy==='Original')signatures.push(seen)
      else assert.deepEqual(seen,signatures[i])
     }
-    const app={b,c,ctx,settings:{autoCatch},autoThrows:new Map()}
+    const app={b,c,ctx,settings:{autoCatch},autoThrows:new Map(),autoSetups:new Map()}
     for(let j=0;!b.end&&j<500;j++){
      const shot=catchTurn(app)
      if((shot?.pause||b.captured.some(id=>unit(b,id).id===50))&&canRun(b,ctx)){
       assert.ok(leaveWild(c,b,ctx))
       break
      }
-     if(shot?.catchUid)app.autoThrows.set(shot.catchUid,(app.autoThrows.get(shot.catchUid)||0)+1)
      strictAction(b,shot&&!shot.pause?shot:plan(b))
+     recordCatchTurn(app,shot)
      b.events=[]
      row.turns++
     }

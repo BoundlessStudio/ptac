@@ -2,7 +2,7 @@ import {labLink} from './drill-ui.js'
 import {btn,esc,label,ico,artFace} from '../icons.js'
 import {person} from '../portraits.js'
 import {species,getLearn} from '../roster.js'
-import {skipLesson,skipToViridian,missedCatch,practiceLoans} from '../campaign.js'
+import {skipLesson,skipToViridian,missedCatch,practiceLoans,catchPracticePartner} from '../campaign.js'
 import {actions,active,unit} from '../combat.js'
 import {catalogByKey,contextOf,complete} from '../story.js'
 import {adviceFor,topics} from './advice.js'
@@ -77,7 +77,11 @@ export const oakScreens={
    key==='catch2'?'Rattata darts in close with Tackle. Bellsprout can pull you in with Vine Whip. Whose tracks should we follow?':
    c.trainer?.first===25?'Let’s start with a friendly match. Pikachu can try Iron Tail against Eevee’s Tackle. We’ll stop at half HP.':
    'Let’s start with a friendly match. You’ll both use Tackle, and we’ll stop at half HP. I’ll show you how to move and attack.'
-  this.dialog('lessonStart',name,oakLine(intro)+choose+(note?'<p class="note">'+esc(note)+'</p>':''),
+  const starter=c.box[0]
+  const practice=q.wild&&catchPracticePartner(starter)
+  const rests=practice&&starter.moves.find(k=>!practice.moves.includes(k))
+  const tip=rests?' '+species[starter.id].name+' will use False Swipe for catching practice. '+rests+' comes back afterward.':''
+  this.dialog('lessonStart',name,oakLine(intro+tip)+choose+(note?'<p class="note">'+esc(note)+'</p>':''),
    {label:place+' · Lesson '+(q.n+1)+' / 4'+(lessonKnown(key)?' · Reviewed':''),width:610,lock:true,foot:
     btn('menu',ico('Menu',16),'mini','Menu')+btn('oakSkip','Skip lesson','secondary')+btn('oakBegin:'+key,next+ico('ArrowRight',16),'gold')})
  },

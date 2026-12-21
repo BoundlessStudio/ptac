@@ -2,6 +2,7 @@ import {moves,moveInWeather,fixedDamage} from './rules.js'
 import {weatherPower,effectiveness} from './combat.js'
 import {compareTypes} from './matchups.js'
 import {indigoPlans} from './kanto/league-plan.js'
+import {list} from './kanto/wording.js'
 import {gymPlan,initialSlot,teamTips,catchTips,recallMove} from './move-reminder.js'
 import {reviewMoves} from './move-guide.js'
 import {species} from './roster.js'
@@ -43,12 +44,35 @@ const changes=(c,d)=>Array.from(d.draft,([i,m])=>{
  const pairs=m.moves.flatMap((k,j)=>k===previous.moves[j]?[]:[[previous.moves[j]||'Empty slot',k]])
  return {i,m,pairs}
 })
+// A reminder can rank only upgrades, and a lead can answer a single
+// shared weakness. Show the move's actual coverage in either case.
+export function moveTargets({move,hits,catching,purpose},d,view='list'){
+ const brief=view!=='list'
+ if(!move.p)return brief?'':purpose
+ const mult=v=>effectiveness(move,v.types?v:species[v.id])
+ const names=(foes,link)=>list([...new Set(foes.map(nameOf))],link)
+ const strong=names(d.other.filter(v=>mult(v)>1))
+ const current=d.other[d.focus]
+ // Keep a lead swap compact. Only warn about the selected foe here.
+ const check=view==='lead'&&current?[current]:d.other
+ const immune=names(check.filter(v=>!mult(v)),'or')
+ const lines=[]
+ if(catching)lines.push('Leave '+names(hits,'or')+' with at least 1 HP.')
+ else if(!brief&&purpose&&hits.length)lines.push(purpose+'.')
+ else{
+  if(!brief&&purpose)lines.push(purpose)
+  if(strong)lines.push((brief?'Strong vs ':'Super effective against ')+strong+'.')
+ }
+ if(immune)lines.push('No damage to '+immune+'.')
+ if(!catching&&current&&mult(current)>0&&mult(current)<1)lines.push(nameOf(current)+' resists it.')
+ return lines.join(' ')
+}
 export function reminderLink(c,d){
  if(!d.draft||d.team)return ''
  const [first]=options(c,d),n=changes(c,d).reduce((sum,v)=>sum+v.pairs.length,0)
  if(!first&&!n)return ''
  const tip=n?(n===1?'1 move change pending':n+' move changes pending'):
-  nameOf(first.m)+' can remember '+esc(first.move.name)+'.'
+  [nameOf(first.m)+' can remember '+esc(first.move.name)+'.',moveTargets(first,d,'reminder')].filter(Boolean).join(' ')
  return btn('reminders',ico('BookOpen',18)+'<span><b>Move reminder</b><small>'+tip+'</small></span>'+ico('ChevronRight',17),'reminder-link')
 }
 function showList(app,d){
@@ -56,9 +80,9 @@ function showList(app,d){
  const chosen=changes(c,d).map(({i,m,pairs})=>`<div class="remember-pending">
   ${artFace(m,44)}<div><b>${nameOf(m)}</b>${pairs.map(([before,after])=>'<small>'+esc(before)+' → '+esc(after)+'</small>').join('')}</div>${btn('unstageMove:'+i,'Undo','mini')}
  </div>`).join('')
- const list=options(c,d).map(({m,index,move,hits,catching,purpose:lesson})=>{
-  const target=hits.length===1?esc(species[hits[0].id].name):hits.length===d.other.length?'all '+hits.length+' opponents':hits.length+' opponents'
-  const purpose=lesson||(catching?(hits.length===1?'Leave '+target+' with at least 1 HP':'Weaken one target to at least 1 HP'):'Super effective against '+target)
+ const list=options(c,d).map(tip=>{
+  const {m,index,move,catching,purpose:lesson}=tip
+  const purpose=moveTargets(tip,d)
   const risk=reminderRisk(m,move,d)
   return btn((lesson?'comparePlan:':catching?'compareCatch:':'compareKnown:')+index,`${artFace(m,48)}<span><b>${nameOf(m)} <small>Lv. ${m.level}</small></b>
    <small>${purpose}</small>${risk?'<small class="remember-risk">'+esc(risk)+'</small>':''}</span>

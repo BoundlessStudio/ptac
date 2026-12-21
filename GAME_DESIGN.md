@@ -99,7 +99,7 @@ The approved map is the landscape. Destinations, routes, travel controls and inf
 - Title-screen practice and the editor work without a trainer. Practice may borrow a saved party, but cannot overwrite a save or a suspended encounter. The editor uses its own local draft.
 - Show daytime and night, animated environmental detail and the current weather. Respect reduced motion. Select a connected stop to see what lies ahead and why a passage is closed. Clear a route once and revisit freely.
 - Pallet Town and Route 1 lead to Viridian City. From there, all seven non-Giovanni Gym towns must be reachable with zero badges. Viridian Forest is optional. A public crossing makes Cinnabar accessible before the player earns Surf.
-- Fast travel requires Fly and a previously visited destination. Ordinary walking and public transport always leave a route home. A route unlock, Rocket operation and Badge are three separate pieces of progress.
+- Fly requires an outdoor departure and a previously visited town or city with a Pokémon Center. Ordinary walking and public transport always leave a route home. A route unlock, Rocket operation and Badge are three separate pieces of progress.
 
 ### A trip to the Pokémon Center
 
@@ -292,7 +292,7 @@ A field technique requires its story unlock and a compatible Pokémon in the col
 | Technique | How to earn it | What it does in Kanto |
 | --- | --- | --- |
 | Cut | Duel on the S.S. Anne | Remove a small tree. The shortcut stays open. |
-| Fly | Air mail on Route 16 | Jump to a previously visited destination. |
+| Fly | Air mail on Route 16 | Take off outdoors and return to a visited town or city with a Pokémon Center. The flight takes one hour and costs nothing. |
 | Surf | The warden’s crossing in the Safari Zone | Cross water to islands, isolated habitats and optional shorelines. |
 | Strength | A heavy favor in Fuchsia City | Push a boulder to open a passage. Allow the player to reset the puzzle. |
 | Flash | Light in the quarry in Pewter City | Illuminate a cave and reveal its safe path. |
@@ -461,7 +461,7 @@ There are 59 destinations, 71 connections and 25 local discoveries. Show the rea
 
 ### The safe way home
 
-Fly lists places already visited. Dig brings a party back from a cave. Teleport returns to the last Center. These tools must respect a live encounter, one-way gates and unfinished puzzles. Show which partner can help, including partners in the PC. A cleared shortcut stays open when the team changes.
+Fly lists only visited towns and cities with a Pokémon Center. Leave caves and buildings before flying. Dig brings a party back from a cave. Teleport returns to the last Center. These tools must respect a live encounter, one-way gates and unfinished puzzles. Show which partner can help, including partners in the PC. A cleared shortcut stays open when the team changes.
 
 ---
 

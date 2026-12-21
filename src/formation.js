@@ -1,14 +1,28 @@
 import {beaconGuard,alive,unit,where,footprint,occupant,gap,fronts,timeline,goalTitle} from './combat.js'
-import {squad,lineup,canArrange,placement,applyLineup} from './formation-rules.js'
+import {squad,lineup,canArrange,placement,applyLineup,openingQuake} from './formation-rules.js'
 export {squad,lineup,canArrange,placement,applyLineup}
 import {encounter,contract,need} from './campaign.js'
 import {confirmHunt} from './hunt-ui.js'
-import {threatMap,incoming} from './planning.js'
+import {reachableEnemies,incoming} from './planning.js'
 import {ico,btn,ib,artFace,esc,label,weatherIcon,facingArrow} from './icons.js'
 import {cameraBar,tileInfo} from './ui.js'
+import {tickCount} from './orders.js'
 
 const formChoice=(u,id)=>btn('formPick:'+u.uid,artFace(u,50)+'<i></i>','form-partner'+(u.uid===id?' selected':''),'Place '+u.name,'aria-pressed="'+(u.uid===id)+'"')
 const canUndo=f=>f.history.length?'':'disabled'
+
+// Two Pokémon can act on the same tick. The timeline already breaks
+// ties in the battle's activation order, so give each turn its own place.
+export function openingOrder(b){
+ const ranks=['1st','2nd','3rd','4th','5th','6th']
+ const turns=timeline(b,Math.min(alive(b).length,ranks.length))
+ return `<div class="form-order panel">${label('Turn order')}<div>${turns.map(({uid,tick},i)=>{
+  const v=unit(b,uid),delay=tick?tickCount(tick):'Start'
+  const text=esc(v.name)+' goes '+ranks[i]+(tick?', '+delay+' after the start':' at the start')
+  return `<span class="${v.side?'rival':''}" role="img" aria-label="${text}" title="${text}">${artFace(v,33)}<small>${ranks[i]}</small><em>${delay}</em></span>`
+ }).join('')}</div></div>`
+}
+
 function drawTray(app){
  const b=app.b,f=app.formation,u=unit(b,f.id)
  const nearby=alive(b).filter(v=>v!==u&&!v.side&&gap(b,u,v)===1)
@@ -18,24 +32,23 @@ function drawTray(app){
  if(u.bond>=35&&nearby.some(v=>v.bond>=35))links.push('Friendship +10%')
  const gate=b.objective==='block'&&b.tiles[b.goal]
  const sentry=gate&&occupant(b,gate)
- const tip=gate&&gate.x<=3
+ const reorder=f.home&&!app.c.league&&b.units.some(v=>!v.side&&!v.npc&&v.reserve&&v.hp)
+ const quake=openingQuake(b)
+ const tip=quake?esc(quake.foe)+' can hit '+quake.count+' at once with Earthquake. Tap a blue tile to spread out.':gate&&gate.x<=3
   ?sentry?esc(sentry.name)+' covers the gate. Tap a teammate to swap.':'Place a partner on the blue gate to block the exit.'
-  :'Choose a portrait, then a blue tile. Tap a teammate to swap.'
- const threatened=f.enemies.filter(({reach})=>footprint(b,u).some(p=>reach.has(p.i))).length
- const initiative=timeline(b,Math.min(alive(b).length,6))
+  :'Pick a portrait. Tap a blue tile to move or a teammate to swap tiles.'
+ const threatened=reachableEnemies(b,u,true).length
+ const risk=threatened?threatened+(threatened===1?' foe':' foes')+(reachableEnemies(b,u).length?' can reach you':' can walk & hit'):'Out of reach for now'
  return `<section class="formation-view" aria-label="Arrange your party">
  <div class="formation-head panel"><div>${label('Formation · '+b.weather)}<h2>${esc(b.name)}</h2></div>
  <div class="formation-rule">${ico('Flag',18)} ${esc(goalTitle(b))}</div>
- <p aria-live="polite">${tip}</p></div>
- <div class="form-order panel">${label('First turns')}<div>${initiative.map(({uid,tick})=>{
-  const v=unit(b,uid)
-  return `<span class="${v.side?'rival':''}" title="${esc(v.name)}">${artFace(v,33)}<small>${tick?'+'+tick:'First'}</small></span>`
- }).join('')}</div></div>
+ <p aria-live="polite">${tip}${reorder?' To change who starts, tap <strong>Back → Party</strong>.':''}</p></div>
+ ${openingOrder(b)}
  ${btn('formCancel',ico('ChevronLeft',18)+'Back','secondary form-back')}
  ${cameraBar(app)}
  <div class="formation-tray panel">
  <div class="form-selection"><b>${esc(u.name)}</b><small>${u.speed} Speed · ${u.hp} HP</small>
- <small class="form-risk ${threatened?'at-risk':''}">${ico(threatened?'Eye':'ShieldCheck',14)} ${threatened?'In reach of '+threatened+(threatened===1?' foe':' foes'):'Clear of direct attacks'}</small></div>
+ <small class="form-risk ${threatened?'at-risk':''}">${ico(threatened?'Eye':'ShieldCheck',14)} ${esc(risk)}</small></div>
  <div class="form-middle"><div class="form-portraits">${squad(b).map(v=>formChoice(v,u.uid)).join('')}</div>
  <div class="form-contact">${links.length?links.join(' · '):'Choose a blue starting tile'}</div></div>
  <div class="form-tools">
@@ -79,7 +92,6 @@ export const formationScreens={
    const step=placement(b,u,t,f.original)
    if(step)f.choices.set(t.i,step)
   }
-  f.enemies=alive(b).filter(v=>v.side).map(v=>({v,reach:threatMap(b,v,false)}))
   f.orders=incoming(b)
   this.stage.selected=u.uid
   for(const a of this.stage.models.values())this.stage.hp(a)

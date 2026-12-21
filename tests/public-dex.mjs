@@ -8,7 +8,6 @@ import {requests} from '../src/story.js'
 import {places,landmarks,localPool} from '../src/kanto/atlas.js'
 import {travelPlan} from '../src/kanto/travel.js'
 import {trackable} from '../src/trails.js'
-import {guideFor} from '../src/traversal.js'
 import {capacity} from '../src/mart.js'
 
 // Train until the actual next evolution, which can take until Lv. 55.
@@ -127,7 +126,7 @@ export async function registerAll(game,{home,battle,trail,callFromPC}){
   const rank=p=>localPool(p).filter(n=>target.includes(n)).length*10+Number(p.center)+Number(c.place===p.id)
   const habitat=id?areas.filter(p=>localPool(p).includes(id)&&!travelPlan(c,p.id).blocked).sort((a,b)=>rank(b)-rank(a))[0]:landmarks.viridian
   assert.ok(habitat,'Missing habitat for '+id)
-  await visit(habitat.id,guideFor(c,'fly')?'fly':'walk')
+  await visit(habitat.id,travelPlan(c,habitat.id,'fly').to?'fly':'walk')
   await cmd('explore');await wait('deploy')
   await battle('hunt-'+habitat.id)
   const after=await journey()

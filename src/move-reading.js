@@ -7,6 +7,11 @@ import {artFace,esc,btn,ico} from './icons.js'
 // A move like Dig aims at an empty square but strikes its neighbors.
 export const supportArea=m=>['ally','wild','fallen','pokemon','field'].includes(m.target)||m.target==='empty'&&!m.p||m.effect==='weather'
 
+export function catchEstimate(row){
+ const odds=row.afterCatch.chance+'%'
+ return row.withoutFlinch==null?odds:row.withoutFlinch+'% without flinch · '+odds+' while flinched'
+}
+
 export function typeReading(m,mult,hit){
  if(m.item||supportArea(m))return ''
  if(hit?.blockedBy==='Alert')return 'Alert'

@@ -98,7 +98,7 @@ test('The objective and weather sheet reflects cleared roads, rescued locals and
   assert.match(copy,line)
   assert.ok(missionContent(b,null,state).includes(copy),copy)
  }
- check(c,'r12',/sleeping Snorlax/);check(c,'r16',/sleeping giant/)
+ check(c,'r12',/sleeping Snorlax/);check(c,'r16',/Cycling Road.*sleeping Snorlax.*pier on Route 12/)
  clear(c,'flute',options)
  visit(c,'viridian')
  const after=restoreSave(save(c)).c

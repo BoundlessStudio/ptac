@@ -282,7 +282,8 @@ test('Dig on a live cave expedition keeps a real catch and costs one hour withou
  assert.equal(leaveWild(rc,rb,rx,'dig'),false)
  verify(rc,rb,rx);verify(rc)
  assert.ok(guideFor(rc,'fly')&&guideFor(rc,'phase'))
- assert.ok(travel(rc,'r1','fly'));assert.ok(travel(rc,rc.lastCenter,'teleport'))
+ assert.equal(travel(rc,'r1','fly'),false)
+ assert.ok(travel(rc,'pallet','fly'));assert.ok(travel(rc,'r1'));assert.ok(travel(rc,rc.lastCenter,'teleport'))
  verify(rc)
 })
 test('Celadon sells permanent compatible coverage, honors recognition, preserves every Badge TM and every four-move loadout',()=>{

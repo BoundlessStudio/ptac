@@ -4,7 +4,7 @@ import {completeDex} from '../collection.js'
 import {mixSeed,trailSeed,shinyDenominator,rollShiny} from '../wild-odds.js'
 import {createMon,wildMon,trainerGear,species,getLearn} from '../roster.js'
 import {clamp,rng,choose,moves} from '../rules.js'
-import {capFor} from './leaders.js'
+import {capFor,rivalSlots} from './leaders.js'
 import {tmFor} from './care.js'
 import {prepareMoves,trainOpponent} from './opponents.js'
 
@@ -24,6 +24,9 @@ export function lineup(c,ctx,q){
  // the briefing or retrying the same field replays the same encounter.
  const key=missionSeed(c,ctx,q)
  const rand=rng(mixSeed(key^0xb6538073))
+ // Keep each rival partner's original nature and IVs when it changes slots.
+ const rollTrainer=()=>Math.floor(rand()*9999)
+ const slots=rivalSlots(q.rival,c.badges.length),rolls=slots?.map(rollTrainer)
  const palette=rng(mixSeed(key^0x27d4eb2f))
  const charm=q.charm??completeDex(c)
  const bonus=charm?rng(mixSeed(key^0x63e13597)):null
@@ -37,7 +40,7 @@ export function lineup(c,ctx,q){
   const shiny=!!q.wild&&rollShiny(shinyDenominator(id,!!q.rare&&j===0,q.eventSpecies===id),
    sub?rng(mixSeed(identity^0x27d4eb2f)):palette,sub&&charm?rng(mixSeed(identity^0x63e13597)):bonus)
   const m=ctx.main===0?createMon(id,lv,j*31+101,shiny):
-   q.wild||q.edict&&j===0?wildMon(id,lv,traits(),shiny,roaming?mixSeed(identity^0xd83a7fa9)/4294967296:null):createMon(id,lv,Math.floor(rand()*9999))
+   q.wild||q.edict&&j===0?wildMon(id,lv,traits(),shiny,roaming?mixSeed(identity^0xd83a7fa9)/4294967296:null):createMon(id,lv,slots?rolls[slots[j]]:rollTrainer())
   if(q.tutorial==='duel')m.moves=['Tackle']
   if(q.gym){
    m.held=choose(['Muscle Band',species[id].evolutions.length?'Eviolite':'Wise Glasses','Choice Scarf','Leftovers'],j)
@@ -59,6 +62,14 @@ export function lineup(c,ctx,q){
   if(m.held==='Choice Scarf'&&m.moves.some(k=>!moves[k].p))m.held='Leftovers'
   return m
  })
+}
+
+// The mission level is a starting point. A Gym ace gets an extra level,
+// and each wild Pokémon has its own roll capped by the current Badges.
+export function opponentLevels(group){
+ const levels=group.map(v=>v.level)
+ const low=Math.min(...levels),high=Math.max(...levels)
+ return low===high?String(low):low+'–'+high
 }
 
 // A Gym's trainer, Leader and mentor each have their own level and roster.

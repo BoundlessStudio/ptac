@@ -21,17 +21,22 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   assert.equal(m.id,target)
   assert.ok(m.moves.includes('Thunder')&&getLearn(m).includes('Thunder'))
  }
+ const standard={id:1,pick:19,profile:'trained',difficulty:'Standard',route:'Research',path:'Rescue',
+  seed:4121395450,late:true,order:[6,2,5,1,4,0,3]}
  for(const {sample,stages,species,place,move,evolved,hunts,label,tag} of [
-  {sample:{id:1,pick:19,profile:'trained',difficulty:'Standard',route:'Research',path:'Rescue',
-    seed:4121395450,late:true,order:[6,2,5,1,4,0,3]},stages:[4,4],species:12,place:'forest',move:'Bug Buzz',
+  // Direct opening throws still win on the third try, before the pilot starts a hunt.
+  {sample:{...standard,directOpening:true},stages:[4,4],species:12,place:'forest',move:'Bug Buzz',
     label:'Butterfree (Viridian Forest) can learn Bug Buzz',tag:'champion-butterfree'},
+  {sample:standard,stages:[4,4,4],species:98,place:'bill',move:'Whirlpool',evolved:99,hunts:2,
+    label:'Krabby (Sea Cottage) can learn Whirlpool',tag:'champion-krabby'},
   {sample:{id:1,pick:69,profile:'natural',difficulty:'Expert',route:'League',path:'Research',
     seed:2862222191,late:true,order:[1,0,6,5,4,3,2]},stages:[2,3,3],species:125,place:'plant',move:'Thunder',evolved:125,hunts:4,
     label:'Electabuzz (Power Plant) can learn Thunder',tag:'lance-electabuzz'}
  ]){
-  const losses=[]
+  const losses=[],opening=[]
   const {c,log}=playJourney({...sample,fieldTips:true,compact:true,leagueStudy:true,
    onBattle({c,ctx,b,stats}){
+    if(ctx.expedition&&!c.badges.length)opening.push(...stats.setups)
     if(ctx.league!=null&&!stats.won){
      verify(c,b,ctx)
      losses.push(structuredClone(save(c,b,ctx)))
@@ -40,10 +45,15 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   // The retry planner acts after the third League loss, even if the
   // player made it past Lance on a subsequent run.
   assert.deepEqual(losses.map(s=>s.ctx.league),stages)
+  assert.deepEqual(c.badges,[...sample.order,7])
+  assert.equal(c.ending,sample.route)
+  assert.equal(opening.length>0,!sample.directOpening)
   if(hunts){
    assert.deepEqual(log.leagueSearches,[{id:species,place,hunts,caught:true}])
    assert.ok(log.leagueStudy.some(p=>p.id===species&&p.from===place&&p.move===move))
-   assert.ok(c.hall.team.some(m=>m.id===evolved&&m.moves.includes(move)&&getLearn(m).includes(move)))
+   // Kingler can still recall Whirlpool. The League pilot equips Hydro Pump instead.
+   const equipped=evolved===99?'Hydro Pump':move
+   assert.ok(c.hall.team.some(m=>m.id===evolved&&m.moves.includes(equipped)&&getLearn(m).includes(move)))
   }else{
    assert.equal(log.leagueSearches,undefined)
    assert.equal(log.leagueStudy,undefined)
@@ -52,11 +62,11 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   const cases=[[losses.at(-1),species,place,move,label,tag]]
   // A shorter League run mustn't silently drop coverage of advice from
   // the previous build. Each fixture is an earned Update 41 result.
-  if(hunts)cases.push(
+  if(species===125)cases.push(
    [losses[0],131,'vermilion','Blizzard','Lapras (Vermilion City) can learn Blizzard','agatha-lapras'],
    [earlier('dragon2-0'),131,'vermilion','Thunderbolt','Lapras (Vermilion City) can learn Thunderbolt','lance-lapras'],
    [earlier('dragon2-2'),120,'cerulean','Hydro Pump','Staryu (Cerulean City) can learn Hydro Pump','champion-staryu'])
-  else cases.push([earlier('dragon1-2'),125,'plant','Thunder','Electabuzz (Power Plant) can learn Thunder','champion-electabuzz'])
+  else if(!hunts)cases.push([earlier('dragon1-2'),125,'plant','Thunder','Electabuzz (Power Plant) can learn Thunder','champion-electabuzz'])
   for(const [defeat,species,place,move,label,tag] of cases){
    const plan=counterOption(defeat.c,defeat.b)
    assert.deepEqual([plan.id,plan.place,plan.move],[species,place,move])

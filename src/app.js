@@ -20,24 +20,26 @@ import {battleParty} from './battle-party.js'
 import {chooseSwitch,reviewSwitch,commitSwitch,chooseReplacement,confirmReplacement} from './switch.js'
 import {bindDefinitions} from './terms.js'
 import {savedView,setView} from './view-settings.js'
-import {orderPanel,counterPlan} from './orders.js'
+import {orderPanel,fieldOrder,counterPlan,tickCount} from './orders.js'
 import {positionControls} from './position-controls.js'
+import {noPositions} from './positions.js'
 import {formationScreens} from './formation.js'
 import {Field} from './stage.js'
 import {modelId} from './forms.js'
 import {currentStep,progressLesson,riverSteps} from './lesson.js'
 import {canRally,escorting,travelPartner,waveNote} from './objectives.js'
-import {pivotOptions,switchingMove,withReplacementChoice,sendReplacement,replacements,tooLate,rally,escortPlan,rescueApproach,battle,active,footprint,unit,alive,where,move,undo,wait,act,passengers,ferryPlan,occupant,affordable,validTarget,targets,range,actions,movement,itemMove,area,timeline,routeAlarm,reserves,switchPlan} from './combat.js'
+import {pivotOptions,switchingMove,withReplacementChoice,sendReplacement,tooLate,rally,escortPlan,rescueApproach,battle,active,footprint,unit,alive,where,move,undo,wait,act,passengers,ferryPlan,occupant,affordable,validTarget,targets,range,actions,movement,itemMove,area,timeline,routeAlarm,reserves,switchPlan,log} from './combat.js'
 import {at,dist,regions,valid} from './boards.js'
 import {moves,items,balls,clamp,weatherShift,moveInWeather} from './rules.js'
 import {ballCount} from './balls.js'
 import {plan,auto as playAI} from './ai.js'
+import {autoReplacement} from './auto-replacement.js'
 import {btn,ib,esc,ico,label,artFace,pad} from './icons.js'
 import {wildStars} from './collection.js'
 import {warnBeforeAuto} from './hunt-ui.js'
-import {catchModes,catchTurn} from './auto-catch.js'
+import {catchModes,catchTurn,recordCatchTurn} from './auto-catch.js'
 import {callFrequency} from './community/call-frequency.js'
-import {preview,guardPlan,targetPoints,incoming,routeInfo,threatMap,needsWarning} from './planning.js'
+import {preview,guardPlan,targetPoints,aimObstacle,incoming,routeInfo,threatMap,needsWarning} from './planning.js'
 import {aimHUD,threatHUD} from './tactical-ui.js'
 import {battleHUD,initiative,guardPanel,tileInfo,wetLabel,helpContent,missionContent,inspectContent,captureHint} from './ui.js'
 import {Sound} from './sound.js'
@@ -212,6 +214,7 @@ class Game{
   this.audio.setScene(scene,b.region)
  }
  begin(){
+  this.autoPause=null
   this.acting=false;this.notice='';this.hover=null;this.target=null;this.frame=null;this.matchUid=null
   this.autoTimer&&clearTimeout(this.autoTimer)
   const b=this.b
@@ -246,25 +249,30 @@ class Game{
   this.autoTimer=setTimeout(()=>{
    if(!this.suspended&&!document.hidden&&!this.b.end&&!this.acting&&!this.page&&(this.auto||!this.player())){
     const hunt=!this.clubMatch&&this.auto&&this.player()&&catchTurn(this)
-    if(hunt?.pause){this.auto=false;this.paint();this.toast(hunt.pause);return}
+    if(hunt?.pause){
+     this.auto=false;this.autoPause=hunt
+     if(this.b.log[0]!==hunt.pause)log(this.b,hunt.pause)
+     this.save();this.paint();this.toast(hunt.pause)
+     return
+    }
     this.execute(()=>{
      playAI(this.b,hunt||plan(this.b))
-     if(hunt?.catchUid!=null&&this.b.events.some(e=>e.type==='capture'&&e.target===hunt.catchUid)){
-      this.autoThrows.set(hunt.catchUid,(this.autoThrows.get(hunt.catchUid)||0)+1)
-     }
+     if(hunt)recordCatchTurn(this,hunt)
      return true
     })
    }
   },(this.settings.reduced?100:510)/this.settings.speed)
  }
- select(mode,skill=null){
+ select(mode,skill=null,aimSubject=null){
   skill=moveInWeather(skill,this.b?.weather)
+  this.aimSubject=aimSubject
   this.orderAim=null;this.positions=null;this.versus=null;this.mode=mode;this.skill=skill;this.target=null;this.hover=null;this.passenger=null;this.projection=null
   const b=this.b,u=active(b)
   this.stepCache=new Map()
   this.paths=mode==='move'&&!u.moved?movement(b,u):new Map()
   this.range=mode==='aim'?targets(b,u,skill,where(b,u),['empty','fallen'].includes(skill.target)||skill.effect==='swap'&&!skill.p).map(t=>t.i):[]
   this.points=mode==='aim'?targetPoints(b,u,skill):new Map()
+  this.noPositions=mode==='aim'&&noPositions(b,skill,this.points,this.matchRead)
   this.optionsInRange=[...this.points.keys()].map(id=>unit(b,id))
   this.guide=escorting(b)?escortPlan(b):mode==='move'?rescueApproach(b,u):null
   this.orders=incoming(b)
@@ -291,7 +299,10 @@ class Game{
   if(this.formation){this.formRedraw();return}
   const b=this.b,u=active(b)
   if(!u||!$('#terrain'))return
-  if(this.positions)return this.drawPositions()
+  if(this.positions){
+   renderGuidance(this)
+   return this.drawPositions()
+  }
   const t=b.tiles[this.target??this.hover]||null
   $('#terrain').innerHTML=tileInfo(b,t||where(b,u))
   let mode='grid',indices=[],highlights=[],step
@@ -350,10 +361,17 @@ class Game{
   const b=this.b,sid=this.seq,u=active(b)
   b.events=[]
   const before=structuredClone(b)
-  const ask=!this.auto&&this.settings.askNext&&b.fieldLimit&&!b.practice&&b.lesson==null
+  const ask=(this.auto||this.settings.askNext)&&b.fieldLimit&&!b.practice&&b.lesson==null
   const bytes=this.clubMatch&&command(b,op,...args)
   if(!(ask?withReplacementChoice(b,fn):fn()))return
   if(bytes)this.clubMatch.tape.push(bytes[0]|(ask?128:0),...bytes.slice(1))
+  // Auto uses the same legal pause as the player, including simultaneous
+  // knockouts. Record each choice so old and new match tapes both replay.
+  while(this.auto&&b.replacement){
+   const pick=autoReplacement(b)
+   if(!pick||!sendReplacement(b,pick.uid))break
+   if(bytes)this.clubMatch.tape.push(...command(b,'replace',pick.uid))
+  }
   const events=b.events.splice(0)
   for(const ev of events)if(ev.type==='capture')ev.moment=captureMoment(this,before,ev)
   if(!u.side&&!u.npc&&!u.moved)this.introduce=[]
@@ -424,6 +442,7 @@ class Game{
   }
   if(this.mode==='aim'){
    const m=this.skill
+   this.aimSubject=null
    if(!validTarget(b,u,m,t)){
     if(m.effect==='copy'&&v&&(v===u||v.original||v.id===132)){
      this.target=null;this.hover=t.i;this.redraw()
@@ -432,7 +451,7 @@ class Game{
     }
     if((v&&v!==u||b.barrier&&t.i===b.goal)&&!u.moved&&this.compare(t))return
     this.target=null;this.hover=t.i;this.redraw()
-    this.toast(!this.range.includes(t.i)?'Out of range or line of sight':m.target==='wild'?'Choose a wild Pokémon':m.target==='ally'?'Select an ally':m.target==='empty'?'Select an empty tile':'Choose another tile',1500)
+    this.toast(!this.range.includes(t.i)?aimObstacle(b,u,m,t):m.target==='wild'?'Choose a wild Pokémon':m.target==='ally'?'Select an ally':m.target==='empty'?'Select an empty tile':'Choose another tile',1500)
    }else if(this.target===t.i){
     if(needsWarning(this.projection))this.toast('Review the warning and use Confirm risk to proceed.')
     else this.dispatch('confirm')
@@ -549,7 +568,7 @@ class Game{
    case 'ordersReturn':
     if((cmd==='ordersReturn'?this.page!=='inspect'||this.previous!==cmd:this.page)||!this.player()||this.editor)return
     this.auto=false;clearTimeout(this.autoTimer)
-    this.dialog('orders','Turn order',orderPanel(b,this.mode==='aim'?this.skill:null,b.tiles[this.target??this.hover],this.positions?.selected,this.passenger),{width:535,label:'Round '+b.round+' · '+(b.nextRound-b.time)+' ticks left'})
+    this.dialog('orders','Turn order',orderPanel(b,this.mode==='aim'?this.skill:null,b.tiles[this.target??this.hover],this.positions?.selected,this.passenger),{width:535,label:'Round '+b.round+' · '+tickCount(b.nextRound-b.time)+' left'})
     if(cmd==='ordersReturn')this.modal.querySelector('.dialog-body').scrollTop=this.orderTop||0
     return
    case 'counter':{
@@ -607,12 +626,12 @@ class Game{
      if(this.page!=='autoTrail')return
      this.close()
     }else if(this.page&&this.page!=='replace'||!this.auto&&warnBeforeAuto(this))return
-    if(!this.auto)this.autoThrows=new Map()
+    if(!this.auto){this.autoThrows=new Map();this.autoSetups=new Map();this.autoPause=null}
     if(b.replacement){
-     const first=replacements(b)[0]
-     if(!first)return chooseReplacement(this)
+     const pick=autoReplacement(b)
+     if(!pick)return chooseReplacement(this)
      this.auto=true
-     return this.execute(()=>sendReplacement(b,first.uid,false),'replace',first.uid,false)
+     return this.execute(()=>sendReplacement(b,pick.uid),'replace',pick.uid)
     }
     this.auto=!this.auto;this.paint();this.schedule();this.toast(this.auto?'Auto battle on':'Manual control');return
    }
@@ -631,12 +650,19 @@ class Game{
    case 'fortAim':return aimAtFort(this,val)
    case 'fieldCry':{
     const other=unit(b,val)
-    if(this.page==='inspect'&&other&&!other.reserve)this.playCry(modelId(other))
+    if(this.page==='inspect'&&other)this.playCry(modelId(other))
     return
    }
    case 'inspect':{
     const other=unit(b,val),inOrder=args[1]==='orders',fromFoe=args[1]==='opponent'&&this.foePick?.subject===val
     if(inOrder&&this.page==='orders')this.orderTop=this.modal.querySelector('.dialog-body').scrollTop
+    if(other?.reserve&&this.player()){
+     const turns=fieldOrder(b,this.mode==='aim'?this.skill:null,b.tiles[this.target??this.hover],this.passenger)
+     const arrival=turns.find(e=>e.uid===val&&e.arrival)?.arrival
+     if(!arrival)return
+     const incoming={...other,...arrival,reserve:false}
+     return this.dialog('inspect',other.name,inspectContent(b,incoming),{width:635,back:inOrder?'ordersReturn':undefined,label:'Entry preview · '+(other.side?'Opponent':'Your party'),foot:btn('inspectDex:'+val,ico('BookOpen',16)+'Pokédex','secondary')})
+    }
     if(other&&!other.reserve)this.dialog('inspect',other.name,inspectContent(b,other),{width:635,back:inOrder?'ordersReturn':fromFoe?'foeReturn':undefined,label:other.side?other.wild?(this.c.caught.includes(other.id)?'Wild Pokémon · Caught':'Wild Pokémon · New species'):'Opponent':roleOf(other)?.title||'Your party',foot:btn('inspectDex:'+val,ico('BookOpen',16)+'Pokédex','secondary')+(!this.home&&!this.editor&&this.player()&&other.hp&&other.side!==u.side?btn('scout:'+val,ico('Eye',17)+'Show reach','gold'):'')})
     return
    }
@@ -689,7 +715,7 @@ class Game{
     const alt=betterHit(b,this.skill,this.projection,val)
     if(!alt)return
     const match=this.versus
-    this.select('aim',alt.m)
+    this.select('aim',alt.m,val)
     this.versus=match
     this.kbd=this.target=alt.aim
     this.redraw()
@@ -712,19 +738,24 @@ class Game{
     if(!affordable(u,m)||tooLate(b,m)||m.effect==='baton'&&!pivotOptions(b,u,m).length)return
     this.back=this.mode
     const row=this.mode==='skills'&&this.matchRead?.rows.find(e=>e.m.name===arg)
-    const match=(this.matchUid||stopsCharge(this.matchRead,row))?row:null
-    this.select('aim',m)
+    // An indirect hit recommended by Oak may need an empty square. Keep
+    // the legal aim from the move list and let the player confirm it.
+    const guided=row&&!row.direct&&row===this.matchRead.best&&this.hud.querySelector('.oak-coach')?.dataset.cue===raw
+    const match=(this.matchUid||guided||stopsCharge(this.matchRead,row))?row:null
+    // Moves can name a foe even when the attack needs a walk or aims
+    // indirectly. Keep that choice separate from the legal aiming tile.
+    this.select('aim',m,row&&!row.support?this.matchRead.v.uid:null)
     if(match?.aim!=null||!m.r){this.kbd=this.target=match?.aim??u.i;this.redraw()}
     break
    }
-   case 'compare':if(this.mode==='aim'&&!this.positions)this.compare(b.tiles[this.target],true);break
+   case 'compare':if(this.mode==='aim'&&!this.positions)this.compare(b.tiles[this.target],true,this.aimSubject);break
    case 'compareUnit':this.compareTarget(val);break
    case 'compareTile':this.compareTarget();break
    case 'position':this.selectPosition(val);break
    case 'takePosition':await this.takePosition();break
    case 'aimAt':{
     const v=this.optionsInRange?.find(u=>u.uid===val)
-    if(v&&this.mode==='aim'){this.kbd=this.target=this.points.get(val);this.redraw()}
+    if(v&&this.mode==='aim'){this.aimSubject=v.side!==u.side?val:null;this.kbd=this.target=this.points.get(val);this.redraw()}
     break
    }
    case 'passenger':{

@@ -123,6 +123,31 @@ export function huntLead(c,{trail,order,other,limit,draft}){
  }
  return choices.sort((a,b)=>b.score-a.score)[0]
 }
+// Compare the openings after the swap. Losing the only good answer to
+// one foe matters even when another partner covers the selected portrait.
+function replaceableLead(box,leads,partner,foes){
+ const table=[...leads.map(i=>box[i]),partner].map(m=>foes.map(v=>{
+  const {out,back}=compareTypes(m,v)
+  return {hit:out?.mult??0,risk:back?.mult??0}
+ }))
+ const options=leads.map((index,slot)=>{
+  const kept=table.filter((_,i)=>i!==slot)
+  let covered=0,exposed=0,strongest=0,threat=0,attack=0
+  for(const j of foes.keys()){
+   const best=Math.max(...kept.map(row=>row[j].hit))
+   if(best>1)covered++
+   if(kept.every(row=>row[j].risk>1))exposed++
+   strongest+=best
+   threat+=table[slot][j].risk
+   attack+=table[slot][j].hit
+  }
+  return {index,covered,exposed,strongest,threat,attack}
+ })
+ // For equivalent coverage, bench the more vulnerable or weaker attacker.
+ // An exact tie retains the original first-fit order.
+ return options.sort((a,b)=>b.covered-a.covered||a.exposed-b.exposed||b.strongest-a.strongest||
+  b.threat-a.threat||a.attack-b.attack)[0].index
+}
 export function suggestedLead(c,d){
  if(d.draft&&d.trail)return huntLead(c,d)
  if(!d.draft||d.order.length<=d.limit||d.other.some(v=>v.wild))return
@@ -137,6 +162,7 @@ export function suggestedLead(c,d){
   best={...risk.reply,hit:[risk.foe],slot:order.findIndex(i=>box[i]===risk.reply.m)}
  }else best=bestCounter(party,other,limit)
  if(!best||best.exposed||leads.includes(order[best.slot]))return
- const from=order.indexOf(leads[0])
+ const front=other.filter(v=>!v.reserve).slice(0,limit)
+ const from=order.indexOf(replaceableLead(box,leads,best.m,front))
  return {...best,from,replaced:box[order[from]]}
 }

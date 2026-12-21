@@ -7,13 +7,15 @@ import {contextOf as ctxFor,bosses,guardianPhases} from '../src/story.js'
 import {save,clear,visit,helper,eight,verify} from './kanto-path.mjs'
 import {postgame,fieldParty} from './kanto-fixtures.mjs'
 import {unmet} from '../src/kanto/progress.js'
+import {rewardLines} from '../src/kanto/rewards.js'
 import {rng} from '../src/rules.js'
 import {mixSeed,shinyDenominator} from '../src/wild-odds.js'
-import {act,unit,where,goalTitle} from '../src/combat.js'
+import {act,unit,where,goalTitle,forecast} from '../src/combat.js'
 import {captureHint,inspectContent,missionContent} from '../src/ui.js'
 import {victoryDetail} from '../src/objectives.js'
 import {moves} from '../src/rules.js'
-import {preview} from '../src/planning.js'
+import {preview,targetPoints} from '../src/planning.js'
+import {aimHUD} from '../src/tactical-ui.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {field} from './combat-fixture.mjs'
 
@@ -50,6 +52,37 @@ function resolve(c,q,result='win'){
  assert.deepEqual(copy(saved.c),prior)
  return {r,b,saved}
 }
+test('Moltres previews show the phase limit only when it really cuts a hit short',()=>{
+ for(const [skill,ep] of [['Bubble',1],['Hydro Pump',3]])for(const capped of [true,false]){
+  const {b,u,v,observer}=field({team:[55,18,62],enemy:[146,78],objective:'boss',edict:'flare',weather:'Rain',level:47})
+  observer.at=1
+  u.moves=['Bubble','Hydro Pump'];u.spAttack=96
+  v.max=577;v.hp=577
+  const m=moves[skill],t=where(b,v),full=forecast(b,u,m,v).power
+  assert.equal(m.c,ep)
+  assert.ok(full>64&&full<=197)
+  v.hp=380+(capped?64:full)
+  const p=preview(b,u,m,t),row=p.rows.find(r=>r.uid===v.uid)
+  const html=aimHUD({b,skill:m,target:v.i,points:targetPoints(b,u,m),optionsInRange:[v]},t,p)
+  assert.equal(html.includes('Phase 2 hit limit'),capped)
+  assert.equal(row.delta,capped?-64:-full)
+  assert.ok(act(b,m,t.i))
+  assert.equal(v.hp,380)
+  assert.equal(v.phase,2)
+ }
+})
+test('Earning Moltres’s respect and Senior Researcher awards five Ultra Balls and lists them once',()=>{
+ const c=eight(fieldParty(172),{check:false})
+ clear(c,'warden')
+ c.bond.Research=13
+ const before=c.bag['Ultra Ball']||0
+ const {r,saved}=resolve(c,sanctuaries(146)[0])
+ assert.equal(c.bond.Research,15)
+ assert.equal(c.bag['Ultra Ball']-before,5)
+ assert.equal(saved.c.bag['Ultra Ball']-before,5)
+ const lines=rewardLines(r.extras.filter(line=>line!=='Charcoal'))
+ assert.deepEqual(lines,['Research +2','Senior Researcher','Ultra Ball ×5'])
+})
 for(const id of guardians){
  const [first,last]=sanctuaries(id)
  const title=species[id].name+' · '+first.title+' then '+last.title
@@ -185,7 +218,9 @@ for(const id of guardians){
    const rule=bosses[phase===1?first.edict:last.edict]
    assert.ok(b.events.some(e=>e.phase===phase+1&&e.name===rule[1]))
    assert.equal(v.phase,phase+1)
-   assert.equal(p.rows.find(r=>r.uid===v.uid).phase,v.phase)
+   const hit=p.rows.find(r=>r.uid===v.uid)
+   assert.equal(hit.phase,v.phase)
+   assert.equal(hit.phaseCapped,true)
    assert.equal(p.weather??before.weather,b.weather)
    assert.equal(p.arrivals[0]?.id,rule[4])
    assert.equal(b.units.at(-1).id,rule[4])

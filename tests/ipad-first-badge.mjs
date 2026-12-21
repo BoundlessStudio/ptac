@@ -87,7 +87,11 @@ async function play(browser,width,height){
    console.log('PASS',id,data.actions.length,'taps, four explicit skips, two free catches and reload')
    return
   }
-  let named=false,deployed=false
+  await press('skills')
+  assert.match(await page.locator('.oak-coach').innerText(),/Tackle can’t reach[\s\S]*Walk.*gold footprints/)
+  await press('move')
+  await shown('.oak-walk:visible')
+  let named=false,deployed=false,compared=false
   const completed=[],catchOdds=[]
   for(let step=0;step<110;step++){
    const {actions,cue,highlights}=await instructions()
@@ -95,6 +99,23 @@ async function play(browser,width,height){
    assert.deepEqual(c.trainer,trainer)
    assert.deepEqual(c.skipped,[])
    if(actions.includes('citySkip'))break
+   if(b?.tutorial==='catch'&&!compared&&highlights.some(k=>k.startsWith('oakWalk:'))){
+    await press('capture')
+    await press('aim:Poké Ball')
+    const cue=page.locator('.oak-coach[data-cue="compare"]')
+    assert.match(await cue.innerText(),/Compare positions/)
+    await press('compare')
+    await shown('.position-panel:visible')
+    assert.equal(await page.locator('.oak-coach').count(),0,'The throw hint must step aside during position comparison')
+    await press('back')
+    await cue.waitFor()
+    await press('back')
+    await press('back')
+    await shown('.oak-walk:visible')
+    assert.deepEqual((await read()).b,b,'Comparing positions did not use a ball or move')
+    compared=true
+    continue
+   }
    if(b?.tutorial==='catch'&&cue==='confirm'){
     const row=page.locator('.aim-panel .hit-row[data-hit="2"]:visible')
     const target=b.units.find(v=>v.uid===2)
@@ -161,7 +182,7 @@ async function play(browser,width,height){
   assert.deepEqual(completed,['duel','catch','catch2','relay'])
   assert.deepEqual(catchOdds,[[73,41],[51,50],[40,50]])
   data.catchOdds=catchOdds
-  assert.ok(named&&deployed)
+  assert.ok(named&&deployed&&compared)
   const town=(await read()).c
   assert.deepEqual(town.box.map(v=>v.id),[4,16,19])
   assert.deepEqual(town.badges,[])

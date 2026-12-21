@@ -6,23 +6,24 @@ import {refreshMessages,mailLabel} from '../community/contacts.js'
 import {birdSignal} from './sightings.js'
 import {fieldServices} from './milestone-ui.js'
 import {discoveryAction,discoveryLinks,portLine} from './discovery-ui.js'
-import {discoveries,discoveryLock} from './discoveries.js'
+import {discoveries,discoveriesAt,discoveryLock,surveyNote} from './discoveries.js'
 import {textButton,btn,ib,ico,label,esc,artFace,pad,weatherIcon} from '../icons.js'
 import {species,health,derive} from '../roster.js'
 import {person} from '../portraits.js'
 import {fieldStatus} from '../status-ui.js'
 import {bindHub,restoreHub,placePicture} from './hub.js'
 import {complete,catalogByKey,passes,contextOf} from '../story.js'
-import {record,party,travel,night,climate,expedition,prepareExpedition,missedCatch} from '../campaign.js'
+import {record,party,travel,night,climate,expedition,prepareExpedition,missedCatch,opponentsFor} from '../campaign.js'
+import {opponentLevels} from './lineup.js'
 import {guideFor,travelNote} from '../traversal.js'
 import {wildRequirement} from './populations.js'
 import {expeditionHints,inHabitat} from '../trails.js'
 import {studyStep,beginStudy,claimStudy} from './family-study.js'
 import {boxFull} from '../capacity.js'
 import {fitCount,service} from './care.js'
-import {placeEnding,landmarks,places,adjacent,localPool,homeTown,whereabouts,gymPlaces} from './atlas.js'
+import {atPlace,placeEnding,landmarks,places,adjacent,localPool,homeTown,whereabouts,gymPlaces,flyRule} from './atlas.js'
 import {worldOpen,unmet,standing,honor,missionAt,goalOptions,leagueNext,currentStep,pendingChoice,capFor,canEnterLeague} from './progress.js'
-import {access,travelPlan,roadOpen,startPuzzle,puzzleMove,puzzles,gateFor} from './travel.js'
+import {access,travelPlan,flyStops,roadOpen,startPuzzle,puzzleMove,puzzles,gateFor} from './travel.js'
 import {mapArt,mapLegend,bindMap,workAt,availableAt,placeIcon,pinName} from './map.js'
 import {gymLabel,publicTitle} from './gym-ui.js'
 
@@ -89,7 +90,7 @@ function roads(c,p){
  }).join('')
 }
 export function navigation(c,p){
- const fly=guideFor(c,'fly')&&c.visited.includes(p.id)
+ const fly=travelPlan(c,p.id,'fly').to
  const plan=travelPlan(c,p.id)
  const field=plan.blocked&&missingMove(c,p)
  const gate=field&&gateFor(c,p.id==='indigo'?landmarks.victory:p)
@@ -148,12 +149,22 @@ export function wildCard(c,p,here=p.id===c.place){
  const q=here?expedition(c):null
  if(!q)return fold('wild','PawPrint','Habitat',rows.filter(r=>r.state==='Caught').length+' / '+rows.length+' caught',residents(rows))
  const {tracks,pin}=expeditionHints(c,q)
+ const level='Lv. '+opponentLevels(opponentsFor(c,{expedition:q}))
  const samples=q.enemy.map(id=>artFace(id,36)).join('')
  return fold('wild','PawPrint','Wild expedition',tracks,`<section class="k-section k-outing">
-  <h3>${q.locked?'Confirmed group':'This outing'} <small>${q.enemy.length} Pokémon</small></h3>
-  ${textButton('explore','<span class="k-specimens">'+samples+'</span><span><b>'+tracks+'</b><small>'+(pin||'Lv. '+q.level+' · '+q.enemy.length+' wild Pokémon')+'</small></span>'+arrow,'k-wild'+(q.rare?' rare':''),tracks)}
+  <h3>${q.locked?'Confirmed group':'This outing'} <small>${pin?level+' · ':''}${q.enemy.length} Pokémon</small></h3>
+  ${textButton('explore','<span class="k-specimens">'+samples+'</span><span><b>'+tracks+'</b><small>'+(pin||level+' · '+q.enemy.length+' wild Pokémon')+'</small></span>'+arrow,'k-wild'+(q.rare?' rare':''),tracks)}
   ${rows.some(r=>r.pinned)?btn('showTrail',ico('Footprints',15)+species[c.trail].name+' · '+pin,'k-trail'):''}
  </section>${residents(rows)}`,artFace(q.enemy[0],38))
+}
+const exploreLabel=p=>p.id==='pallet'?'Explore town':p.kind==='town'?'Explore city':p.kind==='route'?'Explore route':'Explore area'
+const servicesLabel=p=>p.id==='indigo'?'League services':p.center?'City services':'Field services'
+export function surveyGuide(place,extras){
+ const k=discoveriesAt(place).find(key=>discoveries[key].goal&&extras?.includes(surveyNote(key)))
+ if(!k)return
+ const p=landmarks[place]
+ return {note:surveyNote(k),html:`<p class="gain survey-guide"><b>Field note · ${esc(discoveries[k].title)}</b><br>
+  Claim ${esc(atPlace(p))} → <span>${exploreLabel(p)} → </span>${servicesLabel(p)} → Discoveries</p>`}
 }
 function services(c,p,priority){
  let links=[]
@@ -166,7 +177,8 @@ function services(c,p,priority){
  if(p.id==='celadon')links.push(['department','ShoppingBag','Department Store'])
  discoveryLinks(c,p,links)
  fieldServices(c,p,links)
- if(guideFor(c,'fly'))links.push(['destinations:fly','Feather','Fly'])
+ const canFly=flyStops(c).length>0
+ if(canFly)links.push(['destinations:fly','Feather','Fly'])
  if(studyStep(c))links.push(['familyStudy','Heart','Eevee research'+(c.familyStudy?' · '+c.familyStudy.length+'/2':'')])
  if(p.cave&&guideFor(c,'burrow')&&c.entrance)links.push(['go:'+c.entrance+':dig','Pickaxe','Dig out'])
  if(guideFor(c,'phase')&&p.id!==c.lastCenter)links.push(['go:'+c.lastCenter+':teleport','Orbit','Teleport'])
@@ -176,9 +188,10 @@ function services(c,p,priority){
  const injured=party(c).some(m=>{const {max}=derive(m);return m.fieldAilments||health(m,max)<max})
  const hint=p.center?injured?'Heal for free':p.id==='celadon'?'Department Store':'Center · Mart · PC':
   links.length===1?links[0][2]:links.length+' options'
- const tip=p.id==='viridian'?'The Center heals your party for free. Change moves at the Move Reminder.':p.center?'The Pokémon Center heals your party for free.':''
+ let tip=p.id==='viridian'?'The Center heals your party for free. Change moves at the Move Reminder.':p.center?'The Pokémon Center heals your party for free.':''
+ if(p.id==='indigo'&&canFly)tip+=' You can fly from Indigo Plateau, but you can’t fly back here.'
  const teleport=guideFor(c,'phase')&&p.id!==c.lastCenter?'<p class="note">Teleport returns you to '+homeTown(c).name+'.</p>':''
- return fold('services',p.center?'HeartPulse':'Compass',p.center?'City services':'Field services',hint,
+ return fold('services',p.center?'HeartPulse':'Compass',servicesLabel(p),hint,
   (tip?'<p class="k-detail">'+tip+'</p>':'')+'<div class="k-chips k-services">'+links.map(row=>chip(...row)).join('')+'</div>'+portLine(c,p)+teleport)
 }
 // Show the chosen journey first, then the selected mission. A free choice
@@ -243,7 +256,7 @@ function notice(c,p){
  const exits=adjacent(id).length
  const paths=fold('paths','Route','Connecting paths',exits===1?'1 exit':exits+' exits',
   (here?'<p class="k-detail">'+esc(placeDetail(c,p))+'</p>':'')+'<div class="k-chips">'+roads(c,p)+'</div>')
- const explore=p.id==='pallet'?'Explore town':p.kind==='town'?'Explore city':p.kind==='route'?'Explore route':'Explore area'
+ const explore=exploreLabel(p)
  const mood=night(c)?' k-evening':''
  return `<aside class="k-side${here?'':' k-remote'}" aria-label="Location details">
   <div class="k-scroll">
@@ -271,6 +284,34 @@ function notice(c,p){
   </div>
   </div>
  </aside>`
+}
+// Only the boulder moves in this pass. The path through the original
+// starting marker is usable ground, not a second piece to control.
+function victoryPass(p,s){
+ const rock=`<svg class="pass-rock" aria-hidden="true" viewBox="0 0 48 48">
+  <ellipse cx="24" cy="40" rx="21" ry="5" fill="#0b1e2c" opacity=".55"/>
+  <path d="M4 29 10 13 24 5 38 11 45 28 38 39 17 42 5 36Z" stroke="#37271f" stroke-width="2.5" stroke-linejoin="round" fill="#9c5b37"/>
+  <path d="M4 29 10 13 24 5 38 11 26 15 16 27Z" fill="#ffe399"/>
+  <path d="M16 27 26 15 38 11 35 26 24 36Z" fill="#eaa557"/>
+  <path d="M4 29 16 27 24 36 17 42 5 36Z" fill="#c58347"/>
+  <path d="M24 36 35 26 45 28 38 39 17 42Z" fill="#774631"/>
+  <path d="m10 22 4-7 9-5" fill="none" stroke="#fff5cb" stroke-width="3" stroke-linecap="round"/>
+ </svg>`
+ const plate='<span class="pass-plate">'+ico('Target',32)+'</span>'
+ const position=i=>'row '+(Math.floor(i/5)+1)+', column '+(i%5+1)
+ const cells=Array.from(p.rows.join(''),(tile,i)=>{
+  const piece=i===s.rock?rock:i===p.hole?plate:''
+  const name=i===s.rock?'Boulder':i===p.hole?'Pressure plate':tile==='#'?'Wall':'Path'
+  return '<span class="k-square '+(tile==='#'?'wall':'road')+'" role="img" aria-label="'+name+', '+position(i)+'">'+piece+'</span>'
+ }).join('')
+ const arrows=['left','up','down','right'].map(k=>ib('puzzle:'+k,'Arrow'+k[0].toUpperCase()+k.slice(1),'Push boulder '+k,'mini '+k,28)).join('')
+ return `<div class="k-pass">
+  <div class="k-board" role="group" aria-label="Victory Road · 5 by 5">${cells}</div>
+  <div class="pass-hand">
+   <div class="pass-key"><span>${rock}Boulder</span><span>${plate}Pressure plate</span></div>
+   <div class="k-control" role="group" aria-label="Boulder at ${position(s.rock)}. Pressure plate at ${position(p.hole)}.">${arrows}</div>
+  </div>
+ </div>`
 }
 export const worldScreens={
  world(select,focus=false){
@@ -319,12 +360,15 @@ export const worldScreens={
  },
  destinations(fly=false){
   const c=this.c
-  if(fly&&(!this.home||!guideFor(c,'fly')||c.league))return
-  const buttons=places.filter(p=>!fly||p.id!==c.place&&c.visited.includes(p.id)).map(p=>{
+  if(fly&&(!this.home||!worldOpen(c)||pendingChoice(c)))return
+  const stops=fly?flyStops(c):places
+  if(!stops.length)return
+  const buttons=stops.map(p=>{
    const lock=!fly&&access(c,p.id),here=p.id===c.place
    return btn(fly?'go:'+p.id+':fly':'locate:'+p.id,ico(lock?'Lock':here?'LocateFixed':placeIcon(p),18)+'<span><b>'+esc(pinName(c,p))+'</b><small>'+(fly?'Fly · 1 h':here?'You are here':lock?esc(lock):c.visited.includes(p.id)?'Visited':'First visit')+'</small></span>'+arrow,'k-place',pinName(c,p)+(lock?' · '+lock:''),'data-destination="'+esc(p.name.toLowerCase()+(p.number?' route '+p.number:''))+'"')
   }).join('')
-  this.dialog('destinations',fly?'Fly to a visited place':'Find a place',`<label class="k-filter">${ico('Search',18)}<input type="search" id="atlasFind" aria-label="Search Kanto" placeholder="Town, route or landmark" autocomplete="off"></label><div class="k-places">${buttons}</div><p class="note k-noresults" hidden>No locations found.</p>`,{width:760,back:'world',label:fly?travelNote(c,'fly'):c.visited.length+' / '+places.length+' visited'})
+  const rule=fly?'<p class="note">'+flyRule+' Flights are free.</p>':''
+  this.dialog('destinations',fly?'Fly to a Pokémon Center':'Find a place',`${rule}<label class="k-filter">${ico('Search',18)}<input type="search" id="atlasFind" aria-label="Search Kanto" placeholder="${fly?'Town or city':'Town, route or landmark'}" autocomplete="off"></label><div class="k-places">${buttons}</div><p class="note k-noresults" hidden>No locations found.</p>`,{width:760,back:'world',label:fly?travelNote(c,'fly'):c.visited.length+' / '+places.length+' visited'})
   const search=this.modal.querySelector('input')
   search.oninput=()=>{
    const term=search.value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
@@ -340,6 +384,8 @@ export const worldScreens={
  fieldPuzzle(){
   const c=this.c,s=c.puzzle,p=puzzles[s?.id]
   if(!p)return this.world()
+  const show=(body,width=450)=>this.dialog('fieldPuzzle',p.title,`<p>${esc(p.hint)}</p>${body}<p class="note">${esc(travelNote(c,p.gate))}</p>`,{label:landmarks[s.id].name,width,lock:true,foot:btn('puzzle:cancel','Back to map','secondary')+btn('puzzle:reset',ico('RotateCcw',16)+'Reset','secondary')})
+  if(s.id==='victory')return show(victoryPass(p,s),620)
   const action=p.gate==='cut'?btn('puzzle:cut','Cut','gold','Cut the selected tree',s.step?'':'disabled'):p.gate==='flash'?btn('puzzle:light','Flash','gold','Light the tunnel',s.lit?'disabled':''):['left','up','down','right'].map(k=>ib('puzzle:'+k,'Arrow'+k[0].toUpperCase()+k.slice(1),'Push '+k,'mini')).join('')
   const cells=Array.from(p.rows.join(''),(tile,i)=>{
    const chosen=p.path?.[s.step]===i&&s.lit,select=p.answer===i&&s.step
@@ -347,7 +393,7 @@ export const worldScreens={
    const state=tile==='#'?'wall':select?'chosen':p.path?.slice(0,s.step).includes(i)?'walked':'road'
    return btn('puzzle:'+i,type?ico(type,22):'','k-square '+state,({Pickaxe:'Boulder',Trees:'Small tree',Target:'Pressure plate',Sparkles:'Glint',Ball:'You'})[type]||'Path',tile==='#'||p.rock!=null?'disabled':'')
   }).join('')
-  this.dialog('fieldPuzzle',p.title,`<p>${esc(p.hint)}</p><div class="k-board${p.gate==='flash'&&!s.lit?' dark':''}">${cells}</div><div class="k-control">${action}</div><p class="note">${esc(travelNote(c,p.gate))}</p>`,{label:landmarks[s.id].name,width:450,lock:true,foot:btn('puzzle:cancel','Back to map','secondary')+btn('puzzle:reset',ico('RotateCcw',16)+'Reset','secondary')})
+  show(`<div class="k-board${p.gate==='flash'&&!s.lit?' dark':''}">${cells}</div><div class="k-control">${action}</div>`)
  },
  moveTo(id,how='walk'){
   const c=this.c
@@ -389,7 +435,7 @@ export const worldScreens={
     else{
      const moved=puzzleMove(c,a)
      if(moved==='open'){this.moveTo(c.destination||id);break}
-     if(!moved){this.toast('Try another spot. You can reset the puzzle at any time.');break}
+     if(!moved){this.toast(id==='victory'?'A wall blocks the boulder. Try another arrow.':'Try another spot. You can reset the puzzle at any time.');break}
     }
     this.save();this.fieldPuzzle()
     break

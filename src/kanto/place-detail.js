@@ -3,11 +3,14 @@
 import {species} from '../roster.js'
 import {complete,catalogByKey} from '../story.js'
 
-export function placeDetail(c,p){
- if(complete(c,'flute')){
+export function placeDetail(c,p,b){
+ if(c&&complete(c,'flute')){
   if(p.id==='r12')return 'The pier is clear. Take the footpath straight to Lavender Town.'
   if(p.id==='r16')return 'Cycling Road is open. Ride south to Route 17.'
  }
+ if(p.id==='r12'&&b?.mode==='Story'&&b.wild&&b.objective==='defeat')
+  return 'Clearing the pier also opens Cycling Road on Route 16.'
+ if(!c)return p.detail
  // Local paths and the remote preview describe the same point in the
  // journey. A discovery belongs to the save, even if its helper is in the PC.
  if(p.id==='viridian'&&c.badges.length){

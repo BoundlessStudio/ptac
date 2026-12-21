@@ -5,7 +5,10 @@ import {createMon,evolve,ids,species} from '../src/roster.js'
 import {catalogByKey,passes} from '../src/story.js'
 import {canTraverse,compatible,guideFor,fieldSkills,travelHint,travelNote,teachers} from '../src/traversal.js'
 import {fieldCompatibility} from '../src/kanto/field-data.js'
-import {travelPlan,access,startPuzzle,puzzleMove} from '../src/kanto/travel.js'
+import {travelPlan,access,startPuzzle,puzzleMove,flyStops} from '../src/kanto/travel.js'
+import {landmarks,places} from '../src/kanto/atlas.js'
+import {navigation,worldScreens} from '../src/kanto/world-ui.js'
+import {charmParty} from './kanto-fixtures.mjs'
 import {viridian,clear,visit,verify,helper,solutions} from './kanto-path.mjs'
 
 test('Every species uses learnability across all 55 levels. Walking, flight and swimming animations confer no travel rights',()=>{
@@ -73,14 +76,81 @@ test('Dig escapes through the actual mouth, Teleport goes to the last Center, an
  assert.equal(c.place,'diglett')
  assert.ok(!travel(c,'cinnabar','fly'))
  assert.ok(!travel(c,'pallet','dig'))
+ assert.ok(!travel(c,'pallet','fly'))
  const exit=c.entrance
  assert.ok(travel(c,exit,'dig'));assert.equal(c.place,exit)
+ assert.ok(!travel(c,'cinnabar','fly'))
  const hour=c.hour
  assert.ok(travel(c,'pallet','fly'));assert.equal(c.hour,(hour+1)%24)
  visit(c,'r1')
  assert.ok(!travel(c,'cerulean','teleport'))
  assert.ok(travel(c,'pallet','teleport'))
  assert.equal(c.place,'pallet');verify(c)
+})
+test('Fly uses outdoor departures and visited Center towns for every map preview, list and trip',()=>{
+ const c=charmParty(4114)
+ for(const p of places)visit(c,p.id)
+ verify(c)
+ assert.ok(!c.order.includes(c.box.indexOf(guideFor(c,'fly'))),'The guide travels from the PC')
+ const indoors=['moon','cave','rock','seafoam','victory','diglett','bill','silph','dojo','hideout','tower','plant','mansion','lab']
+ const stops=['pallet','viridian','pewter','cerulean','saffron','vermilion','celadon','lavender','fuchsia','cinnabar']
+ assert.ok(landmarks.indigo.center,'A Center alone does not make Indigo Plateau a town')
+ for(const {id:from} of places){
+  visit(c,from)
+  const allowed=indoors.includes(from)?[]:stops.filter(id=>id!==from)
+  assert.deepEqual(flyStops(c).map(p=>p.id).sort(),allowed.toSorted(),from)
+  for(const p of places){
+   const key=from+' → '+p.id,can=allowed.includes(p.id)
+   assert.equal(navigation(c,p).includes('go:'+p.id+':fly'),can,key+' preview')
+   const plan=travelPlan(c,p.id,'fly')
+   if(!can){
+    const before=JSON.stringify(c)
+    assert.ok(plan.blocked,key)
+    assert.equal(travel(c,p.id,'fly'),false,key)
+    assert.equal(JSON.stringify(c),before,key+' changed the journey')
+   }else{
+    assert.deepEqual(plan,{steps:[p.id],to:p.id,how:'fly',hours:1},key)
+    const trip=structuredClone(c)
+    assert.ok(travel(trip,p.id,'fly'),key)
+    assert.deepEqual([trip.place,trip.lastCenter,trip.day*24+trip.hour,trip.coins,trip.order],
+     [p.id,p.id,c.day*24+c.hour+1,c.coins,c.order],key)
+   }
+  }
+ }
+})
+test('A stale Fly action cannot abandon a tracked trip, cave entrance or field puzzle',()=>{
+ const c=viridian(1)
+ helper(c,84);c.order=[0]
+ assert.match(travelPlan(c,'pallet','fly').blocked,/Air mail/)
+ assert.match(catalogByKey.post.closing,/outdoors.*town or city.*visited.*Pokémon Center.*PC/)
+ clear(c,'post')
+ const app={...worldScreens,c,home:true,dialog:()=>assert.fail('Unexpected Fly list'),world:()=>assert.fail('Unexpected map change')}
+ worldScreens.destinations.call({home:false},true)
+ function refuse(to,reason){
+  let message
+  app.toast=s=>message=s
+  const before=structuredClone(c)
+  app.atlasAction('go',[to,'fly'])
+  assert.match(message,reason)
+  assert.deepEqual(c,before)
+ }
+ refuse('r1',/town or city/)
+ refuse('cinnabar',/visited/)
+ assert.equal(navigation(c,landmarks.cinnabar).includes('go:cinnabar:fly'),false)
+ for(const place of ['diglett','hideout']){
+  visit(c,place)
+  c.destination='pallet'
+  app.atlasAction('destinations',['fly'])
+  refuse('pallet',/outside/)
+ }
+ delete c.destination
+ helper(c,25);clear(c,'beacon')
+ visit(c,'r9')
+ assert.ok(startPuzzle(c,'rock'))
+ c.destination='rock'
+ app.atlasAction('destinations',['fly'])
+ refuse('pallet',/map/)
+ verify(c)
 })
 test('Surf respects ability after evolution, with no active move slot and a second gate at Seafoam',()=>{
  const c=viridian(4)

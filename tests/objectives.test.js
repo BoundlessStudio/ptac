@@ -7,6 +7,7 @@ import {newCampaign,encounter} from '../src/campaign.js'
 import {validSave} from '../src/saves.js'
 import {at} from '../src/boards.js'
 import {requests} from '../src/story.js'
+import {missionContent} from '../src/ui.js'
 
 function fixture(objective,foe=20,team=[135]){
  const b=battle({map:0,objective,team,enemy:[foe],level:25,wild:false})
@@ -37,6 +38,18 @@ test('eliminating defenders cannot bypass a field objective',()=>{
   clear(b);wait(b)
   assert.equal(b.end,'win',kind)
  }
+})
+
+test('the entry explanation follows the marker when a line is full, open or blocked',()=>{
+ const b=fixture('block')
+ b.fieldLimit=1
+ assert.match(missionContent(b),/green because their side is full.*if a spot opens/)
+ b.fieldLimit=2
+ assert.match(missionContent(b),/red marker shows where a foe can arrive/)
+ Object.assign(b.tiles[b.wave.i],{prop:'wall',duration:2})
+ assert.match(missionContent(b),/green marker shows a blocked entry/)
+ b.wave=null
+ assert.doesNotMatch(missionContent(b),/marker/)
 })
 
 test('a saved entry is fixed, respects a blocking unit or wall and expires with its wave',()=>{

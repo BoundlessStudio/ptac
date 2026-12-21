@@ -8,7 +8,7 @@ import {viridian,visit,clear,verify} from './kanto-path.mjs'
 import {invariant} from './battle-invariants.mjs'
 import {strictAction} from './battle-runner.mjs'
 import {pinTrail} from '../src/trails.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {trade} from '../src/mart.js'
 import {plan} from '../src/ai.js'
 import {unit} from '../src/combat.js'
@@ -40,7 +40,7 @@ function starter(seed){
 }
 function battle(c,ctx){
  const b=encounter(c,ctx,'Standard')
- const app={b,c,ctx,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map()}
+ const app={b,c,ctx,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map(),autoSetups:new Map()}
  let turns=0
  while(!b.end&&turns++<500){
   if(ctx.expedition&&b.captured.some(i=>unit(b,i).id===50)&&canRun(b,ctx)){
@@ -48,8 +48,8 @@ function battle(c,ctx){
    break
   }
   const aim=ctx.expedition&&catchTurn(app)
-  if(aim?.catchUid!=null)app.autoThrows.set(aim.catchUid,(app.autoThrows.get(aim.catchUid)||0)+1)
   strictAction(b,aim&&!aim.pause?aim:plan(b))
+  recordCatchTurn(app,aim)
   b.events=[]
  }
  assert.ok(b.end)

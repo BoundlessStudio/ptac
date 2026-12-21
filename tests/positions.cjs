@@ -61,6 +61,52 @@ require('./launch.cjs')(async({page,cmd,snap,wait,assert,cell})=>{
  await cmd('confirm')
  await wait(()=>!game.acting&&game.b.actions>0)
  assert.ok(await page.evaluate(()=>game.b.log.some(line=>line.includes('used Thunder Shock'))))
+ const {battlefield}=await import('./field-fixture.mjs')
+ const {at}=await import('../src/boards.js')
+ const {completeControls}=await import('./ipad-checks.mjs')
+ const thunder=battlefield({team:[26,143],enemy:[131,87],options:{fieldLimit:3}})
+ thunder.a.moves=['Thunder'];thunder.w.i=at(thunder.b,5,5).i
+ await page.evaluate(async b=>{game.autosave=false;await game.start(b,{kind:'sandbox'})},thunder.b)
+ await wait(()=>game.ready&&game.player()&&!game.page)
+ await cmd('skills');await cmd('compareFoe:'+thunder.v.uid);await cmd('aim:Thunder');await cmd('compare')
+ await wait(()=>game.positions?.selected)
+ const choices=page.locator('.position-list .position-choice')
+ assert.equal(await choices.locator('.position-extra').count(),1)
+ assert.equal(await choices.first().locator('.position-extra').innerText(),'+1 foe')
+ assert.match(await choices.first().getAttribute('aria-label'),/−138 HP .*Also hits Dewgong −121 HP .*can hit you/)
+ for(const [width,height] of [[1080,810],[1024,680],[1080,710],[810,1080]]){
+  await page.setViewportSize({width,height})
+  await page.waitForTimeout(180)
+  await completeControls(choices,3)
+  await completeControls(page.locator('.party-strip'),1)
+  assert.ok(await choices.evaluateAll(rows=>rows.every(row=>row.getBoundingClientRect().height>=44)))
+  assert.equal(await choices.first().locator('.position-extra').evaluate(tag=>{
+   const range=document.createRange();range.selectNodeContents(tag.previousSibling)
+   return range.getClientRects().length
+  }),1,'primary damage must stay on one line')
+ }
+ const {b,a,g}=battlefield({team:[37,16],enemy:[64,122]})
+ a.moves=['Snarl'];g.name='Nugget';g.i=at(b,4,2).i
+ await page.evaluate(async b=>{game.autosave=false;await game.start(b,{kind:'sandbox'})},b)
+ await wait(()=>game.ready&&game.player()&&!game.page)
+ await cmd('skills');await cmd('aim:Snarl');await cmd('compare')
+ await wait(()=>game.positions?.selected)
+ const rows=page.locator('.position-list .position-choice')
+ assert.equal(await rows.locator('.position-ally').count(),1)
+ assert.equal(await page.getByRole('button',{name:/Friendly fire · Nugget −38 HP · 1 foe/}).count(),1)
+ for(const [width,height] of [[1080,810],[1024,680],[1080,710],[810,1080]]){
+  await page.setViewportSize({width,height})
+  await page.waitForTimeout(180)
+  await completeControls(rows,3)
+  const warning=await rows.last().locator('.position-ally').innerText()
+  assert.match(warning.replace(/\s+/g,' '),height<768?/Ally −38 HP/:/Friendly fire · Nugget −38 HP/)
+ }
+ await cmd('position:'+a.i);await cmd('takePosition')
+ await wait(()=>game.mode==='aim'&&game.target!=null)
+ assert.match(await page.locator('[data-act="confirm"]').innerText(),/Confirm risk · 1 ally/)
+ await cmd('confirm')
+ await wait(()=>!game.acting&&game.b.actions>0)
+ assert.equal(await page.evaluate(()=>game.b.units[1].hp),g.hp-38)
  console.log('Compared positions, walked, matched the full forecast, undid and completed an attack.')
 },1440,900)
 

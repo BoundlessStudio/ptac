@@ -1,19 +1,21 @@
-import {grant} from '../src/kanto/rewards.js'
+import {grant,rewardLines} from '../src/kanto/rewards.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {claimFeat,milestoneStates,noteFeats,fieldMedicine,fieldCall,fieldCallAvailable} from '../src/kanto/milestones.js'
+import {milestoneAction} from '../src/kanto/milestone-ui.js'
+import {centrePanel} from '../src/centre.js'
 import {signals} from '../src/kanto/silph.js'
 import {missionAt,unmet,standing,benefits,ranks,rankAt} from '../src/kanto/progress.js'
 import {fieldLines} from '../src/kanto/field-lines.js'
 import {birdSignals,birdSignal} from '../src/kanto/sightings.js'
-import {party,price} from '../src/kanto/care.js'
+import {party,price,healAtCentre} from '../src/kanto/care.js'
 import {noteSurvey} from '../src/kanto/discoveries.js'
 import {partnerSources} from '../src/kanto/sources.js'
 import {expedition,guestFor,advance} from '../src/campaign.js'
 import {catalogByKey,complete} from '../src/story.js'
 import {pinTrail,trailForecast,resolveTrail,progress} from '../src/trails.js'
 import {localPool,whereabouts} from '../src/kanto/atlas.js'
-import {fresh,clear,champion,save,verify,eight,visit,rocketRoute} from './kanto-path.mjs'
+import {fresh,clear,champion,save,verify,eight,visit,rocketRoute,helper} from './kanto-path.mjs'
 import {fieldParty,charmParty} from './kanto-fixtures.mjs'
 import {restoreSave} from '../src/saves.js'
 import {newRun,stageFor,runBattle,prizeFor} from '../src/challenges.js'
@@ -60,6 +62,15 @@ test('All fifteen awards are based on evidence and collectible once, with the co
  }
  const bad=fieldParty(2);bad.claimedFeats=['legend']
  assert.ok(!restoreSave(save(bad)))
+})
+
+test('the shipment milestone names Vermilion City’s harbor and the Power Plant',()=>{
+ const c=fieldParty(3)
+ assert.match(state(c,'intercept').label,/Vermilion City’s harbor or protect Zapdos at the Power Plant/)
+ for(const key of ['raid','harbor']){
+  noteFeats(c,{end:'win',units:[]},catalogByKey[key],{extras:[]})
+  assert.equal(state(c,'intercept').done,key==='harbor')
+ }
 })
 
 test('A blackout, a wild hunt, a revived casualty, side switching and a lesson cannot fake the trainer or clean rescue milestones',()=>{
@@ -128,6 +139,14 @@ test('The exact reputation threshold applies real supplies, prices, rescue help 
  }
 })
 
+test('Saved rank notices keep distinct benefits and count each item once on the result screen',()=>{
+ const notice='Recognized Trainer · An Eviolite'
+ const saved=Object.freeze(['League +2',notice,'Eviolite'])
+ assert.deepEqual(rewardLines(saved),['League +2','Recognized Trainer','Eviolite ×1'])
+ assert.deepEqual(rewardLines([notice]),[notice])
+ assert.deepEqual(rewardLines(['League +2',notice,'Eviolite','Eviolite','5 × Ultra Ball','Journal · 1 new milestone','Ultra Ball']),
+  ['League +2','Recognized Trainer','Eviolite ×2','Ultra Ball ×6','Journal · 1 new milestone'])
+})
 test('Every rank label and entire item pack is awarded at exactly the announced score, even when crossing two ranks together',()=>{
  const goods={
   Research:[{},{},{'Ultra Ball':5},{'Quick Ball':5},{'Catching Charm':1,'Ultra Ball':10}],
@@ -148,6 +167,9 @@ test('Every rank label and entire item pack is awarded at exactly the announced 
    for(const [item,qty] of Object.entries(expected))before[item]=(before[item]||0)+qty
    assert.deepEqual(c.bag,before)
    assert.equal(message.extras[2],ranks[org][i]+' · '+benefits[org][i])
+   const items=Object.entries(expected),lines=rewardLines(message.extras)
+   assert.equal(lines[2],items.length===1?ranks[org][i]:message.extras[2])
+   assert.deepEqual(lines.slice(3).sort(),items.map(([k,n])=>k+' ×'+n).sort())
    const back=reload(c)
    assert.equal(standing(back,org),i+1)
    assert.deepEqual(back.bag,before)
@@ -185,6 +207,44 @@ test('One stable Silph request changes speaker, objective, equipment and encount
   assert.ok(complete(reload(c),'silphTest'));assert.equal(unmet(c,q),'Complete')
   for(const id of signals.Research.enemy)assert.equal(partnerSources(c,id).special,'')
  }
+})
+
+test('Rescue counts each partner once, including full-HP ailments and fainted partners with conditions',()=>{
+ const c=atSilph('Rescue')
+ visit(c,'silph')
+ for(const id of [16,19,133])helper(c,id)
+ const team=party(c),stored=c.box.at(-1)
+ assert.equal(team.length,6)
+ assert.ok(!team.includes(stored))
+ stored.condition=.5
+ function check(summary,disabled=false){
+  const before=structuredClone(c)
+  let shown
+  milestoneAction({c,home:true,dialog:(id,title,text,options)=>{shown={id,text,foot:options.foot}}},'rescueCall')
+  assert.equal(shown.id,'rescueCall')
+  assert.ok(shown.text.includes('<p>'+summary+'</p>'),shown.text)
+  assert.doesNotMatch(shown.text,/ready to battle/)
+  assert.equal(shown.foot.includes('disabled'),disabled)
+  assert.deepEqual(c,before)
+  verify(c)
+ }
+ check('Your whole party is healthy.',true)
+ team[0].fieldAilments={poison:1}
+ check('1 of 6 needs care.')
+ team[0].condition=0
+ check('1 of 6 needs care after fainting.')
+ team[2].condition=0;team[2].fieldAilments={burn:1}
+ team[1].condition=.05;team[3].condition=.8
+ check('4 of 6 need care, including 2 who fainted.')
+ const {day,hour,coins}=c
+ assert.equal(fieldCall(c),4)
+ assert.deepEqual([c.day,c.hour,c.coins,c.rescueDay,stored.condition],[day,hour,coins,day,.5])
+ assert.equal(fieldCall(c),false)
+ visit(c,'saffron')
+ assert.match(centrePanel(c),/1 Pokémon needs care\..*That includes 1 in the PC\./)
+ assert.equal(healAtCentre(c),1)
+ assert.match(centrePanel(c),/Your Pokémon are at full health/)
+ verify(c)
 })
 
 test('Research receiver fills a slow absent trail on victory. Rescue care affects only the field party, at most once per day',()=>{

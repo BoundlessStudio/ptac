@@ -49,6 +49,11 @@
 .guardian-progress{display:grid;gap:5px;text-align:left;background:linear-gradient(105deg,#23495088,#102940);border:1px solid #68c6bc55;padding:11px 13px;border-radius:12px;margin:9px 0}
 .guardian-progress b{font:800 14px/1.32 var(--sans);color:#ffe1a4}
 .guardian-progress small,.out-of-balls small{font:700 13px/1.43 var(--sans);color:#daeaf3}
+@media(min-width:700px) and (max-height:720px){
+ .brief:has(.guardian-progress){gap:9px}
+ .brief .rule:has(.guardian-progress){padding-block:8px}
+ .brief .guardian-progress{gap:3px;padding-block:8px;margin-block:7px 2px}
+}
 .guardian-steps{display:flex;gap:5px;margin:2px 0}
 .guardian-steps i{flex:1;height:5px;background:#081b2c;border-radius:5px}
 .guardian-steps .filled{background:linear-gradient(90deg,#6bcfc2,#b2ffe0)}

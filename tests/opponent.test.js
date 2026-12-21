@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {battlefield} from './field-fixture.mjs'
 import {compareOpponent} from '../src/opponent.js'
+import {showOpponent} from '../src/opponent-ui.js'
+import {aimHUD} from '../src/tactical-ui.js'
 import {at} from '../src/boards.js'
 import {guardExercise,fieldParty} from './kanto-fixtures.mjs'
 import {sharedWeakness} from '../src/matchups.js'
@@ -69,6 +71,40 @@ test('Best current throw and the estimate after a status hit use the actual inve
   assert.ok(act(b,hit.m,hit.aim))
   assert.equal(hit.hit.afterCatch.chance,ballChoices(b,a,v)[0].chance)
   assert.equal(Object.values(b.bag).reduce((s,n)=>s+n,0),3)
+ }
+})
+test('Bite shows catch odds with and without a flinch before the next partner can throw',()=>{
+ for(const mode of ['flinch','other status','master','master only','immune']){
+  const {b,a,g,v}=battlefield({team:[52,25],enemy:[37,43],options:{wild:true}})
+  a.moves=['Bite'];v.i=at(b,3,2).i;v.at=1;g.at=5
+  b.trailUid=v.uid;b.bag={'Great Ball':1}
+  if(mode==='other status')v.status.poison=2
+  if(mode==='immune')v.passive='Inner Focus'
+  if(mode==='master')b.bag['Master Ball']=1
+  if(mode==='master only')b.bag={'Master Ball':1}
+  const before=structuredClone(b),choices=compareOpponent(b,v),entry=choices.rows[0]
+  const {hit,m,aim}=entry
+  if(b.bag['Master Ball'])assert.deepEqual([choices.ball.name,choices.ball.chance],['Master Ball',100])
+  if(mode==='master only')assert.deepEqual(hit.afterCatch,{name:'Master Ball',chance:100})
+  else assert.equal(hit.afterCatch.name,'Great Ball')
+  if(mode!=='flinch'&&mode!=='master'){
+   assert.equal(hit.withoutFlinch,undefined)
+   continue
+  }
+  assert.equal(hit.afterCatch.chance-hit.withoutFlinch,16)
+  const label=hit.withoutFlinch+'% without flinch · '+hit.afterCatch.chance+'% while flinched'
+  const app={b,c:{caught:[]},player:()=>true,guiding:()=>false,dialog:(page,title,html)=>app.html=html,
+   skill:m,target:aim,optionsInRange:[v],points:new Map([[v.uid,aim]])}
+  showOpponent(app,v.uid)
+  assert.ok(app.html.includes('Catch '+label))
+  const panel=aimHUD(app,b.tiles[aim],entry.impact)
+  assert.ok(panel.includes('Great Ball after hit · '+label))
+  assert.match(panel,/Great Ball after hit.*?Atk \d+ vs Def \d+/)
+  assert.deepEqual(b,before)
+  assert.ok(act(b,m,aim))
+  assert.equal(active(b),g)
+  assert.ok(!v.status.flinch)
+  assert.equal(ballChoices(b,g,v).find(o=>o.name==='Great Ball').chance,hit.withoutFlinch)
  }
 })
 test('Instant Thunder triggers Volt Absorb, pays EP once and never pays for an earlier charge',()=>{

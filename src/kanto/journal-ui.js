@@ -1,4 +1,5 @@
 import {caseReport} from './check-in.js'
+import {briefLine} from './wild-words.js'
 import {battleQuest,battleStep} from './battle-advice.js'
 import {questGuide,activeGuide,caseStatus,helperNote,missingMove,reportChips,choiceHint} from './mission-guide.js'
 import {closingLine} from './plot.js'
@@ -137,10 +138,10 @@ export const journalScreens={
   this.dialog('journal','Field journal',buttons+group,{label:chapter(c)+' · '+c.badges.length+' / 8 Badges',width:880,back:this.home?'world':'menu',
    foot:(this.home&&!c.league?btn('gyms',ico('Medal',17)+gymLabel(c),'secondary'):'')+(c.ending?btn('ending','Epilogue','secondary'):'')+btn('oak',ico('BookMarked',18)+'Call Oak','gold')})
  },
- viewMission(key){
+ viewMission(key,returnTo){
   const c=this.c,q=catalogByKey[key]
   if(!q)return
-  const back=this.page==='casebook'?'casebook:'+this.caseSource:this.page==='local'?'local:'+q.place:this.page==='journal'?'journal:'+this.jtab:this.home?'world':'menu'
+  const back=returnTo||(this.page==='casebook'?'casebook:'+this.caseSource:this.page==='local'?'local:'+q.place:this.page==='journal'?'journal:'+this.jtab:this.home?'world':'menu')
   if(!this.home&&battleQuest(this.b,this.ctx)?.key===key){
    return this.dialog('mission',this.b.label,activeGuide(this.b),{
     cls:'k-quest',label:landmarks[q.place].name+' · '+(this.ctx.replay?'Practice':'In battle'),back,width:620,
@@ -155,10 +156,10 @@ export const journalScreens={
    lock?[0,q.rematch!=null?'Gym Leaders offer new challenges after the League. Finish their training requests to arrange a rematch.':
     q.edict?'Follow the clues in your Journal. I’ll share the field report when you’re ready to investigate.':
     q.rocket?'Keep in touch with Officer Jenny. She’ll let you know when the next report is ready.':
-    this.home?'You can follow this assignment now. I’ll point you to the next step on your map.':'You can follow this assignment when you return to the map.']:[scene.speaker,scene.details]
+    this.home?'You can follow this assignment now. I’ll point you to the next step on your map.':'You can follow this assignment when you return to the map.']:[scene.speaker,briefLine(c,scene)]
   const target=landmarks[q.place],branch=!done&&!hidden&&!lock?scene.branch:''
   const field=lock&&!done&&missingMove(c,target)
-  const casework=lock&&!done&&!hidden&&caseStatus(c,scene)
+  const casework=lock&&!done&&!hidden&&caseStatus(c,scene,back)
   const order=key==='ambush'&&!lock&&!done
   const leadLock=casework&&/^\d+\/[23] (leads|reports)/.test(lock)
   this.dialog('mission',publicTitle(c,q),`<div class="region-title">${person(speaker,86)}<div><h3>${cast[speaker][0]}</h3><p>${order?'<em>To the other Grunts</em><br>“'+esc(text)+'”':esc(text)}</p></div></div>
@@ -170,7 +171,7 @@ export const journalScreens={
    ${lock&&!done&&!leadLock?'<p class="note">'+esc(lock)+'</p>':''}
    ${field?helperNote(c,field,!lock.startsWith('Unlock ')):''}
    ${q.edict&&!done&&lock?mysteryClue(c,scene):''}
-   ${step?label('Next step')+stepLink(c,step,this.home):''}`,
+   ${step?label(leadLock&&q.key==='raid'?'Suggested lead':'Next step')+stepLink(c,step,this.home):''}`,
    {cls:'k-quest',label:target.name+(done?' · Complete':lock?' · Later':' · Lv. '+scene.level),back,width:620,foot:this.home&&!c.league?
     (!done?btn('focusMission:'+q.key,ico('Flag',15)+(c.focus===q.key?'Unpin':'Follow quest'),'secondary'):'')+btn('locate:'+q.place,ico('MapPin',15)+'View on map','gold'):''})
  },
@@ -239,7 +240,9 @@ export const journalScreens={
    case 'local':this.local(a);break
    case 'journal':this.journal(a);break
    case 'quests':this.local(c.place);break
-   case 'mission':this.viewMission(a);break
+   // A lead opens the normal mission. Back retraces both the investigation
+   // and its original source, including a Journal tab or Local missions.
+   case 'mission':this.viewMission(a,args.slice(1).join(':'));break
    case 'focusMission':if(catalogByKey[a]&&this.home){
     if(c.focus===a)delete c.focus
     else{c.focus=a;delete c.destination}

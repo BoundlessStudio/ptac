@@ -359,8 +359,17 @@ async function run(browser,size,flow,starter){
     return b
    }
    const hit=uid=>page.locator('[data-hit="'+uid+'"]:visible').first()
-   const pick=async(move,cell)=>{
-    for(const action of ['skills','aim:'+move,'compare','position:'+cell])await touch(action)
+   const pick=async(move,cell,target)=>{
+    await touch('skills')
+    // Flail defaults to the nearer Goldeen. Keep that target until the
+    // player explicitly picks the other opponent for the two angle checks.
+    if(target)assert.equal(await page.locator('.read-match').getAttribute('data-vs'),'4')
+    await touch('aim:'+move);await touch('compare')
+    if(target){
+     assert.equal(await page.locator('.position-title b').innerText(),'Goldeen')
+     await touch('compareUnit:'+target)
+    }
+    await touch('position:'+cell)
    }
    const walk=async()=>{
     await touch('takePosition')
@@ -379,10 +388,10 @@ async function run(browser,size,flow,starter){
    await touch('confirm')
    const save=await board(2,5,[13,39,19,44])
    assert.deepEqual([save.units[1].max,save.units[1].energy],[70,5])
-   await pick('Flail',25)
+   await pick('Flail',25,3)
    const choices=page.locator('.position-list [data-act]:visible')
    assert.deepEqual((await choices.allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim()),[
-    '3 5, 2 −19 HP Flank 1 in reach','3 4, 3 −18 HP Front 1 in reach'])
+    '3 5, 2 −19 HP Flank 1 foe can hit you','3 4, 3 −18 HP Front 1 foe can hit you'])
    assert.match(await hit(3).innerText(),/−18 HP[\s\S]*1 \/ 80 HP/)
    await photo('front','.position-list',true,'front')
    await walk()
@@ -392,7 +401,7 @@ async function run(browser,size,flow,starter){
    await touch('move')
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ptac-kanto-3-1')).b.units[1].i===38)
    assert.deepEqual((await raw()).b,save,'Undo must restore all HP, EP, terrain, clock and RNG')
-   await pick('Flail',15)
+   await pick('Flail',15,3)
    assert.match(await hit(3).innerText(),/Knockout[\s\S]*−19 HP[\s\S]*0 \/ 80 HP/)
    await photo('flank','.position-list',true,'flank')
    await walk()
@@ -588,9 +597,21 @@ async function run(browser,size,flow,starter){
    assert.ok(gap>=0&&gap<500,'Second tap took '+gap+' ms')
    assert.equal(await page.locator('.position-panel .panel-head strong').innerText(),'Thunderbolt')
    assert.equal(await page.locator('.position-title b').innerText(),taps[1].target)
+   assert.match(await page.locator('.position-title span').innerText(),/3 of \d+ positions/)
+   await completeControls(page.locator('.position-list .position-choice'),3)
+   await completeControls(item('takePosition'),1)
+   // Both splash forecasts must fit above Walk on the first portrait view.
+   if(layout==='portrait')await completeControls(page.locator('.position-details .hit-row'),2)
    assert.deepEqual((await raw()).b,hunt,'Fresh tap should preview without walking or attacking')
    writeFileSync(resolve(out,id+'-fast.json'),JSON.stringify({gap,log},null,2))
    await shot('selected')
+   // A choice in Moves must survive the walk preview, even though the
+   // first portrait in the list is Magikarp and both are in the splash.
+   await touch('back');await touch('close');await touch('skills')
+   await touch('compareFoe:3');await touch('aim:Thunderbolt');await touch('compare')
+   assert.equal(await page.locator('.position-title b').innerText(),'Slowpoke')
+   assert.equal(await page.locator('.position-details .hit-row').first().getAttribute('data-hit'),'3')
+   assert.deepEqual((await raw()).b,hunt,'Changing the comparison target must not spend a turn')
   }
   if(flow==='town'){
    const c=viridian(25,483)
@@ -667,6 +688,14 @@ async function run(browser,size,flow,starter){
    await fit('.k-quest .foot,.brief-heal')
    await shot('before')
    await turnScreen('.brief-heal','before')
+   // After healing, Formation can move under the previous tap. In portrait
+   // that same point can fall on Type matchups. Neither was touched.
+   const restingButtons=()=>page.locator('.k-quest [data-act="formation"],.k-quest [data-act="matchups"]').evaluateAll(nodes=>nodes.map(el=>{
+    const css=getComputedStyle(el)
+    return [el.dataset.act,css.backgroundColor,css.filter]
+   }))
+   const resting=await restingButtons()
+   assert.equal(resting.length,2)
    await touch('healBrief')
    assert.equal(await item('healBrief').count(),0)
    assert.match(await page.locator('.brief-leads').innerText(),/2 on field/i)
@@ -674,7 +703,9 @@ async function run(browser,size,flow,starter){
    assert.equal(after.coins,c.coins);assert.equal(after.hour,c.hour)
    assert.equal(after.box[0].condition,undefined)
    await shot('healed')
+   assert.deepEqual(await restingButtons(),resting,'Healing highlighted another control')
    await turnScreen('.brief-leads','healed')
+   if(rotate)assert.deepEqual(await restingButtons(),resting,'Rotation highlighted another control')
    await touch('deploy');await touch('enterBattle')
    await shown('.hud-top');await wait(1000);await shot('leader')
   }

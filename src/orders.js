@@ -8,6 +8,21 @@ import {preview,needsWarning,incoming,orderImpact,routeInfo} from './planning.js
 import {timed,finalTick,waveNote,bannerState} from './objectives.js'
 import {ico,artFace,esc,btn} from './icons.js'
 
+export const tickCount=tick=>tick+(tick===1?' tick':' ticks')
+export const tickDelay=tick=>tick?'in '+tickCount(tick):'this tick'
+// The clock can stay still while multiple Pokémon act. Both order views
+// already sort ties, so only the first entry is acting now.
+export function turnTiming(tick,index){
+ if(!index)return 'Acting now'
+ if(!tick)return index===1?'Acts next · Same tick':'Later this tick'
+ return 'Turn '+tickDelay(tick)
+}
+function clockText(e,index){
+ if(e.priority===-1)return 'Now'
+ if(!e.tick)return index===1?'Next':'Tied'
+ return e.tick===1?tickCount(e.tick):'+'+e.tick
+}
+
 // Only offer a counter that will actually break the charge before it lands.
 // Environmental chains, forced movement, status immunities, a wall behind
 // the caster, and even an ally caught by the same blast matter here.
@@ -94,11 +109,16 @@ export function aimedOrders(b,move,aim,passenger){
  return {field,projected,orders}
 }
 export function fieldOrder(b,move,aim,passenger){
- const skips=[]
+ const skips=[],arrivals=new Map()
  const {field,projected,orders}=aimedOrders(b,move,aim,passenger)
- const entries=timeline(b,9,null,{skips,move,aim,projected}).map(({tick,uid},index)=>({tick,uid,kind:'turn',priority:index?3:-1}))
+ const entries=timeline(b,9,null,{skips,move,aim,projected,arrivals}).map(({tick,uid},index)=>({tick,uid,kind:'turn',priority:index?3:-1}))
  const last=entries.at(-1)?.tick??0
  for(const e of skips)if(e.tick<=last||e.reason==='Recharging')entries.push({...e,kind:'skip',priority:3})
+ for(const e of entries){
+  if(!unit(b,e.uid)?.reserve)continue
+  const v=unit(field,e.uid)
+  e.arrival=arrivals.get(e.uid)??{i:v.i,dir:v.dir}
+ }
  const conditions=[],end=finalTick(b)-b.time,finalRound=end===b.nextRound-b.time
  if(finalRound)conditions.push(b.objective==='escape'?'Reach the exit before this point':timed(b)?'Keep defending through this point':'Last chance to finish the objective')
  if(field.wave)conditions.push(waveNote(field).split(' · ')[0])
@@ -138,8 +158,8 @@ export function orderPanel(b,move,aim,step=null,passenger=null){
  if(focus&&step&&pendingAim(b,move))threats.push(...(step.replies??possibleBreaks(step.position.field,focus.uid,move,step.aim)))
  else if(focus&&aim&&pendingAim(b,move))threats.push(...possibleBreaks(b,focus.uid,move,aim.i))
  for(const uid of new Set(b.casts.map(c=>c.uid)))if(focus&&unit(b,uid)?.side===focus.side)threats.push(...possibleBreaks(b,uid))
- const rows=list.map(e=>{
-  const time=`<time>${e.priority===-1?'Now':'+'+e.tick}</time>`
+ const rows=list.map((e,i)=>{
+  const time=`<time>${clockText(e,i)}</time>`
   if(e.kind==='wish'){
    const t=b.tiles[e.order.i]
    return '<li class="pulse-order">'+time+ico('HeartPulse',19)+'<div><b>Wish · '+(e.order.preview?'Preview':'Tile '+(t.x+1)+', '+(t.z+1))+'</b><small>Restore up to '+e.order.hp+' HP to whoever occupies the tile.</small></div></li>'
@@ -153,13 +173,15 @@ export function orderPanel(b,move,aim,step=null,passenger=null){
   if(e.kind==='turn'||e.kind==='skip'){
    const v=unit(b,e.uid),skipped=e.kind==='skip'
    const detail=skipped?(move?.recharge&&e.uid===b.cur?'Preview · ':'')+e.reason+' · Misses this turn':
-    (v.side?(v.wild?'Wild':'Opponent'):v.npc?roleOf(v).title+' · Auto':'Ally')+' · '+v.hp+'/'+v.max+' HP · '+v.energy+'/'+v.cap+' EP'
+    (v.side?(v.wild?'Wild':'Opponent'):v.npc?roleOf(v).title+' · Auto':'Ally')+(e.arrival?' · Incoming':'')+' · '+v.hp+'/'+v.max+' HP · '+v.energy+'/'+v.cap+' EP'
    const risks=skipped?[]:threats.filter(q=>q.uid===v.uid&&q.tick===e.tick)
    const warnings=risks.map(q=>'Could interrupt '+unit(b,q.source).name+' · '+q.move+(q.step?' after moving':''))
    const replies=warnings.map(line=>'<small class="order-reply">'+esc(line)+'</small>').join('')
-   const content=`${time}${artFace(v,33)}<span class="turn-summary"><b>${esc(v.name)}</b><small>${esc(detail)}</small>${replies}</span>
-    <span class="order-tile">${tile(b.tiles[v.i])}${ico('ChevronRight',14)}</span>`
-   const inspect=btn('inspect:'+v.uid+':orders',content,'peek-turn','Inspect '+v.name+' · '+(skipped?e.reason:e.tick?'Turn in '+e.tick+' ticks':'Acting now')+(warnings.length?' · '+warnings.join(' · '):''))
+   const tied=i&&!e.tick?'Same tick · ':''
+   const content=`${time}${artFace(v,33)}<span class="turn-summary"><b>${esc(v.name)}</b><small>${tied}${esc(detail)}</small>${replies}</span>
+    <span class="order-tile">${tile(b.tiles[e.arrival?.i??v.i])}${ico('ChevronRight',14)}</span>`
+   const timing=skipped?e.reason+' '+tickDelay(e.tick):turnTiming(e.tick,i)
+   const inspect=btn('inspect:'+v.uid+':orders',content,'peek-turn','Inspect '+v.name+' · '+timing+(warnings.length?' · '+warnings.join(' · '):''))
    return `<li class="turn-entry ${v.side?'opposing':'friendly'}${skipped?' skipped-order':''}">${inspect}</li>`
   }
   const {order,hits,answer}=e

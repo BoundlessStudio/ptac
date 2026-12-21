@@ -2,10 +2,47 @@ import {fieldParty} from './kanto-fixtures.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createMon,ids,species} from '../src/roster.js'
-import {effectiveness,actions} from '../src/combat.js'
+import {effectiveness,actions,forecast} from '../src/combat.js'
 import {newCampaign,encounter} from '../src/campaign.js'
 import {suggestedLead,battleHint,compareTypes,typeOptions,setOrder,swapLeads} from '../src/matchups.js'
-import {storyline,requests} from '../src/story.js'
+import {storyline,requests,catalogByKey,contextOf} from '../src/story.js'
+import {matchupAction,switchTypes} from '../src/matchup-ui.js'
+
+test('Cinnabar keeps Ember at 1× by type and explains Thick Fat in the table, tooltip and spoken row',()=>{
+ const c=fieldParty(483,[143,86,87,149,122,124],33),preview=contextOf(catalogByKey.coach6)
+ const tank=c.box[c.order[0]]
+ tank.nickname='Tank'
+ const before=structuredClone(c),b=encounter(c,preview),fox=b.units.find(v=>v.side),defender=b.units[0]
+ const {back}=compareTypes(tank,fox)
+ assert.equal(back.move.name,'Ember')
+ assert.equal(back.mult,1)
+ const notes=[]
+ const hit=forecast(b,fox,back.move,defender,undefined,null,notes)
+ assert.equal(hit.mult,1)
+ assert.ok(notes.includes('Thick Fat −50%'))
+ const app={c,home:true,page:'brief',preview,settings:{difficulty:1},modal:{querySelector(){return {}}},
+  dialog(page,title,body){this.page=page;this.body=body}}
+ assert.ok(matchupAction(app,'matchups'))
+ assert.match(app.body,/aria-label="Lead 1 · Tank · [^"]*Facing Ember 1× by type · Thick Fat halves damage"/)
+ assert.match(app.body,/title="Ember · Fire · Special · Neutral type matchup · Thick Fat halves damage"/)
+ assert.match(app.body,/Ember<\/span><strong>1×<\/strong><\/span><small class="match-defense">Thick Fat halves damage/)
+ assert.doesNotMatch(app.body,/Normal damage|Facing Quick Attack 1× by type · Thick Fat/)
+ assert.deepEqual(c,before)
+})
+
+test('ability notes follow the chosen hit and current HP, and skip fixed damage',()=>{
+ const c=fieldParty(483,[143,86,87,149,122,124],33)
+ const b=encounter(c,contextOf(catalogByKey.coach6)),fox=b.units.find(v=>v.side)
+ const against=(id,move)=>switchTypes([{...fox,moves:[move]}],b.units.find(v=>v.id===id))
+ assert.match(against(87,'Ice Beam'),/Resisted · Thick Fat halves damage/)
+ assert.doesNotMatch(against(143,'Quick Attack'),/Thick Fat/)
+ assert.match(against(124,'Ember'),/Super effective · Dry Skin adds 25% damage/)
+ assert.match(against(122,'Shadow Ball'),/Super effective · Filter cuts damage by 25%/)
+ assert.doesNotMatch(against(149,'Seismic Toss'),/Multiscale/)
+ assert.match(against(149,'Thunderbolt'),/Multiscale halves damage at full HP/)
+ b.units.find(v=>v.id===149).hp--
+ assert.doesNotMatch(against(149,'Thunderbolt'),/Multiscale/)
+})
 
 test('Every species matchup uses only the equipped damaging moves and the live type/ability rules',()=>{
  const list=ids.map(id=>createMon(id,40))
@@ -77,9 +114,41 @@ test('Suggested starters follow equipped moves, staged changes, fit ranks and du
  assert.equal(suggestedLead(c,{...d,draft:null}),undefined)
  assert.equal(suggestedLead(c,{...d,other:[{...other[0],wild:true}]}),undefined)
  assert.equal(suggestedLead(c,{...d,order:swapLeads(d.order,tip.from,tip.slot)}),undefined)
+ assert.equal(suggestedLead(c,{...d,limit:1}).from,1)
  d.draft.set(4,{...c.box[4],moves:['Tackle','Tail Whip','Protect','Bite']})
  assert.equal(suggestedLead(c,d),undefined)
  assert.deepEqual(c,start)
+})
+
+test('The Collector keeps Pikachu’s 4× and the backup Steel Wing when Weepinbell starts',()=>{
+ const mon=(id,...moves)=>({...createMon(id,22),moves})
+ const c={box:[mon(17,'Steel Wing'),mon(70,'Vine Whip'),mon(25,'Trailblaze'),mon(38,'Snarl')],order:[2,0,3,1]}
+ const other=[mon(95,'Rock Throw'),mon(112,'Earthquake','Rock Throw'),mon(53,'Bite'),{...mon(115,'Fire Punch'),reserve:true}]
+ const d={order:c.order.slice(),other,draft:new Map(),limit:3,weather:'Sun'}
+ const before=structuredClone({c,d})
+ for(const focus of other.keys()){
+  const tip=suggestedLead(c,{...d,focus})
+  assert.equal(tip.replaced,c.box[3])
+  assert.equal(tip.m,c.box[1])
+  const order=swapLeads(d.order,tip.from,tip.slot)
+  assert.deepEqual(order,[2,0,1,3])
+  assert.equal(suggestedLead(c,{...d,order}),undefined)
+ }
+ assert.deepEqual({c,d},before)
+})
+
+test('a unique answer to the third active foe survives a swap until its move is changed or that foe is in reserve',()=>{
+ const mon=(id,move)=>({...createMon(id,22),moves:[move]})
+ const c={box:[mon(25,'Thunderbolt'),mon(17,'Steel Wing'),mon(38,'Snarl'),mon(70,'Vine Whip')],order:[0,1,2,3]}
+ const other=[95,112,16].map(id=>mon(id,'Tackle'))
+ const d={order:[1,2,0,3],other,draft:new Map(),limit:3,weather:'Clear'}
+ assert.equal(suggestedLead(c,d).from,1)
+ d.draft.set(0,mon(25,'Quick Attack'))
+ assert.equal(suggestedLead(c,d).from,2)
+ d.draft.clear()
+ other[2].reserve=true
+ other.push(mon(53,'Tackle'))
+ assert.equal(suggestedLead(c,d).from,2)
 })
 
 test('Fourfold retaliation from every opposing lead prevents promoting Golem. Its actual move preview is unchanged',()=>{

@@ -12,7 +12,7 @@ import {balls,ballCount} from '../src/balls.js'
 import {trade} from '../src/mart.js'
 import {pinTrail} from '../src/trails.js'
 import {auto} from '../src/ai.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {difficulties} from '../src/challenges.js'
 
 const n=Number(process.argv.slice(2).find(a=>/^\d+$/.test(a))||12)
@@ -99,7 +99,7 @@ function play(starter,seed,difficulty,mode,afterFirst=false){
    assert.equal(ballCount(c.bag),0)
    assert.equal(ballCount(b.bag),3)
   }
-  const app={b,c,ctx:game.ctx,settings:{autoCatch:mode},autoThrows:new Map()}
+  const app={b,c,ctx:game.ctx,settings:{autoCatch:mode},autoThrows:new Map(),autoSetups:new Map()}
   for(let t=0;!b.end;t++){
    assert.ok(t<300)
    if(offerReturn(c,b,app.ctx)){
@@ -121,10 +121,8 @@ function play(starter,seed,difficulty,mode,afterFirst=false){
    b.events=[]
    auto(b,choice)
    report.turns++
-   if(choice?.catchUid!=null&&b.events.some(e=>e.type==='capture')){
-    report.throws++
-    app.autoThrows.set(choice.catchUid,(app.autoThrows.get(choice.catchUid)||0)+1)
-   }
+   recordCatchTurn(app,choice)
+   if(b.events.some(e=>e.type==='capture'))report.throws++
    if(b.captured.length===1&&!b.end&&!app.recovered){
     // The ball has landed, but a safe return may have to wait for our turn.
     const data=reload(b,app.ctx)

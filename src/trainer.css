@@ -181,6 +181,7 @@ body:not(.reduced) .badge-award .gym-badge{animation:badge-win .72s ease-out}
 .honour-roll{background:linear-gradient(90deg,#092436,#0e263593),url(sky-indigo.webp) center 61%/cover;border-color:#e6c99091}
 .honour-roll svg{color:var(--gold);flex:none}
 .honour-roll p{margin:0;color:#ccdeed}
+.trainer-hall .foot button,.dialog:has(.k-epilogue) .foot button{min-height:44px}
 .champions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}
 .champion{padding:13px 12px;display:flex;align-items:center;gap:14px;border-radius:12px;
  border:1px solid color-mix(in srgb,var(--t) 43%,#224051);background:linear-gradient(120deg,color-mix(in srgb,var(--t) 18%,#0d2438),#102236)}

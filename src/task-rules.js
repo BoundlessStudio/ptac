@@ -75,7 +75,7 @@ export function taskRules(q,canCatch){
  case 'boss':{
   const id=q.units?.find(v=>v.uid===q.mark)?.id||q.enemy?.[0]
   return goal('Defeat '+(id?species[id].name:'the marked Pokémon')+'. You can leave the other opponents alone.',
-   'At ⅔ and ⅓ HP, the marked Pokémon gains +1 Attack and +1 Sp. Atk. Watch for changes to the field and new opponents.')
+   'Damage from a hit stops at the next phase (about ⅔ or ⅓ HP). The boss gains +1 Attack and +1 Sp. Atk. Watch for field changes and new foes.')
  }
  default:return goal('')
  }

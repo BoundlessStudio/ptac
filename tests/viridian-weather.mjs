@@ -6,10 +6,12 @@ import {register} from '../src/campaign.js'
 import {restoreSave} from '../src/saves.js'
 import {counterOption} from '../src/matchup-ui.js'
 
+export const sandRoute={id:4,difficulty:'Standard',pick:19,order:[2,6,3,0,4,1,5],
+ path:'League',route:'Research',seed:3912431806,late:true,profile:'prepared',compact:true,fieldTips:true}
+
 export function sandRun(){
  const bouts=[]
- const {c,log}=playJourney({id:4,difficulty:'Standard',pick:19,order:[2,6,3,0,4,1,5],
-  path:'League',route:'Research',seed:3912431806,late:true,profile:'prepared',compact:true,fieldTips:true,
+ const {c,log}=playJourney({...sandRoute,directOpening:true,
   onBattle({c,b,ctx,stats}){
    if(stats.key!=='coach7')return
    verify(c,b,ctx)

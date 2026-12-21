@@ -9,7 +9,7 @@ import {encounter,need,contract,prepareExpedition,revealExpedition,expedition,le
 import {restoreSave} from '../src/saves.js'
 import {pinTrail} from '../src/trails.js'
 import {trade} from '../src/mart.js'
-import {catchTurn} from '../src/auto-catch.js'
+import {catchTurn,recordCatchTurn} from '../src/auto-catch.js'
 import {species,evolve} from '../src/roster.js'
 import {plan,auto} from '../src/ai.js'
 import {strictAction} from './battle-runner.mjs'
@@ -55,7 +55,7 @@ const search=()=>{
  revealExpedition(c,q)
  const context={expedition:expedition(c)}
  const b=encounter(c,context,'Standard')
- const app={b,c,ctx:context,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map()}
+ const app={b,c,ctx:context,settings:{autoCatch:'Tracked & Shiny'},autoThrows:new Map(),autoSetups:new Map()}
  for(let n=0;!b.end&&n<450;n++){
   const shot=catchTurn(app)
   if(canRun(b,context)&&(b.captured.length||shot?.pause)){
@@ -64,9 +64,7 @@ const search=()=>{
   }
   b.events=[]
   auto(b,shot)
-  if(shot?.catchUid!=null&&b.events.some(e=>e.type==='capture')){
-   app.autoThrows.set(shot.catchUid,(app.autoThrows.get(shot.catchUid)||0)+1)
-  }
+  recordCatchTurn(app,shot)
  }
  assert.ok(b.end)
  if(!b.reward)settle(c,b,context)

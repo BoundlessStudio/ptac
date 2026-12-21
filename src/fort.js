@@ -1,5 +1,5 @@
-import {launchStats,actions,active,affordable,area,affected,beaconGuard,beaconHit,validTarget} from './combat.js'
-import {steppingFields} from './positions.js'
+import {launchStats,actions,active,affordable,area,beaconGuard,beaconHit,validTarget} from './combat.js'
+import {steppingFields,fortAimCost} from './positions.js'
 import {barrierUp,layerHP,coreMax,barriers} from './barriers.js'
 import {color} from './rules.js'
 import {artFace,btn,esc,ico,cost,weatherIcon} from './icons.js'
@@ -16,8 +16,7 @@ function findAim(b,m,fields){
   const targets=!m.r?[f.tiles[i]]:splash?[goal,...f.tiles.filter(t=>t!==goal)]:[goal]
   for(const t of targets){
    if(!validTarget(f,a,m,t)||!area(f,a,m,t).includes(goal))continue
-   const allies=affected(f,a,m,t).filter(v=>!v.side).length
-   const rank=allies*500+Math.max(0,-(route?.change||0))*10+(route?.danger?20:0)+path.length+(t!==goal?.25:0)
+   const rank=fortAimCost(f,a,m,t)+Math.max(0,-(route?.change||0))*10+(route?.danger?20:0)+path.length
    if(!best||rank<best.rank)best={i,aim:t.i,walk:i!==active(b).i,rank}
    if(rank===0)return best
   }
@@ -77,12 +76,9 @@ export function aimAtFort(app,i){
  const pick=fortMoves(b)[i]
  if(!pick?.aim)return
  const {m,aim}=pick
- app.close();app.back='skills';app.select('aim',m)
+ app.close();app.back='skills';app.select('aim',m,'fort')
  if(aim.walk){
-  if(app.compare(b.tiles[aim.aim],true)){
-   app.compareTarget(null,aim.aim)
-   app.selectPosition(aim.i)
-  }
+  if(app.compare(null,true,'fort')&&app.positions.options?.byCell.has(aim.i))app.selectPosition(aim.i)
  }else{
   app.kbd=app.target=aim.aim
   app.redraw()

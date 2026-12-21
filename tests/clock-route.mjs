@@ -7,10 +7,11 @@ import {playJourney} from './kanto-player.mjs'
 import {save,verify} from './kanto-path.mjs'
 import {checkPlan,replayBranch} from './kanto-adapt.mjs'
 
+export const clockRoute={id:7,pick:19,profile:'trained',difficulty:'Standard',path:'Rescue',route:'Research',
+ late:true,seed:mixSeed(0xbad6e+19),fieldTips:true,compact:true,order:[5,0,3,2,6,1,4]}
+
 export function sixthBadgeClock(){
- const run={id:7,pick:19,profile:'trained',difficulty:'Standard',path:'Rescue',route:'Research',
-  late:true,seed:mixSeed(0xbad6e+19),fieldTips:true,compact:true}
- const order=[5,0,3,2,6,1,4]
+ const run={...clockRoute,directOpening:true},order=run.order
  let checkpoint
  for(let depth=1;depth<=5;depth++){
   const prior=order.slice(0,depth)

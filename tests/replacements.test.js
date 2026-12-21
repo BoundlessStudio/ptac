@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {lineup} from './pokeball-fixture.mjs'
 import {validSave,restoreSave} from '../src/saves.js'
-import {alive,active,move,act,undo,switchPokemon,unit,wait,withReplacementChoice,replacements,sendReplacement,projectReplacement} from '../src/combat.js'
+import {battle,alive,active,move,act,undo,switchPokemon,unit,wait,withReplacementChoice,replacements,sendReplacement,projectReplacement} from '../src/combat.js'
+import {auto as playTurn} from '../src/ai.js'
+import {autoReplacement} from '../src/auto-replacement.js'
 import {at} from '../src/boards.js'
 import {moves} from '../src/rules.js'
 import {switchOutlook} from '../src/planning.js'
@@ -10,6 +12,80 @@ const hold=b=>withReplacementChoice(b,()=>wait(b,false))
 const send=(b,uid)=>withReplacementChoice(b,()=>sendReplacement(b,uid))
 const front=b=>alive(b).filter(v=>!v.side&&!v.npc).map(v=>v.uid)
 const state=b=>JSON.parse(JSON.stringify({...b,events:[]}))
+
+function threatenedEntry(rival=false){
+ const b=battle({team:rival?[26,55,143,62,18,38]:[55,38,143,62,18,26],enemy:[rival?65:94],fieldLimit:3,level:50,wild:false})
+ for(const t of b.tiles)Object.assign(t,{kind:'grass',prop:'',h:1})
+ const [down,ally,tank,frog,bird,backup,foe]=b.units
+ b.time=0;b.cur=foe.uid;b.replacement=down.uid
+ down.hp=0;down.i=at(b,4,3).i
+ ally.at=tank.at=100
+ foe.i=at(b,3,1).i;foe.at=28;foe.moves=rival?['Psychic','Psybeam']:['Shadow Ball','Thunderbolt']
+ if(!rival)foe.held='Expert Belt'
+ frog.hp=rival?120:112;bird.hp=rival?13:132
+ if(!rival)backup.hp=140
+ return {b,ally,frog,bird,backup,foe}
+}
+
+test('Auto avoids a knockout before its first turn against Gengar and Alakazam, including a walk into a stronger attack',()=>{
+ for(const rival of [false,true]){
+  const {b,frog,bird,backup,foe}=threatenedEntry(rival)
+  const before=structuredClone(b),pick=autoReplacement(b)
+  assert.deepEqual(b,before)
+  assert.equal(pick.uid,backup.uid)
+  assert.ok(pick.ticks>foe.at)
+  for(const candidate of rival?[frog]:[frog,bird]){
+   const old=structuredClone(b)
+   assert.ok(send(old,candidate.uid))
+   assert.equal(active(old).uid,foe.uid)
+   withReplacementChoice(old,()=>playTurn(old))
+   assert.equal(unit(old,candidate.uid).hp,0)
+  }
+  assert.ok(send(b,pick.uid))
+  withReplacementChoice(b,()=>playTurn(b))
+  assert.ok(backup.hp>0)
+  assert.equal(active(b).uid,backup.uid)
+  assert.equal(b.time,pick.ticks)
+ }
+})
+
+test('Auto keeps party order for nonlethal hits, an earlier friendly turn, ties, unusable moves and no safe alternative',()=>{
+ for(const arrange of [
+  ({frog})=>{frog.hp=frog.max},
+  ({ally})=>{ally.at=12},
+  ({b,foe})=>{foe.at=replacements(b)[0].ticks},
+  ({foe})=>{foe.status.flinch=1},
+  ({foe})=>{foe.energy=0},
+  ({foe})=>{foe.moves=['Solar Beam'];foe.at=43},
+  ({foe})=>{foe.i=86;foe.steps=0},
+  ({backup})=>{backup.hp=1},
+ ]){
+  const setup=threatenedEntry()
+  arrange(setup)
+  assert.equal(autoReplacement(setup.b).uid,setup.frog.uid,String(arrange))
+ }
+})
+
+test('Auto respects an announced charge at the actual landing tile and never changes manual options',()=>{
+ const {b}=lineup({follow:true})
+ hold(b)
+ const choices=replacements(b)
+ unit(b,choices[0].uid).hp=1
+ assert.ok(switchOutlook(b,choices[0].uid).impacts[0].ko)
+ assert.deepEqual(autoReplacement(b),choices[1])
+ assert.deepEqual(replacements(b),choices)
+ assert.ok(send(b,choices[0].uid))
+ assert.equal(unit(b,choices[0].uid).hp,0)
+})
+
+test('a foe has to survive the walk into range to threaten a new partner',()=>{
+ const {b,foe,frog,backup}=threatenedEntry(true)
+ Object.assign(foe,{passive:'Synchronize',hp:1,i:at(b,9,3).i,moves:['Psybeam'],steps:4})
+ frog.hp=100
+ assert.equal(autoReplacement(b).uid,backup.uid)
+ for(const t of b.tiles)if(t.i!==foe.i&&t.i!==b.units[0].i)t.burn=2
+ assert.equal(autoReplacement(b).uid,frog.uid)
+})
 
 test('Knockout pauses before the next charge. A substitute pays only send-out time and resumes once',()=>{
  const d=lineup({follow:true}),{b}=d

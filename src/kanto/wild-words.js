@@ -11,6 +11,7 @@ import {pierIntro} from './plot.js'
 import {catchResult} from './catch-help.js'
 
 export function briefLine(c,q){
+ if(q.key==='flute')return 'Snorlax is asleep at the pier on Route 12. The Poké Flute will wake it when the battle starts.'
  if(q.wild&&q.trail&&q.enemy.includes(q.trail))return spotted(c,q)
  return q.details||q.talk?.[0][1]||''
 }

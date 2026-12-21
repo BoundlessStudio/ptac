@@ -252,7 +252,7 @@ Complete a town’s three requests for a permanent local reward. Finish a Leader
 
 ### Field techniques
 
-First earn the technique. Then any compatible Pokémon you own can help, including one in storage. Field use costs no equipped move slot. Cut opens a shortcut, Flash lights a cave and Strength lets you move boulders. Surf opens waterways. Fly reaches previously visited stops. Dig returns to a cave entrance and Teleport to the last Center. Check the map for what an obstacle requires.
+First earn the technique. Then any compatible Pokémon you own can help, including one in storage. Field use costs no equipped move slot. Cut opens a shortcut, Flash lights a cave and Strength lets you move boulders. Surf opens waterways. To use Fly, step outside and choose a town or city you’ve visited that has a Pokémon Center. The trip takes one hour and costs nothing. Dig returns to a cave entrance and Teleport to the last Center. Check the map for what an obstacle requires.
 
 Look in the journal for achievements you can claim once. Research rewards include a point for 25 caught species. Rescue recognizes a safe escort and League recognizes beating a stronger team. Your permanent Silph Co. choice also opens a special assignment. Research speeds up tracking, Rescue offers a field heal and League unlocks a four-round invitational.
 

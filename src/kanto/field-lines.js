@@ -26,7 +26,7 @@ const field={
 
  west:'I used to run to the end of our street and wait for you to catch up. Let’s see who’s faster now.',
  riverside:'I lost my first Gym match. I was so busy watching their strongest Pokémon, I missed what its partner was doing.',
- ship:'Won the rematch! I put my fastest partner on the flank and let the other take the high ground. Now try that trick on me.',
+ ship:'I finally beat that Gym Leader! I put my fastest partner on the flank and let the other take the high ground. Now try that trick on me.',
  farewell:'You know, we’ve raced through half of Kanto. It’s nice to stop here with you for a while.',
  lift:'I lost to Rook on the stairs. I kept the key, but I can’t leave the staff alone. Show me I can trust you upstairs.',
  fossils:'Three little taps. There, again! I’ll tap back so Clefairy knows we’re coming.',
@@ -40,7 +40,7 @@ const field={
  takeover:'One key, one pair of hands. Even if you win, you’ll have to decide who deserves it.',
  warden:'Easy there, Dratini. Those ropes are holding for now. Help’s on the way.',
  boulder:'When the ropes go tight, we’ll need both hands. I’m leaving that clearing to you.',
- beacon:'My shadow just moved while I was standing still. Quite a few eyes in the dark down here!',
+ beacon:'I called down to the crew and three Professor Oaks answered! Quite an echo up here!',
  post:'My birds can find home in a fog. Getting them to put the letters down is the hard part.',
  tunnel:'Dust from the ceiling! Forget about beating the whole pack. Find a gap and take it.',
  network:'Good news! My receiver works. Bad news! Voltorb thinks it’s a toy.',
@@ -148,7 +148,7 @@ export function fieldLines(q,c,b){
   const [friend,rival]=[0,1].map(side=>b.units.find(u=>u.side===side&&!u.npc&&!u.reserve))
   return [
    [1,'You chose '+friend.name+', so I’m taking '+rival.name+'! I’ll race you to the League. Let’s try a friendly match first.'],
-   [0,c.trainer.name+', '+labAdvice(friend,rival)+' We’ll stop when either Pokémon reaches half HP. Watch the portraits at the top to see who goes next.']
+   [0,c.trainer.name+', '+labAdvice(friend,rival)+' Just one move each for practice. Your usual moves return later. We stop when either hits half HP. The portraits show who’s next.']
   ]
  }
  const lines=q.talk.slice()

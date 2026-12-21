@@ -6,7 +6,8 @@ import {createMon,getLearn} from '../src/roster.js'
 import {availablePool} from '../src/kanto/populations.js'
 import {landmarks} from '../src/kanto/atlas.js'
 import {trailTo} from '../src/kanto/travel.js'
-import {counterOption,gymAdvice,rematchTip} from '../src/matchup-ui.js'
+import {counterOption,gymAdvice,gymGuide,rematchTip} from '../src/matchup-ui.js'
+import {collectionLimit} from '../src/capacity.js'
 import {gymLesson} from '../src/move-reminder.js'
 import {viridian,visit,verify,clear,rocketRoute} from './kanto-path.mjs'
 import {withParty} from './kanto-fixtures.mjs'
@@ -86,6 +87,29 @@ test('A Cinnabar training loss brings a small team home and keeps the free weath
  assert.equal(c.badges.length,0)
  assert.ok(!c.done.includes(catalogByKey.coach6.n))
  assert.match(rematchTip(c,b),/free Move Reminder.*Squirtle Rain Dance/)
+})
+
+test('Blaine’s weather advice still opens a trail when Bulldoze already covers every lead',()=>{
+ const {c}=setup(1,6)
+ clear(c,'coach6')
+ const tank=createMon(143,35)
+ tank.moves=['Bulldoze']
+ c.order.unshift(c.box.push(tank)-1)
+ c.trail=50
+ const b=encounter(c,contextOf(catalogByKey.gym6))
+ b.end='loss'
+ const before=structuredClone([c,b])
+ assert.equal(counterOption(c,b),undefined)
+ assert.deepEqual(gymGuide(c,6).trail,{id:54,name:'Psyduck',place:'cerulean'})
+ const tip=rematchTip(c,b)
+ assert.match(tip,/Bulldoze.*every opponent.*Track Psyduck in Cerulean City/)
+ assert.match(tip,/data-act="findCounter".*Pokédex · Psyduck/)
+ assert.deepEqual([c,b],before)
+ for(const unavailable of [{league:{}},{box:[...c.box,createMon(54,3)]},{box:[...c.box,...Array(collectionLimit-c.box.length).fill(tank)]}]){
+  const other={...c,...unavailable}
+  assert.equal(gymGuide(other,6).trail,undefined)
+  assert.doesNotMatch(rematchTip(other,b),/Track Psyduck|Pokédex · Psyduck/)
+ }
 })
 
 test('Cinnabar explains how to train an existing Psyduck and when to attack through Sunny Day',async()=>{

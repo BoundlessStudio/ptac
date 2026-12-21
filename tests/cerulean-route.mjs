@@ -3,12 +3,14 @@
 import {playJourney} from './kanto-player.mjs'
 import {save,verify} from './kanto-path.mjs'
 
+export const ceruleanRoute=route=>({id:4,pick:19,profile:'trained',difficulty:'Expert',path:'Research',route:'Rescue',
+ seed:3236464756,order:[...route].map(Number),fieldTips:true,compact:true})
+
 export function earnedTeam(route='2354601',finish=true){
- const order=[...route].map(Number),results=[]
+ const run=ceruleanRoute(route),results=[]
  let checkpoint,play
  for(let n=1;n<=(finish?7:6);n++){
-  play=playJourney({id:4,pick:19,profile:'trained',difficulty:'Expert',path:'Research',route:'Rescue',
-   seed:3236464756,order,fieldTips:true,compact:true,checkpoint,stopAfter:n<7?n:undefined,
+  play=playJourney({...run,directOpening:true,checkpoint,stopAfter:n<7?n:undefined,
    onBattle:({c,b,q,ctx,stats})=>{
     if(q.key!=='gym1')return
     verify(c,b,ctx)

@@ -2,7 +2,7 @@ import {btn,ico,label,esc,artFace} from '../icons.js'
 import {person} from '../portraits.js'
 import {guilds,complete} from '../story.js'
 import {record} from '../campaign.js'
-import {party,fitCount} from './care.js'
+import {party,fit,needsCare} from './care.js'
 import {pendingChoice,worldOpen} from './progress.js'
 import {signals} from './silph.js'
 import {claimFeat,fieldCallAvailable,fieldCall,fieldMedicine,milestoneStates} from './milestones.js'
@@ -74,15 +74,21 @@ export function milestoneAction(app,cmd,key){
   }
   case 'rescueCall':{
    if(!fieldCallAvailable(c))break
-   const hurt=party(c).filter(m=>m.condition<1||m.fieldAilments).length
-   app.dialog('rescueCall','Call for field care?', '<div class="region-title">'+person(2,68)+'<p>My team can heal your active party here, including fainted partners. The Silph line is available once a day. Time will stay the same.</p></div><p>'+fitCount(c)+' ready to battle · '+hurt+(hurt===1?' needs':' need')+' care</p>',
-    {back:'world',label:'Nurse Joy · Rescue line',width:460,foot:btn('world','Cancel','secondary')+btn('callJoy','Heal party','gold','',hurt?'':'disabled')})
+   const back=app.page==='brief'&&app.preview?'returnBrief':'world'
+   const team=party(c),hurt=team.filter(needsCare).length,fainted=team.filter(m=>!fit(m)).length
+   const detail=!fainted?'':fainted===hurt?' after fainting':', including '+fainted+' who fainted'
+   const summary=hurt?hurt+' of '+team.length+(hurt===1?' needs':' need')+' care'+detail+'.':'Your whole party is healthy.'
+   app.dialog('rescueCall','Call for field care?', '<div class="region-title">'+person(2,68)+'<p>My team can heal your party here for free, including fainted partners. The Silph line is available once a day. Time will stay the same.</p></div><p>'+summary+'</p>',
+    {back,label:'Nurse Joy · Rescue line',width:460,foot:btn(back,'Cancel','secondary')+btn('callJoy','Heal party','gold','',hurt?'':'disabled')})
    break
   }
   case 'callJoy':{
    if(app.page!=='rescueCall'||!fieldCall(c))break
    record(c,'Nurse Joy healed your party over the Silph line.')
-   app.audio.fx('heal');app.world();app.toast('Party healed. Rescue line available tomorrow.')
+   app.audio.fx('heal')
+   if(app.previous==='returnBrief'&&app.preview){app.save();app.brief(app.preview)}
+   else app.world()
+   app.toast('Party healed. Rescue line available tomorrow.')
    break
   }
   default:return false

@@ -51,7 +51,7 @@ const work={
  executive:'One of Rocket’s executives is still on duty at the hideout. Their access cards could close the place for good.',
  escapees:'Someone has been using the old lab at Pokémon Mansion. A Pokémon is still shut inside.',
  intercept:'Rocket has strung a trap across the Power Plant. A loose wire could bring the whole thing down on Zapdos.',
- beacon:'The museum crew can see a passage behind the quarry wall. Our lamp is the only light down there.',
+ beacon:'The museum crew found a passage in Pewter Quarry! Can you stand watch outside while they map it?',
  notebook:'There’s writing beneath the ash by the furnace. Could you help me save the notes before they burn?',
  network:'I’ve worked out how a partner in your PC can lend a hand in the field. Want to try the receiver?',
  flute:'I think Snorlax can hear my flute from the pier. Will you come along in case it wakes up hungry?',
@@ -99,11 +99,20 @@ const leaders=[
  ['Here’s a puzzle. What gets stronger when the clouds clear? Come try your answer at my Gym!', 'Sunlight strengthens fire. Time your best attack to meet the weather.'],
  ['You know who leads Viridian Gym now. Can you earn the last Badge on my ground?', 'Two partners covering each other are harder to dislodge than one.']
 ]
+// The lab choice stays fixed for memories and the rival's team. A live
+// challenge follows that same partner through evolution and PC storage.
+function currentPartner(c){
+ const m=firstPartner(c)
+ if(!m)return {name:'your first partner',ready:false}
+ const kind=species[m.id].name
+ const name=m.nickname&&m.nickname!==kind?m.nickname+' the '+kind:'your '+kind
+ return {name,ready:c.order.includes(0)&&m.condition!==0}
+}
 function invitationFromRival(c,q,call=false){
  const count=c.badges.length
  const lead=species[q.enemy.at(-1)].name
- const first=firstPartner(c)
- const challenge=first&&c.order.includes(0)&&first.condition!==0?'Bring your '+species[first.id].name+' to Route 22! ':'I saved us a spot on Route 22! '
+ const first=currentPartner(c)
+ const challenge=first.ready?'Bring '+first.name+' to Route 22! ':'I saved us a spot on Route 22! '
  const ace=species[rivalFirst(firstId(c))].name
  const previous=count&&gyms[c.badges.at(-1)].badge
  if(c.place===q.place&&q.key==='west')return call?
@@ -261,15 +270,21 @@ const partnerPractice=[
  'Here’s another one. What gets stronger when the sun goes away? A Water attack in the rain!',
  'Check the ground under your second partner. If the front line shifts, can you still strike back?'
 ]
-function rivalStory(c,first,job){
+function rivalStory(c,job){
  if(!c.trainer)return ['Who are you picking?', 'You pick first. I’ll see who’s still looking at me when you’re done.']
+ const first=species[firstId(c)].name
  const start=species[rivalFirst(firstId(c))].name
  if(!complete(c,'duel'))return ['What’s your plan?',
   'I’ll watch for '+first+'’s '+labMove(firstId(c))+' and have '+start+' use '+labMove(rivalFirst(firstId(c)))+'. Oops! That was a secret!']
  const name=job?species[job.enemy.at(-1)].name:start
+ if(job?.key==='west'){
+  const partner=currentPartner(c)
+  const reply=name===start?name+' comes with me everywhere.':start+' evolved into '+name+'.'
+  const challenge=partner.ready?'I want to see what '+partner.name+' can do!':'How’s '+partner.name+' doing?'
+  return ['Did you stick with '+start+'?','You bet! '+reply+' '+challenge]
+ }
  const evolution=name===start?name:'Remember '+start+' from the lab? '+name
  const notes={
-  west:['Did you stick with '+start+'?',evolution+' comes with me everywhere. I keep wondering what would happen if we met your '+first+' outside the lab.'],
   riverside:['Who’s training with you?',evolution+' and I keep replaying our match on Route 22. This time I’m leaving some room on the riverbank.'],
   ship:['Who did you bring aboard?',evolution+' got on board before I did! I’m glad there’s room to battle up on deck.'],
   farewell:['How’s your partner doing?',evolution+' has been quiet since we got to Lavender. We’re going to take our time here.'],
@@ -368,7 +383,6 @@ export function questions(c,id,job,party=teamNow(c)){
  const list=[]
  const ask=(label,answer)=>list.push([label,answer])
  const steps=c.badges.length
- const first=species[firstId(c)].name
  if(c.league&&[3,12,13].includes(id)){
   ask('How far have I come?',c.league.n===4?'One match left! Your rival is the last opponent.':'Match '+(c.league.n+1)+' of 5 is next. You can save between wins.')
   if(id===12)ask(...personalTopic(c,id,party))
@@ -387,7 +401,7 @@ export function questions(c,id,job,party=teamNow(c)){
   const local=!c.league&&fieldNote(c)
   if(local&&list.length<4)ask('What can I find here?',local)
  }else if(id===1){
-  ask(...rivalStory(c,first,job))
+  ask(...rivalStory(c,job))
   if(c.losses>0)ask('Ever had a rough match?',complete(c,'riverside')?'I lost my first Gym match. Just thinking about the other trainer’s strongest Pokémon left me wide open.':'I used to plan out my first three moves. Then the other trainer would do something clever on the very first one.')
   ask('How’s training going?',c.ending?'Coming back as the challenger feels different. You’re the one I have to catch now.':
    complete(c,'lift')?'You earned the ride up. I learned more keeping my team together on those stairs than I expected.':

@@ -14,7 +14,7 @@ import {near,dist,wet} from './boards.js'
 import {fixedDamage,moves} from './rules.js'
 import {incoming} from './planning.js'
 import {statGroups} from './battle-stats.js'
-import {saveForCoverage,approachForAttack,routeToAim,sneakDetour,statChoices,wildIntent,wildPosition,wildAttack,weatherValue,ferryValue,reviewPlan} from './strategy.js'
+import {saveForCoverage,approachForAttack,routeToAim,sneakDetour,statChoices,wildIntent,wildPosition,wildAttack,weatherValue,ferryValue,reviewPlan,coverNextPartner} from './strategy.js'
 
 function objective(b,u){
  const goal=b.tiles[b.goal]
@@ -612,11 +612,14 @@ function chooseTurn(b){
    }
   }
  }
+ // Compare clean finishes only for player Auto in ordinary campaign duels.
+ const finishes=!u.side&&!u.npc&&b.journeyKey!=null&&b.objective==='duel'&&!b.tutorial&&!b.wild&&
+  !orders.length&&allies.length>1&&other.length>1?new Map():null
  for(const [m,options] of shortlist){
   const limit=roaming&&m.target==='tile'?4:m.effect==='splash'?4:m.effect==='push'||m.effect==='pull'||m.effect==='throw'?3:2
   let reviewed=0
   for(const item of [...options.values()].sort((a,c)=>c.score-a.score)){
-   const choice=reviewPlan(b,u,item,orders,smart,costsAlarm,arrivals.get(item.i))
+   const choice=reviewPlan(b,u,item,orders,smart,costsAlarm,arrivals.get(item.i),finishes)
    if(choice.score>best.score)best=choice
    // A rejected aim must not crowd the legal alternatives out of the
    // shortlist. Keep all escape landings when the first one was lethal.
@@ -624,6 +627,7 @@ function chooseTurn(b){
    if(++reviewed>=limit)break
   }
  }
+ if(finishes?.size>1&&finishes.has(best))best=coverNextPartner(b,best,finishes)
  if(b.round>4&&b.fieldLimit&&!u.wild&&!u.npc&&!u.boss&&!u.moved&&
     allies.length===1&&other.length===1&&['defeat','duel'].includes(b.objective)&&
     !chargeHazards.has(best.i)&&!exposure(b,u,b.tiles[best.i]).scorch&&saveForCoverage(b,u,other[0],best)){

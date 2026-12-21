@@ -1,12 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {save,viridian,verify,visit} from './kanto-path.mjs'
+import {fresh,clear,save,viridian,verify,visit} from './kanto-path.mjs'
 import {follow} from './kanto-guide.mjs'
 import {replayLesson,recommendation,noteAction,renderGuidance,lessonResult} from '../src/kanto/oak.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {catalogByKey,contextOf} from '../src/story.js'
 import {encounter,settle} from '../src/campaign.js'
-import {active,unit,actions,movement,goalHelp,goalTitle,where,act} from '../src/combat.js'
+import {active,unit,actions,movement,goalHelp,goalTitle,where,act,move,validTarget,switchPokemon,itemMove,undo,wait} from '../src/combat.js'
+import {planPositions} from '../src/positions.js'
+import {readMoves} from '../src/move-reading.js'
 import {preview} from '../src/planning.js'
 import {followThrough} from '../src/teamwork.js'
 import {moves} from '../src/rules.js'
@@ -96,6 +98,114 @@ test('Oak’s Forest demonstration is based on a real stat drop, a physical atta
   assert.ok(!validSave(save(c,challenge,{...live,fromForest:true})))
   verify(c,challenge,live)
  }
+})
+
+test('Opening Moves first in Pallet directs all four starters to Walk, then the actual next action',()=>{
+ for(const starter of [1,4,7,25]){
+  const c=fresh(starter,43),ctx=contextOf(catalogByKey.duel),b=encounter(c,ctx)
+  if(active(b).side)follow(b)
+  const u=active(b),v=b.units.find(m=>m.side),moves=actions(u,b)
+  assert.equal(u.id,starter)
+  assert.deepEqual(moves.map(m=>m.name),[starter===25?'Iron Tail':'Tackle'])
+  assert.ok(!validTarget(b,u,moves[0],where(b,v)))
+  const tip=recommendation({b,mode:'skills',paths:new Map()})
+  assert.equal(tip.cmd,'move')
+  assert.ok(tip.title.includes(moves[0].name))
+  assert.match(tip.text,/Walk.*gold footprints/)
+  assert.ok(tip.text.includes(v.name))
+  const step=recommendation({b,mode:'move',paths:movement(b,u)})
+  assert.ok(step.walk&&move(b,step.cell))
+  const next=recommendation({b,mode:'skills'})
+  if(validTarget(b,u,moves[0],where(b,v)))assert.equal(next.cmd,'aim:'+moves[0].name)
+  else{
+   assert.equal(next.cmd,'wait')
+   assert.match(next.text,/End Turn/)
+  }
+  verify(c,b,ctx)
+ }
+})
+
+test('Oak recommends Compare positions for reachable throws and stops suggesting it once the trainer has walked',()=>{
+ for(const starter of [1,4,7,25]){
+  const c=fresh(starter,43)
+  clear(c,'duel')
+  const b=encounter(c,contextOf(catalogByKey.catch))
+  if(active(b).side)follow(b)
+  const u=active(b),v=unit(b,b.mark),skill=itemMove('Poké Ball')
+  const app={b,mode:'aim',skill}
+  assert.ok(!validTarget(b,u,skill,where(b,v)))
+  const options=planPositions(b,skill).byUnit.get(v.uid)
+  assert.ok(options.size)
+  const tip=recommendation(app)
+  assert.equal(tip.cmd,'compare')
+  assert.match(tip.text,/Compare positions/)
+  const far=[...movement(b,u).keys()].find(i=>!options.has(i))
+  assert.ok(move(b,far))
+  assert.ok(!validTarget(b,u,skill,where(b,v)))
+  const retry=recommendation(app)
+  assert.equal(retry.cmd,'back')
+  assert.match(retry.text,/Undo/)
+  assert.doesNotMatch(retry.text,/Compare positions|Walk/)
+ }
+})
+
+test('Pikachu’s lesson distinguishes a status preview, damage, and the final Throw button',()=>{
+ const c=fresh(25,43)
+ clear(c,'duel')
+ const b=encounter(c,contextOf(catalogByKey.catch))
+ if(active(b).side)follow(b)
+ const u=active(b),v=unit(b,b.mark),skill=itemMove('Poké Ball')
+ const step=recommendation({b,mode:'move',paths:movement(b,u)})
+ assert.ok(move(b,step.cell))
+ const aim=name=>{
+  const skill=actions(u,b).find(m=>m.name===name)
+  const projection=preview(b,u,skill,where(b,v))
+  return recommendation({b,mode:'aim',skill,target:v.i,projection})
+ }
+ const status=aim('Thunder Wave')
+ assert.equal(status.cmd,'confirm')
+ assert.match(status.title+' '+status.text,/PAR.*paralysis.*catch/i)
+ assert.doesNotMatch(status.text,/HP/)
+ assert.match(aim('Thunderbolt').text,/HP/)
+ b.bag['Poké Ball']=1
+ const projection=preview(b,u,skill,where(b,v))
+ assert.ok(projection?.rows[0].chance)
+ const tip=recommendation({b,mode:'aim',skill,target:v.i,projection})
+ assert.equal(tip.cmd,'confirm')
+ assert.match(tip.text,/Throw/)
+ assert.doesNotMatch(tip.text,/Confirm|try again/)
+})
+
+test('Pass the baton keeps Switch first even in Moves, then suggests Undo after a stray step',()=>{
+ const c=fresh(25,43)
+ for(const k of ['duel','catch','catch2'])clear(c,k)
+ const ctx=contextOf(catalogByKey.relay),b=encounter(c,ctx)
+ const tip=()=>recommendation({b,mode:'skills',matchRead:readMoves(b)})
+ assert.equal(tip().cmd,'switch')
+ assert.ok(move(b,48))
+ assert.equal(tip().cmd,'move')
+ assert.match(tip().text,/Undo.*Switch/)
+ const view=readMoves(b)
+ assert.equal(view.best.m.name,'Thunderbolt')
+ assert.equal(view.best.direct,false)
+ assert.ok(!view.best.risk&&view.best.hit.delta<0)
+ assert.ok(undo(b))
+ assert.equal(tip().cmd,'switch')
+ assert.ok(switchPokemon(b,3))
+ // Recall Pidgey for Pikachu, then walk to a spot where only a splash can reach.
+ assert.ok(switchPokemon(b,1))
+ for(let i=0;i<6&&active(b).side;i++)follow(b)
+ assert.ok(wait(b))
+ assert.equal(active(b).id,25)
+ assert.ok(move(b,23))
+ const next=tip(),{best,v}=readMoves(b)
+ assert.equal(best.direct,false)
+ assert.equal(next.cmd,'aim:Thunderbolt')
+ assert.ok(next.text.includes(v.name))
+ assert.ok(act(b,best.m,best.aim))
+ assert.equal(b.end,'win')
+ assert.equal(b.relayHit,true)
+ verify(c,b,ctx)
 })
 
 test('Guidance reacts to missed targets, nearby allies, choosing Guard and switching after a step',()=>{

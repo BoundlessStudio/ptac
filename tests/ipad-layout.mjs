@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
 import {mkdirSync,writeFileSync} from 'node:fs'
-import {observe,tap,events,assertTouch} from './ipad-checks.mjs'
+import {observe,tap,events,assertTouch,completeControls} from './ipad-checks.mjs'
 import {gestures} from './ipad-camera.mjs'
 import sharp from 'sharp'
 import {chromium,webkit,devices} from 'playwright'
@@ -149,6 +149,23 @@ async function run(browser,width,height,rotate=false){
    await page.setViewportSize({width:height,height:width})
    await wait(1150)
    await shot('back')
+  }
+  if(!rotate&&wide&&(width===1024||width===1080)){
+   // The acting portrait includes a decorative arrow outside its circle.
+   await tap(page,page.locator('.order-face.first[data-act="inspect:1"]'))
+   await tap(page,cmd('inspectDex:1'),'inspectDex:1')
+   await page.locator('.dex-entry .viewer canvas').waitFor()
+   // Check before a tap can auto-scroll the button out from under the footer.
+   for(const tab of ['stats','moves','family']){
+    if(tab!=='stats')await tap(page,cmd('dexTab:'+tab),'dexTab:'+tab)
+    await completeControls(cmd('myPartners'),1)
+    const panel=page.locator('.dex-entry .dialog-body')
+    assert.ok(await panel.evaluate(el=>el.scrollHeight<=el.clientHeight+1),'Nested Pokédex scroll · '+tab)
+    assert.equal(await panel.locator('.dex-marks span').count(),4)
+    assert.ok(await panel.locator('.own-record').evaluate(el=>el.offsetHeight>=44))
+   }
+   await tap(page,cmd('myPartners'),'myPartners')
+   await page.locator('.dex-owner-dialog').waitFor()
   }
   assert.deepEqual(faults,[])
   console.log('PASS',id,report.wait.w,report.wait.h)

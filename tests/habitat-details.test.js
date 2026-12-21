@@ -5,7 +5,7 @@ import {habitatRoster,wildCard} from '../src/kanto/world-ui.js'
 import {availablePool,wildRequirement} from '../src/kanto/populations.js'
 import {encounter,prepareExpedition,revealExpedition,expedition,register} from '../src/campaign.js'
 import {habitats,huntParty,charmParty} from './kanto-fixtures.mjs'
-import {viridian,save,verify,clear,visit} from './kanto-path.mjs'
+import {viridian,helper,save,verify,clear,visit} from './kanto-path.mjs'
 import {restoreSave} from '../src/saves.js'
 import {pinTrail} from '../src/trails.js'
 
@@ -42,7 +42,12 @@ test('Arrival and departure leave all 53 regional field guides intact. Travel, s
     assert.equal(html.includes('Confirmed group'),current&&reveal)
     assert.equal(html.includes('This outing'),current&&!reveal)
     assert.equal(html.includes('Local habitat'),true)
-    if(current)assert.ok(html.indexOf('data-act="explore"')<html.indexOf('Local habitat'))
+    if(current){
+     assert.ok(html.indexOf('data-act="explore"')<html.indexOf('Local habitat'))
+     const levels=opened.units.filter(u=>u.wild).map(u=>u.level)
+     const shown=html.match(/Lv\. (\d+)(?:–(\d+))?/)
+     assert.deepEqual([+shown[1],+(shown[2]||shown[1])],[Math.min(...levels),Math.max(...levels)],p.id)
+    }
    }
    assert.deepEqual(c,before)
    const restored=reload(c)
@@ -50,6 +55,21 @@ test('Arrival and departure leave all 53 regional field guides intact. Travel, s
    assert.deepEqual(encounter(restored,{expedition:expedition(restored)}),opened)
   }
  }
+})
+test('Route 7 shows the actual wild levels before and after a tracked substitution',()=>{
+ const c=viridian(25,240),p=landmarks.r7
+ helper(c,16,4);helper(c,69,3)
+ c.box[0].level=7
+ visit(c,p.id)
+ const deployed=()=>encounter(structuredClone(c),{expedition:expedition(c)}).units.filter(u=>u.wild).map(u=>u.level)
+ assert.equal(prepareExpedition(c).level,4)
+ assert.deepEqual(deployed(),[3,3,3])
+ assert.match(wildCard(c,p),/Lv\. 3 · 3 wild Pokémon/)
+ assert.ok(pinTrail(c,43))
+ assert.match(wildCard(c,p),/Lv\. 3 · 3 Pokémon[\s\S]*0 \/ 2 clues/)
+ c.clues={43:2}
+ assert.deepEqual(deployed(),[3,3,4])
+ assert.match(wildCard(c,p),/Lv\. 3–4 · 3 Pokémon[\s\S]*In this group/)
 })
 test('Badge 0 to Champion · all 530 roster previews use the actual population and describe every lock and category',()=>{
  const c=viridian(25)

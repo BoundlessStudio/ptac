@@ -12,10 +12,14 @@ require('./launch.cjs')(async({page,cmd,snap,assert,wait,ready})=>{
   game.c.box[3].favorite=true
   game.b.bag['Thunder Stone']=game.c.bag['Thunder Stone']=2
   for(const m of game.c.box){m.level=7;m.xp=12}
+  game.b.units[1].hp=0
   game.b.reason='Test victory';game.b.end='win';game.begin()
  })
  await is('result')
  const settled=await state()
+ await page.setViewportSize({width:1024,height:680})
+ assert.match(await page.locator('.result .k-treatment').innerText(),/Charmander fainted and earned no EXP/)
+ assert.ok(await page.locator('.result .k-treatment').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.foot').getBoundingClientRect().top))
  assert.equal(settled.side.length,1)
  assert.equal(settled.box[3].level,8)
  const fit=async key=>{
@@ -34,6 +38,12 @@ require('./launch.cjs')(async({page,cmd,snap,assert,wait,ready})=>{
  await back();await is('result')
  assert.deepEqual(await state(),settled)
  await cmd('newTraining:3');await is('rewardTraining')
+ const {derive}=await import('../src/roster.js')
+ const stats=derive(settled.box[3])
+ for(const [stat,bonus,before] of [['Speed',6,stats.speed],['HP',9,stats.max]]){
+  const name='Lv. 4 '+stat+' +'+bonus+' '+before+' → '+(before+bonus)
+  assert.equal(await page.getByRole('button',{name}).count(),1,'Separate training bonus from current value · '+name)
+ }
  await fit('poststats')
  await cmd('learn:0')
  assert.deepEqual((await state()).box[3].skills,[0])
@@ -64,6 +74,7 @@ require('./launch.cjs')(async({page,cmd,snap,assert,wait,ready})=>{
  await cmd('result')
  assert.equal(await page.locator('[data-act="newEvolution:3:0"]').count(),0)
  await page.reload();await ready();await is('result')
+ assert.equal(await page.locator('.result .k-treatment').count(),1)
  assert.deepEqual(await state(),grown)
  await cmd('review');await cmd('world')
  await is('world')

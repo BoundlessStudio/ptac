@@ -1,6 +1,7 @@
 import {ico,label,btn,esc,artFace,pad} from './icons.js'
 import {derive,health,species} from './roster.js'
 import {restPlan} from './campaign.js'
+import {party,needsCare} from './kanto/care.js'
 import {meter} from './ui.js'
 import {fieldStatus} from './status-ui.js'
 
@@ -21,12 +22,12 @@ function restOption(c,dusk){
   'centre-rest','Rest until '+target+' · '+desc,'aria-haspopup="dialog"')
 }
 export function centrePanel(c,healed=0){
- const hurt=c.box.filter(m=>m.condition<1||m.fieldAilments).length
- const stored=hurt-c.order.filter(i=>c.box[i].condition<1||c.box[i].fieldAilments).length
+ const hurt=c.box.filter(needsCare).length
+ const stored=hurt-party(c).filter(needsCare).length
  const state=healed?healed+' Pokémon healed!':hurt?hurt+' Pokémon '+(hurt===1?'needs':'need')+' care.':'Your Pokémon are at full health.'
  const button=btn('healParty',ico(hurt?'HeartPulse':'CircleCheck',19)+(hurt?'Heal Pokémon':'Full HP'),'gold','Heal Pokémon',hurt?'':'disabled')
  return `<section class="centre-care${healed?' healed':''}">
-  <header><div role="status"><h3>${state}</h3><p>${stored?stored+' in the PC. ':''}Free care for your party and PC. Time stays at ${pad(c.hour)}:00.</p></div>${button}</header>
+  <header><div role="status"><h3>${state}</h3><p>${stored?'That includes '+stored+' in the PC. ':''}Free care for your party and PC. Time stays at ${pad(c.hour)}:00.</p></div>${button}</header>
   <ul>${c.order.map((i,j)=>station(c.box[i],j,healed)).join('')}</ul>
  </section>
  <div class="centre-hours">${label('Rest to change the time')}

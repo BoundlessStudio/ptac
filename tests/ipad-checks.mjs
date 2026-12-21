@@ -67,6 +67,11 @@ export async function comparisonChoices(page,target){
 export async function soloLoss(page){
  const dialog=page.getByRole('dialog')
  assert.equal(await dialog.count(),1)
+ // Playwright counts transparent buttons as visible. Even reduced motion can
+ // leave the dialog at zero opacity until Chromium advances the animation.
+ await page.locator('#modal').evaluate(async modal=>{
+  await Promise.all(modal.getAnimations().filter(a=>a.animationName==='appear').map(a=>a.finished))
+ })
  assert.equal(await dialog.locator('.face:visible').count(),1,'solo loss shows exactly one portrait')
  assert.equal(await dialog.locator('.retry-party>.face:visible').count(),1,'portrait belongs to the advice')
  const choices=await dialog.locator('button:visible').evaluateAll(nodes=>nodes.map(b=>{

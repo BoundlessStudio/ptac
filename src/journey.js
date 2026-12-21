@@ -1,21 +1,24 @@
 import {briefLine,setupLine} from './kanto/wild-words.js'
-import {questGuide} from './kanto/mission-guide.js'
+import {rewardLines} from './kanto/rewards.js'
+import {opponentLevels} from './kanto/lineup.js'
+import {questGuide,firstTrialReward} from './kanto/mission-guide.js'
 import {canBringBalls} from './capacity.js'
 import {closingLine} from './kanto/plot.js'
 import {finishCommunity} from './community/play.js'
 import {reportLink,showBreakdown,oakDebrief} from './battle-report-ui.js'
+import {formationRetry} from './formation-rules.js'
 import {btn,ib,ico,label,esc,artFace,weatherIcon,pad} from './icons.js'
 import {companionInfo,gateBriefing} from './field-cues.js'
 import {encounterName,guestFor,fieldTeam,fieldLoan,missedCatch,returnPlan,leaveWild,party,need,contract,chapterFor,encounter,climate,night,expedition,settle,decide,heal,healAtCentre,restPlan,record,prepareExpedition,opponentsFor} from './campaign.js'
 import {activeHunt,confirmHunt,huntExit,canDiscard,huntAdvice,emptyBag,catchLoss} from './hunt-ui.js'
 import {modeBlock} from './challenges.js'
 import {color,clamp} from './rules.js'
-import {species,ids} from './roster.js'
+import {species,ids,derive,health} from './roster.js'
 import {inHabitat,expeditionHints} from './trails.js'
 import {victoryDetail} from './objectives.js'
 import {fieldSize,unit} from './combat.js'
 import {cast,storyline,catalogByKey,complete,guardianPhases,contextOf} from './story.js'
-import {worldScreens} from './kanto/world-ui.js'
+import {worldScreens,surveyGuide} from './kanto/world-ui.js'
 import {journalScreens} from './kanto/journal-ui.js'
 import {fieldLines} from './kanto/field-lines.js'
 import {leagueScreens} from './kanto/league-ui.js'
@@ -24,6 +27,7 @@ import {whereabouts,landmarks,gymPlaces} from './kanto/atlas.js'
 import {pendingChoice,gyms,worldOpen} from './kanto/progress.js'
 import {titleTheme} from './music/catalog.js'
 import {fit} from './kanto/care.js'
+import {fieldCallAvailable} from './kanto/milestones.js'
 import {guideFor,travelNote} from './traversal.js'
 import {badge,typeIcon} from './ui.js'
 import {firstId,firstPartner} from './trainer.js'
@@ -31,25 +35,43 @@ import {trainerScreens,badgeReward} from './trainer-ui.js'
 import {medal} from './badges.js'
 import {centrePanel} from './centre.js'
 import {berryIcon} from './berry-icons.js'
-import {joined,growth} from './rewards.js'
+import {joined,growth,faintedReport} from './rewards.js'
 import {wildStars,completeDex} from './collection.js'
 import {leaveLeague} from './kanto/league.js'
 import {gymLesson} from './move-reminder.js'
-import {gymAdvice,legendaryTip,counterOption,weakLead,leadWarning,matchupAction,rematchTip,retryGearAction,surgeAction} from './matchup-ui.js'
+import {gymCourt} from './kanto/counters.js'
+import {gymGuide,legendaryTip,counterOption,counterButton,weakLead,leadWarning,matchupAction,rematchTip,retryGearAction,surgeAction} from './matchup-ui.js'
 import {teamScreens} from './team.js'
 import {modeScreens} from './modes.js'
 import {editorScreens} from './editor.js'
 import {person} from './portraits.js'
 export {person}
 const clock=(d,h)=>'Day '+d+' · '+pad(h)+':00'
-function guardianBrief(q,c,weather){
- const {previous,joined,gift,done,wins}=q.trial
+function lowHealth(m){
+ if(!(m.condition>0&&m.condition<=.25))return
+ const {max}=derive(m),hp=health(m,max)
+ // Use the same rounded HP and warning threshold as the battle party strip.
+ if(hp<=max/4)return hp+'/'+max
+}
+function starterCare(c,team,limit,down){
+ const low=team.slice(0,limit).map(m=>{
+  const hp=lowHealth(m)
+  return hp&&esc(m.nickname||species[m.id].name)+' '+hp
+ }).filter(Boolean)
+ if(!low.length)return ''
+ const help=whereabouts(c).center?
+  down.length?'Tap Heal free below.':btn('healBrief',ico('HeartPulse',17)+'Heal free','mini'):
+  fieldCallAvailable(c)?btn('rescueCall',ico('HeartPulse',17)+'Call Rescue','mini'):
+  team.slice(limit).some(m=>!lowHealth(m))?'Tap Party to change who starts.':'Heal at a Pokémon Center.'
+ return '<div class="starter-care" role="status"><strong>Low HP · '+low.join(', ')+'</strong>'+help+'</div>'
+}
+function guardianBrief(q,c,weather,suggest){
+ const {previous,joined,done,wins}=q.trial
  const name=species[q.enemy[0]].name
  const stage=done?'Challenge complete':previous?'Trial of trust':'Trial of respect'
- const goal=done?'':joined?name+' has already joined you.':previous?'Win here to earn '+name+'’s trust and recruit it.':
-  'Win to earn '+name+'’s respect and receive '+gift+'. Win both challenges to recruit it.'
+ const goal=done?'':joined?name+' has already joined you.':previous?'Win here to earn '+name+'’s trust and recruit it.':firstTrialReward(c,q)
  const lines=[goal,...guardianPhases(q)].filter(Boolean)
- const tip=c&&legendaryTip(c,{id:q.enemy[0]},weather)
+ const tip=suggest&&legendaryTip(c,{id:q.enemy[0]},weather)
  return `<div class="guardian-progress"><b>${stage} · ${wins}/2 victories</b>${lines.map(s=>'<small>'+esc(s)+'</small>').join('')}${tip?'<small>'+tip.text+' See Type matchups → Move reminder.</small>':''}</div>`
 }
 function wildLineup(c,foes){
@@ -95,7 +117,9 @@ export const screensExtra={
   const leader=q.speaker??0,g=gyms[gymLesson(q)]
   const name=league?'Pokémon League':q.gym?'Gym Leader':q.rocket?'Team Rocket':q.tutorial?'Professor Oak':main?'Journey':ctx.expedition?'Wild expedition':q.edict?'Legendary':'Request'
   const lock=need(c,q)||(!home?'Finish the current battle first.':'')
-  const advice=g&&!done&&!lock&&gymAdvice(c,g.id,q.weather)
+  const guide=g&&!done&&!lock&&gymGuide(c,g.id,q.weather)
+  const lesson=guide?.trail?'<p class="gym-trail"><span>'+guide.text+'</span>'+counterButton(guide.trail)+'</p>':
+   q.coach!=null&&guide?.text?'<p>'+guide.text+'</p>':''
   const loan=fieldLoan(c,ctx)
   const team=(loan?fieldTeam(c,ctx,q):league?c.league.squad:party(c)).filter(fit),limit=q.fieldLimit||fieldSize(q.level)
   const down=home&&!league&&!q.tutorial&&!done&&whereabouts(c).center?party(c).filter(m=>!fit(m)):[]
@@ -106,33 +130,37 @@ export const screensExtra={
   const go=formation+healing+(deploy?btn('deploy',ico('Ball',17)+'Battle','gold'):'')
   const trip=home&&!done&&!lock&&!league&&!q.tutorial&&missedCatch(c)
   const leads=team.slice(0,limit).map(m=>esc(m.nickname||species[m.id].name)+(g?' Lv. '+m.level:'')).join(' & ')
+  const reserve=home&&!done&&!league&&!c.league?
+   ' Change who starts for free. Tap <strong>Party</strong>, pick a partner, then tap <strong>Switch position</strong>. In battle, switching takes a turn.':
+   ' Switching uses a turn.'
   const lineup=loan?(canBringBalls(c,q)?'Oak’s Pidgey will cover your throws':'Oak’s Pidgey will help you battle')+' until you catch a partner or earn a Badge. It returns to Oak after each outing.':
    team.length===0?'Heal a partner at a Pokémon Center first.':
-   leads+(team.length===1?' starts alone.':' start.')+(team.length>limit?' Switching uses a turn.':' No reserve to switch in.')
+   leads+(team.length===1?' starts alone.':' start.')+(team.length>limit?reserve:' No reserve to switch in.')
   const weather=q.weather||(ctx.main===0?'Clear':climate(c,q.region,q.place))
-  const wild=q.wild?opponentsFor(c,ctx,q):[],levels=wild.map(v=>v.level)
+  const foes=opponentsFor(c,ctx,q)
   const supplies=q.tutorial?'':emptyBag(c,q,home)
-  const range=levels.length?[...new Set([Math.min(...levels),Math.max(...levels)])].join('–'):q.level
+  const range=foes.length?opponentLevels(foes):q.level
   this.dialog('brief',q.title,`<div class="brief top-story">
-   <div class="region-title">${person(leader,90)}<div><h3>${cast[leader][0]} ${g?badge(g.type):''}</h3><p>${esc(briefLine(c,q))}${q.coach!=null&&advice?'</p><p>'+advice:''}</p></div></div>
+   <div class="region-title">${person(leader,90)}<div><h3>${cast[leader][0]} ${g?badge(g.type):''}</h3><p>${esc(briefLine(c,q))}</p>${lesson}</div></div>
+   ${deploy&&!league&&!c.league&&!q.tutorial?starterCare(c,team,limit,down):''}
    ${q.branch?'<div class="branch">'+ico('Route',16)+' '+esc(q.branch)+'</div>':''}
    <article class="rule">${questGuide(c,q,true,iconFor[q.objective])}
-   ${q.objective==='block'&&home&&!lock&&!done?'<p>'+esc(gateBriefing(opponentsFor(c,ctx,q)))+'</p>':''}
+   ${q.objective==='block'&&home&&!lock&&!done?'<p>'+esc(gateBriefing(foes))+'</p>':''}
    ${guest?companionInfo({npc:true,id:guest}):''}
    ${home&&q.tutorial==='forest'&&!lock&&!done?'<p>Practice first with my Rattata and Pidgey. Your own team and supplies stay as they are.</p>'+btn('rehearse:forest',ico('Play',16)+'Practice with Oak','secondary'):''}
-   ${q.edict?guardianBrief(q,!done&&!lock&&c,weather):''}
+   ${q.edict?guardianBrief(q,c,weather,!done&&!lock):''}
    ${q.setup?'<p>'+esc(setupLine(c,q))+'</p>':''}
    ${q.netLoan?'<p>On loan · '+q.netLoan+' Net Ball'+(q.netLoan>1?'s':'')+' for this outing.</p>':''}
    ${q.emergency?'<p>Three emergency Poké Balls are on loan for this expedition only.</p>':''}${q.supplies?'<p>Includes '+q.supplies+' loaned Great Balls for this encounter.</p>':''}</article>
    ${supplies}
    <div class="between">${label((q.wild?'Wild':q.edict?'Legendary':'Opponents')+' · Lv. '+range)} <span class="forecast">${ico(weatherIcon[weather],17)} ${weather}</span></div>
-   <div class="opponent-guide">${q.wild?wildLineup(c,wild):faces(q.enemy,50)}<small>Choose a Pokémon for its Pokédex entry. Type matchups shows its equipped moves.</small>${q.wild&&(q.charm??completeDex(c))?'<b class="charm-note">'+ico('Sparkles',15)+'Shiny Charm active</b>':''}</div>
+   <div class="opponent-guide">${q.wild?wildLineup(c,foes):faces(q.enemy,50)}<small>Choose a Pokémon for its Pokédex entry. ${league?'To see its moves, tap Back, then <b>Compare types &amp; swap starters</b>.':'Type matchups shows its equipped moves.'}</small>${q.wild&&(q.charm??completeDex(c))?'<b class="charm-note">'+ico('Sparkles',15)+'Shiny Charm active</b>':''}</div>
    <div class="brief-team"><div class="brief-leads"><b>${ico('Ball',17)} ${Math.min(limit,team.length)} on field · ${Math.max(0,team.length-limit)} in reserve</b>${home&&!done&&!league&&!q.tutorial?btn('matchups',ico('ArrowLeftRight',16)+'Type matchups','mini'):''}</div>
    <p>${lineup}</p>
    ${trip?btn('oakTrip',artFace(trip.enemy[0],36)+'<span><strong>'+(loan?'Catch your own partner':team.length===1?'Bring a second partner':'Add a reserve')+'</strong>Catch a partner with Oak first. He’ll supply the Poké Balls.</span>'+ico('ChevronRight',16),'weak-lead oak-trip-tip','Catch a partner with Oak'):''}
    ${ctx.expedition?huntAdvice(c,q,fieldSize(q.level)):''}
    ${home&&!done&&!league&&!q.tutorial&&!lock?leadWarning(c,ctx,this.settings.difficulty):''}</div>
-   ${q.coach==null&&advice?'<p class="note">'+advice+'</p>':''}
+   ${!lesson&&guide?.text?'<p class="note">'+guide.text+'</p>':''}
    ${!done&&lock?'<p class="note">'+esc(lock)+'</p>':''}
    ${q.gate?'<p class="traversal-note">'+esc(travelNote(c,q.gate))+'</p>':''}
    ${done&&q.closing?'<p><b>'+cast[closingLine(q)[0]][0]+'</b> · '+esc(q.closing)+'</p>':''}
@@ -141,12 +169,14 @@ export const screensExtra={
 
  centre(healed=0){
   if(!this.home||!whereabouts(this.c).center||this.c.league)return
+  if(!['centre','team','restCheck'].includes(this.page))this.centreBack=this.page==='leagueDesk'?'leagueDesk':'world'
+  const back=this.centreBack||'world'
   this.audio.setScene('centre',this.c.region)
   const c=this.c
   this.dialog('centre','Pokémon Center',centrePanel(c,healed),{
-   back:'world',label:whereabouts(c).name+' · '+clock(c.day,c.hour),width:688,cls:'centre-room',
+   back,label:whereabouts(c).name+' · '+clock(c.day,c.hour),width:688,cls:'centre-room',
    foot:btn('team',ico('Users',16)+'Party','secondary')+
-    btn('team:box',ico('Layers',16)+'PC Storage','secondary')+btn('world','Done','gold')})
+    btn('team:box',ico('Layers',16)+'PC Storage','secondary')+btn(back,'Done','gold')})
  },
  async deploy(ctx){
   if(!ctx||this.acting)return
@@ -194,7 +224,8 @@ export const screensExtra={
    this.run=r.next;this.roundScreen();return
   }
   const trial=q?.trial&&r.text&&(r.respect||r.guardian)
-  const extras=trial&&r.respect?r.extras?.filter(k=>k!==q.trial.gift):r.extras
+  const survey=surveyGuide(ctx.expedition?.place,r.extras)
+  const extras=rewardLines(r.extras?.filter(k=>k!==survey?.note&&!(trial&&r.respect&&k===q.trial.gift)))
   const partyReport=won&&q&&r.growth?.length
   const berries=q&&(won||escaped||r.blackout!=null)?b.units.filter(v=>!v.side&&!v.npc&&v.berryUsed):[]
   const retry=!won&&!escaped&&q&&!q.tutorial
@@ -211,8 +242,10 @@ export const screensExtra={
   <p>${esc(won?victoryDetail(b,ctx):b.reason||'Battle ended')}</p>
   ${oakInsight(b)}
   ${reportLink(b)}
+  ${survey?.html||''}
+  ${q?faintedReport(c,b):''}
   ${ctx.expedition?catchLoss(b):''}
-  ${retry&&!recruit?oakDebrief(c,b):''}
+  ${retry&&!recruit?oakDebrief(c,b,formationRetry(c,b,ctx)):''}
   ${won&&q&&r.coins?`<div class="prizes">${ico('Coins')} +${r.coins} ₽</div>`:''}
    ${trial?`<div class="guardian-progress prize-trial">
     <b>${r.respect?'Respect earned · 1/2 victories':'Trust earned · 2/2 victories'}</b>
@@ -224,7 +257,7 @@ export const screensExtra={
   ${r.text&&!trial?'<p>'+esc(r.text)+'</p>':''}
   </div>`
   const next=ctx.replay?'finishPractice':escaped||!won&&q?.tutorial!=='duel'?'world':'review'
-  const choices=q?btn(next,(ctx.replay?'Finish practice':escaped?'Back to map':r.blackout!=null?'Return to Center':r.champion?'Hall of Fame':'Continue')+ico('ArrowRight',17),recruit?'secondary':'gold'):this.modeResultButtons()
+  const choices=q?btn(next,(ctx.replay?'Finish practice':escaped?'Back to map':r.blackout!=null?'Return to Center':r.champion?'View epilogue':'Continue')+ico('ArrowRight',17),recruit?'secondary':'gold'):this.modeResultButtons()
   this.dialog('result',escaped?'Expedition ended':won?'Victory':q?.tutorial?'Practice over':r.blackout!=null?'Blacked out'+(r.blackout?' · −'+r.blackout+' ₽':''):'Defeat',contents,{lock:true,label:b.label,width:partyReport?665:615,cls:partyReport?'battle-report':'',foot:btn('resultLog','Battle history','secondary')+choices})
   const list=this.modal.querySelector('.move-library')
   if(list&&this.resultLibrary)list.open=true
@@ -286,18 +319,34 @@ export const screensExtra={
     break
    }
    case 'findCounter':{
-    if(this.page!=='result'||!b.reward||b.end!=='loss'||ctx.replay||!contract(c,ctx))break
-    const option=counterOption(c,b)
+    let option
+    if(this.page==='brief'&&this.home&&this.preview){
+     const q=contract(c,this.preview)
+     if(!q||need(c,q)||complete(c,q))break
+     option=gymGuide(c,gymLesson(q),q.weather).trail
+    }else{
+     if(this.page!=='result'||!b.reward||b.end!=='loss'||ctx.replay||!contract(c,ctx))break
+     option=counterOption(c,b)||gymGuide(c,gymCourt(b),b.weather).trail
+    }
     if(!option)break
     if(option.m){
      this.world()
      this.showTeam('box')
      this.profile(option.index,'bio')
     }else{
-     this.matches=ids;this.entryBack='result'
+     if(this.page==='result'){this.matches=ids;this.entryBack='result'}
      this.entry(option.id)
+     this.modal.querySelector('#trail-box .trail-box')?.scrollIntoView({block:'nearest'})
     }
     break
+   }
+   case 'retryFormation':{
+    if(this.page!=='result'||this.home||!formationRetry(c,b,ctx))break
+    const q=contract(c,ctx)
+    this.world()
+    if(this.page!=='world')break
+    this.brief(contextOf(q),'world')
+    return this.formOpen()
    }
    case 'regroup':{
     if(this.page!=='result'||!b.reward||b.end!=='loss'||ctx.replay||!contract(c,ctx))break
@@ -340,7 +389,7 @@ export const screensExtra={
    case 'deploy':await this.deploy(this.preview);break
    case 'centre':this.centre();break
    case 'healBrief':{
-    if(!this.home||this.page!=='brief'||!this.preview||!party(c).some(m=>!fit(m)))break
+    if(!this.home||this.page!=='brief'||!this.preview||!party(c).some(m=>!fit(m)||lowHealth(m)))break
     if(healAtCentre(c)){
      this.save();this.brief(this.preview);this.audio.fx('heal');this.toast('Your team is ready! HP and status restored for free.')
     }

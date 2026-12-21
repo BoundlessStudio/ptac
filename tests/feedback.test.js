@@ -12,6 +12,8 @@ import {applyItemPlan,itemPlan} from '../src/bag.js'
 import {validSave,restoreSave} from '../src/saves.js'
 import {template} from '../src/workshop.js'
 import {newCampaign,encounter,settle,captureMessage,restPlan,heal} from '../src/campaign.js'
+import {faintedReport} from '../src/rewards.js'
+import {healTeam} from '../src/kanto/care.js'
 
 function trial(replacement=7){
  const map=template(-1).map
@@ -183,6 +185,29 @@ test('A ball, place, first catch and individual EXP survive the result screen an
  }
  delete c.box[4].met;delete v.caughtIn;delete r.arrivals;delete r.growth
  assert.equal(restoreSave({...d,version:2}),null,'Earlier releases have no Kanto progress')
+})
+test('A win names only deployed partners who fainted, missed EXP and still need care',()=>{
+ const c=huntParty()
+ c.box[c.order[0]].nickname='Zip & Zap'
+ c.box[c.order[2]].condition=0 // Sat out the battle.
+ const ctx={expedition:expedition(c)},b=encounter(c,ctx)
+ b.units[0].hp=b.units[1].hp=0
+ b.end='win'
+ const r=settle(c,b,ctx)
+ assert.deepEqual(r.growth.map(g=>g.index),[c.order[3]])
+ const report=faintedReport(c,b)
+ assert.match(report,/Zip &amp; Zap and Charmander fainted and earned no EXP/)
+ assert.match(report,/Revive from your Bag or heal for free at a Pokémon Center/)
+ assert.doesNotMatch(report,/Squirtle|Bulbasaur/)
+ c.bag.Revive=0
+ assert.match(faintedReport(c,b),/Heal for free at a Pokémon Center/)
+ assert.doesNotMatch(faintedReport(c,b),/Revive/)
+ assert.equal(faintedReport(c,{...b,reward:{xp:0}}),'')
+ assert.equal(faintedReport(c,{...b,end:'loss'}),'')
+ const loan={...b.units[0],index:c.order.length}
+ assert.equal(faintedReport(c,{...b,units:[loan,{...b.units[1],npc:true},{...b.units[0],side:1}]}),'')
+ healTeam(c.box)
+ assert.equal(faintedReport(c,b),'')
 })
 test('Full party sends a duplicate to storage, preserving the lead order and capping EXP at 55',()=>{
  const c=postgame(483)

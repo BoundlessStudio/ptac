@@ -15,6 +15,7 @@ import {restoreSave} from '../src/saves.js'
 import {fresh,viridian,visit,save,clear,clearBattle,rocketRoute,eight,allContent} from './kanto-path.mjs'
 import {postgame} from './kanto-fixtures.mjs'
 import {species} from '../src/roster.js'
+import {recallMove} from '../src/move-reminder.js'
 
 globalThis.__HOSTED__=true
 const {screens}=await import('../src/screens.js')
@@ -41,11 +42,42 @@ for(const id of starters)test('Pallet · live, reloaded and rehearsed moves belo
   assert.equal(app.ctx.dialogStep,1)
   assert.ok(app.html.includes(friend.moves[0])&&app.html.includes(rival.moves[0]))
   assert.match(app.html,/half HP/)
+  assert.match(app.html,/one move each.*usual moves/i)
   if(id===25){
    assert.match(app.html,/Iron Tail with Pikachu.*Eevee will use Tackle/)
    assert.doesNotMatch(app.html,/both use Tackle/)
   }else assert.match(app.html,/both use Tackle/)
  }
+})
+test('Oak names the move set aside for catching practice, including one just learned, and the switch lesson restores it',()=>{
+ for(const id of starters){
+  const c=fresh(id),app=appFor(c)
+  clear(c,'duel')
+  for(const key of ['catch','catch2']){
+   if(key==='catch2'&&id===25){
+    c.box[0]=recallMove(c.box[0],3,'Trailblaze')
+    assert.equal(c.box[0].moves[3],'Trailblaze')
+    c.grassPick=69
+   }
+   const saved=c.box[0].moves.slice()
+   app.introduction()
+   assert.ok(app.html.includes(saved[3]))
+   assert.match(app.html,/False Swipe.*back/)
+   const {b}=clear(c,key)
+   assert.ok(b.units[0].moves.includes('False Swipe')&&!b.units[0].moves.includes(saved[3]))
+   assert.deepEqual(c.box[0].moves,saved)
+  }
+  app.introduction()
+  assert.doesNotMatch(app.html,/False Swipe/)
+  const b=encounter(c,contextOf(catalogByKey.relay))
+  assert.deepEqual(b.units[0].moves,c.box[0].moves)
+ }
+ const c=fresh(4)
+ clear(c,'duel')
+ c.box[0]=recallMove(c.box[0],3,'False Swipe')
+ const app=appFor(c)
+ app.introduction()
+ assert.doesNotMatch(app.html,/comes back/)
 })
 test('The rival recalls played duels even after losing. Skips and practice cannot create a shared battle',()=>{
  for(const id of starters)for(const result of ['skip','loss','win']){
@@ -214,11 +246,22 @@ test('A saved Update 41 briefing is corrected along with the label and opening l
 })
 
 import {exercise} from './kanto-states.mjs'
-import {withParty} from './kanto-fixtures.mjs'
+import {withParty,fieldParty} from './kanto-fixtures.mjs'
 import {opponents} from '../src/kanto/counters.js'
 import {teamTips} from '../src/move-reminder.js'
 import {rematchTip} from '../src/matchup-ui.js'
 import {effectiveness} from '../src/combat.js'
+test('The three birds tell a challenger before the League when the second trial opens',()=>{
+ for(const id of [144,145,146]){
+  const c=eight(fieldParty(172),{check:false})
+  clear(c,'warden')
+  const scene=catalogByKey['legend'+id+'a']
+  visit(c,scene.place)
+  const app={...appFor(c),home:true}
+  app.brief(contextOf(scene))
+  assert.ok(app.html.includes('Become Champion, then win the second trial to recruit '+species[id].name+'.'))
+ }
+})
 test('All ten legendary meetings start without a Trainer. Old opening logs update in place and rewards stay gated',()=>{
  let meetings=0
  for(const scene of requests.filter(q=>q.edict)){
@@ -228,6 +271,10 @@ test('All ten legendary meetings start without a Trainer. Old opening logs updat
   const app={...appFor(c),home:true}
   app.brief(ctx)
   assert.match(app.html,/gains \+1 Attack and \+1 Sp. Atk/)
+  assert.match(app.html,/Damage from a hit stops at the next phase .*⅔ or ⅓ HP/)
+  assert.doesNotMatch(app.html,/Become Champion, then win/)
+  if(b.firstEdict)assert.match(app.html,/Trial of trust.*recruit it/)
+  else assert.match(app.html,/First win · .*\. Win the second trial to recruit/)
   assert.match(app.html,/⅔ HP · /)
   const foes=opponents(b),boss=foes.find(v=>v.boss)
   assert.equal(boss.id,scene.enemy[0])
