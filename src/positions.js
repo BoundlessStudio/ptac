@@ -64,6 +64,7 @@ export function planPositions(b,m,passenger=null,steps=null){
   for(const v of alive(f))for(const p of footprint(f,v))body.set(p.i,v)
   for(const target of m.r?f.tiles:[where(f,a)]){
    if(!validTarget(f,a,m,target))continue
+   if(m.target==='fallen'&&passenger!=null&&unit(f,passenger)?.i!==target.i)continue
    if(m.effect==='ferry'&&passenger!=null&&!ferryPlan(f,a,target,passenger))continue
    add(tiles,target.i,pos,target)
    if(m.target==='fallen'||m.target==='empty'&&!m.p)continue

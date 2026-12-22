@@ -31,7 +31,7 @@ export function targetPoints(b,u,m){
   if(v.reserve)continue
   if(m.target==='empty'||m.effect==='weather')break
   if(m.target==='fallen'){
-   if(!v.hp&&reviveTarget(b,u,where(b,v))===v&&validTarget(b,u,m,where(b,v)))points.set(v.uid,v.i)
+   if(!v.hp&&reviveTarget(b,u,where(b,v),v.uid)&&validTarget(b,u,m,where(b,v)))points.set(v.uid,v.i)
    continue
   }
   if(!v.hp||m.target!=='pokemon'&&(m.target==='ally'||m.effect==='wish')!==(v.side===u.side))continue

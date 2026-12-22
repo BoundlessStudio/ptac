@@ -1,7 +1,7 @@
 // The League locks a copy of the party. During a match use the current
 // battlefield instead. Neither the PC nor a previous kit can heal this team.
 import {derive,health,species} from '../roster.js'
-import {active,itemMove,medicinePlan,reserves,reviveTarget,switchPlan,validTarget,where} from '../combat.js'
+import {active,itemMove,medicinePlan,reserves,reviveEnergy,reviveTarget,switchPlan,validTarget,where} from '../combat.js'
 import {ailment} from '../conditions.js'
 import {conditionName} from '../battle-stats.js'
 import {list} from '../kanto/wording.js'
@@ -68,7 +68,7 @@ export function joyCall(c,party){
 export function attention({ready,hurt,reserve,live,item}){
  if(hurt){
   const {name,hp,max,conditions}=hurt
-  if(!hp)return name+' has fainted. '+(item?'A Revive will bring it back with '+Math.ceil(max/2)+' HP.':'A Potion won’t work after a knockout.')
+  if(!hp)return name+' has fainted. '+(item?'A Revive will bring it back with '+Math.ceil(max/2)+' HP'+(live?' and '+reviveEnergy(hurt.m)+' EP':'')+'.':'A Potion won’t work after a knockout.')
   const state=name+' has '+hp+' of '+max+' HP. '
   if(conditions.length){
    const what=list(conditions.map(conditionName))

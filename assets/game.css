@@ -3317,6 +3317,11 @@ body:not(.reduced) .healed .centre-partner{animation:recover-hp .7s var(--arrive
 
 .live-medicine{color:#bce2ff;background:#153857;border-color:#78bbf783}
 .reserve-targets .aim-unit{border-color:#8bbddc;background:#153957}
+.revive-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.revive-choices small{grid-column:1/-1}
+.revive-choices .aim-unit{justify-content:flex-start;text-align:left;gap:5px;padding:4px 6px;min-height:42px;border-radius:10px;font-size:12px;line-height:1.15}
+.revive-choices .aim-unit span:last-child{min-width:0;overflow-wrap:anywhere}
+.revive-choices .aim-unit.chosen{background:#554327;border-color:var(--gold)}
 .remedy-subject{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:16px}
 .remedy-subject strong{font-size:18px}
 .remedy-subject small{color:#aecce3}

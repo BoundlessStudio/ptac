@@ -85,5 +85,18 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap,ready})=>{
   assert.deepEqual(healed.order,all.order)
   assert.equal(healed.coins,all.coins)
  }
+ const four=fieldParty(526,[7,69,16,69,25,1],7)
+ four.bag.Revive=1
+ const knockedOut=four.order.slice(1,5)
+ for(const i of knockedOut)four.box[i].condition=0
+ await page.evaluate(d=>game.load(d),save(four));await is('world')
+ await cmd('bagView');await cmd('bagTargets:use:Revive')
+ const choices=await page.locator('.recipients button:enabled').evaluateAll(els=>els.map(el=>el.dataset.act))
+ assert.deepEqual(choices,knockedOut.map(i=>'bagApply:'+i))
+ await cmd('bagApply:'+knockedOut[2])
+ const treated=await current()
+ assert.equal(treated.bag.Revive,0)
+ assert.equal(health(treated.box[knockedOut[2]]),Math.ceil(derive(four.box[knockedOut[2]]).max/2))
+ for(const i of knockedOut)if(i!==knockedOut[2])assert.equal(health(treated.box[i]),0)
  console.log('Fainted duplicates, reserve order, Revive, PC, Center, conditions, reload and 6 layouts verified.')
 },393,803,null,true)

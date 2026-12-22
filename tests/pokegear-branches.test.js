@@ -91,13 +91,13 @@ test('The rival invites the current starter only when it can battle. A full, dow
  verify(c)
 })
 
-test('Joy respects the exact Revive target, range, knocked-out bench, occupied landing, missing supplies and a blocked switch',()=>{
+test('Joy offers Revive for both field and ball recovery and respects missing supplies and a blocked switch',()=>{
  const c=viridian(7)
  const {b,u,g,observer,v}=field({team:[7,16,19],enemy:[1],fieldLimit:2,bag:{Revive:1}})
  const info=()=>contact(c,2,{b})
  g.hp=0
  const before=structuredClone(b)
- assert.equal(medicinePlan(b,g.uid,'Revive'),undefined)
+ assert.equal(medicinePlan(b,g.uid,'Revive').landing,g.i)
  assert.ok(target(b,g,'Revive'))
  assert.match(info(),/1 Revive left.*Revive will bring it back/)
  assert.deepEqual(b,before)
@@ -105,7 +105,8 @@ test('Joy respects the exact Revive target, range, knocked-out bench, occupied l
  for(const i of [0,u.i,v.i]){
   g.i=i
   assert.ok(!target(b,g,'Revive'))
-  assert.doesNotMatch(info(),/1 Revive left|Revive will bring it back/)
+  assert.equal(medicinePlan(b,g.uid,'Revive').landing,null)
+  assert.match(info(),/1 Revive left.*Revive will bring it back/)
  }
  g.i=tile
  b.replacement=g.uid

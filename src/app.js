@@ -320,6 +320,7 @@ class Game{
   if(readout)readout.innerHTML=step?stepReport(step,wetLabel(t),t.h):''
   if(this.mode==='aim'){
    mode=supportArea(this.skill)?'support':'attack';indices=this.range
+   if(this.skill.target==='fallen'&&this.target==null)this.passenger=null
    if(this.guiding())indices=[]
    this.projection=preview(b,u,this.skill,t,this.passenger)
    highlights=this.projection?.cells||[]
@@ -456,7 +457,10 @@ class Game{
     if(needsWarning(this.projection))this.toast('Review the warning and use Confirm risk to proceed.')
     else this.dispatch('confirm')
    }
-   else{this.target=t.i;this.redraw();this.audio.fx('tick')}
+   else{
+    if(m.target==='fallen')this.passenger=null
+    this.target=t.i;this.redraw();this.audio.fx('tick')
+   }
    return
   }
   if(v&&v.side!==u.side){
@@ -755,7 +759,11 @@ class Game{
    case 'takePosition':await this.takePosition();break
    case 'aimAt':{
     const v=this.optionsInRange?.find(u=>u.uid===val)
-    if(v&&this.mode==='aim'){this.aimSubject=v.side!==u.side?val:null;this.kbd=this.target=this.points.get(val);this.redraw()}
+    if(v&&this.mode==='aim'){
+     // The same tile can forecast a different partner and turn order.
+     if(this.skill.target==='fallen'){this.passenger=val;this.orderAim=null}
+     this.aimSubject=v.side!==u.side?val:null;this.kbd=this.target=this.points.get(val);this.redraw()
+    }
     break
    }
    case 'passenger':{
@@ -777,7 +785,7 @@ class Game{
     return
    }
    case 'confirm':
-    if(this.mode==='aim'&&this.target!=null)await this.execute(()=>act(b,this.skill,this.target,this.passenger),'act',this.skill,this.target,this.skill.effect==='ferry'||switchingMove(this.skill)?this.passenger:null);break
+    if(this.mode==='aim'&&this.target!=null)await this.execute(()=>act(b,this.skill,this.target,this.passenger),'act',this.skill,this.target,this.passenger);break
    case 'face':case 'wait':
     if(b.progress>=2&&routeAlarm(b,u,[u.i])){
      const canSwitch=reserves(b,u).some(v=>switchPlan(b,u,v)?.reason==='')

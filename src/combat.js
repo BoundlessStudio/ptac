@@ -142,6 +142,7 @@ export const fieldCap=(b,side)=>!b.fieldLimit?Infinity:!b.community&&side&&(b.wi
 const teamMember=u=>!u.npc&&!u.escort&&u.index!=null
 export const reserves=(b,u)=>b.units.filter(v=>v.side===u.side&&v.reserve&&v.hp>0&&!v.wild&&teamMember(v))
 const onField=(b,side)=>alive(b).filter(v=>v.side===side&&(teamMember(v)||side))
+export const hasFieldSpace=(b,side)=>onField(b,side).length<fieldCap(b,side)
 const readyDelay=(b,u)=>Math.ceil(speedDelay(b,u)/2)
 function canLand(b,t,except){
  return valid(t)&&!occupant(b,t,except)&&!(b.goalHP&&t.i===b.goal)
@@ -299,6 +300,9 @@ function fillField(b){
   for(const v of b.units){
    if(v.side!==side||!v.reserve||!v.hp)continue
    const down=fallen[0]
+   // A player can have an open spot and a partner revived in its ball.
+   // Only a new knockout calls for another automatic replacement.
+   if(!side&&!down)break
    if(!side&&asking.has(b)&&down&&choicesFor(b,down).length>1){
     b.replacement=down.uid
     return
@@ -697,9 +701,11 @@ export function ferryPlan(b,u,dest,uid,src=where(b,u)){
   .sort((a,c)=>danger(a)-danger(c))[0]
  if(landing)return {ally,landing}
 }
-export function reviveTarget(b,u,t){
+// Several replacements can faint on the same tile. A portrait identifies
+// one of them. A bare tile (including older replay commands) uses party order.
+export function reviveTarget(b,u,t,uid){
  if(!canLand(b,t))return
- return b.units.find(v=>!v.hp&&!v.reserve&&!v.left&&v.side===u.side&&v.i===t.i)
+ return b.units.find(v=>(uid==null||v.uid===uid)&&!v.hp&&!v.reserve&&!v.left&&v.side===u.side&&v.i===t.i)
 }
 function reaches(b,u,m,t,p,r){
  const d=dist(p,t)
@@ -1370,10 +1376,12 @@ function restoreEnergy(b,v,amount,name){
  v.energy=Math.min(v.cap,v.energy+amount)
  if(b&&v.energy>before)signal(b,v,'energy','+'+(v.energy-before)+' EP · '+name)
 }
+export const reviveEnergy=v=>Math.ceil(v.cap/2)
 function treat(b,v,name,inBall){
  if(inBall)v.treated=true
  if(name==='Revive'){
-  v.hp=Math.ceil(v.max/2);v.at=b.time+65;v.status={};v.moved=false;delete v.undo;delete v.spotted;delete v.replaced
+  v.hp=Math.ceil(v.max/2);v.energy=reviveEnergy(v)
+  v.at=b.time+65;v.status={};v.moved=false;delete v.undo;delete v.spotted;delete v.replaced
   if(inBall){v.reserve=true;v.restAt=b.time}
   else event(b,'arrive',{uid:v.uid,i:v.i})
  }else if(name==='Ether'){restoreEnergy(inBall?null:b,v,5,name);cleanse(v,inBall?null:b,name)}
@@ -1384,36 +1392,44 @@ function treat(b,v,name,inBall){
   if(name==='Full Restore')cleanse(v,inBall?null:b,name)
  }
 }
-// A fainted partner whose place was taken can no longer be targeted by
-// its former tile. Treat it in its ball without moving the current team.
-// An empty place still uses the normal Revive range and landing checks.
+// Pick the partner first. Range, line of sight and a free field slot
+// determine where it recovers, never whether it can receive a Revive.
 export function medicinePlan(b,uid,name){
  const u=active(b),v=unit(b,uid)
  if(!b.fieldLimit||b.end||b.replacement||b.lesson!=null||b.practice||!u?.hp||u.status.recharge||u.reserve||u.side||!teamMember(u))return
  if(!v||v.left||v.wild||v.side||!teamMember(v)||!(b.bag[name]>0)||!canTreat(v,name))return
- if(name==='Revive'?!v.reserve&&(!v.replaced||onField(b,0).length<fieldCap(b,0)):!v.reserve)return
+ if(!v.reserve&&name!=='Revive')return
+ const landing=name==='Revive'&&!v.reserve&&hasFieldSpace(b,0)&&
+  validTarget(b,u,itemMove(name),where(b,v))?v.i:null
  const after={...v,status:{...v.status}}
  treat(b,after,name,true)
  const cleared=Object.keys(v.status).filter(k=>!(k in after.status)&&ailment(k))
- return {name,hp:after.hp,energy:after.energy,cleared,ticks:speedDelay(b,u),alarm:routeAlarm(b,u,[u.i])}
+ return {name,landing,hp:after.hp,energy:after.energy,cleared,ticks:speedDelay(b,u),alarm:routeAlarm(b,u,[u.i])}
 }
 export function useReserveMedicine(b,uid,name){
  const plan=medicinePlan(b,uid,name)
  if(!plan)return false
+ if(plan.landing!=null)return act(b,itemMove(name),plan.landing,uid)
  const u=active(b),v=unit(b,uid)
  b.bag[name]--
  // A reserve's last position can now be occupied by a different Pokémon.
  // Cue the acting partner instead of playing a field heal on a stale tile.
  event(b,'cast',{uid:u.uid,i:u.i,to:u.i,name,element:'Fairy',cells:[u.i]})
- const result=[plan.hp>v.hp?'+'+(plan.hp-v.hp)+' HP':'',plan.energy>v.energy?'+'+(plan.energy-v.energy)+' EP':'',...plan.cleared.map(k=>k+' cured')].filter(Boolean)
+ const ep=name==='Revive'?plan.energy+' / '+v.cap+' EP':plan.energy>v.energy?'+'+(plan.energy-v.energy)+' EP':''
+ const result=[plan.hp>v.hp?'+'+(plan.hp-v.hp)+' HP':'',ep,...plan.cleared.map(k=>k+' cured')].filter(Boolean)
  log(b,u.name+' used '+name+' on '+v.name+' · '+result.join(' · ')+'.')
  treat(b,v,name,true)
- if(name==='Revive')log(b,v.name+' recovers in its Poké Ball.')
+ if(name==='Revive'){
+  // Close previous replacement requests before finish() checks the field.
+  // These partners remain available for Revive on their original tiles.
+  for(const down of fallenMembers(b,0))down.replaced=true
+  log(b,v.name+' recovers in its Poké Ball.')
+ }
  finish(b,u)
  return true
 }
-function applyItem(b,u,m,t){
- const v=m.target==='fallen'?reviveTarget(b,u,t):occupant(b,t)
+function applyItem(b,u,m,t,uid){
+ const v=m.target==='fallen'?reviveTarget(b,u,t,uid):occupant(b,t)
  if(!v||!b.bag[m.name])return
  if(!b.practice)b.bag[m.name]--
  if(balls.includes(m.name)){
@@ -1430,7 +1446,7 @@ function applyItem(b,u,m,t){
  }
  log(b,u.name+' used '+m.name+' on '+v.name+'.')
  event(b,'cast',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'Fairy',cells:[t.i]})
- const returnsToBall=m.name==='Revive'&&teamMember(v)&&onField(b,v.side).length>=fieldCap(b,v.side)
+ const returnsToBall=m.name==='Revive'&&teamMember(v)&&!hasFieldSpace(b,v.side)
  treat(b,v,m.name,returnsToBall)
  if(returnsToBall)log(b,v.name+' recovers in its Poké Ball.')
 }
@@ -1477,7 +1493,7 @@ function carryOutPivot(b,u,m,passenger){
 function resolve(b,u,m,t,passenger,charge,reports){
  if(!u.hp||t.kind==='void')return
  const src=where(b,u)
- if(m.item){applyItem(b,u,m,t);return}
+ if(m.item){applyItem(b,u,m,t,passenger);return}
  // A saved charge can now be an instant move. Its user already ended
  // the launch turn, so a self effect needs no extra turn to survive it.
  const immediate=!m.delay&&charge?.at==null
@@ -1607,6 +1623,7 @@ function resolve(b,u,m,t,passenger,charge,reports){
 export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
  m=moveInWeather(m,b.weather)
  if(!u?.hp||!validTarget(b,u,m,t)||m.target==='wild'||m.item&&!b.bag[m.name])return
+ if(m.target==='fallen'&&passenger!=null&&!reviveTarget(b,u,t,passenger))return
  if(switchingMove(m)&&passenger!=null&&!pivotTarget(b,u,m,passenger))return false
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return
  const copy=structuredClone({...b,log:[],events:[]})
@@ -1651,6 +1668,7 @@ export function act(b,m,i,passenger){
  m=moveInWeather(m,b.weather)
  const u=active(b),t=b.tiles[i]
  if(!u||!u.hp||b.end||b.replacement||u.status.recharge||!affordable(u,m)||!validTarget(b,u,m,t)||m.item&&!b.bag[m.name])return false
+ if(m.target==='fallen'&&passenger!=null&&!reviveTarget(b,u,t,passenger))return false
  if(!m.item&&!actions(u,b).some(a=>a.name===m.name))return false
  if(switchingMove(m)&&passenger!=null&&!pivotTarget(b,u,m,passenger))return false
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return false

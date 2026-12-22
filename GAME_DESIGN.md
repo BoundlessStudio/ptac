@@ -103,7 +103,7 @@ The approved map is the landscape. Destinations, routes, travel controls and inf
 
 ### A trip to the Pokémon Center
 
-Carry HP loss and ailments across ordinary fights. Show conditions beside the HP bars. Hover, focus or open Party to see who needs care and how to help. Leave fainted partners in their slots. The next healthy partner starts. Revive restores half HP. A Center heals the party and PC for free without advancing time. Confirm rests and show arrival time. A normal blackout returns the party to its last Center, heals it, costs 10% of cash and advances to the next morning. Keep partners and progress. Lessons, practice, League and Tower use separate rules.
+Carry HP loss and ailments across ordinary fights. Show conditions beside the HP bars. Hover, focus or open Party to see who needs care and how to help. Leave fainted partners in their slots. The next healthy partner starts. Revive restores half HP. In battle it also sets EP to half the partner’s maximum, rounded up, whether the partner returns to the field or stays in its Poké Ball. A Center heals the party and PC for free without advancing time. Confirm rests and show arrival time. A normal blackout returns the party to its last Center, heals it, costs 10% of cash and advances to the next morning. Keep partners and progress. Lessons, practice, League and Tower use separate rules.
 
 ---
 

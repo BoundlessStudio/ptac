@@ -10,7 +10,7 @@ import {explain} from './terms.js'
 import {sameTypeBonus,types,color,iconNames,items,moveInfo,moves,weatherShift,dangerousWeather} from './rules.js'
 import {species,movementNames} from './roster.js'
 import {ballIcon} from './balls.js'
-import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,medicinePlan,ballChoices,active,alive,unit,where,passengers,range,speedDelay,timeline,projectedTurn} from './combat.js'
+import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,hasFieldSpace,medicinePlan,reviveEnergy,ballChoices,active,alive,unit,where,passengers,range,speedDelay,timeline,projectedTurn} from './combat.js'
 import {canCompare} from './positions.js'
 import {needsWarning,peacefulTarget,aimObstacle} from './planning.js'
 import {possibleBreaks} from './orders.js'
@@ -152,7 +152,8 @@ function previewRow(b,u,m,r,sample){
  }
  if(r.passing)facts.push('Returns to its Poké Ball')
  if(r.source)facts.push('Form to copy')
- if(r.energy&&(!actor||r.energy>0||m.item))facts.push(signed(r.energy)+' EP'+(actor&&m.delay?' at impact':''))
+ if(m.target==='fallen')facts.push((v.energy+r.energy)+' / '+v.cap+' EP')
+ else if(r.energy&&(!actor||r.energy>0||m.item))facts.push(signed(r.energy)+' EP'+(actor&&m.delay?' at impact':''))
  if(r.landing!=null)facts.push((m.effect==='ferry'&&!actor?'Passenger → ':'Lands at ')+coord(b.tiles[r.landing]))
  if(r.ko)facts.push('Knockout')
  else if(!j){
@@ -252,19 +253,35 @@ function nextTurn(app,u,t,turn){
   '<span class="term" tabindex="0" data-tip="Skip +'+turn.skip+' · Act +'+turn.ticks+' ticks">Miss the next turn</span></span>'
  return '<span>'+ico('Clock',13)+'<span class="term" tabindex="0" data-tip="Recovery +'+ticks+' ticks. This is the wait until the next turn if nothing changes.">'+text+'</span></span>'
 }
+function reviveChoices(list,inBall,selected){
+ if(!list.length)return ''
+ const destination=inBall?'In Poké Balls':'Return to field'
+ const buttons=list.map(v=>{
+  const slot=v.index==null?'':(v.index+1)+' · '
+  const chosen=!inBall&&v.uid===selected
+  return btn((inBall?'remedy:':'aimAt:')+v.uid,artFace(v,28)+'<span>'+slot+name(v)+'</span>',
+   'aim-unit'+(chosen?' chosen':''),'Revive '+slot+v.name+' · '+Math.ceil(v.max/2)+' HP · '+reviveEnergy(v)+' EP · '+destination,
+   inBall?'':'aria-pressed="'+chosen+'"')
+ }).join('')
+ return '<div class="target-choices revive-choices'+(inBall?' reserve-targets':'')+'"><small>'+destination+'</small>'+buttons+'</div>'
+}
 export function aimHUD(app,t,p){
- const b=app.b,u=active(b),m=app.skill,odds=m.target==='wild',picks=app.optionsInRange
+ const b=app.b,u=active(b),m=app.skill,odds=m.target==='wild',revive=m.target==='fallen'
  const note=m.item?items[m.name][0]:moveInfo(m)+(sameTypeBonus(u,m)?' • Same type +18%':'')
  const form=p?.rows.find(r=>r.copied)?.form
  const allies=m.effect==='ferry'?passengers(b,u):[]
  const guided=app.ctx?.opening&&b.lesson!=null
  const boarding=switchingMove(m)?pivotPanel(app,p):guided&&m.effect==='ferry'?flag('PawPrint','Passenger · '+(allies[0]?name(allies[0]):'None')):m.effect!=='ferry'?'':'<div class="boarding">'+(allies.length?'<small>Passenger</small><div class="row">'+allies.map(v=>btn('passenger:'+v.uid,artFace(v,26)+name(v),'mini '+(v.uid===(app.passenger||allies[0].uid)?'lit':''))).join('')+'</div>':'<p>Move next to an ally before using Ferry.</p>')+'</div>'
- const quick=!guided&&picks.length&&m.r?'<div class="target-choices"><small>Target</small>'+picks.map(v=>btn('aimAt:'+v.uid,fieldFace(v,30),'aim-unit'+(app.target===app.points.get(v.uid)?' chosen':''),'Target '+v.name+(v.transformed?' as '+species[v.transformed].name:'')+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
- const reserve=m.item&&!odds&&!guided?b.units.filter(v=>medicinePlan(b,v.uid,m.name)):[]
- const party=reserve.length?'<div class="target-choices reserve-targets"><small>In Poké Balls</small>'+reserve.map(v=>btn('remedy:'+v.uid,artFace(v,32),'aim-unit','Check '+m.name+' for '+v.name+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
- const noTarget=reserve.length?'Choose a partner in its Poké Ball':m.target==='fallen'?'No fallen ally on an open tile in range':odds?'No wild Pokémon in range':m.item?'No ally needs this item in range':'No valid target in range'
+ const reserve=m.item&&!odds&&!guided?b.units.filter(v=>medicinePlan(b,v.uid,m.name)?.landing===null):[]
+ const picks=revive?app.optionsInRange.filter(v=>!reserve.includes(v)):app.optionsInRange
+ const revived=revive&&app.target!=null&&p?.rows[0]&&unit(b,p.rows[0].uid)
+ const quick=revive&&!guided?reviveChoices(picks,false,revived?.uid):
+  !guided&&picks.length&&m.r?'<div class="target-choices"><small>Target</small>'+picks.map(v=>btn('aimAt:'+v.uid,fieldFace(v,30),'aim-unit'+(app.target===app.points.get(v.uid)?' chosen':''),'Target '+v.name+(v.transformed?' as '+species[v.transformed].name:'')+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
+ const party=revive?reviveChoices(reserve,true):
+  reserve.length?'<div class="target-choices reserve-targets"><small>In Poké Balls</small>'+reserve.map(v=>btn('remedy:'+v.uid,artFace(v,32),'aim-unit','Check '+m.name+' for '+v.name+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
+ const noTarget=reserve.length?'Choose a partner in its Poké Ball':revive?(b.fieldLimit?'No fainted partners':'No fallen ally on an open tile in range'):odds?'No wild Pokémon in range':m.item?'No ally needs this item in range':'No valid target in range'
  const choose=m.target==='empty'?'an empty tile':m.target==='tile'?(quick?'a tile or portrait':'a tile'):'a target'
- const hint=app.noPositions&&!reserve.length?'No target in reach, even after walking':
+ const hint=revive&&b.fieldLimit&&!picks.length?noTarget:app.noPositions&&!reserve.length?'No target in reach, even after walking':
   m.effect==='copy'?(picks.length?'Choose an ally or foe':'Move closer to an ally or foe to copy its form'):m.effect==='swap'&&!m.p&&!t?'Aim at a foe or loose cover':!picks.length&&['ally','wild','fallen','enemy'].includes(m.target)?noTarget:t?aimObstacle(b,u,m,t):'Choose '+choose
  const replies=!guided&&p?.delay&&!p.turn.interruption&&t?.i===app.target?possibleBreaks(b,u.uid,m,t.i):null
  const examples=p&&!m.p&&!guided&&!p.turn?.pivot?p.rows.map(r=>statExample(b,r,p.follow)):[]
@@ -276,7 +293,7 @@ export function aimHUD(app,t,p){
  const wild=odds&&p&&unit(b,p.rows[0]?.uid)
  const record=wild?flag('Ball',(wild.transformed?'Catch '+species[wild.id].name+' in its original form. ':'')+captureMessage(app.c,b,app.ctx,wild.id)):''
  const risky=needsWarning(p)
- const boardChoice=m.target!=='fallen'||!reserve.length||b.units.some(v=>!v.hp&&!v.side&&!v.left&&!v.replaced)
+ const boardChoice=!revive||!b.fieldLimit||picks.length||hasFieldSpace(b,u.side)&&reserve.some(v=>!v.reserve)
  const compare=!guided&&boardChoice&&!app.noPositions&&canCompare(b,u,m)?btn('compare',ico('Route',16)+'Compare positions'+ico('ChevronRight',15),'compare-link','Compare positions before moving'):''
  const info=wild&&app.target!=null?btn('catchDetails',ico('Info',17),'catch-info plain','How to improve the catch chance'):''
  const recovery=(p?.turn?.pivot?flag('Ball',p.turn.ep+' EP left · '+(p.turn.pivot.pass?'Pass stat changes':u.stages?'Recall clears '+currentStages(u):'Return to Poké Ball')):p?.turn?.ticks&&!guided&&!m.item&&(!b.practice||m.recharge)?
@@ -284,7 +301,7 @@ export function aimHUD(app,t,p){
  const stock=odds?'<small class="catch-stock">×'+b.bag[m.name]+'</small>':''
  const friendlyCount=p?.risks.filter(uid=>uid!==u.uid).length
  const confirmRisk=friendlyCount?'Confirm risk · '+friendlyCount+(friendlyCount===1?' ally':' allies'):'Confirm risk'
- const action=guided?'Confirm '+m.name:p?.alarmLoss?'Confirm risk':m.item?odds?'Throw · '+p?.rows[0]?.chance+'%':'Use item':risky?confirmRisk:form?'Become '+species[form.id].name:m.delay?'Charge':m.recharge?'Hit now · Skip next turn':'Confirm'
+ const action=guided?'Confirm '+m.name:p?.alarmLoss?'Confirm risk':revived?'Revive '+name(revived):m.item?odds?'Throw · '+p?.rows[0]?.chance+'%':'Use item':risky?confirmRisk:form?'Become '+species[form.id].name:m.delay?'Charge':m.recharge?'Hit now · Skip next turn':'Confirm'
  const insight=guided?riverInsight(b,p):''
  const summary=insight?'<div class="river-insight">'+ico('Waves',17)+'<span>'+esc(insight)+'</span></div>':'<div class="aim-sub">'+explain(note)+'</div>'
  // A long move description or list of secondary effects should never hide
@@ -294,7 +311,7 @@ export function aimHUD(app,t,p){
  const contents=fort?recovery+notes+hits+boarding+quick+compare+summary:
   switchingMove(m)?boarding+recovery+notes+(lead?previewRow(b,u,m,lead,examples[p.rows.indexOf(lead)]):'')+hits+quick+compare+summary:form?recovery+notes+formPreview(u,unit(b,p.rows.find(r=>r.source).uid),form)+quick+compare:
   lead?recovery+(risky?notes:'')+previewRow(b,u,m,lead,examples[p.rows.indexOf(lead)])+advice+(risky?'':notes)+hits+boarding+quick+compare+summary:
-  summary+recovery+boarding+quick+party+compare+record+(p?(notes+hits)||flag('Target','Tile '+coord(t)+' · No immediate effect'):flag(reserve.length&&!picks.length?'Ball':'Crosshair',hint+(reserve.length&&!picks.length?'':' · Range '+range(b,u,m))))
+  summary+recovery+boarding+quick+party+compare+record+(p?(notes+hits)||flag('Target','Tile '+coord(t)+' · No immediate effect'):flag(reserve.length&&!picks.length?'Ball':'Crosshair',hint+(!boardChoice||reserve.length&&!picks.length?'':' · Range '+range(b,u,m))))
  return `<div class="aim-panel panel tactics-card${odds?' aiming-ball':''}" aria-label="Action forecast">
  <div class="panel-head">${typeStamp(m)}<strong>${esc(m.name)}${stock}</strong>${info}${m.c?cost(m.c):''}${app.versus?ib('back','ChevronLeft','Compare moves','plain',18):ib('back','X','Cancel action','plain',18)}</div>
  ${!guided&&!form&&app.target!=null?affectedLinks(b,u,p):''}

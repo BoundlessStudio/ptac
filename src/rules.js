@@ -97,7 +97,7 @@ export const gear={
 export const fieldGear={...gear,'Focus Sash':['At full HP, survive a knockout hit from a move with 1 HP. Single use.']}
 export const items={
  Potion:['Restore up to 32 HP. Works during sleep, but can’t revive a fainted Pokémon.',20], 'Full Restore':['Heal to full HP and clear ailments. Stat changes stay. Can’t revive a fainted Pokémon.',55],
- Revive:['Bring a fainted Pokémon back with half its HP.',70], Ether:['Recover up to 5 EP and clear ailments. Stat changes stay.',20],
+ Revive:['Choose any fainted Pokémon. Restores half HP and, in battle, half EP.',70], Ether:['Recover up to 5 EP and clear ailments. Stat changes stay.',20],
  ...ballStock,
  ...gear
 }

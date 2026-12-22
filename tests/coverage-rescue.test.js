@@ -38,12 +38,24 @@ test('Oak distinguishes a one-sided immunity from low EP and recommends real fie
   assert.equal(coverageRescue(b,u),undefined)
  }
 })
-test('A blocked, unrecoverable or unnecessary Revive is never suggested',()=>{
+test('Oak suggests recovery in the ball when the tile is occupied or the actor cannot walk into range',()=>{
+ for(const occupied of [true,false]){
+  const {b,u,g,observer}=levitate()
+  observer.i=occupied?g.i:43
+  u.moved=!occupied
+  const {action,text}=coverageRescue(b,u)
+  assert.equal(action.inBall,observer.uid)
+  assert.match(text,/select Seaking.*Poké Ball/)
+  assert.ok(useReserveMedicine(b,action.inBall,'Revive'))
+  assert.ok(observer.hp&&observer.reserve)
+ }
+})
+test('An unavailable or unnecessary Revive is never suggested',()=>{
  for(const change of [
   f=>f.b.bag.Revive=0,f=>f.b.end='loss',f=>f.b.practice=true,f=>f.b.replacement=1,
-  f=>f.u.status.recharge=1,f=>f.b.cur=f.v.uid,f=>f.u.moved=true,f=>f.b.objective='control',
+  f=>f.u.status.recharge=1,f=>f.b.cur=f.v.uid,f=>f.b.objective='control',
   f=>f.b.casts.push({}),f=>f.observer.moves=['Mud Shot'],f=>f.observer.left=true,
-  f=>f.observer.i=f.g.i,f=>f.observer.npc=true,f=>f.u.moves.push('Transform'),
+  f=>f.observer.npc=true,f=>f.u.moves.push('Transform'),
   f=>{f.g.moves=['Rock Throw'];f.g.energy=0},f=>f.v.hp=0,f=>f.v.passive='Static',
   f=>f.b.units.push({...f.v,uid:6,i:18})
  ]){

@@ -75,7 +75,7 @@ export function executeCommand(b,bytes,ask=false){
   if(op===8)return medicines.includes(battleItems[x])&&useReserveMedicine(b,v,battleItems[x])
   if(op>=9&&op<13+battleItems.length){
    const m=op<13?actions(u,b)[op-9]:itemMove(battleItems[op-13])
-   return m&&v<88&&(!x||m.effect==='ferry'||switchingMove(m))&&act(b,m,v,x||null)
+   return m&&v<88&&(!x||m.effect==='ferry'||switchingMove(m)||m.target==='fallen')&&act(b,m,v,x||null)
   }
   return false
  }

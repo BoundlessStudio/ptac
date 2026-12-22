@@ -11,7 +11,8 @@ export function medicineButton(b,v){
 function effect(v,p){
  const parts=[]
  if(p.hp!==v.hp)parts.push(v.hp+' → '+p.hp+' HP')
- if(p.energy!==v.energy)parts.push(v.energy+' → '+p.energy+' EP')
+ if(p.name==='Revive')parts.push(p.energy+' / '+v.cap+' EP')
+ else if(p.energy!==v.energy)parts.push(v.energy+' → '+p.energy+' EP')
  if(p.cleared.length)parts.push('Cure '+p.cleared.join(', '))
  return esc(parts.join(' · '))
 }
@@ -32,7 +33,7 @@ export function reviewMedicine(app,id,name){
  const {alarm,ticks}=options[0]
  const loss=alarm&&b.progress>=2
  const warning=alarm?'<div class="hazard-readout">'+ico('TriangleAlert',16)+(loss?'The third alarm ends the mission.':'A sentry can see '+esc(u.name)+'. This rings an alarm.')+'</div>':''
- const details=`<div class="remedy-subject">${artFace(v,64)}<div><strong>${esc(v.name)}</strong> <small>${v.hp?'In Poké Ball':'Fainted'}</small>
+ const details=`<div class="remedy-subject">${artFace(v,64)}<div><strong>${esc(v.name)}</strong> <small>${v.hp?'In Poké Ball':'Fainted · Slot '+(v.index+1)}</small>
   ${meter('HP',v.hp,v.max,'hp')}${meter('EP',v.energy,v.cap,'ep')}</div></div>`
  const rows=options.map(p=>{
   const body=`${ico('FlaskRound',21)}<span><b>${p.name}</b><small>${effect(v,p)}</small></span><em>×${b.bag[p.name]}</em>`
@@ -40,10 +41,11 @@ export function reviewMedicine(app,id,name){
     btn('remedy:'+id+':'+p.name,body,'remedy-row'+(p===plan?' current':''),'','aria-pressed="'+(p===plan)+'"')
  }).join('')
  const confirm=btn('giveRemedy:'+id,ico(loss?'TriangleAlert':'Check',16)+(loss?'Confirm risk':plan?'Use '+plan.name:'Choose an item'),'gold'+(loss?' confirm-risk':''),'',plan?'':'disabled')
+ const destination=plan?.landing!=null?'returns to the field':v.hp?'stays in its Poké Ball':'recovers in its Poké Ball'
  app.auto=false;clearTimeout(app.autoTimer)
  app.remedy={id,name:plan?.name,back}
  app.dialog('medicine',v.hp?'Give medicine':'Revive '+v.name+'?',details+
-  '<div class="remedy-list">'+rows+'</div><p class="remedy-note">'+esc(v.name)+(v.hp?' stays':' recovers')+' in its Poké Ball. This ends '+esc(u.name)+'’s turn.</p>'+warning,
+  '<div class="remedy-list">'+rows+'</div><p class="remedy-note">'+esc(v.name)+' '+destination+'. This ends '+esc(u.name)+'’s turn.</p>'+warning,
   {back,width:450,cls:'medicine',label:u.name+' · '+ticks+' ticks to recover',
    foot:btn(bag?'close':back,'Back','secondary')+confirm})
 }

@@ -1,5 +1,5 @@
 import {fieldSave,fieldParty} from './kanto-fixtures.mjs'
-import {battle} from '../src/combat.js'
+import {battle,wait} from '../src/combat.js'
 import {newCampaign,party} from '../src/campaign.js'
 import {at} from '../src/boards.js'
 import {createMon} from '../src/roster.js'
@@ -23,5 +23,17 @@ export function lineup({two=false,follow=false,limit=2,size=6,rivalBench=false}=
  b.casts=[{uid:v.uid,i:a.i,name:'Future Sight',at:14}]
  if(follow)b.casts.push({uid:w.uid,i:a.i,name:'Solar Beam',at:22})
  return fieldSave(b,c)
+}
+
+// Each replacement steps onto the tile hit by the next Future Sight.
+// With three knockouts the field is full. A fourth leaves the tile open.
+export function sharedKnockouts(count=4){
+ const d=lineup({limit:3}),{b}=d
+ b.bag.Revive=1
+ for(const v of b.units)if(!v.side&&v.reserve)v.hp=1
+ const cast=b.casts[0]
+ b.casts=Array.from({length:count},(_,i)=>({...cast,at:14+5*i}))
+ wait(b,false)
+ return d
 }
 
