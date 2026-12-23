@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,arc,sat,span,ease,pulse,PI,TAU,mesh,ribbon,batch,slashShape} from './fx-parts.js'
+import {V,arc,sat,span,ease,pulse,PI,TAU,mesh,ribbon,batch,slashShape,heartShape} from './fx-parts.js'
 import {paint,plume,halo,pigment,brush,expose} from './fx-paint.js'
 
 const dusk=[0x150e33,0x532288,0xa15af6,0xf397ff]
@@ -19,11 +19,12 @@ const sprite=(g,palette)=>mesh(g,new T.SphereGeometry(1,24,16),paint(palette,`
 function warp(c){
  const {g,s,d,ground,cam,r,el,name,height}=c
  const shadow=el==='Ghost'||el==='Dark'
- const palette=shadow?dusk:aura
+ const palette=shadow?dusk:name==='Substitute'?c.palette:name==='Transpose'?[0x6829b3,0x9459ec,0xca9aff,0xd9fcff]:aura
  const fade=name==='Substitute',copy=name==='Transform'
  // Read the other Pokémon first, then build the new silhouette over the
  // caster. Both stay planted on their own tile throughout the change.
  const positions=copy?[d,s]:fade?[d]:[s,d]
+ const swap=name==='Transpose'
  const paths=positions.map((p,index)=>{
   const source=!index&&!fade,atUser=p===s
   const floor=atUser?c.surface:ground.y
@@ -42,7 +43,7 @@ function warp(c){
   })
   const glow=halo(g,palette[2])
   return t=>{
-   const u=copy?span(t,index*.35,.49+index*.51):span(t,index*.23,.73+index*.27),q=pulse(u)**.67
+   const u=copy?span(t,index*.35,.49+index*.51):swap?t:span(t,index*.23,.73+index*.27),q=pulse(u)**.67
    bands.forEach((line,i)=>{
     const v=span(u,i*.15,1)
     const a=x=>x*TAU+v*3+i
@@ -74,17 +75,45 @@ function warp(c){
    c.illuminate(s,0xe092ff,1.15*k)
   }
  }
- return t=>paths.forEach(draw=>draw(t))
+ const exchange=swap?[1,-1].map(sign=>({sign,draw:ribbon(g,palette[0],palette[3],28)})):[]
+ return t=>{
+  paths.forEach(draw=>draw(t))
+  for(const {sign,draw} of exchange)draw(u=>{
+   const v=span(t,.27*u,.58+.27*u)
+   return s.clone().lerp(d,sign>0?v:1-v).addScaledVector(c.side,sign*.38*pulse(v))
+  },.103,c.up,pulse(t))
+ }
 }
 
-// Glare rises from the selected tile. Confuse Ray circles its target
-// after contact, and Will-O-Wisp leaves a cold blue flame trail.
+// A pair of narrowing eyes travels toward the target before snapping shut.
+function glare(c){
+ const {g,s,d,right,up,eye,cam,palette}=c
+ const eyes=[-1,1].map(sign=>({
+  sign,upper:ribbon(g,palette[0],palette[3],22),
+  lower:ribbon(g,palette[0],palette[2],22),
+  pupil:mesh(g,new T.SphereGeometry(1,12,8),paint([0x241322,0xb03731,0xffcf43,0xfffeac],
+   `col=paint(.1+.19*face+.64*lit);`))
+ }))
+ return (t,x,j)=>{
+  const k=ease(x*3.2)*(1-span(j,.32,.73))
+  for(const {sign,upper,lower,pupil} of eyes){
+   const p=s.clone().lerp(d,x).addScaledVector(right,sign*.29).addScaledVector(eye,.61).addScaledVector(up,.18)
+   const edge=(v,dir)=>p.clone().addScaledVector(right,(v-.5)*.52)
+    .addScaledVector(up,.17*(v-.5)*sign+dir*.11*k*pulse(v))
+   upper(v=>edge(v,1),.066,up,k);lower(v=>edge(v,-1),.033,up,k)
+   pupil.position.copy(p);pupil.quaternion.copy(cam);pupil.scale.set(.051*k,.098*k,.046*k)
+   expose(pupil,t,k)
+  }
+ }
+}
+
+// Confuse Ray circles its target. Will-O-Wisp leaves a cold flame trail.
 function spirits(c){
- const {g,name,s,d,ground,side,eye,cam,illuminate}=c
- const cold=name==='Will-O-Wisp',call=name==='Glare',mark=name==='Confuse Ray'
+ const {g,name,s,d,side,eye,cam,illuminate}=c
+ const cold=name==='Will-O-Wisp',mark=name==='Confuse Ray'
  const colors=cold?[0x242879,0x5051d4,0x49deff,0xd2ffff]:
   mark?[0x271035,0x672292,0xee66de,0xffd5f6]:[0x311a6d,0x7637de,0xa895ff,0xaffffb]
- const lights=Array.from({length:call?1:mark?3:2},(_,i)=>({
+ const lights=Array.from({length:mark?3:2},(_,i)=>({
   a:i*2.4,i,p:V(),glow:halo(g,colors[2]),trail:ribbon(g,colors[0],colors[2],19),
   tongue:plume(g,paint(colors,`
    float k=face*.65+.21*(1.-st.x)+.123*lit;
@@ -103,11 +132,10 @@ function spirits(c){
  })
  return (t,x,j)=>{
   for(const {a,i,p,glow,trail,tongue} of lights){
-   const u=span(t,.046*i,(call?.59:c.impact)+.042*i)
+   const u=span(t,.046*i,c.impact+.042*i)
    const v=span(t,c.impact+.042*i,.92+i*.04)
    const alpha=ease(u*3.1)*(1-span(v,.35,1))
    const path=h=>{
-    if(call)return ground.clone().add(arc((1-h)*.28,.79*h+.21*v,4.7*h))
     const k=2.73*h+a
     const q=s.clone().lerp(d,h).addScaledVector(side,.43*pulse(h)*Math.cos(k))
     q.y+=pulse(h)*(.19+Math.sin(k)*.29)
@@ -115,7 +143,7 @@ function spirits(c){
     return q.add(arc((mark?.48:.28)*ease(v),(.47*v-.12)*h,k+v*3.7))
    }
    p.copy(path(u))
-   const size=(call?.194:mark?.126:i?.101:.167)*alpha
+   const size=(mark?.126:i?.101:.167)*alpha
    const tail=path(sat(u-.064*(1-v))).sub(p)
    tongue(t,alpha**.52,k=>{
     const q=p.clone().addScaledVector(tail,k*.66)
@@ -134,11 +162,11 @@ function spirits(c){
 // its ellipse visible from a side view without pinning it to the screen.
 function thought(c){
  const {g,s,d,side,eye,ahead,name,illuminate}=c
- const ray=name==='Psybeam',lock=name==='Aura Sphere'
- const pull=name==='Psychic',bend=name==='Confusion',wave=name==='Future Sight'
+ const ray=name==='Psybeam'
+ const pull=name==='Psychic',bend=name==='Confusion'
  const hue=ray?[0x7659f2,0xff69af,0xffcd74,0x66fffd,0xd094ff]:
-  lock?[0x4843c4,0x9b85ef,0xf7c1ff]:[0x8333a9,0xef5fb7,0xffc7e1]
- const rings=Array.from({length:ray?5:wave?3:4},(_,i)=>({
+  [0x8333a9,0xef5fb7,0xffc7e1]
+ const rings=Array.from({length:ray?5:bend?3:4},(_,i)=>({
   i,draw:ribbon(g,hue[i%hue.length],i%2?0xffffe1:0xffdeff,42)
  }))
  const path=k=>{
@@ -146,7 +174,7 @@ function thought(c){
   p.y+=pulse(k)*(bend?.44:pull?.24:.057)
   return p
  }
- const trail=wave?null:plume(g,paint(ray?[0x5c3ef2,0xff6ada,0x91e9ff,0xfffdc3]:aura,`
+ const trail=plume(g,paint(ray?[0x5c3ef2,0xff6ada,0x91e9ff,0xfffdc3]:aura,`
   float k=.68*face+.23*lit+.13*sin(n.y*6.+phase*15.-st.x*16.);
   col=paint(k);
  `),24,10)
@@ -162,18 +190,19 @@ function thought(c){
    const v=span(t,.057*i,c.impact+.052*i)
    const q=span(t,c.impact+.052*i,.81+i*.045)
    const alpha=ease(v*3.1)*(1-span(q,.37,1))
-   const h=pull?v*(1-.54*q):v
+   const h=v
    const pos=path(h)
+   if(pull)pos.y+=.57*pulse(q)
    if(!i)front.copy(pos)
-   const size=(ray?.184:wave?.36:.292)*ease(v*1.68)
-   const r=lock?size+.39*pulse(v)*v+.27*pulse(q*1.4):size+.36*ease(q)
+   const size=(ray?.184:bend?.36:.292)*ease(v*1.68)
+   const r=size+.36*ease(q)
    const angle=(bend?3.3*h:.17)+i*.25+q*1.72
    const norm=k=>{
     const a=k*TAU+angle
     const z=Math.sin(a),y=Math.cos(a)
     const dir=width.clone().multiplyScalar(y).setY(z)
     if(bend||pull)dir.addScaledVector(ahead,.43*Math.sin(a*2.+t*6.))
-    if(lock||(!ray&&!wave&&!pull)){
+    if(bend){
      const spin=q*2.4+.51*i
      dir.lerp(arc(1,z*.59,a+spin),ease(q*3))
     }
@@ -189,10 +218,11 @@ function thought(c){
 export function mind(c){
  if(c.style==='warp')return warp(c)
  if(c.style==='mind')return thought(c)
- if(c.name==='Glare'||c.style==='wisp'&&c.name!=='Shadow Ball')return spirits(c)
+ if(c.name==='Glare')return glare(c)
+ if(c.style==='wisp'&&c.name!=='Shadow Ball')return spirits(c)
  const {g,s,d,side,eye,r,cam,name,style,illuminate}=c
  const palette=style==='shade'?[0x22172b,0x512d52,0xba3873,0xffb083]:dusk
- const orb=sprite(g,palette),orbSize=name==='Shadow Ball'?.306:name==='Dark Pulse'?.316:.225
+ const orb=sprite(g,palette),orbSize=name==='Shadow Ball'?.306:.225
  const shine=halo(g,palette[2]),light=halo(g,palette[1])
  const ball=V()
  const streams=Array.from({length:4},(_,i)=>({
@@ -210,7 +240,7 @@ export function mind(c){
    const w=(1-u*.59)*e.v*pulse(u)**.32*.83
    o.scale.set(w,w,1)
   },{edge:palette[2],tiles:2,order:8,soft:.42})
- const whorls=Array.from({length:name==='Dark Pulse'?4:2},(_,i)=>({
+ const whorls=Array.from({length:2},(_,i)=>({
   angle:i*PI/2,draw:ribbon(g,palette[0],palette[i%2?2:3],41)
  }))
  const path=u=>{
@@ -262,16 +292,16 @@ export function mind(c){
 // stands on a higher ledge. The endpoint never changes the affected tiles.
 export function drain(c){
  const {g,s,d,el,r,side,cam,eye,illuminate}=c
- const palette=el==='Grass'?[0x178750,0x66d347,0xccff6a,0xfffea6]:el==='Poison'?aura:dusk
+ const palette=c.palette,large=c.name==='Mega Drain',kiss=el==='Fairy',bite=el==='Bug'
  const light=halo(g,palette[2]),out=halo(g,palette[1])
- const paths=Array.from({length:7},(_,i)=>({
-  a:i*2.4,q:.44+r()*.38,lag:i*.038,
+ const paths=Array.from({length:large?11:kiss?5:bite?6:4},(_,i)=>({
+  a:i*2.4,q:(large?.58:.38)+r()*.33,lag:i*(large?.024:.041),
   trail:ribbon(g,palette[1],palette[3],14),orb:sprite(g,palette)
  }))
- const tokens=batch(g,slashShape(4,.21),paths,()=>0xffffbf,(o,e,t)=>{
+ const tokens=batch(g,kiss?heartShape():bite?new T.ConeGeometry(1,2,5):slashShape(4,.21),paths,()=>kiss?0xff74b7:0xffffbf,(o,e,t)=>{
   o.position.copy(e.orb.position).addScaledVector(eye,.095)
   o.quaternion.copy(cam);o.rotateZ(t*2)
-  o.scale.setScalar(e.orb.scale.x*.64)
+  o.scale.setScalar(e.orb.scale.x*(kiss?1.7:bite?1.06:.64))
  })
  return (t,x,j)=>{
   for(const {a,q,lag,orb,trail} of paths){
@@ -279,10 +309,10 @@ export function drain(c){
    const k=pulse(u)**.65
    const path=v=>{
     const p=d.clone().lerp(s,v)
-    p.y+=pulse(v)*q*(.59+.48*Math.sin(a+v*3.1))
-    return p.addScaledVector(side,pulse(v)*q*Math.cos(a+v*3.3))
+    p.y+=pulse(v)*q*(bite?.15:kiss?1.26:.59+.48*Math.sin(a+v*3.1))
+    return p.addScaledVector(side,pulse(v)*q*Math.cos(a+v*(large?6.2:3.3)))
    }
-   orb.scale.setScalar(k*.131*q)
+   orb.scale.setScalar(k*(large?.159:.131)*q)
    orb.position.copy(path(u));expose(orb,t,k)
    trail(v=>path(sat(u-v*.18)),.036,c.up,k*.94)
   }
@@ -291,5 +321,3 @@ export function drain(c){
   illuminate(s,palette[1],.65*pulse(j))
  }
 }
-
-

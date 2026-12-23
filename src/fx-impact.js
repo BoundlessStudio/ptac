@@ -1,21 +1,10 @@
 import * as T from 'three'
-import {V,arc,sat,span,ease,pulse,PI,TAU,ribbon,mesh,rgba,batch,slashShape} from './fx-parts.js'
+import {V,arc,sat,span,ease,pulse,PI,TAU,ribbon,mesh,rgba,batch,slashShape,dropShape,heartShape,leafShape} from './fx-parts.js'
 import {halo,sheet,expose,paint,pigment,brush,plume} from './fx-paint.js'
 import {flame,flare,fireSkin} from './fx-fire.js'
 import {filament} from './fx-electric.js'
 
-const palettes={
- Fire:flame,Ice:[0x3581ca,0x67c8f6,0x95f9ff,0xf0fffd],
- Electric:[0xe28a0f,0xf7bc14,0xffee57,0xffffd1],
- Steel:[0x416d9f,0x709acb,0xd3e8fa,0xffffff],
- Dark:[0x422169,0x9c51a7,0xed8ada,0xffe3af],
- Bug:[0x17744b,0x67b533,0xd8fa4a,0xfeffba],
- Dragon:[0x582589,0xa246e8,0xe9a3ff,0xf5faff],
- Flying:[0x428bbc,0x84c9e6,0xd5fffb,0xfffbe5],
- Poison:[0x59318f,0xa042cc,0xed8fef,0xfff0c8],
- Normal:[0xb56328,0xf1aa4d,0xffe89d,0xfffbe5],
- Fighting:[0xae4123,0xf97325,0xffca53,0xfffee1]
-}
+import {series,fragments,hoop} from './fx-trails.js'
 
 export function dust(c,center,radius=.49,wet=false){
  const {g,r,cam}=c
@@ -37,8 +26,8 @@ function glancingBlow(c,colors,bite){
  const stomp=name==='Stomp'
  const scale=cut?.75:large?1.13:stomp?.83:1
  const star=halo(g,colors[1],10)
- const initial=Array.from({length:14},(_,i)=>({
-  a:i*2.4,delay:r()*.061,w:.022+r()*.045,length:.22+r()*.45,end:r()*.25
+ const initial=Array.from({length:cut?5:bite?7:9},(_,i)=>({
+  a:i*2.4,delay:r()*.061,w:.016+r()*.032,length:.24+r()*.42,end:r()*.25
  }))
  // Tapered facets whizz away from the leading edge, with a warm contact
  // core just in front of the model. No screen flash or camera shake.
@@ -63,41 +52,69 @@ function glancingBlow(c,colors,bite){
   center.copy(d).addScaledVector(eye,Math.min(.48,.24+.21*height))
   center.addScaledVector(ahead,bite?0:cut?-.08:-.18)
   if(stomp)center.y=ground.y+.23
-  star(center,scale*(.58+.76*pop),pop*.44)
+  star(center,scale*(.58+.76*pop),pop*.23)
   chips(j)
-  light(sat(j*2.67),pop*(large||stomp||name==='Thunder Punch'?.24:.35))
+  light(sat(j*2.67),pop*(large||stomp?.15:.09))
   puff(j,pulse(j)*(cut?.33:bite?.24:.74))
-  c.illuminate(center,colors[1],pop*(cut?.68:1.15))
+  c.illuminate(center,colors[1],pop*(cut?.28:.49))
  }
 }
 
+// Direction and sweep are measured in the camera plane. The contact point
+// stays on the target, with low strikes confined to its lower half.
+// count, angle, reach, bow, width, stagger, vertical offset
+const strokes={
+ Scratch:       [3, 1.17,.77,.07,.061,.018,0],
+ Slash:         [1, .72,1.53,.23,.157,0,0],
+ 'False Swipe': [1,-.36,1.10,.12,.061,0,.07],
+ Feint:         [2, .31,.92,.13,.071,.19,0],
+ 'Night Slash': [1,-.69,1.51,.45,.188,0,0],
+ 'Metal Claw':  [3,-.93,1.16,.09,.083,.031,0],
+ 'Dragon Claw': [3, .83,1.38,.34,.133,.065,0],
+ 'X-Scissor':   [2, .84,1.27,.02,.137,.075,0],
+ 'Skitter Smack':[4,.48,.87,.21,.077,.079,0],
+ 'Karate Chop': [1,1.39,1.22,.036,.171,0,.07],
+ 'Low Kick':    [1,-.29,1.06,-.18,.119,0,-.19],
+ 'Low Sweep':   [1, .04,1.48,-.27,.144,0,-.13],
+ 'Iron Tail':   [1,1.02,1.36,.25,.191,0,.04],
+ 'Poison Tail': [1,-.22,1.33,.33,.109,0,0],
+ 'Dragon Tail': [2, .16,1.52,-.31,.128,.066,0],
+ 'Breaking Swipe':[1,.08,1.68,.32,.213,0,0],
+ 'Steel Wing':  [2,-.57,1.31,.091,.131,.039,.04],
+ 'Wing Attack': [2, .54,1.24,.32,.113,.115,0],
+ 'Air Slash':   [1,1.28,1.32,.41,.151,0,0]
+}
 function claw(c,colors){
- const {g,eye,d,right,up,height,name}=c
- const cross=name==='X-Scissor',iron=name==='Iron Tail',sweep=iron||name==='Low Kick'||name==='Low Sweep'
- const count=cross?2:sweep||name==='Karate Chop'||name==='False Swipe'?1:3
- const width=count===3?.095:.143
+ const {g,eye,d,s,right,up,height,name}=c
+ const [count,angle,reach,bow,width,stagger,lift]=strokes[name]||strokes.Slash
+ const depth=Math.max(.32,Math.min(.83,(c.target?.radius||.43)*.91))
+ const cross=name==='X-Scissor'||name==='Wing Attack'
+ const alternate=cross||name==='Feint'||name==='Skitter Smack'
+ const travels=['Air Slash','Wing Attack','Breaking Swipe','Steel Wing'].includes(name)
  const paths=Array.from({length:count},(_,i)=>sheet(g,paint(colors,`
   float a=1.-abs(st.y*2.-1.);
   col=paint(.07+.85*a);
   col=mix(col,tip,.6*smoothstep(.53,.88,a));
   alpha*=smoothstep(.0,.15,a);
  `,T.DoubleSide),21,8,12))
- return t=>{
+ return (t,x)=>{
   for(let i=0;i<count;i++){
-   const time=span(t,cross?i*.081:i*.019,.71+i*.048)
+   const lag=i*stagger
+   const time=span(t,lag,.68+lag)
+   const center=travels?s.clone().lerp(d,sat((x-lag)/(1-lag))):d
    const q=pulse(time)**.61,stroke=paths[i]
    if(!expose(stroke.m,t,q))continue
-   const a=cross&&i===1?-.84:sweep?.17:.86
+   const a=alternate&&i%2?-angle:angle
    const spanX=right.clone().multiplyScalar(Math.cos(a)).addScaledVector(up,-Math.sin(a))
    const spanY=up.clone().multiplyScalar(Math.cos(a)).addScaledVector(right,Math.sin(a))
-   const z=cross?0:(i-(count-1)*.5)*.131
+   const z=cross?0:(i-(count-1)*.5)*(name==='Dragon Claw'?.19:.14)
    const start=sat(time*1.84-.84),end=ease(time*1.62)
-   const scale=Math.min(1.44,Math.max(.94,height*1.25))
+   const scale=reach*Math.min(1.28,Math.max(.92,height*1.18))
    for(let k=0,l=0;k<=21;k++){
     const u=k/21,v=start+(end-start)*u
-    const p=d.clone().addScaledVector(spanX,(v-.5)*scale)
-    p.addScaledVector(spanY,z+.164*pulse(v)-.085)
-    p.addScaledVector(eye,.19+(.17+.16*height)*pulse(v))
+    const p=center.clone().addScaledVector(spanX,(v-.5)*scale)
+    p.addScaledVector(up,lift*height).addScaledVector(spanY,z+bow*(pulse(v)-.51))
+    p.addScaledVector(eye,.16+depth*(.37+.63*pulse(v)))
     for(let j=0;j<=8;j++){
      const shift=(j/4-1)*width*pulse(u)**.72*q
      stroke.position.setXYZ(l++,p.x+spanY.x*shift,p.y+spanY.y*shift,p.z+spanY.z*shift)
@@ -109,33 +126,39 @@ function claw(c,colors){
 }
 
 function biteDown(c,colors){
- const {d,g,eye,right,up,cam,height}=c
- const size=Math.min(1.23,Math.max(.81,height*1.14))
+ const {d,g,eye,right,up,cam,height,name}=c
+ const crunch=name==='Crunch',bug=name==='Bug Bite',psy=name==='Psychic Fangs',poison=name==='Poison Fang'
+ const size=Math.min(1.23,Math.max(.81,height*1.14))*(crunch?1.2:bug?.81:1)
+ const axis=bug?up:right,normal=bug?right:up
+ const extra=psy||poison||crunch?fragments(c,{
+  shape:poison?dropShape():psy?new T.OctahedronGeometry():new T.DodecahedronGeometry(),
+  lift:poison?.66:.41,size:crunch?.084:.071,fall:!psy,count:psy?18:10
+ }):null
  const teeth=batch(g,new T.ConeGeometry(1,1,6),Array.from({length:14},(_,i)=>({
   k:i%7,sign:i<7?1:-1
- })),o=>o.k===0||o.k===6?0xffffec:0xfff1c9,(o,e,t)=>{
+ })),o=>o.k===0||o.k===6?colors[2]:colors[3],(o,e,t)=>{
   const angle=PI*e.k/6,k=pulse(t)**.45
   const jaw=.071+.102*Math.sin(angle)+.32*(1-ease(t*2.18))+.22*smoothRetreat(t)
   const large=!e.k||e.k===6
-  o.position.copy(d).addScaledVector(right,Math.cos(angle)*size*.44)
-   .addScaledVector(up,e.sign*size*jaw).addScaledVector(eye,size*(.21+Math.sin(angle)*.29))
-  o.quaternion.copy(cam);o.rotateZ((e.sign>0?PI:0)+Math.cos(angle)*.3*e.sign)
+  o.position.copy(d).addScaledVector(axis,Math.cos(angle)*size*.44)
+   .addScaledVector(normal,e.sign*size*jaw).addScaledVector(eye,size*(.21+Math.sin(angle)*.29))
+  o.quaternion.copy(cam);o.rotateZ((bug?-PI/2:0)+(e.sign>0?PI:0)+Math.cos(angle)*.3*e.sign)
   const w=k*size*(large?.086:.056)
-  o.scale.set(w,w*(large?3.06:2.11),w)
+  o.scale.set(w,w*(large?(psy||poison?4.34:3.06):2.11),w)
  },true)
  const outlines=[-1,1].map(sign=>({sign,draw:plume(g,paint(colors,`
   col=paint(.16+face*.56+.16*lit);alpha*=.88;
  `),16,8,9)}))
  function smoothRetreat(t){return span(t,.6,1)**2}
  return t=>{
-  const u=span(t,.045,.76),k=pulse(u)**.56
+  const v=span(t,.045,.81),u=crunch&&v<.52?v/.52:crunch?(v-.52)/.48:v,k=pulse(u)**.56
   const jaw=.136+.32*(1-ease(u*2.18))+.22*smoothRetreat(u)
   for(const {sign,draw} of outlines)draw(t,k,v=>{
    const a=v*PI
-   return d.clone().addScaledVector(right,Math.cos(a)*.46*size).addScaledVector(up,(jaw+.108*Math.sin(a))*sign*size)
+   return d.clone().addScaledVector(axis,Math.cos(a)*.46*size).addScaledVector(normal,(jaw+.108*Math.sin(a))*sign*size)
     .addScaledVector(eye,size*(.21+Math.sin(a)*.29))
   },v=>size*.047*pulse(v)**.4)
-  teeth(u)
+  teeth(u);extra?.(span(t,c.impact,1))
  }
 }
 
@@ -144,6 +167,80 @@ function biteDown(c,colors){
 // and Thunder Punch conducts along the arm before fanning out.
 function physicalDetail(c,colors){
  const {g,name,ground,d,s,ahead,eye,up,right,actor,wet}=c
+ if(name==='Play Rough'||name==='Poison Tail'||name==='Trailblaze'){
+  const love=name==='Play Rough',trail=name==='Trailblaze'
+  const pieces=fragments(c,{shape:love?heartShape():trail?leafShape():dropShape(),count:love?11:18,
+   flat:love||trail,size:love?.136:.085,lift:love?.82:.49,fall:!love})
+  return (t,x,j)=>pieces(j)
+ }
+ if(['Pounce','Pursuit','Lunge','Tackle','Flail'].includes(name)){
+  const jump=name==='Pounce',wild=name==='Flail',ambush=name==='Pursuit'
+  const trails=series(wild?6:jump?2:ambush?4:3,i=>({i,line:ribbon(g,colors[0],colors[2],18)}))
+  return (t,x,j)=>{
+   for(const {i,line} of trails){
+    const a=i*TAU/trails.length
+    const v=wild?span(t,.063*i,.58+.063*i):x
+    const size=wild?pulse(v):ease(x*4)*(1-span(j,.07,.51))
+    line(u=>{
+     const k=v*(1-(1-u)*size)
+     const p=s.clone().lerp(d,k).addScaledVector(eye,.21)
+     if(wild)return p.add(arc(.51*pulse(k),.44*Math.cos(a+9*k),a+7*k))
+     const w=jump?.18:ambush?.41:.24
+     p.y+=pulse(k)*(jump?.77:ambush?-.15:w*Math.sin(a))
+     return p.addScaledVector(c.side,w*Math.cos(a)*pulse(k)**.48)
+    },name==='Tackle'?.099:.067,up,size)
+   }
+  }
+ }
+ if(['Circle Throw','Submission','Seismic Toss'].includes(name)){
+  const toss=name==='Seismic Toss',hold=name==='Submission'
+  const bands=series(hold?3:2,i=>({i,draw:ribbon(g,colors[0],colors[2],36)}))
+  return (t,x,j)=>{
+   const k=pulse(t)**.57
+   for(const {i,draw} of bands){
+    const turn=u=>TAU*(t+(i+u*.79)/2)
+    draw(u=>{
+     const a=turn(u)
+     const p=d.clone().addScaledVector(eye,.21)
+     if(toss)return p.addScaledVector(right,.44*Math.cos(a)).addScaledVector(up,.81*Math.sin(a)+.33)
+     if(hold)return p.add(arc(.52-.23*pulse(t),.19*(i-1)+.12*u,a*2))
+     return p.add(arc(.67,.42*(u+t-.88),a))
+    },.077,toss?right:up,k)
+   }
+  }
+ }
+ if(name==='Rock Smash'||name==='Brick Break'){
+  const brick=name==='Brick Break'
+  const shards=batch(g,brick?new T.BoxGeometry(1,.58,.52):new T.DodecahedronGeometry(),
+   series(brick?12:13,i=>i),i=>brick?i%2?0xc75931:0xda8153:i%2?0xac8863:0x745240,(o,i,t)=>{
+    const j=span(t,c.impact,.94),k=ease(t*6)*(1-j)
+    o.position.copy(d).addScaledVector(eye,.35)
+    if(brick)o.position.addScaledVector(right,(i%4-1.5)*.237).addScaledVector(up,(Math.floor(i/4)-1)*.143)
+    else o.position.add(arc(.23,.11*Math.cos(i),i*2.4))
+    o.position.add(arc(.88*ease(j),.61*pulse(j)-.33*j,i*2.4))
+    o.quaternion.copy(c.cam);o.rotateZ(j*i);o.rotateY(j*6)
+    o.scale.setScalar(k*(brick?.226:.152))
+   },true)
+  return t=>shards(t)
+ }
+ if(name==='Fire Punch'||name==='Ice Punch'){
+  const fire=name==='Fire Punch'
+  const trails=series(3,i=>({i,draw:ribbon(g,colors[0],colors[2],15)}))
+  const fist=mesh(g,new T.DodecahedronGeometry(1,1),paint(colors,`
+   col=paint(.18+face*.29+lit*.41);
+  `))
+  return (t,x,j)=>{
+   const k=ease(x*3.3)*(1-span(j,0,.42))
+   fist.position.lerpVectors(s,d,x*x).addScaledVector(eye,.28)
+   fist.position.y+=(fire?.13:-.11)*pulse(x)
+   fist.scale.setScalar(.203*k);expose(fist,t,k)
+   for(const {i,draw} of trails)draw(u=>{
+    const p=s.clone().lerp(fist.position,u)
+    p.y+=(i-1)*.128*pulse(u)+(fire?.13:-.11)*pulse(u)
+    return p
+   },.063,up,k)
+  }
+ }
  if(name==='Thunder Punch'){
   const arcs=Array.from({length:5},(_,i)=>({a:i*TAU/5,bolt:filament(c,6,.104)}))
   const fists=['left_hand','right_hand','left_wrist','right_wrist'].map(n=>actor?.body.getObjectByName(n)).filter(Boolean)
@@ -163,7 +260,7 @@ function physicalDetail(c,colors){
    }
   }
  }
- if(name==='Stomp'||name==='Seismic Toss'||name==='Body Slam'){
+ if(name==='Stomp'||name==='Body Slam'){
   const stomp=name==='Stomp'
   const stamp=stomp?pigment(g,brush.Shock_wave001,[{}],()=>wet?0xd8ffff:0xffeda3,(o,_,j)=>{
    o.position.copy(ground);o.position.y+=.067
@@ -205,14 +302,14 @@ function physicalDetail(c,colors){
 
 export function strike(c){
  const {g,s,d,side,style,el,name,up,r}=c
- const colors=palettes[el]||palettes.Normal,bite=style==='jaw',dash=style==='dash'
+ const colors=c.palette,bite=style==='jaw',dash=style==='dash'
  const contact=glancingBlow(c,colors,bite)
  const detail=physicalDetail(c,colors)
  const cuts=style==='cuts'?claw(c,colors):null
  const jaw=bite?biteDown(c,colors):null
  const fire=el==='Fire'?flare(c,colors,.63):null
  const momentum=dash?dashTrail(c,colors):null
- const leading=!dash&&!bite&&s.distanceTo(d)>1.51
+ const leading=!dash&&!bite&&!cuts&&s.distanceTo(d)>1.51&&!['Pounce','Lunge','Pursuit'].includes(name)
  const strokes=leading?Array.from({length:6},(_,i)=>({
   offset:i/5-.5,delay:r()*.087,curve:r()-.5,
   draw:ribbon(g,colors[1],colors[3],16)
@@ -241,7 +338,7 @@ export function strike(c){
    charge(s.clone().lerp(d,x),.84,.47*strength)
    speed(x,strength*.75)
   }
-  momentum?.(t,x,j);cuts?.(t);jaw?.(t);contact(j);fire?.(j);detail?.(t,x,j)
+  momentum?.(t,x,j);cuts?.(t,x);jaw?.(t);contact(j);fire?.(j);detail?.(t,x,j)
  }
 }
 
@@ -249,33 +346,45 @@ export function strike(c){
 // Signature trails travel along the approach. Movement and its landing
 // animation still belong to the board's normal walk event.
 function dashTrail(c,colors){
- const {el,name,s,d,g,up,r,side,ahead,actor,cam}=c
+ const {el,name,s,d,g,up,r,side,ahead,actor,cam,eye}=c
  const high=name==='Fly'||name==='Jump Kick'||name==='Dragon Rush'
  const fast=name==='Quick Attack'||name==='U-turn'
- const fire=el==='Fire',sand=el==='Ground',ambush=el==='Dark',drill=name==='Drill Peck'
+ const fire=el==='Fire',wheelFire=name==='Flame Wheel',ambush=name==='Shadow Sneak',drill=name==='Drill Peck'
+ const pivot=name==='U-turn',grass=name==='Trailblaze',skull=name==='Skull Bash'
+ const launch=name==='Jump Kick',fly=name==='Fly'
  const start=(actor?.root.position||s).clone().setY(c.surface+.02)
  const path=u=>{
   const p=s.clone().lerp(d,u)
-  p.y+=pulse(u)*(high?.76:fire?.13:.065)
+  p.y+=pulse(u)*(fly?1.18:launch?.69:high?.49:fire?.13:skull?.27:.065)
+  if(ambush)p.y=c.floor(p,c.surface)+.076+.26*u**5
+  if(pivot)p.addScaledVector(side,.39*pulse(u))
   return p
  }
  const speed=Array.from({length:fast?7:4},(_,i)=>({
   lag:r()*.057,a:i*2.4,k:.55+r()*.53,
-  draw:ribbon(g,fast?0x80cae7:colors[1],colors[3],16)
+  draw:ribbon(g,name==='Quick Attack'?0xaedcf2:colors[1],colors[3],16)
  }))
- const rolling=fire?[0,1,2].map(()=>plume(g,fireSkin(flame),14,9)):null
- const wheel=drill||fast||el==='Dragon'?ribbon(g,fast?0x94def4:colors[1],colors[3],32):null
+ const rolling=wheelFire?[0,1,2].map(()=>plume(g,fireSkin(flame),14,9)):null
+ const wheel=drill||el==='Dragon'?ribbon(g,colors[1],colors[3],32):null
+ const back=pivot?ribbon(g,colors[0],colors[2],29):null
+ const shock=skull||launch||name==='Giga Impact'?hoop(c):null
+ const blaze=fire&&!wheelFire?plume(g,fireSkin(colors),17,9):null
+ const wake=grass?batch(g,leafShape(),series(14,i=>i),i=>colors[1+i%2],(o,i,t)=>{
+  const u=span(t,.018*i,.64+.018*i)
+  o.position.copy(path(i/14)).add(arc(.29*u,.42*u,i*2.4))
+  o.quaternion.copy(cam);o.rotateZ(6*u+i);o.scale.setScalar(.14*pulse(u))
+ }):null
  const star=name==='Giga Impact'?mesh(g,slashShape(5,.52),rgba(0xffec77)):null
- const smears=sand||ambush||high
- const puffs=smears?pigment(g,high?brush.Feather:brush.Smoke,Array.from({length:high?9:17},(_,i)=>({
-  k:i/(high?9:17),w:.66+.49*r(),rot:r()*TAU
- })),(_,i)=>high?0xfff9df:ambush?0x794698:i%2?0xe2b576:0xfad38c,(o,e,t)=>{
+ const smears=ambush||fly
+ const puffs=smears?pigment(g,fly?brush.Feather:brush.Smoke,Array.from({length:fly?9:17},(_,i)=>({
+  k:i/(fly?9:17),w:.66+.49*r(),rot:r()*TAU
+ })),(_,i)=>fly?0xfff9df:colors[i%3],(o,e,t)=>{
   const v=span(t,.28*e.k,.51+.25*e.k)
   o.position.copy(path(e.k)).addScaledVector(side,Math.sin(e.rot)*.37*v)
-  o.position.y+=high?-.37*v:sand?-.29+.29*v:.23*v
+  o.position.y+=fly?-.37*v:.23*v
   o.quaternion.copy(cam);o.rotateZ(e.rot+v*2)
-  o.scale.setScalar((high?.32:.61)*pulse(v)**.61*e.w)
- },{tiles:high?4:2,edge:high?0x94deee:ambush?0x3b1364:0xbb8658,soft:high?.39:.75}):null
+  o.scale.setScalar((fly?.32:.61)*pulse(v)**.61*e.w)
+ },{tiles:fly?4:2,edge:fly?0x94deee:0x3b1364,soft:fly?.39:.75}):null
  const glow=halo(g,fast?0xb9edff:colors[2])
  const takeoff=dust(c,start,.34,c.wetAt(start))
  return (t,x,j)=>{
@@ -288,9 +397,14 @@ function dashTrail(c,colors){
     p.addScaledVector(side,w*Math.cos(e.a))
     p.y+=w*Math.sin(e.a)
     return p
-   },v=>.031*pulse(v)**.61,up,strength*(sand?.4:.84))
+   },v=>.031*pulse(v)**.61,up,strength*(ambush?.39:.84))
   }
   const ball=path(x)
+  wake?.(t)
+  back?.(u=>d.clone().lerp(s,u*ease(j*1.54)).addScaledVector(side,-.39*pulse(u)).addScaledVector(eye,.16),
+   .097,up,pulse(j))
+  shock?.(ball,skull?.28+.36*j:launch?.17+.38*x:.29+.54*j,strength,.078)
+  blaze?.(t,strength,u=>path(sat(x-.49*u)),u=>.23*strength*pulse(u)**.5)
   rolling?.forEach((draw,i)=>draw(t,strength,k=>{
    const a=TAU*(.33*i+k*.44)-t*19
    const p=ball.clone().addScaledVector(ahead,.244*Math.cos(a))
@@ -311,5 +425,3 @@ function dashTrail(c,colors){
   puffs?.(t,.8*strength+.24*pulse(j))
  }
 }
-
-

@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {V,arc,TAU,PI,span,ease,pulse,sat,ribbon,batch,slashShape} from './fx-parts.js'
-import {halo,pigment,brush,plume,paint} from './fx-paint.js'
-import {flame,fireSkin} from './fx-fire.js'
+import {pigment,brush,plume,paint} from './fx-paint.js'
 import {dust} from './fx-impact.js'
 
 const sandstone=[0x94745e,0xb7906d,0x7a6259,0xca9d77,0xa08a71]
@@ -56,8 +55,11 @@ function burrow(c,from){
 export function earth(c){
  const {g,r,s,d,ground,pts,ahead,side,name,style,el,cam,actor}=c
  const slide=name==='Rock Slide',meteor=name==='Smack Down'
- const thrown=style==='stone',wall=style==='rock',fault=style==='breach'
- const quartz=name==='Ancient Power'
+ const thrown=style==='stone'&&!meteor,wall=style==='rock',fault=style==='breach'
+ const quartz=name==='Ancient Power',tomb=name==='Rock Tomb'
+ const furrow=name==='Fault line',shake=name==='Earthquake',doze=name==='Bulldoze'
+ // A fissure starts at the user. Quakes propagate out from the impact.
+ const delay=p=>Math.min(.36,furrow?p.distanceTo(s)*.073:p.distanceTo(ground)*.102)
  const colors=el==='Steel'?steel:sandstone
  const cells=nearTarget(pts,ground)
  const terrain=dust(c,ground,wall?.54:.83,c.wet)
@@ -74,14 +76,15 @@ export function earth(c){
   const angle=k*2.4+.32*r()+i
   const reach=.21+r()*.19
   const pos=p.clone().add(arc(reach,-.072,angle))
-  const lag=Math.min(.33,p.distanceTo(ground)*.102)+r()*.057
+  const lag=delay(p)+r()*.057
   return {pos,angle,lag,size:(.4+r()*.65)*(i?.75:1)}
  }))
  const heave=batch(g,boulder(),pieces,(_,i)=>colors[i%colors.length],(o,e,t)=>{
   const x=span(t,e.lag,1)
   const rise=ease(x*3)*(1-span(x,.26,.91)**1.5)
   const w=e.size*rise
-  o.position.copy(e.pos);o.position.y+=w*(wall?.34:.115)
+  o.position.copy(e.pos);o.position.y+=w*(wall?.34:shake?.23:.115)
+  if(doze)o.position.add(arc(.19*rise,0,e.angle))
   o.rotation.set(.37*Math.sin(e.angle)*rise,e.angle,-.26*rise)
   o.scale.set(w*(wall?.29:.187),w*(quartz?.19:wall?.68:fault?.285:.18),w*.155)
  },solid())
@@ -105,12 +108,12 @@ export function earth(c){
   o.scale.setScalar((.53+.76*u)*e.size*pulse(u)**.67)
  },{tiles:2,soft:.85,edge:0x846046,order:8})
  const cracks=fault?dry.flatMap((p,i)=>[0,1].map(k=>{
-  const angle=i*1.61+k*2.94
+  const angle=furrow?Math.atan2(ahead.z,ahead.x)+PI*k:i*1.61+k*2.94
   const points=Array.from({length:9},(_,j)=>{
    const v=j/8
    return p.clone().add(arc(v*(.38+.19*r()),-.038,angle+.46*Math.sin(j*4.2)))
   })
-  return {points,lag:Math.min(.29,p.distanceTo(ground)*.084),cross:arc(1,0,angle+PI/2),
+  return {points,lag:delay(p),cross:arc(1,0,angle+PI/2),
    draw:ribbon(g,0x8d623c,0x40262a,8)}
  })):[]
  const salvo=slide?cells:thrown||meteor?Array.from({length:name==='Rock Tomb'?7:1},()=>ground):[]
@@ -139,21 +142,34 @@ export function earth(c){
  const origin=(actor?.root.position||s).clone()
  const tunnel=name==='Dig'?burrow(c,origin):null
  const path=fault?dust(c,origin,.61,c.wetAt(origin)):null
- const heat=meteor?halo(g,0xff5a13):null
- const tail=meteor?plume(g,fireSkin(flame),19,9):null
+ const streaks=meteor?[-1,0,1].map(i=>({i,draw:ribbon(g,0x56362c,0xffdf8a,13)})):[]
+ const ridge=tomb?batch(g,boulder(),Array.from({length:7},(_,i)=>i),i=>colors[i%colors.length],(o,i,j)=>{
+  const k=ease(j*5)*(1-span(j,.56,.99))
+  o.position.copy(ground).add(arc(.48,k*.21,TAU*i/7))
+  o.rotation.set(-.32,PI+TAU*i/7,.16)
+  o.scale.set(.24*k,.43*k,.21*k)
+ },solid()):null
+ const shock=shake||doze?[0,1].map(()=>ribbon(g,0x543122,0xf9c77c,48)):[]
  return (t,x,j)=>{
   const reach=fault?span(t,.28,1):j
   path?.(x,pulse(x)*.82);tunnel?.(j)
   rocks(t);shadows(t,.38*pulse(x))
-  if(meteor){
+  ridge?.(j)
+  for(const {i,draw} of streaks){
    const m=missiles[0]
-   heat(m.where,m.scaled*5,.87*pulse(x))
-   tail(t,pulse(x)**.57,k=>{
-    const p=m.where.clone().addScaledVector(ahead,-.44*k)
-    p.y+=1.26*k
+   draw(u=>{
+    const p=m.where.clone().addScaledVector(ahead,-.66*u).addScaledVector(side,m.scaled*i*.69)
+    p.y+=1.43*u
     return p
-   },k=>m.scaled*(1-k)**.63)
-   c.illuminate(m.where,0xff5e0e,1.51*pulse(x))
+   },.071,side,pulse(x))
+  }
+  for(const [i,line] of shock.entries()){
+   const v=span(t,.18+i*.13,.77+i*.13)
+   line(u=>{
+    const p=ground.clone().add(arc((shake?2.16:1.11)*ease(v),.04,TAU*u))
+    p.y=c.floor(p,p.y)+.037
+    return p
+   },.076,u=>arc(1,0,TAU*u),.89*pulse(v))
   }
   cracks.forEach(({draw,points,cross,lag})=>{
    const u=span(reach,lag,1)
@@ -270,5 +286,3 @@ export function frost(c){
   }
  }
 }
-
-

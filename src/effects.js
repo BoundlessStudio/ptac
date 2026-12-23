@@ -6,7 +6,9 @@ import {choreography} from './skill-style.js'
 import {V,arc,sat,pulse,ease,span,PI,TAU,ribbon,batch,dropShape,leafShape,slashShape} from './fx-parts.js'
 import {beam,splash} from './fx-beams.js'
 import {halo} from './fx-paint.js'
-import {blaze} from './fx-fire.js'
+import {blaze,conflagration} from './fx-fire.js'
+import {palettes} from './fx-palette.js'
+import {spray,seeds,sphere,pulses,powerGem,mist,tears} from './fx-flight.js'
 import {surf,pump} from './fx-water.js'
 import {lightning} from './fx-electric.js'
 import {tendrils,razor} from './fx-garden.js'
@@ -15,8 +17,7 @@ import {strike} from './fx-impact.js'
 import {mind,drain} from './fx-mystic.js'
 import {stars,bubbles,venom,thorn,lash,swarm} from './fx-projectiles.js'
 import {blessing} from './fx-care.js'
-import {triplet,anchor,thunderWave} from './fx-motion.js'
-
+import {triplet,bind,tailWhip,thunderWave} from './fx-motion.js'
 import {earth,freeze,frost} from './fx-earth.js'
 
 function mineral({style,name}){
@@ -28,9 +29,9 @@ function mineral({style,name}){
 function contact(c){
  const {el,g,pts,d,r,cam,support,style,tint,light,name}=c
  const wet=el==='Water',fire=el==='Fire',plant=el==='Grass'||el==='Bug'
- if(mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds'].includes(style)||name==='Synthesis')return
+ if(mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds','spray','pulse','sphere','mist','bubbles','tears'].includes(style)||name==='Synthesis')return
  if((['cuts','dash','jaw','rush'].includes(style)&&name!=='Razor Leaf'&&pts.length<2)||style==='arc'||wet&&['jet','crest'].includes(style))return
- const earth=['Ground','Rock','Steel'].includes(el)
+ const earth=el==='Ground'||el==='Rock'
  const dust=[]
  for(const [i,q] of pts.entries()){
   const delay=i?Math.min(.28,q.distanceTo(d)*.067):0
@@ -53,35 +54,22 @@ function contact(c){
  return t=>drops(t,Math.min(1,t*18)*(1-t*t))
 }
 
+// The family sets the choreography and still permits a different physical
+// action for members with the same cast timing (e.g. Wrap and Tri Attack).
+const specific={
+ 'Tri Attack':triplet,'Thunder Wave':thunderWave,Bind:bind,'Tail Whip':tailWhip,
+ 'Razor Leaf':razor,'Sky Attack':wind
+}
+const renderers={
+ spray,mist,tears,sphere,pulse:pulses,gem:powerGem,burst:conflagration,cinder:blaze,torch:blaze,
+ stars,seeds,bubbles,venom,beam,frost,rock:earth,breach:earth,stone:earth,falling:earth,
+ hop:splash,crest:surf,swirl:vortex,arc:lightning,twine:tendrils,weather:callWeather,wind,
+ dash:strike,cuts:strike,jaw:strike,rush:strike,drain,mind,warp:mind,wisp:mind,shade:mind,
+ glow:blessing,hymn:blessing,shield:blessing,sleep:blessing,jet:pump,lash,bloom:swarm,thorn
+}
 function signature(context){
- const {style,name,el}=context
- if(style==='cinder'||style==='jet'&&el!=='Water')return blaze(context)
- if(style==='stars')return stars(context)
- if(style==='seeds')return bubbles(context)
- if(style==='venom')return venom(context)
- if(style==='beam')return beam(context)
- if(style==='frost')return frost(context)
- if(mineral(context))return earth(context)
- if(style==='hop')return splash(context)
- if(style==='crest')return surf(context)
- if(style==='swirl')return vortex(context)
- if(name==='Tri Attack')return triplet(context)
- if(name==='Thunder Wave')return thunderWave(context)
- if(name==='Bind')return anchor(context)
- if(style==='arc')return lightning(context)
- if(name==='Razor Leaf')return razor(context)
- if(style==='twine')return tendrils(context)
- if(style==='weather')return callWeather(context)
- if(style==='wind')return wind(context)
- if(['dash','cuts','jaw','rush'].includes(style))return strike(context)
- if(style==='drain')return drain(context)
- if(['mind','warp','wisp','shade'].includes(style))return mind(context)
- if(['glow','hymn','shield','sleep'].includes(style)||name==='Synthesis')return blessing(context)
- if(style==='jet'&&el==='Water')return pump(context)
- if(style==='lash')return lash(context)
- if(style==='bloom')return swarm(context)
- if(name==='Sky Attack')return wind(context)
- return thorn(context)
+ const draw=specific[context.name]||renderers[context.style]
+ return draw(context)
 }
 
 export async function elementFX(field,ev,len,tw){
@@ -114,7 +102,7 @@ export async function elementFX(field,ev,len,tw){
   // multiple faces or no mouth joint. Those use the fitted body origin.
   const bulb=name==='Solar Beam'&&a?.model<=3
   if(bulb)s.y=a.root.position.y+a.height*.99
-  const source=a&&!bulb&&!design.support&&(name==='Lick'||['beam','jet','cinder','seeds','venom','wisp','arc','thorn','frost'].includes(design.style))
+  const source=a&&!bulb&&!design.support&&(name==='Lick'||['beam','jet','torch','cinder','spray','burst','seeds','sphere','pulse','bubbles','venom','wisp','arc','thorn','frost'].includes(design.style))
   const mouth=source&&['EffMouth01','center_nose','nose','jaw','lower_jaw','head','Head'].map(n=>a.body.getObjectByName(n)).find(Boolean)
   const jaw=mouth&&a.body.getObjectByName('jaw')
   const readSource=()=>{
@@ -175,9 +163,9 @@ export async function elementFX(field,ev,len,tw){
     delete a.show.userData.shift
    }
   }
-  const data={...design,floor,wet,wetAt,s,d,g,r,ground,height,target,actor:a,right,eye,illuminate,surface:a?a.root.position.y+.05:s.y-.44,pts,cam,side,up,ahead,tint,light,name,el,nozzles}
-  const animate=signature(data),hop=design.style==='hop',impact=hop?null:contact(data),shards=el==='Ice'&&!['weather','sleep'].includes(design.style)?freeze(data):null
-  const start=halo(g,tint),finish=halo(g,design.support?0x7bfeb0:tint)
+  const data={...design,palette:palettes[el]||palettes.Normal,floor,wet,wetAt,s,d,g,r,ground,height,target,actor:a,right,eye,illuminate,surface:a?a.root.position.y+.05:s.y-.44,pts,cam,side,up,ahead,tint,light,name,el,nozzles}
+  const animate=signature(data),hop=design.style==='hop',impact=hop?null:contact(data),shards=el==='Ice'&&!['weather','sleep','mist'].includes(design.style)?freeze(data):null
+  const start=halo(g,tint),finish=halo(g,tint)
   const sparkle=V()
   const hit=design.impact
   await tw(len,t=>{
@@ -191,15 +179,15 @@ export async function elementFX(field,ev,len,tw){
     a.show.position.copy(rest).addScaledVector(offset,reach*k)
     a.show.position.y+=.032*pulse(t*1.95)
    }
-   if(x<1||design.style==='jet'||design.style==='beam'||name==='Lick'){
+   if(x<1||['jet','beam','torch','spray'].includes(design.style)||name==='Lick'){
     readSource()
     for(const [i,tip] of nozzles.entries())sockets[i].getWorldPosition(tip)
    }
    const charge=pulse(x),shine=pulse(sat(j*2.36))
    if(!hop&&name!=='Transform'){
-    const flash=design.support?.32:design.heavy?.98:.66
+    const flash=design.support?.24:design.heavy?.82:.49
     start(s,.77+charge*.61,.18*charge)
-    finish(d,1.18+shine*(design.heavy?1.18:.68),.29*shine)
+    finish(d,1+shine*(design.heavy?.94:.51),.17*shine)
     sparkle.lerpVectors(s,d,x).addScaledVector(eye,.22)
     sparkle.y+=.16
     illuminate(sparkle,tint,flash*(.48*charge+shine))
@@ -281,4 +269,3 @@ export function shinyEntrance(a){
   paint(p)
  },dispose(){disposeGroup(g)}}
 }
-

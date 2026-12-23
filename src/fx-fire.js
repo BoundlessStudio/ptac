@@ -1,8 +1,8 @@
-import {V,arc,TAU,sat,span,ease,pulse,batch,slashShape} from './fx-parts.js'
+import {V,arc,TAU,sat,span,ease,pulse,ribbon,batch,slashShape} from './fx-parts.js'
 import {plume,paint,halo,pigment,brush} from './fx-paint.js'
-
-export const flame=[0xd03819,0xfd6715,0xffbd27,0xfff4a5]
-const dragon=[0x5621b9,0xb73cff,0xff89f6,0xd8fcff]
+import {series} from './fx-trails.js'
+import {palettes} from './fx-palette.js'
+export const flame=palettes.Fire
 
 // Patches of yellow heat travel through a darker, lobed silhouette. Sample
 // the normal rather than the tube seam so a twist cannot split the flame.
@@ -44,15 +44,16 @@ export function flare({g,d,r,eye,ahead},palette,scale=1){
 export function blaze(c){
  const {g,s,d,side,ahead,eye,r,name,el,illuminate}=c
  const sun=name==='Fire Blast',ember=name==='Ember',stream=!sun&&!ember
- const colors=el==='Dragon'?dragon:flame
- const wide=name==='Flame Burst'||sun
+ const colors=c.palette
  const body=plume(g,fireSkin(colors),42,18)
  const flames=Array.from({length:stream?8:5},(_,i)=>({
   q:(i+r()*.4)/(stream?8:5),angle:i*2.4,twirl:.35+r()*.54,size:.65+r()*.5,
   f:plume(g,fireSkin(colors),14,8,11)
  }))
  const hot=halo(g,colors[1]),reflected=halo(g,colors[2],11)
- const impact=flare(c,colors,sun?1.42:wide?1.14:ember?.68:.94)
+ const impact=flare(c,colors,sun?1.12:ember?.68:.94)
+ const rays=sun?series(5,i=>({a:TAU*i/5,draw:plume(g,fireSkin(colors),17,9)})):[]
+ const helix=el==='Dragon'?series(2,i=>({a:i*Math.PI,draw:ribbon(g,colors[0],colors[3],39)})):[]
  const pos=V(),start=V(),end=V()
  const up=sun?ahead:V(0,1,0)
  const smoke=pigment(g,brush.Smoke,Array.from({length:9},(_,i)=>({a:i*2.4,u:r(),lag:r()*.22})),
@@ -87,7 +88,7 @@ export function blaze(c){
   }
   start.copy(curve(tail));end.copy(curve(head))
   const point=u=>curve(tail+(head-tail)*u)
-  const size=stream?(wide?.39:.34):sun?.62:.218
+  const size=stream?(el==='Dragon'?.219:.34):sun?.52:.218
   const width=u=>{
    const spread=stream?.17+.87*(tail+(head-tail)*u)**.78:Math.pow(u,.87)*1.45
    const w=spread*Math.pow(1-sat((u-(stream?.87:.73))/(stream?.13:.27))**2,.52)
@@ -108,6 +109,17 @@ export function blaze(c){
     return p
    },u=>k*l*b*size*(stream?.34:.39)*(.68+Math.sin(u*4.2)*.34)*(1-u)**.6)
   }
+  for(const {a,draw} of rays){
+   const size=pulse(j)**.59
+   draw(t,size,u=>d.clone().addScaledVector(eye,.29)
+    .addScaledVector(c.right,Math.sin(a)*1.03*u*size)
+    .addScaledVector(c.up,Math.cos(a)*1.03*u*size),
+    u=>.16*size*(1-u)**.39)
+  }
+  for(const {a,draw} of helix){
+   const norm=u=>side.clone().multiplyScalar(Math.cos(a+14*u-17*t)).setY(Math.sin(a+14*u-17*t))
+   draw(u=>point(u).addScaledVector(norm(u),width(u)+.076*k),.067,norm,k)
+  }
   sparks(t,k)
   pos.copy(end).addScaledVector(eye,.08)
   const flash=pulse(j*1.4)
@@ -119,4 +131,58 @@ export function blaze(c){
  }
 }
 
-
+// A compact comet breaks at the leading target. A cross of vents rises
+// from below for Blast Burn. Mystical Fire spirals inwards in three wisps.
+export function conflagration(c){
+ const {g,name,s,d,ground,side,pts,eye,illuminate}=c
+ const blast=name==='Blast Burn',mystic=name==='Mystical Fire'
+ const colors=mystic?[0x6e1f85,0xf32264,0xff8240,0xffecbe]:flame
+ const impact=flare(c,colors,blast?1.24:mystic?.67:1)
+ const fire=series(blast?0:mystic?3:1,i=>({
+  a:i*TAU/3,draw:plume(g,fireSkin(colors),24,10),glow:halo(g,colors[1])
+ }))
+ const jets=blast?pts.flatMap(p=>series(3,i=>({
+  p,a:i*2.4,draw:plume(g,fireSkin(flame),17,9),glow:halo(g,flame[1])
+ }))):[]
+ const cracks=blast?pts.map(p=>({p,draw:ribbon(g,flame[0],flame[2],23)})):[]
+ const ring=blast?null:ribbon(g,colors[0],colors[2],42)
+ return (t,x,j)=>{
+  const k=ease(x*4)*(1-span(j,.04,.34))
+  for(const {a,draw,glow} of fire){
+   const path=u=>{
+    const v=sat(x-u*(mystic?.38:.27)*(1-j))
+    const h=a-TAU*v+4*u
+    const p=s.clone().lerp(d,v)
+    if(mystic)p.addScaledVector(side,.41*Math.sin(h)*pulse(v))
+    p.y+=pulse(v)*(mystic?.21+.37*Math.cos(h):.19)+.18*u*u
+    return p
+   }
+   draw(t,k,path,u=>(mystic?.139:.256)*k*pulse(u)**.51*(1.42-u))
+   glow(path(.22),1.25,.61*k)
+   illuminate(path(.24),colors[1],.99*k)
+  }
+  for(const {p,draw} of cracks){
+   draw(v=>{
+    const a=v*x
+    const q=s.clone().lerp(p,a)
+    q.y=c.floor(q,ground.y)+.024
+    return q.addScaledVector(side,.052*Math.sin(v*32))
+   },.087,side,pulse(x)**.4)
+  }
+  for(const {p,draw,glow,a} of jets){
+   const v=span(t,.27+a*.021,.89+a*.02)
+   const h=pulse(v)**.74
+   draw(t,h,u=>p.clone().add(arc(.12+u*.26*h,1.48*h*u+.53*v,a+.43*u)),
+    u=>h*.21*(1-u)**.58*(1+.23*Math.sin(17*u+t*9)))
+   glow(p,1.5,.62*h)
+   illuminate(ground,colors[1],1.48*pulse(j),3)
+  }
+  if(ring){
+   const radial=u=>mystic?arc(1,0,TAU*u):
+    c.right.clone().multiplyScalar(Math.cos(TAU*u)).addScaledVector(c.up,Math.sin(TAU*u))
+   ring(u=>d.clone().addScaledVector(eye,.24).addScaledVector(radial(u),.18+.77*ease(j*1.6)),
+    .096,radial,pulse(j*1.43)**.66)
+  }
+  impact(j)
+ }
+}

@@ -5,13 +5,14 @@ import {arc,V,TAU,span,ease,pulse,sat,batch,mesh,ribbon,heartShape,noteShape,sla
 import {paint,expose,halo,pigment,brush} from './fx-paint.js'
 import {leaves} from './fx-garden.js'
 import {pearl,cutStar} from './fx-projectiles.js'
-import {filament} from './fx-electric.js'
+import {dance,insight,screens,fortify,restoreDetail} from './fx-stance.js'
 
 function barrier(c){
  const {g,d,ground,height,cam,name,eye,illuminate}=c
- const pixie=name==='Light Screen'||name==='Detect',grit=name==='Reflect'||name==='Withdraw'
- const colors=pixie?[0x863f99,0xd766bb,0xff9cca,0xfff3ce]:grit?[0x65412f,0xb98641,0xf8cc66,0xfff1ba]:
-  [0x3668a9,0x66bdde,0xaffff6,0xfffff9]
+ if(name==='Light Screen'||name==='Reflect')return screens(c)
+ if(name==='Detect'||name==='Amnesia')return insight(c)
+ if(name!=='Protect')return fortify(c)
+ const colors=[0x237887,0x4bcbad,0x9cffcf,0xfafffc]
  const shell=mesh(g,new T.SphereGeometry(1,38,22),paint(colors,`
   // A travelling rim sketches the guard without filling in the face.
   vec2 xy=st*vec2(14.,7.8);
@@ -91,7 +92,7 @@ function powder(c){
   o.position.lerpVectors(s,e.end,k)
   o.position.add(arc(.42*e.k*k,.43*pulse(k)+e.h*k-.14*v,e.a+2.6*v))
   o.quaternion.copy(cam);o.rotateZ(e.a+v)
-  o.scale.setScalar(pulse(v)**.47*((spore?.047:.028)+.036*e.k))
+  o.scale.setScalar(pulse(v)**.47*((spore?.065:.028)+.036*e.k))
  }
  const motes=batch(g,new T.SphereGeometry(1,8,6),seeds,(e,i)=>color[1+i%2],pose)
  const fog=pigment(g,brush.Fog001,seeds.slice(0,17),(_,i)=>color[1+i%2],(o,e,t)=>{
@@ -174,16 +175,7 @@ function supportDetail(c){
    drops(t)
   }
  }
- if(name==='Agility'){
-  const sparks=Array.from({length:5},(_,i)=>({i,line:filament(c,6,.099)}))
-  return t=>{
-   for(const {i,line} of sparks){
-    const p=u=>ground.clone().add(arc(.51,.18+.72*u,i*TAU/5+2.5*t+u*.95))
-    const u=span(t,.11+.036*i,.8+.048*i)
-    line.draw(p(0),p(1),t,ease(u*2.4),pulse(u)**.6,.136)
-   }
-  }
- }
+ if(['Agility','Life Dew','Baton Pass','Growth','Ingrain'].includes(name))return restoreDetail(c)
  if(name==='Rest'){
   const bubbles=[0,1,2].map(()=>pearl(g,[0x634ab9,0xaa94fa,0x99dcff,0xffffff]))
   return t=>{
@@ -196,8 +188,8 @@ function supportDetail(c){
    })
   }
  }
- if(name==='Helping Hand'||name==='Baton Pass'){
-  const pairs=[-1,1].map(sign=>({sign,trail:ribbon(g,name==='Baton Pass'?0x48cb73:0xff9b52,0xfff7bc,24)}))
+ if(name==='Helping Hand'){
+  const pairs=[-1,1].map(sign=>({sign,trail:ribbon(g,0xff9b52,0xfff7bc,24)}))
   return (t,x,j)=>{
    for(const {sign,trail} of pairs){
     const q=ease(x*3.2)*(1-span(j,.04,.55))
@@ -212,7 +204,9 @@ function supportDetail(c){
 
 const supportColors={
  'Aqua Ring':[0x188caf,0x5de7f5,0xdcfffc],
- 'Agility':[0xca7f25,0xffd438,0xfffdb7],
+ 'Agility':[0xb42d9c,0xfe6baa,0xffbdeb],
+ 'Growth':[0x9ec452,0xd7ef62,0xfff3c2],
+ 'Life Dew':[0x2797cc,0x61def8,0xdeffff],
  'Baton Pass':[0x4d6f98,0x77b4ef,0xd2f5ff],
  Rest:[0x6059ae,0x9e98fd,0xe5ecff],
  Ingrain:[0x36a278,0x8cda82,0xecffad]
@@ -220,7 +214,9 @@ const supportColors={
 export function blessing(c){
  const {style,g,s,d,pts,r,cam,name,ground,illuminate}=c
  if(style==='shield')return barrier(c)
- if(style==='hymn'||name==='Sing'||name==='Charm')return song(c)
+ if(name==='Nasty Plot')return insight(c)
+ if(name==='Sing'||name==='Charm')return song(c)
+ if(style==='hymn')return dance(c)
  if(style==='sleep')return powder(c)
  const bloom=name==='Synthesis',helper=['Helping Hand','Baton Pass','Ingrain'].includes(name)
  const wish=name==='Wish'||name==='Soft-Boiled'||name==='Revive'||name==='Potion'
@@ -272,5 +268,3 @@ export function blessing(c){
   herbs?.(t);lights(t);detail?.(t,x,j)
  }
 }
-
-

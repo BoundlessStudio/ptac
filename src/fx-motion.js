@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,pulse,ease,span,TAU,ribbon,enamel,batch} from './fx-parts.js'
+import {V,arc,pulse,ease,span,TAU,ribbon,enamel} from './fx-parts.js'
 import {halo,plume} from './fx-paint.js'
 import {flame,fireSkin} from './fx-fire.js'
 
@@ -41,32 +41,32 @@ export function triplet(c){
  })
 }
 
-// Links extend from the user and draw back in the direction of the pull.
-export function anchor({g,s,d,ahead,side}){
- const n=Math.max(5,Math.ceil(d.distanceTo(s)*6))
- const path=(t,w)=>{
-  const point=s.clone().lerp(d,t)
-  point.y+=pulse(t)*(.34*w-.17)
-  return point
+// Bind cinches the opponent from both sides. Wrap coils out from the caster.
+export function bind({g,d,height,eye,palette}){
+ const bands=count(3,i=>({i,draw:ribbon(g,palette[0],palette[2],47)}))
+ return (t,x,j)=>{
+  const radius=Math.min(.81,.38+height*.22)
+  for(const {i,draw} of bands){
+   const v=span(t,i*.06,.86+i*.06)
+   const angle=u=>TAU*u*ease(v*2.5)*(i%2?1:-1)
+   const width=radius*(1.51-.62*ease(x)+.14*pulse(j*3))
+   draw(u=>d.clone().add(arc(width,(i-1)*.157+.042*Math.sin(angle(u)*3),angle(u))).addScaledVector(eye,.12),
+    .079,V(0,1,0),pulse(v)**.49)
+  }
  }
- const links=batch(g,new T.TorusGeometry(.067,.022,6,12),count(n,i=>({f:(i+1)/n,i})),
-  (_,i)=>i%4?0xb3dffa:0xffdd62,(o,e,t)=>{
-   const extent=t<.41?ease(t/.41):1-ease((t-.41)/.59)
-   const u=extent*e.f
-   o.position.copy(path(u,extent))
-   o.quaternion.setFromUnitVectors(V(1,0,0),ahead)
-   o.rotateX(e.i%2?1.16:.09)
-   o.scale.set(1.68*extent,.92*extent,extent)
-  },true)
- const hook=enamel(g,new T.OctahedronGeometry(),0x314575,0xa8daff)
- const flukes=[0,1].map(()=>ribbon(g,0x486693,0xe2f6ff,18))
- return (p,x,j)=>{
-  const extent=p<.41?ease(x):1-ease(j),q=path(extent,extent)
-  links(p)
-  hook.position.copy(q)
-  hook.quaternion.setFromUnitVectors(V(0,0,1),ahead);hook.scale.set(.11*extent,.113*extent,.22*extent)
-  flukes.forEach((draw,i)=>draw(t=>q.clone().addScaledVector(side,(i?1:-1)*.24*ease(t)).addScaledVector(ahead,-.27*t*t),
-   t=>.062*(.57+pulse(t))*extent,V(0,1,0),extent))
+}
+export function tailWhip({g,s,d,right,up,eye,palette}){
+ const marks=count(3,i=>({i,draw:ribbon(g,palette[0],palette[3],29)}))
+ return t=>{
+  for(const {i,draw} of marks){
+   const v=span(t,i*.047,.82+i*.047)
+   const p=s.clone().lerp(d,ease(v*1.48)).addScaledVector(eye,.48)
+   draw(u=>{
+    const a=(u-.5)*1.37+.62*Math.sin(15*v-2*u)
+    return p.clone().addScaledVector(right,.63*Math.sin(a))
+     .addScaledVector(up,.72*Math.cos(a)-.63+i*.115)
+   },.052,up,pulse(v)**.55)
+  }
  }
 }
 export function thunderWave({g,s,d,up,right,side}){
@@ -93,4 +93,3 @@ export function thunderWave({g,s,d,up,right,side}){
   })
  }
 }
-

@@ -19,9 +19,23 @@ const args=process.argv.slice(2)
 const request=args.filter(s=>!s.startsWith('--'))
 const scenes=Object.keys(moves).filter(m=>!request.length||request.includes(m)).map(moveScene)
 assert.equal(scenes.length,request.length||Object.keys(moves).length)
-const phase=s=>['shield','glow','hymn','sleep','twine','frost','breach','rock','swirl','weather'].includes(s.style)?.62:
- ['seeds','jet','falling','stars','cinder','wind','arc','wisp'].includes(s.style)?.365:
- s.style==='crest'?.46:s.style==='hop'?.83:s.style==='beam'?.49:.418
+// Capture the travelling part of a projectile before it breaks, and the
+// landing of a ground or support effect after its release.
+const phase=({style},name)=>{
+ if(['Helping Hand','Soft-Boiled','Wish','Baton Pass','Tri Attack','Rock Slide','Sky Attack','Peck','Air Slash','Tackle','Jump Kick','Horn Attack','Brick Break','Rock Smash','Iron Tail','Fire Punch','Ice Punch','Sludge Bomb'].includes(name))return .24
+ if(['Leech Seed','Amnesia','Haze','Fire Blast','Infestation'].includes(name))return .59
+ if(['Blast Burn','Rock Wall','Sludge Wave','Earthquake','Fault line'].includes(name))return .56
+ if(['Acid Spray','Mud Shot','Energy Ball','Seed Bomb','Aura Sphere','Dark Pulse','Water Pulse','Power Gem','Mystical Fire','Flame Burst','Acid','Toxic','Draining Kiss'].includes(name))return .265
+ if(style==='dash'||['Rock Throw','Rock Tomb','Poison Sting','Shadow Ball','Bonemerang','Smack Down','Lunge','Pounce','Razor Leaf','Swift','Dazzling Gleam','Thunder Shock','Feint'].includes(name))return .213
+ if(['Bulk Up','Calm Mind','Dragon Dance','Swords Dance','Spore','Life Dew','Ingrain','Rest','Detect','Transform','Teleport','Transpose','Nasty Plot','Substitute','Protect','Harden','Reflect','Light Screen'].includes(name))return .42
+ if(['Sing','Fake Tears','Fire Spin','Waterfall','Icy Wind','Power Whip','Bubble Beam'].includes(name))return .29
+ if(['shield','glow','hymn','sleep','twine','frost','breach','rock','swirl','weather','mist'].includes(style))return .56
+ if(['jet','falling','stars','cinder','torch','wind','arc','wisp','bubbles','tears'].includes(style))return .34
+ if(style==='cuts'||style==='rush'||style==='jaw')return .301
+ if(style==='crest')return .46
+ if(style==='hop')return .83
+ return style==='beam'?.48:.395
+}
 const run=async({page,ready})=>{
  const start=Date.parse('2026-12-14T13:20:00Z')
  await page.clock.install({time:new Date(start)})
@@ -70,7 +84,7 @@ const run=async({page,ready})=>{
    return {on:line().every(v=>v.x>f.w*.12&&v.x<f.w*.88&&v.y>f.h*.14&&v.y<f.h*.86),count:f.models.size}
   },{ev,n,events,resolved})
   assert.ok(lens.on&&lens.count===4,ev.name+' framing '+JSON.stringify(lens))
-  const frames=[],stop=Math.ceil((s.duration+600)*fps/1000),peak=Math.round((195+s.duration*phase(s))*fps/1000)
+  const frames=[],stop=Math.ceil((s.duration+600)*fps/1000),peak=Math.round((195+s.duration*phase(s,ev.name))*fps/1000)
   for(let i=0;i<stop||i<85&&!await page.evaluate(()=>game.filmDone);i++){
    await page.clock.runFor(Math.round(1000*(i+1)/fps)-Math.round(1000*i/fps))
    if(i===peak){

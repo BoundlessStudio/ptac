@@ -3,12 +3,12 @@ import {V,arc,sat,pulse,ease,span,PI,TAU,ribbon,mesh,batch,slashShape} from './f
 import {paint,plume,halo,expose,brush,pigment} from './fx-paint.js'
 import {follow} from './fx-path.js'
 import {Attack1} from './skill-paths.js'
-import {river} from './fx-water.js'
+import {palettes} from './fx-palette.js'
 
-const poison=[0x501971,0x9633b2,0xf171e2,0xffcfef]
+const poison=palettes.Poison
 const gold=[0xc87718,0xffb413,0xffe977,0xfffece]
 const fairy=[0x954498,0xff78ad,0xffcada,0xfff9e3]
-const iron=[0x33618d,0x73a6bc,0xc2eff4,0xfffbee]
+const iron=palettes.Steel
 const array=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
 
 export function cutStar(colors){
@@ -78,9 +78,9 @@ function moonbeam(c){
 export function stars(c){
  if(c.name==='Future Sight')return moonbeam(c)
  const {g,pts,s,d,r,name,el,cam,side,up,illuminate}=c
- const falling=name==='Dazzling Gleam',single=name==='Power Gem'
- const colors=single?iron:el==='Normal'?gold:fairy
- const tracks=array(single?1:falling?Math.min(14,pts.length+2):7,i=>({
+ const falling=name==='Dazzling Gleam'
+ const colors=el==='Normal'?gold:fairy
+ const tracks=array(falling?Math.min(14,pts.length+2):7,i=>({
   q:i%3&&pts[i%pts.length]?pts[i%pts.length].clone().add(V(0,.36,0)):d,
   i,k:r(),delay:i?Math.min(i*.039,.24):0,
   tail:ribbon(g,colors[1],colors[3],16)
@@ -100,7 +100,7 @@ export function stars(c){
   o.position.copy(path(e,u))
   if(!e.i)focus.copy(o.position)
   o.quaternion.copy(cam);o.rotateZ(e.i+u*6);o.rotateY(.61*Math.sin(e.i+t*12))
-  o.scale.setScalar(k*(single?.263:.119+.072*e.k))
+  o.scale.setScalar(k*(.119+.072*e.k))
   e.tail(f=>path(e,sat(u-(1-f)*.32)),.031,up,k*.77)
  },new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}))
  const sparkle=batch(g,slashShape(5,.5),Attack1,(_,i)=>colors[1+i%3],(o,row,t,i)=>{
@@ -128,8 +128,8 @@ export function pearl(g,colors){
 }
 
 export function bubbles(c){
- const {g,s,d,r,name,side,el,cam}=c
- const beam=name==='Bubble Beam',colors=el==='Fairy'?fairy:river
+ const {g,s,d,r,name,side,cam,palette:colors}=c
+ const beam=name==='Bubble Beam'
  const spheres=array(beam?14:8,i=>({
   mesh:pearl(g,colors),lag:i*(beam?.017:.029),a:i*2.4,
   size:(beam?.094:.11)+r()*(beam?.077:.1)
@@ -173,14 +173,14 @@ function glob(g){
 export function venom(c){
  const {g,pts,s,d,r,side,cam,name,illuminate}=c
  const rain=name==='Toxic',bomb=name==='Sludge Bomb',mist=name==='Sludge Wave'
- const beads=array(rain?Math.min(15,pts.length+2):bomb?8:5,i=>({
-  q:i&&rain?pts[i%pts.length].clone().add(V(0,.23,0)):d,i,m:glob(g),a:i*2.4,
+ const beads=array(rain?Math.min(15,pts.length+4):bomb?8:mist?Math.min(17,pts.length+2):5,i=>({
+  q:i&&(rain||mist)?pts[i%pts.length].clone().add(V(0,.23,0)):d,i,m:glob(g),a:i*2.4,
   w:!i&&bomb?.278:.068+.067*r(),lag:i?r()*.169:0
  }))
  const gas=pigment(g,brush.Smoke,pts.flatMap(p=>array(6,i=>({p,a:i*2.4,k:r(),lag:r()*.21}))),
   (_,i)=>i%2?0xb765d9:0xd487d2,(o,e,t)=>{
    const u=span(t,e.lag,.79+e.lag)
-   o.position.copy(e.p).add(arc(.16+.23*u,.09+u*e.k*.58,e.a+.71*u))
+   o.position.copy(e.p).add(arc(.16+.23*u,.09+u*e.k*(mist?1.03:.58),e.a+.71*u))
    o.quaternion.copy(cam);o.rotateZ(e.a+u)
    o.scale.setScalar((.48+u*.47)*pulse(u)**.51)
   },{tiles:2,edge:0x622981,soft:.69})
@@ -324,5 +324,3 @@ export function swarm(c){
  })
  return t=>{bodies(t);wings(t,.76)}
 }
-
-

@@ -31,7 +31,7 @@ export function leaves(group,items,pose,blade=false){
  return batch(group,geo,items,(_,i)=>i%3?0xffffff:0xcde997,pose,mat)
 }
 
-const vineSkin=web=>paint(web?[0x58abcd,0xb9f6ff,0xe2faff,0xffffff]:[0x0d593a,0x279343,0x98d936,0xe6f66c],`
+const vineSkin=(web,charge)=>paint(charge?[0xbd6612,0xf7bd13,0xfff485,0xffffff]:web?[0x58abcd,0xb9f6ff,0xe2faff,0xffffff]:[0x0d593a,0x279343,0x98d936,0xe6f66c],`
  float v=.16+.21*face+.34*lit+.06*sin(st.x*29.+n.y*2.-phase*4.);
  col=mix(ink,body,smoothstep(-.15,.45,v));
  col=mix(col,light,smoothstep(.44,.75,v));
@@ -39,15 +39,16 @@ const vineSkin=web=>paint(web?[0x58abcd,0xb9f6ff,0xe2faff,0xffffff]:[0x0d593a,0x
 `)
 export function tendrils(c){
  const {g,d,side,s,pts,actor,ground,name,el,eye,r,cam}=c
- const web=el==='Bug',wall=name==='Vine Wall',whip=name==='Vine Whip'||name==='String Shot'
+ const charge=name==='Electroweb',power=name==='Power Whip'
+ const web=el==='Bug'||charge,wall=name==='Vine Wall',whip=power||name==='Vine Whip'||name==='String Shot'
  const root=actor?.root.position.clone()||s.clone()
  if(actor)root.y+=Math.max(.32,actor.height*(web?.61:.55))
  const paths=[]
- const highlight=halo(g,web?0xb4efff:0xb6fb43)
+ const highlight=halo(g,charge?0xffd72e:web?0xb4efff:0xb6fb43)
  const length=whip?s.distanceTo(d):1
  let clock=0,life=0,growth=0
  if(whip){
-  for(const sign of web?[-1,0,1]:[-1,1]){
+  for(const sign of web?[-1,0,1]:power?[-1,-.46,.46,1]:[-1,1]){
    const offset=root.clone().addScaledVector(side,sign*(web?.042:.156))
    paths.push({
     stroke:plume(g,vineSkin(web),37,9),sign,
@@ -55,9 +56,9 @@ export function tendrils(c){
      const w=pulse(u)
      const a=u*TAU+clock*4.2
      const p=offset.clone().lerp(d,u)
-     const sweep=web?.13:.41
+     const sweep=web?.13:power?.66:.41
      p.addScaledVector(side,sign*(w*sweep*Math.sin(a)+u*.131))
-     p.y+=w*(web?.14:.32+.14*sign+.22*Math.cos(a*.87)*sign)
+     p.y+=w*(web?.14:power?.71+.29*Math.sin(a*1.45):.32+.14*sign+.22*Math.cos(a*.87)*sign)
      p.addScaledVector(eye,u*u*.21)
      if(!web)p.y+=u*.14*sign*(1-span(clock,.19,.45))
      return p
@@ -73,20 +74,20 @@ export function tendrils(c){
     const dir=tile.clone().sub(ground)
     const across=V(-dir.z,0,dir.x).normalize()
     const edge=tile.clone().addScaledVector(across,.32*sign)
-    paths.push({stroke:plume(g,vineSkin(true),17,5),at:u=>{
+    paths.push({stroke:plume(g,vineSkin(true,charge),17,5),at:u=>{
      const p=center.clone().lerp(edge,u)
-     p.y+=.12*pulse(u)
+     p.y+=.12*pulse(u)+.05*Math.sin(31*u+17*clock)
      return p
     }})
    }
   }
   for(let i=0;i<8;i++){
    const a=i*PI/4
-   paths.push({stroke:plume(g,vineSkin(true),15,5),at:u=>center.clone().add(arc(.71*u,-u*.39+.061*pulse(u),a))})
+   paths.push({stroke:plume(g,vineSkin(true,charge),15,5),at:u=>center.clone().add(arc(.71*u,-u*.39+.061*pulse(u),a))})
   }
   for(let i=1;i<=3;i++){
    const k=i/3
-   paths.push({stroke:plume(g,vineSkin(true),48,5),at:u=>center.clone().add(arc((.65+.05*Math.cos(u*TAU*8))*k,-.39*k,TAU*u))})
+   paths.push({stroke:plume(g,vineSkin(true,charge),48,5),at:u=>center.clone().add(arc((.65+.05*Math.cos(u*TAU*8))*k,-.39*k,TAU*u))})
   }
  }else{
   for(const tile of pts)for(let i=0;i<(wall?4:2);i++){
@@ -118,7 +119,7 @@ export function tendrils(c){
   growth=whip?x*(1-span(j,.19,.78)):ease(span(t,.025,.64))
   life=whip?ease(growth*4):1-span(j,.55,1)
   for(const path of paths){
-   const width=web?(whip?.022:.014)*g.userData.stroke:whip?Math.min(.077,.046+length*.009):wall?.071:path.outer?.031:.044
+   const width=web?(whip?.022:.032)*g.userData.stroke:power?.09:whip?Math.min(.077,.046+length*.009):wall?.071:path.outer?.031:.044
    path.stroke(t,life,u=>path.at(u*growth),u=>width*(1-.51*u)*life**.64*(1-u**12)**.52)
   }
   foliage?.(t,life)
@@ -155,5 +156,3 @@ export function razor(c){
   bladesDraw(t)
  }
 }
-
-

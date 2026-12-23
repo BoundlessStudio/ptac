@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {palettes} from './fx-palette.js'
 import {follow} from './fx-path.js'
 import {Undine11} from './skill-paths.js'
 import {V,arc,TAU,PI,sat,span,ease,pulse,batch,dropShape,ribbon} from './fx-parts.js'
@@ -6,7 +7,7 @@ import {plume,paint,sheet,expose,halo,pigment,brush} from './fx-paint.js'
 
 // The river on Route 1 runs from a deep blue-green under the bridge through
 // turquoise in full sun. Foam picks up the same warm light as the river.
-export const river=[0x096a98,0x12a8c4,0x62edeb,0xf3ffff]
+export const river=palettes.Water
 const waveSkin=()=>paint(river,`
  float u=st.x*1.4;
  float h=u<1.?u:1.-(u-1.)*2.2;
@@ -29,7 +30,7 @@ const waveSkin=()=>paint(river,`
 `,T.DoubleSide)
 
 function splash(c,scale){
- const {g,d,ground,r,eye,cam,ahead}=c
+ const {g,ground,r,eye,cam,ahead}=c
  const drops=batch(g,dropShape(),Undine11,(_,i)=>[0xeaffff,0x66dff1,0x2daccf,0xadfffb][i%4],(o,row,t,i)=>{
   const u=follow(row,t,o.position)
   o.position.multiplyScalar(.59*scale)
@@ -165,7 +166,14 @@ const current=()=>paint(river,`
 
 export function pump(c){
  const {g,d,s,r,name,nozzles,side,cam,illuminate}=c
- const heavy=name==='Hydro Pump',width=heavy?.128:.087
+ const heavy=name==='Hydro Pump',chill=name==='Chilling Water',width=heavy?.159:chill?.11:.08
+ const frost=chill?pigment(g,brush.SnowCrystals_M,Array.from({length:22},(_,i)=>i),
+  i=>i%2?0xcfffff:0xffffff,(o,i,t)=>{
+   const u=span(t,i*.013,.71+i*.013)
+   o.position.lerpVectors(s,d,ease(u*1.21)).add(arc(.27,.73*pulse(u)-.17*u,i*2.41+u))
+   o.quaternion.copy(cam);o.rotateZ(i+t)
+   o.scale.setScalar(.21*pulse(u))
+  },{edge:0x238ee9,soft:.66}):null
  const streams=(nozzles.length?nozzles:[s]).map((start,i)=>({
   start,jet:plume(g,current(),31,12),sg:i?-1:1,
   shimmer:ribbon(g,0x88f5ff,0xf2ffff,26)
@@ -185,13 +193,13 @@ export function pump(c){
   o.scale.set(w,w*1.34,w)
  })
  return (t,x,j)=>{
-  const start=span(j,.16,.55)
+  const start=span(j,heavy?.16:.04,heavy?.55:.36)
   const alpha=ease(x*2.7)*(1-span(j,.34,.57))
   for(const {start:p,jet,sg,shimmer} of streams){
    const path=u=>{
     const v=start+(x-start)*u
     const q=p.clone().lerp(d,v)
-    q.y+=(heavy?.19:.26)*pulse(v)
+    q.y+=(heavy?.066:chill?.67:.21)*pulse(v)
     return q.addScaledVector(side,sg*pulse(v)*(.03*Math.sin(13*v-19*t)+(nozzles.length?.113:0)))
    }
    const thick=u=>width*(.53+.6*u+.072*Math.cos(u*26-t*48))*alpha*(1-sat((u-.944)/.056)**2)**.5
@@ -203,11 +211,9 @@ export function pump(c){
    },u=>width*.19*pulse(u)*(.71+.65*Math.sin(31*u-37*t)),c.up,.66*alpha)
    front.copy(path(1));origin.copy(path(0))
   }
-  spray(t,alpha)
+  spray(t,alpha);frost?.(t)
   flash(front,1.11,.34*alpha)
   illuminate(front,0x39ddff,.88*alpha+.51*pulse(j))
   touch(j)
  }
 }
-
-

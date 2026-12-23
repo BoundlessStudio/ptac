@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {hoop} from './fx-trails.js'
 import {follow} from './fx-path.js'
 import {Thunder3} from './skill-paths.js'
 import {V,arc,span,ease,sat,pulse,TAU,batch,slashShape} from './fx-parts.js'
@@ -60,9 +61,12 @@ export function filament(c,n,width){
 
 export function lightning(c){
  const {s,d,g,ground,r,actor,pts,up,right,eye,ahead,name,cam,illuminate}=c
- const sky=['Thunder','Shock Wave','Lightning'].includes(name),small=name==='Thunder Shock'
+ const sky=['Thunder','Lightning'].includes(name),small=name==='Thunder Shock'
+ const wave=name==='Shock Wave',pivot=name==='Volt Switch'
+ const loops=wave?[0,1,2].map(()=>hoop(c)):[]
+ const back=pivot?filament(c,12,.128):null
  const n=sky?17:Math.max(8,Math.ceil(s.distanceTo(d)*5.1))
- const root=filament(c,n,sky?.314:small?.15:.206)
+ const root=filament(c,n,sky?.314:small?.13:wave?.093:.206)
  const start=V(),end=V(),top=d.clone().add(V(.21,3.17,-.1))
  const head=actor?.model===25&&actor.body.getObjectByName('head')
  const cheeks=head?[-1,1].map(sign=>({sign,stroke:filament(c,4,.082),shine:halo(g,0xffb81d)})):[]
@@ -96,7 +100,7 @@ export function lightning(c){
  const corona=halo(g,0xffcc32),heat=halo(g,0xffc31e,10)
  const discharge=Array.from({length:4},(_,i)=>({line:filament(c,6,.081),a:i*1.57}))
  return (t,x,j)=>{
-  const extent=span(x,.12,1),k=ease(x*2)*(1-span(j,.23,.67))
+  const extent=span(x,.12,1),k=ease(x*2)*(1-span(j,small?.07:.23,small?.34:.67))
   const pulseWidth=k*(.86+.12*Math.cos(t*32))
   start.copy(s).addScaledVector(ahead,.07)
   if(sky)start.copy(top)
@@ -113,7 +117,7 @@ export function lightning(c){
    }
   }
   end.copy(d).addScaledVector(eye,.082)
-  root.draw(start,end,t,extent,pulseWidth,sky?.232:small?.115:.172,sky?0:.116)
+  root.draw(start,end,t,extent,pulseWidth,sky?.232:small?.089:.172,sky?0:small?.31:.116)
   for(const {link,index,h,w,phase} of forks){
    const branch=root.node(index)
    const pt=branch.clone().addScaledVector(sky?right:up,h*(.89+.31*Math.sin(t*23+phase*37)))
@@ -125,6 +129,14 @@ export function lightning(c){
    const a=.28+.236*(depth-1)/furthest,b=.28+.236*depth/furthest
    const z=span(t,a,b)
    strand.draw(parent.p,p,t,z,ease(z)*(1-span(t,b+.08,b+.32)),.126,.11)
+  }
+  for(const [i,loop] of loops.entries()){
+   const u=span(t,.078*i,.49+.078*i)
+   loop(s.clone().lerp(d,ease(u)),.16+.39*u,pulse(u),.067,.19,t*25)
+  }
+  if(back){
+   const u=span(j,.13,.89)
+   back.draw(d,s,t,ease(u),pulse(u),.11,.54)
   }
   const hit=pulse(sat(j*1.67))
   for(const {line,a} of discharge){
@@ -138,5 +150,3 @@ export function lightning(c){
   embers(t)
  }
 }
-
-

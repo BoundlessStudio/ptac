@@ -12,9 +12,9 @@ const ray=colors=>paint(colors,`
 `)
 export function beam(c){
  const {g,s,d,cam,r,name,eye,illuminate}=c
- const sun=name==='Solar Beam',ice=name==='Ice Beam',hyper=!sun&&!ice
+ const sun=name==='Solar Beam',ice=name==='Ice Beam',hyper=name==='Hyper Beam',steel=name==='Flash Cannon'
  const colors=sun?[0x58a528,0xa6e438,0xffe345,0xfffee1]:
-  ice?[0x3c66d3,0x42b4ff,0x8cffff,0xf4ffff]:[0xc0294f,0xff6333,0xffbf4c,0xfff6d6]
+  steel?c.palette:ice?[0x3c66d3,0x42b4ff,0x8cffff,0xf4ffff]:[0xc0294f,0xff6333,0xffbf4c,0xfff6d6]
  const shaft=plume(g,ray(colors),36,16)
  const flare=mesh(g,new T.SphereGeometry(1,22,16),ray(colors))
  const haloStart=halo(g,colors[2]),haloEnd=halo(g,colors[1]),shine=halo(g,colors[2],12)
@@ -33,7 +33,7 @@ export function beam(c){
   const w=e.w*pulse(p)
   o.scale.set(w,w*(ice?1.7:1),w)
  }
- const motes=sun?leaves(g,pieces,particle):batch(g,ice?new T.OctahedronGeometry():slashShape(),pieces,(_,i)=>i%3?colors[2]:0xfffeee,particle)
+ const motes=sun?leaves(g,pieces,particle):batch(g,ice||steel?new T.OctahedronGeometry():slashShape(),pieces,(_,i)=>i%3?colors[2]:0xfffeee,particle)
  const shafts=Array.from({length:ice?5:4},(_,i)=>({
   a:i*2.4,off:r(),draw:ribbon(g,colors[1],colors[3],ice?14:27)
  }))
@@ -45,7 +45,8 @@ export function beam(c){
   o.quaternion.copy(cam);o.rotateZ(e.a+.73*v)
   o.scale.setScalar(pulse(v)*(.22+e.h*.31))
  },{edge:colors[1],soft:.78}):null
- const width=ice?.108:sun?.138:.198
+ const facets=steel?Array.from({length:6},(_,i)=>({a:i*TAU/6,draw:ribbon(g,colors[0],colors[3],18)})):[]
+ const width=steel?.127:ice?.108:sun?.138:.198
  return (t,x,j)=>{
   along.subVectors(d,s).normalize()
   if(!along.lengthSq())along.set(0,0,1)
@@ -54,7 +55,7 @@ export function beam(c){
   up.crossVectors(along,side)
   across.crossVectors(along,eye).normalize()
   if(!across.lengthSq())across.copy(side)
-  const front=span(x,ice?.32:.53,1),tail=ease(span(j,.226,.74))
+  const front=span(x,steel?.61:ice?.32:.53,1),tail=ease(span(j,.226,.74))
   const size=ease(x*1.77)*(1-span(j,.15,.68)),fly=span(front,0,.21)*(1-span(j,.29,.68))
   const focus=point(front),hit=pulse(j*1.47)
   flare.position.copy(s).addScaledVector(along,sun?0:width*.67)
@@ -80,6 +81,13 @@ export function beam(c){
    const ang=a+1.8*t,len=k*(.51+.46*size)
    draw(u=>s.clone().addScaledVector(c.right,len*u*Math.cos(ang)).addScaledVector(c.up,len*u*Math.sin(ang)),
     .024,c.up.clone().multiplyScalar(Math.cos(ang)).addScaledVector(c.right,-Math.sin(ang)),size*.86)
+  }
+  for(const {a,draw} of facets){
+   const radial=c.right.clone().multiplyScalar(Math.cos(a)).addScaledVector(c.up,Math.sin(a))
+   const center=point(front)
+   const w=(.52+.39*hit)*(1-.5*front)
+   draw(f=>center.clone().addScaledVector(radial,w*f).addScaledVector(eye,.14),
+    f=>.085*(1-f)**2,c.up.clone().multiplyScalar(Math.cos(a)).addScaledVector(c.right,-Math.sin(a)),size)
   }
   motes(t);mist?.(t,.35*fly)
   illuminate(focus,colors[2],size*1.06+hit*.75)
@@ -110,4 +118,3 @@ export function splash({g,s,d,r,pts,surface}){
   })
  }
 }
-
