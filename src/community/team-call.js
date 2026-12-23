@@ -28,10 +28,10 @@ export function teamNow(c,{b}={}){
  const canAct=actor?.hp&&!live.replacement&&live.lesson==null&&!live.practice&&!actor.status.recharge&&!actor.npc&&!actor.side
  const reserve=canAct&&reserves(live,actor).find(v=>switchPlan(live,actor,v)?.reason==='')
  const bag=live?.bag||c.league?.pack||c.bag
- const kit=c.league?'League bag':'Bag'
- // Ether is a battle item. Away from the field useMedicine only accepts
- // Full Restore for a condition, even when the League kit contains Ether.
- const med=down?['Revive']:sick?(live?['Full Restore','Ether']:['Full Restore']):['Potion','Full Restore']
+ const kit=c.league?.rematch?'League bag':'Bag'
+ // Prefer the cheaper cure when the partner doesn't need HP. Ether is for battle only.
+ const cures=sick?.hp===sick?.max?['Full Heal','Full Restore']:['Full Restore','Full Heal']
+ const med=down?['Revive']:sick?(live?[...cures,'Ether']:cures):['Potion','Full Restore']
  const allowed=k=>{
   if(!live)return true
   if(!canAct)return false
@@ -91,6 +91,7 @@ export function attention({ready,hurt,reserve,live,item}){
 export function medicineTopic(c,party){
  const {down,sick,hurt,live,remedy}=party
  if(down)return ['Can I use a Potion?', 'A Potion can heal a sleeping Pokémon, but it won’t help after a knockout. '+down.name+' needs a Revive'+(party.center?' or a Pokémon Center.':'. '+remedy)]
+ if(sick&&party.item==='Full Heal')return ['Will a Potion clear a condition?', 'A Potion only restores HP. Full Heal clears '+sick.name+'’s conditions without restoring HP.']
  if(sick&&party.item==='Ether')return ['Will a Potion clear a condition?', 'A Potion only restores HP. Ether can clear '+sick.name+'’s condition and restore energy in battle. It won’t heal HP.']
  if(sick)return ['Will a Potion clear a condition?', 'A Potion only restores HP. '+sick.name+' needs a Full Restore'+(party.center?' or a trip to the Pokémon Center.':'. '+remedy)]
  if(hurt)return ['What’s a Full Restore for?', 'It brings a Pokémon back to full HP and clears conditions like poison. If your partner fainted, use a Revive first.']

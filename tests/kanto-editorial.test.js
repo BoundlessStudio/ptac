@@ -196,6 +196,7 @@ test('Joy reads the League team, its actual stock and the active field. The sepa
  for(const defending of [false,true]){
   const c=defending?champion(viridian(25),opts):eight(viridian(25),opts)
   helper(c,16,42);helper(c,7,43);helper(c,4,44)
+  c.bag['Full Restore']=3
   assert.ok(enterLeague(c))
   assert.ok(leagueLead(c,1))
   const {pack,squad}=c.league
@@ -206,12 +207,12 @@ test('Joy reads the League team, its actual stock and the active field. The sepa
    pack['Full Restore']=n
    const answer=call(c,2)
    assert.equal(answer.place,undefined)
-   assert.match(answer.text,/Pidgey.*League bag/)
+   assert.match(answer.text,defending?/Pidgey.*League bag/:/Pidgey.*[Yy]our Bag/)
    assert.match(answer.text,[/no Potion or Full Restore/,/1 Full Restore left/,/2 Full Restores left/][n])
    assert.doesNotMatch(words(answer),/whole party is healthy|Center|Pikachu needs/)
    const detail=answer.questions.find(([q])=>q.includes('attention'))[1]
    assert.match(detail,/Pidgey has \d+ of \d+ HP/)
-   assert.doesNotMatch(detail,/left in your League bag/)
+   assert.doesNotMatch(detail,/left in your (League bag|Bag)/)
    assert.match(detail,n?/bring it back to full HP/:/preview/)
    assert.equal(new Set(answer.questions.map(pair=>pair[1])).size,answer.questions.length)
   }
@@ -224,7 +225,7 @@ test('Joy reads the League team, its actual stock and the active field. The sepa
   b.cur=actor.uid
   actor.hp-=8
   b.bag.Potion=1
-  assert.match(call(c,2,b).text,/1 Potion left in your League bag/)
+  assert.match(call(c,2,b).text,defending?/1 Potion left in your League bag/:/1 Potion left in your Bag/)
   b.cur=b.units.find(v=>v.side).uid
   assert.doesNotMatch(call(c,2,b).text,/You have|whole party is healthy/)
   assert.match(call(c,2).text,/whole party is healthy/)

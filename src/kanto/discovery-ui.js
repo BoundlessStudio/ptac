@@ -14,7 +14,7 @@ import {storeTMs,buyTM,tmPrice,ownedTMs,tmFor} from './care.js'
 import {discoveries,discoveriesAt,found,revisit,homeLetter,discoveryStory,discoveryLock,discoveryReward,claimDiscovery,galleries,quarryView,quarryMove,harborSpecies} from './discoveries.js'
 
 const arrow=ico('ChevronRight',15)
-const thumb=k=>({porch:'Heart',album:'Medal',hedge:'Trees',bugs:'Bug',bark:'TreePine',dance:'Moon',shaft:'Pickaxe',amber:'Gem',pool:'Droplets',pier:'Waves',buoy:'Sailboat',vein:'Gem',memorial:'Flower2',chime:'Ghost',leaves:'Leaf',quick:'Clock',quiet:'PawPrint',channel:'Waves',tide:'Droplets',records:'FlaskRound',notes:'Book',relay:'Mountain',echo:'Orbit',log:'Book'}[k]||'Footprints')
+const thumb=k=>({porch:'Heart',album:'Medal',hedge:'Trees',bugs:'Bug',bark:'TreePine',dance:'Moon',shaft:'Pickaxe',amber:'Gem',lantern:'Ball',pool:'Droplets',pier:'Waves',buoy:'Sailboat',vein:'Gem',memorial:'Flower2',chime:'Ghost',leaves:'Leaf',quick:'Clock',quiet:'PawPrint',channel:'Waves',tide:'Droplets',records:'FlaskRound',notes:'Book',relay:'Mountain',echo:'Orbit',log:'Book'}[k]||'Footprints')
 export function discoveryLinks(c,p,links){
  const ids=discoveriesAt(p.id)
  if(!ids.length)return
@@ -56,7 +56,8 @@ function local(app){
 function detail(app,k){
  const c=app.c,d=discoveries[k],done=found(c,k),lock=done?'':discoveryLock(c,k)
  const action=k==='shaft'?'Enter mine':d.move?'Use '+passes[d.move]:k==='memorial'?'Lay a flower':'Collect'
- const note=k==='buoy'?'<p>Featured until '+pad((c.hour-c.hour%6+6)%24)+':00 · '+species[harborSpecies(c)].name+'</p>':''
+ const note=k==='buoy'?'<p>Featured until '+pad((c.hour-c.hour%6+6)%24)+':00 · '+species[harborSpecies(c)].name+'</p>':
+  k==='lantern'&&!done?'<p>The miners lend you one Dusk Ball per outing until you collect your reward.</p>':''
  const gates=k==='relay'?['strength','flash']:d.move?[d.move]:[]
  const missing=gates.filter(g=>!guideFor(c,g))
  const guide=done?'':gates.map(g=>helperNote(c,g,missing.includes(g))).join('')

@@ -2,9 +2,9 @@
 
 Choose Bulbasaur, Charmander, Squirtle or Pikachu in Pallet Town. Catch your next two partners yourself. From Viridian City, choose any of seven Gym Leaders, investigate Team Rocket and decide whom you’ll stand with at Silph Co. Giovanni waits for the eighth Badge.
 
-**[Play Pokémon Tactics](https://ptac.rgbknights.com/)** · [Update 43 patch notes](release/Pokemon-Tactics-Update-43.html) · [Discord text](release/Pokemon-Tactics-Update-43-Discord.txt) · [Previous update with gameplay clips](release/Pokemon-Tactics-Update-41.html)
+**[Play Pokémon Tactics](https://ptac.rgbknights.com/)** · [Update 50 announcement](release/Pokemon-Tactics-Update-50-Discord.txt) · [Update 43 patch notes](release/Pokemon-Tactics-Update-43.html) · [Update 43 announcement](release/Pokemon-Tactics-Update-43-Discord.txt) · [Previous update with gameplay clips](release/Pokemon-Tactics-Update-41.html)
 
-**Sites build 45 is live.** Dialogs stay open while selecting text or clicking outside. Oak, Nurse Joy and the rival now give more specific advice. Continue your Update 41 journey with clearer quest directions, new conversations and persistent stat changes. Update 41 Challenge Cards also work. [See the Kanto story checks, screenshots and test results](V2_STORY_REVIEW.md).
+**Update 50** expands Save files from three slots to ten and lets you [move a save between devices](#move-a-journey-to-another-device). The Bag and Poké Mart have 18 new items and icons for all 71 items. You can continue your Update 41 journey and use existing Update 41 Challenge Cards. [See the Kanto story checks, screenshots and test results](V2_STORY_REVIEW.md).
 
 [Open locally](index.html) · [Community League features and checks](COMMUNITY_SCOPE.md) · [Quick start](PLAY.txt) · [Trainer’s guide](TACTICS.md) · [Combat reference](COMBAT.md) · [Release checklist](KANTO_STATUS.html) · [Campaign review](CAMPAIGN_REVIEW.html) · [Test report](REVIEW.md) · [Browse the 48 battlefields](preview/kanto/field-review.html)
 
@@ -14,7 +14,21 @@ Choose Bulbasaur, Charmander, Squirtle or Pikachu in Pallet Town. Catch your nex
 
 Download or clone the game and open `index.html` in a WebGL 2 browser. Keep the assets folder beside it. Source hosting services usually display the file as text. Follow [Development](#development) to play through a local web server. The [public site](https://ptac.rgbknights.com/) uses the same combat rules. Each browser and address has its own saves.
 
-**Coming from a version before Update 41?** Start a new journey and recreate older Challenge Cards. These rules use three separate save slots. Sound, graphics and accessibility preferences carry over. Older saves remain untouched. This build opens format 4 saves and format 2 Challenge Cards. Progress stays in the current browser profile and origin. Export a backup from Save files before switching devices, origins or browser profiles. If another tab updates the slot, saving pauses. Choose **Export current game** or **Save here** in a different slot to keep both. Choose **Load latest** to switch to the newer copy.
+**Coming from a version before Update 41?** Start a new journey and recreate older Challenge Cards. Sound, graphics and accessibility preferences carry over. Older saves remain untouched. This build opens format 4 saves and format 2 Challenge Cards.
+
+### Move a journey to another device
+
+Each browser has **10 save slots**. Your first three saves keep their original slot numbers. Open **Save files** from the title screen or the campaign menu.
+
+1. In the online game, choose **Share link** beside a save. On a phone, tap the gold chain icon. Check the trainer and location, then choose **Create link**.
+2. Scan the QR with your other device, or use **Copy link** or your device’s share menu. Send the six-digit code separately. Anyone with both can open the copy.
+3. Open the link in the browser you play in. Enter the code, choose a slot, and confirm. Check the trainer carefully before replacing an occupied slot.
+
+The link works for up to 24 hours. You can disable it on the sharing screen. Six incorrect codes close the link. A successful import saves the copy locally and asks the server to remove the link. If that request fails, the game tells you. Your original stays in place. To bring later progress back, make a fresh link from the device you played on. Community League records and device preferences stay local.
+
+For offline play or a lasting backup, use **Export** and **Import** to move the JSON file. If another tab updates your active slot, saving pauses. Choose **Export current game** or **Save here** in a different slot to keep both. Choose **Load latest** to switch to the newer copy.
+
+### Start playing
 
 - Choose **Game modes** on the title screen or **Menu → Game modes** during your journey. Look for the crossed flags. Skirmish, Sandbox, Route 1 practice and the battlefield editor work from the title without starting a campaign. In the game menu, **Campaign** groups your journey tools, **Game modes** lists challenges and practice, and **Settings** contains audio, display, battle and keyboard preferences.
 - Oak teaches movement, attack previews and catching. Pidgey pecks at berries until disturbed. Choose Rattata or Bellsprout for the meadow. Only the one you picked appears in that lesson. Find the other on a later expedition. Skip or replay individual lessons through Call Oak. With fewer than three partners, use **Catch a partner with Oak** in Viridian City. If you venture out alone there before your first Badge, Oak can lend a Pidgey for the expedition.
@@ -63,6 +77,7 @@ Read the [game design document](GAME_DESIGN.md) or [download the Word edition](P
 | Oak’s lessons | [Action prompts](src/kanto/oak.js), [teaching screens](src/kanto/oak-ui.js), [contextual help](src/kanto/advice.js) |
 | Collection and battles | [Encounter and rewards](src/campaign.js), [roster](src/roster.js), [combat](src/combat.js), [trainer AI](src/ai.js), [formation](src/formation.js) |
 | Save boundaries | [Save checks](src/saves.js), [journey validation](src/kanto/validation.js), [lesson preferences](src/kanto/preferences.js) |
+| Save transfers | [Save files](src/save-files.js), [link and code](src/save-transfer.js), [Worker](server/save-links.js), [storage and deployment](server/README.md) |
 
 ## Music
 
@@ -150,6 +165,7 @@ See the [2.1 combat and touch verification guide](tests/contract/README.md) for 
 | `npm run test:candidate:hub` | Exercise the hosted candidate’s map, city screen, rotation, Gym guidance, reinforcements, party indicators, inbox, gestures, wild actions and move review |
 | `npm run test:resizing` | Check visible screenshots before and after changing quality, rotating a phone, orbiting a battle and rotating the Pokédex model. Includes WebKit, Chrome and Firefox. |
 | `npm run test:tabs` | Open two new journeys against the same slot in Chrome, Firefox and WebKit. Test the stale-tab pause, backup and independent copies. |
+| `npm run test:save-links` | Check the transfer service and move a save between isolated browser profiles in Chromium, WebKit and Firefox. |
 | `npm run test:portable` | Move one Champion backup across slots in fresh desktop and touch profiles. Add `-- --all` to include Playwright Firefox and WebKit, or `-- --journey=NAME` to read a completed local journey under `.work/adventure/NAME`. With both builds ready, add `--distribution` to test the extracted ZIP and local web candidate. |
 | `npm run package` and `npm run test:offline` | Build and check the local ZIP under `release/` |
 

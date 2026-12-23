@@ -1,4 +1,4 @@
-// Profile preferences live outside the three campaign slots. Never adopt
+// Profile preferences live outside the campaign slots. Never adopt
 // or remove progress from a previous edition.
 const cache=new Map()
 const read=k=>{

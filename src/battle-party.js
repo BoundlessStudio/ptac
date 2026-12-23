@@ -27,7 +27,7 @@ function battleRow(b,u,v){
   ${ico('ChevronDown',17)}`
  const info=`<div class="switch-stats">${statKeys.map((k,i)=>'<span>'+statNames[i]+' <b>'+battleStat(v,k,b)+'</b></span>').join('')}</div>
   <p>${explain('Friendship')} ${v.bond} · <b>${esc(v.passive)}</b> · ${esc(passives[v.passive])}</p>
-  ${v.held?'<p><b>'+esc(v.held)+'</b> · '+esc(heldEffect(v))+'</p>':v.berryUsed?'<p>'+esc(v.berryUsed)+' eaten</p>':''}
+  ${v.held?'<p><b>'+esc(v.held)+'</b> · '+esc(heldEffect(v))+'</p>':v.sashUsed?'<p>Focus Sash used</p>':v.berryUsed?'<p>'+esc(v.berryUsed)+' eaten</p>':''}
   ${conditionDetails(v)}
   <div class="switch-deck">${actions(v,v.hp&&!v.reserve?b:null).map(m=>'<div class="move-row'+(affordable(v,m)?'':' short-ep')+'">'+smallMove(m,affordable(v,m)?'':'<em>Unavailable</em>')+'</div>').join('')}</div>`
  const tags=conditionTags(v),medicine=medicineButton(b,v)

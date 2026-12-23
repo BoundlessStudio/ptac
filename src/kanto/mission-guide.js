@@ -104,7 +104,8 @@ export function questGuide(c,q,brief=false,icon='Flag'){
  const action=q.traveler?companionInfo({npc:true,id:q.traveler,escort:true},esc(plan.action)):
   line('action',title.endsWith('.')&&plan.action.startsWith(title)?plan.action.slice(title.length).trim():plan.action)
  const header='<h3>'+ico(icon,17)+esc(title)+'</h3> '
- const tip=brief&&q.league!=null?'Your healing items must last all five League battles.':canCatch&&plan.tip
+ const tip=brief&&q.league!=null?(c.ending?'Your League kit must last all five rematches.':
+  'Use items from your Bag in battle and heal between matches. You can’t restock during the run.'):canCatch&&plan.tip
  return '<section class="task-guide" data-goal="'+q.objective+'">'+header+
   action+line('tip',tip,'Tip')+line('loss',plan.loss)+line('gift',gift,'Reward')+localPrize(c,q)+line('issue',issue)+'</section>'
 }

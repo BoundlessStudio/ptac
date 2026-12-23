@@ -26,7 +26,7 @@ The numbers on Menu and Pokégear count the same unread messages. Open **Pokége
 
 Tap the medal to see the order you earned your Badges. The Party shortcut shows your active lineup and HP. Hover, focus or tap to see [who needs care](preview/kanto/care.png).
 
-Use the gold **Choose your first Gym** button to compare the seven available Leaders and pin one. Any of them can award your first Badge. Your training limits are 10, 15, 20, 25, 30, 35, 40, 45 and 55 as your Badge count rises. Leaders scale with Badges. Putting a low-level Pokémon first won’t lower their levels.
+Use the gold **Choose your first Gym** button to compare the seven available Leaders and pin one. Any of them can award your first Badge. Your training limits are 10, 15, 20, 25, 30, 35, 40, 45 and 60 as your Badge count rises. Leaders scale with Badges. Putting a low-level Pokémon first won’t lower their levels.
 
 To train a new partner, head south from Viridian City to **Route 1**. Wild Pokémon stay at Lv. 2–5 even after the League. West of town, **Route 22** scales with your party’s average level and Badges. A healthy partner in reserve also earns EXP when you win.
 
@@ -196,6 +196,34 @@ A tree between the camera and a Pokémon fades down to [its stump](preview/kanto
 
 You can also interrupt a rival. Select [Walk then Thunder Wave](preview/kanto/guide/timing-counter-walk.webp) to [preview a position](preview/kanto/guide/timing-counter-position.webp) from which Pikachu can interrupt Venusaur’s Solar Beam. Walking leaves the attack uncommitted. [Confirm the move](preview/kanto/guide/timing-counter-confirm.webp) or undo the walk. The preview checks instant moves, enough EP, reachable tiles, cover, allies, immunities and Berries. Check the field yourself for other options such as switching or setting up cover.
 
+### Pick a held item or spend an action
+
+Open **Poké Mart** in town and choose **Held items** for equipment, Berries and type boosters. In the **Bag**, choose **Give** to equip one item per Pokémon. The previous item goes back into your Bag. These are base prices before discounts.
+
+| Held item | Price | Effect |
+| --- | ---: | --- |
+| Float Stone | 90 ₽ | Move 1 extra Step each turn. Speed stays the same. |
+| Magic Balloon | 85 ₽ | Gain 1 Jump and ignore the first extra Step of terrain cost on each walk. |
+| Charging Charm | 110 ₽ | End your walk at least 3 tiles from your starting tile to boost a range-1 physical attack by 20% that turn. Fixed damage stays the same. |
+| Buddy Barrier | 130 ₽ | Guard to reduce attack damage to adjacent allies by 20% until your next turn. Only one Buddy Barrier or Friend Guard bonus applies. |
+| Rescue Hood | 100 ₽ | Healing moves restore 25% more HP to teammates. For Wish, the Pokémon on the tile when it lands decides the bonus. |
+| Rocky Helmet | 110 ₽ | An adjacent foe whose physical attack damages the holder loses 10% of its own max HP, once per attack. |
+| Focus Sash | 65 ₽ | From full HP, survive a knockout hit with 1 HP. The Sash breaks after use. If Sturdy saves you, the Sash stays intact. |
+
+**Battle items** holds tactical consumables and vitamins. Select one from the Bag on your turn, check the preview and confirm. Each use spends one item and ends that Pokémon’s action. Sandbox replenishes practice supplies.
+
+| Tactical item | Price | Effect |
+| --- | ---: | --- |
+| Eject Button | 65 ₽ | Relocate to an open tile within 3 spaces. Check the landing for hazards and Pursuit. |
+| Slow Smoke | 45 ₽ | Enemies on the chosen tile and the four tiles beside it lose 1 Step for their next 2 turns. They keep at least 1 Step unless immobilized. |
+| Siren Song | 45 ₽ | Draw single-target attacks from enemies within 3 tiles until your next turn if they can target you. Bosses, attacks on an escort or beacon, area moves and charges already aimed keep their targets. |
+| Winged Boots | 35 ₽ | Gain 1 Step on each of your next 3 turns. Float Stone already gives this bonus. |
+| Fluffy Tail | 35 ₽ | Stop one wild Pokémon from moving on its next turn. It can still attack. |
+
+**Vitamins** cost 45 ₽ each. Target yourself or a teammate within 3 tiles. Protein raises Attack, Iron raises Defense, Calcium raises Sp. Atk, Zinc raises Sp. Def and Carbos raises Speed. Each use raises one stage up to +6. Switching clears those changes unless you use Baton Pass. Vitamins never change training.
+
+Under **Supplies**, **Full Heal** costs 30 ₽. It clears ailments without restoring HP or EP. In battle it also protects an active partner from new ailments until its next turn. A Pokémon in reserve or outside battle needs an ailment before you can use it.
+
 ### Choose a Berry for one partner
 
 The [Poké Mart](preview/kanto/guide/berries.webp) stocks three single-use Berries under **Held items**. Give one to a partner in the Bag. That partner gives up the benefit of its other held item for the battle.
@@ -208,11 +236,19 @@ The [Poké Mart](preview/kanto/guide/berries.webp) stocks three single-use Berri
 
 In [this forecast](preview/kanto/guide/berry-forecast.webp), Thunderbolt deals 21 damage. Rattata eats a Sitrus Berry to recover 19 HP, so its bar drops by just 2. Pikachu spends its last EP and regains 3 from Leppa. The forecast leaves both items untouched. After the turn, open [Battle party](preview/kanto/guide/berry-eaten.webp) to check the holder.
 
-**Undo** restores a Berry eaten while walking. A win or a confirmed **Run** spends it. Defeat and abandonment restore the pre-battle loadout. In the Tower and tournament, the challenge team keeps its own inventory.
+**Undo** restores a Berry eaten while walking. A broken Focus Sash follows the same campaign spending rules as an eaten Berry. In campaign battles, any Berries your Pokémon eat stay used up after a win or a blackout. On a wild expedition, **Run** and **Dig out** also spend those Berries. **Discard hunt** restores them, but you lose the Pokémon you caught on that expedition.
+
+In the Tower and tournament, the challenge team keeps its own inventory.
 
 The switch preview shows status damage and recovery at the next turn start if the field stays the same. A partner ignores scorch and poison clouds at the start of its first turn. After a recall, returning to that tile can trigger a Berry or cause a knockout.
 
-In [a wild encounter](preview/kanto/guide/ball-odds.webp), compare catch chances before you commit. Quick Balls work best in the first round, Net Balls on Water or Bug types, and Dusk Balls from 18:00 until 06:00. A Timer Ball improves each round through round six. You can [Run](preview/kanto/guide/wild-return.webp) from a wild expedition to keep your catches. You spend an hour and keep your injuries and supply costs. Winning also grants experience, money and progress toward your next sighting.
+In [a wild encounter](preview/kanto/guide/ball-odds.webp), compare catch chances before you commit. A Quick Ball adds 42 percentage points in round one, a Net Ball adds 42 against Water or Bug types, and a Dusk Ball adds 42 in caves or at night (18:00 to 06:00). The Dusk Ball bonus applies once even in a cave at night.
+
+A Timer Ball has the same odds as a Poké Ball for the first five rounds. Its bonus starts at +5 percentage points in round 6 and grows by 5 each round until it reaches +50 in round 15.
+
+For **By lantern light** at Mt. Moon, catch any wild Pokémon there with a Dusk Ball. Win or return safely, then open **Discoveries** at Mt. Moon to collect two Revives. The miners lend you one Dusk Ball per outing until you collect the reward. Cerulean’s fishing contest still requires a Water type caught with a Net Ball.
+
+You can [Run](preview/kanto/guide/wild-return.webp) from a wild expedition to keep your catches. You spend an hour and keep your injuries and supply costs. Winning also grants experience, money and progress toward your next sighting.
 
 ## Plan a catch
 
@@ -266,7 +302,13 @@ Revisit familiar roads with new techniques. Cut through Hidden Grove for a route
 
 ## The League and postgame
 
-Reach Indigo Plateau with eight Badges. Study Lorelei, Bruno, Agatha, Lance and your rival before entering. The five battles share one team and one kit of six Potions, six Full Restores, five Revives and two Ethers. You can reorder healthy partners, heal and save between opponents. A defeat or withdrawal restores the team and Bag you had at entry. The next run starts with Lorelei.
+Reach Indigo Plateau with eight Badges. Study Lorelei, Bruno, Agatha, Lance and your rival before entering. You can train to **level 60** while your rival’s team stays at level 53.
+
+**First title.** Stock up at the Poké Mart on the League entry screen. You can use your Bag through all five battles, including the Champion match. You can’t restock once you enter. Winning the title spends the items you used.
+
+**Title defenses.** The League supplies six Potions, six Full Restores, five Revives and two Ethers for all five matches. Your own Bag stays untouched.
+
+HP and status carry over. You can reorder healthy partners, heal and save between opponents. A defeat or withdrawal restores the team and Bag you had at entry. The next run starts with Lorelei.
 
 ### Complete your Pokédex
 

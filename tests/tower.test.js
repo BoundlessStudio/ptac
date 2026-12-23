@@ -336,10 +336,10 @@ test('Three distinct supply choices only on floors 3, 6 and 9. Held gear moves t
   r=next
  }
 })
-test('Focus Sash is a Tower-only, single-use held item. Forecast is pure and Sturdy takes precedence',()=>{
+test('Focus Sash is a single-use held item in both the Tower and the campaign. Forecast is pure and Sturdy takes precedence',()=>{
  const c=postgame(483),r=reachFloor(c,3,{supply:1})
  assert.deepEqual(r.locker,['Focus Sash'])
- assert.ok(!gear['Focus Sash']&&!items['Focus Sash'])
+ assert.equal(gear['Focus Sash'],items['Focus Sash']);assert.equal(items['Focus Sash'][1],65)
  assert.ok(towerEquip(r,0,0))
  const d=check(saved(c,r)),{b}=d
  const v=b.units[0],u=b.units.at(-1)
@@ -366,12 +366,14 @@ test('Focus Sash is a Tower-only, single-use held item. Forecast is pure and Stu
  assert.equal(next.squad[0].held,'')
  assert.deepEqual(next.locker,[])
  check(d)
- const bad=json(d)
- bad.c.box[0].held='Focus Sash'
- assert.ok(!validSave(bad))
+ const campaign=json(d)
+ campaign.c.box[0].held='Focus Sash'
+ assert.ok(validSave(campaign))
+ campaign.c.box[0].held='Unlisted item'
+ assert.ok(!validSave(campaign))
 })
 
-test('Every custom slot and campaign field rejects Tower gear, even with a misleading battle label',()=>{
+test('Custom slots and campaign fields allow Focus Sash and still reject unknown gear, even with a misleading battle label',()=>{
  const c=postgame(483)
  for(const kind of ['sandbox','skirmish']){
   const rules=setup(kind)
@@ -380,6 +382,8 @@ test('Every custom slot and campaign field rejects Tower gear, even with a misle
   for(const key of Object.keys(rules.custom)){
    const copy=json(data)
    copy.ctx.rules.custom[key].held='Focus Sash'
+   assert.ok(restoreSave(json(copy)))
+   copy.ctx.rules.custom[key].held='Unlisted item'
    assert.equal(restoreSave(copy),null,kind+' custom '+key)
   }
  }
@@ -387,6 +391,8 @@ test('Every custom slot and campaign field rejects Tower gear, even with a misle
  const story=check({...saveTag,c,b:encounter(c,ctx),ctx,home:false})
  story.b.mode='Battle Tower'
  story.b.units[0].held='Focus Sash'
+ assert.ok(restoreSave(json(story)))
+ story.b.units[0].held='Unlisted item'
  assert.equal(restoreSave(story),null)
  const tower=saved(c,draftPair(c))
  tower.resume={b:story.b,ctx:story.ctx}

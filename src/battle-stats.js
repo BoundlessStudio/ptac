@@ -89,7 +89,7 @@ export const statSummary=q=>statLabels[q.key]+' '+q.before+(q.capped&&q.prior===
  ' → '+q.value+' ('+signedStage(q.prior)+' → '+signedStage(q.stage)+')'+(q.capped?' · limit':!q.stage?' · reset':''))+
  (q.recovered!=null?' · '+q.recovered+' after paralysis':'')
 export const turnsText=n=>n+' turn'+(n===1?'':'s')
-export const conditionName=k=>changes[k]?.label||({paralysis:'Paralysis · Speed −50%',flinch:'Flinched',pursuit:'Pursuit',seed:'Leech Seed',bind:'Trapped',toxic:'Badly poisoned',aquaRing:'Aqua Ring',screen:'Light Screen',help:'Helping Hand',reflect:'Reflect',grounded:'Grounded',protect:'Protected',recharge:'Recharging',snare:'1 step per turn'})[k]||k[0].toUpperCase()+k.slice(1)
+export const conditionName=k=>changes[k]?.label||({paralysis:'Paralysis · Speed −50%',flinch:'Flinched',pursuit:'Pursuit',seed:'Leech Seed',bind:'Trapped',toxic:'Badly poisoned',aquaRing:'Aqua Ring',screen:'Light Screen',help:'Helping Hand',reflect:'Reflect',grounded:'Grounded',protect:'Protected',recharge:'Recharging',slowSmoke:'Slow Smoke',sirenSong:'Siren Song',wingedBoots:'Winged Boots',fluffyTail:'Fluffy Tail',fullHeal:'Full Heal',snare:'1 step per turn'})[k]||k[0].toUpperCase()+k.slice(1)
 export const shortCondition=k=>changes[k]?.short||({paralysis:'PAR',flinch:'Flinch',seed:'Seeded',bind:'Trapped',toxic:'Toxic',aquaRing:'Aqua Ring',screen:'Screen',help:'Helped',snare:'1 step'})[k]||conditionName(k)
 export function changesBetween(b,v,after,field=b){
  const list=[]

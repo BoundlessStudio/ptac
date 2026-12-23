@@ -37,7 +37,8 @@ require('./launch.cjs')(async({page,snap,assert,cmd,wait,ready})=>{
   }else assert.match(await page.locator('.k-focus').innerText(),/Enter the League/)
   await tap('leagueDesk');await at('leagueDesk')
   await tap('leagueEnter');await at('leagueDesk')
-  assert.deepEqual((await state()).league.pack,leagueKit)
+  const current=await state()
+  assert.deepEqual(current.league.pack,current.ending?leagueKit:current.bag)
   assert.equal((await state()).league.n,0)
  }
  const begin=async()=>{
@@ -62,7 +63,7 @@ require('./launch.cjs')(async({page,snap,assert,cmd,wait,ready})=>{
  loss.box[loss.order[0]].condition=.01
  await load(loss)
  await openDesk();await tap('leagueHeal:0:Full Restore')
- assert.equal((await state()).league.pack['Full Restore'],5)
+ assert.equal((await state()).league.pack['Full Restore'],loss.bag['Full Restore']-1)
  await tap('leagueLeave');await tap('back');await at('leagueDesk')
  await tap('leagueLeave');await tap('leagueExit');await at('world')
  await compare(loss)
@@ -86,6 +87,8 @@ require('./launch.cjs')(async({page,snap,assert,cmd,wait,ready})=>{
  console.log('Lost match and two withdrawal paths restored entry team and items, restart at Lorelei')
  await load(entry)
  await tap('leagueDesk');await at('leagueDesk')
+ await tap('shop');await at('inventory')
+ await tap('back');await at('leagueDesk')
  await check();await snap('kanto/league/entry')
  // Study all five opponents before locking in moves and supplies.
  const beforeStudy=await state()
@@ -193,7 +196,7 @@ require('./launch.cjs')(async({page,snap,assert,cmd,wait,ready})=>{
  assert.equal(winner.coins,entry.coins+1200)
  assert.equal(winner.ending,entry.commitment)
  assert.equal(winner.league,undefined)
- assert.deepEqual(winner.bag,entry.bag)
+ assert.deepEqual(winner.bag,snapshot('after-league-4').c.bag)
  assert.deepEqual(winner.order,entry.order)
  assert.deepEqual(winner.box,entry.box)
  const last=snapshot('start-league-4').c.league

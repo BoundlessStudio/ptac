@@ -11,11 +11,12 @@ import {fieldPoses} from '../src/field-poses.js'
 import {fieldSetup,tileFit} from '../src/framing.js'
 import {decodeMotions} from '../src/motion-library.js'
 import {rig} from '../tools/rig-envelope.mjs'
+import {publicFiles} from '../tools/server.mjs'
 const records=JSON.parse(read('tools/action-sources.json'))
 const deep=process.argv.includes('--deep')
 const inspect=process.argv.includes('--inspect')
 const web=process.argv.includes('--hosted')
-const base=web?(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate')+'/dist/':''
+const base=web?publicFiles((process.env.TACTICS_SITE_DIR||'.work/kanto/candidate')+'/dist')+'/':''
 const models=JSON.parse(read(base+'assets/manifest.json'))
 const bytes=file=>web?read(base+file.replace('.js','.bin')):Buffer.from(read(file,'utf8').split('"')[1],'base64')
 const results=[],bad=[]

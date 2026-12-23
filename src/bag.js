@@ -1,12 +1,20 @@
 import {conditions,innateBlock} from './conditions.js'
-import {gear,items,moves,typeItems,fixedDamage} from './rules.js'
+import {gear,items,moves,typeItems,fixedDamage,meleeAttack,evolutionItems,equipment,medicines,balls,tactics,vitamins} from './rules.js'
+import {berries} from './berries.js'
 import {species,derive,health,evolutionPlan,allDamaging} from './roster.js'
 import {statKeys,statNames} from './training.js'
 
 // Between battles, use items only when they can change this partner.
 // Stones open the normal evolution preview. Only its confirmation spends one.
-export const stone=k=>!!gear[k]&&!typeItems[k]&&(k.endsWith(' Stone')||k==='Linking Cord')
-export const medicine=k=>k==='Potion'||k==='Full Restore'||k==='Revive'
+export const stone=k=>evolutionItems.includes(k)
+export const medicine=k=>medicines.includes(k)&&k!=='Ether'
+export const bagTabs={
+ Supplies:{Medicine:medicines,'Poké Balls':balls},
+ 'Battle items':{'Tactical consumables':Object.keys(tactics),Vitamins:Object.keys(vitamins)},
+ 'Held items':{'Held equipment':equipment,Berries:Object.keys(berries),'Type boosters':Object.keys(typeItems)},
+ Stones:{'Evolution items':evolutionItems}
+}
+export const tabFor=item=>Object.keys(bagTabs).find(tab=>Object.values(bagTabs[tab]).some(group=>group.includes(item)))
 export function stoneFor(m,k){
  return species[m.id].evolutions.findIndex(([,method,target])=>method==='Item'&&target===k)
 }
@@ -14,6 +22,10 @@ export function stoneFor(m,k){
 export function inactiveGear(m,item=m.held){
  if(item==='Eviolite'&&!species[m.id].evolutions.length)return 'Inactive. Give it to a Pokémon that can still evolve.'
  if(item==='Assault Vest'&&!allDamaging(m))return 'Inactive. Equip only damaging moves for the Sp. Def bonus.'
+ if(item==='Charging Charm'&&!m.moves.includes('Transform')&&!m.moves.some(k=>meleeAttack(moves[k])))
+  return 'Inactive. Equip a range-1 physical attack. Seismic Toss always uses level.'
+ if(item==='Rescue Hood'&&!m.moves.includes('Transform')&&!m.moves.some(k=>moves[k].p<0&&(moves[k].r||moves[k].shape!=='single')))
+  return 'Inactive. Equip a move that heals a teammate, such as Life Dew, Soft-Boiled or Wish.'
  const category=item==='Muscle Band'?'Physical':item==='Wise Glasses'?'Special':''
  if(category&&!m.moves.includes('Transform')&&!m.moves.some(k=>moves[k].p>0&&!fixedDamage(moves[k])&&moves[k].category===category)){
   return category==='Physical'&&m.moves.some(k=>fixedDamage(moves[k]))?'Seismic Toss uses level. Equip another physical attack to use this bonus.':'No '+category.toLowerCase()+' attacks equipped. Choose one in Moves to use this bonus.'
@@ -57,6 +69,7 @@ export function itemPlan(c,i,item,mode){
  const hp=health(m),{max}=derive(m)
  if(item==='Revive'&&hp)return {reason:'Has not fainted'}
  if(!hp&&item!=='Revive')return {reason:'Needs a Revive'}
+ if(item==='Full Heal')return m.fieldAilments?{mode,hp,after:hp,max,summary:'Cure ailments · HP unchanged'}:{reason:'No ailments'}
  if(hp>=max&&!(item==='Full Restore'&&m.fieldAilments))return {reason:'Full HP'}
  const after=item==='Revive'?Math.ceil(max/2):item==='Potion'?Math.min(max,hp+32):max
  return {mode,hp,after,max,summary:'HP '+hp+' → '+after+' / '+max+(m.fieldAilments&&item!=='Potion'?' · Cures ailments':'')}
@@ -68,9 +81,13 @@ export function applyItemPlan(c,i,item,mode){
  if(mode==='give'){
   if(m.held)c.bag[m.held]=(c.bag[m.held]||0)+1
   m.held=item
- }else if(p.after===p.max)delete m.condition
- else m.condition=p.after/p.max
- if(mode==='use'&&item!=='Potion')delete m.fieldAilments
+ }else{
+  if(item!=='Full Heal'){
+   if(p.after===p.max)delete m.condition
+   else m.condition=p.after/p.max
+  }
+  if(item!=='Potion')delete m.fieldAilments
+ }
  c.bag[item]--
  return true
 }

@@ -11,6 +11,7 @@ require('./kanto-story-driver.cjs')(async({page,action,assert,at,hit,tap,state,r
  const late=eight(seed(25,452),{check:false})
  helper(late,16,45)
  late.box[0].nickname='Sparky'
+ late.bag['Full Restore']=2
  assert.ok(enterLeague(late))
  late.league.squad[0].condition=.15
  late.league.pack.Potion=0
@@ -126,7 +127,7 @@ require('./kanto-story-driver.cjs')(async({page,action,assert,at,hit,tap,state,r
   await shot('next')
   await loadLeague()
   await hit('club:enter:gear:people');await hit('club:call:2')
-  assert.match(await read('club-call'),/Sparky.*2 Full Restores left in your League bag/)
+  assert.match(await read('club-call'),/Sparky.*2 Full Restores left in your Bag/)
   assert.equal(await page.locator('[data-act^="club:locate:"]').count(),0)
   assert.match(await open(/attention/),/Sparky has \d+ of \d+ HP/)
   await shot('kit')

@@ -1,7 +1,7 @@
 import {dist} from './boards.js'
 import {moves} from './rules.js'
 import {stageOf} from './battle-stats.js'
-import {actions,affordable,forecast,speedDelay,effectiveness,exposure,missedTurn,pivotOptions,switchPlan,where} from './combat.js'
+import {movementBudget,actions,affordable,forecast,speedDelay,effectiveness,exposure,missedTurn,pivotOptions,switchPlan,where} from './combat.js'
 import {inHabitat} from './kanto/wild-tactics.js'
 
 // Score just the part of a utility move which doesn't show up as HP now.
@@ -30,7 +30,7 @@ export function allyValue(b,u,v,m,src,foes,danger){
   return Math.min(22,Math.max(0,...foes.flatMap(w=>hits.map(a=>a.p*effectiveness(a,w)*.45))))
  }
  const tile=v===u?src:where(b,v)
- const reach=foes.filter(w=>!missedTurn(w)&&dist(where(b,w),tile)<=w.steps+4)
+ const reach=foes.filter(w=>!missedTurn(w)&&dist(where(b,w),tile)<=movementBudget(w)+4)
  if(m.effect==='protect'){
   if(!reach.length&&!danger)return 0
   if(danger)return 35
@@ -88,7 +88,7 @@ export function relayIntent(b,u,m,foes){
    // a healthy recipient able to use it. A winning hit still comes first.
    if(stages>0&&coverage&&u.hp<u.max*.25&&v.hp>v.max*.6&&(plan.pursuit||0)<u.hp&&
       foes.some(w=>!missedTurn(w)&&w.at<b.time+speedDelay(b,u)&&actions(w,b).some(a=>
-       a.p>0&&!a.delay&&affordable(w,a)&&dist(where(b,w),where(b,u))<=w.steps+a.r&&forecast(b,w,a,u).power>=u.hp)))score+=55
+       a.p>0&&!a.delay&&affordable(w,a)&&dist(where(b,w),where(b,u))<=movementBudget(w)+a.r&&forecast(b,w,a,u).power>=u.hp)))score+=55
   }else score-=Math.max(-16,Math.min(25,stageValue(u,foes)*6))
   if(v.turns&&b.time-v.restAt<100||missedTurn(v))score-=12
   if(plan.pursuit>=u.hp)score-=60

@@ -2,6 +2,7 @@
 // between the original bake points and test posed vertices against cell volumes.
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
+import {publicFiles} from '../tools/server.mjs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {rig} from '../tools/rig-envelope.mjs'
@@ -85,7 +86,7 @@ function check(a,b,u,name){
  }
 }
 for(const id of ids){
- const file=web?readFileSync((process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild')+'/dist/'+local[id].path.replace('.js','.bin')):
+ const file=web?readFileSync(publicFiles((process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild')+'/dist')+'/'+local[id].path.replace('.js','.bin')):
   Buffer.from(readFileSync(local[id].path,'utf8').split('"')[1],'base64')
  const glb=gunzipSync(file),end=20+glb.readUInt32LE(12)
  const data=JSON.parse(glb.toString('utf8',20,end))

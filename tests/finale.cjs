@@ -10,12 +10,17 @@ const root=process.env.SITE_URL||pathToFileURL(resolve('index.html')).href
 // music checkpoint the fixture can no longer reach. Never touch the live save.
 async function checkFinish(b,doubleKO){
  const {auto}=await import('../src/ai.js')
- const {replacements,sendReplacement}=await import('../src/combat.js')
+ const {withReplacementChoice,sendReplacement}=await import('../src/combat.js')
+ const {autoReplacement}=await import('../src/auto-replacement.js')
  const left=()=>b.units.filter(v=>v.side&&v.hp).length
  const counts=[left()]
  for(let i=0;i<500&&!b.end;i++){
-  if(b.replacement)assert.ok(sendReplacement(b,replacements(b)[0].uid,false))
-  else auto(b)
+  // Match Auto in Game.execute, including simultaneous replacements.
+  if(!b.replacement)withReplacementChoice(b,()=>auto(b))
+  while(b.replacement){
+   const pick=autoReplacement(b)
+   assert.ok(pick&&sendReplacement(b,pick.uid))
+  }
   b.events=[]
   if(counts.at(-1)!==left())counts.push(left())
  }
@@ -32,19 +37,19 @@ const run=async(doubleKO=false)=>{
  fs.mkdirSync(earned,{recursive:true})
  // Generate from this build every time. A prior campaign's formation or
  // moves can change the number of opposing partners a single attack hits.
- playJourney({id:1,pick:19,seed:doubleKO?481:482,extra:doubleKO,route:'Research',archive:true,out:earned})
+ playJourney({id:1,pick:19,seed:481,extra:!doubleKO,route:'Research',archive:true,out:earned})
  const save=resolve(earned,'1-Standard-Research-start-league-4.json')
  const {validSave,restoreSave}=await import('../src/saves.js')
  const data=restoreSave(JSON.parse(fs.readFileSync(save)))
  assert.ok(validSave(data)&&data.c.league.n===4&&data.ctx.league===4&&!data.c.ending)
  if(doubleKO){
-  // Moving Gyarados to a legal starting tile lines up a two-target
-  // Hyper Beam. With the default formation these KOs happen separately.
+  // Without the optional battles, moving Marowak to tile 3 lets Golem
+  // knock out Alakazam and Gyarados together with Rock Throw.
   const {canArrange,placement,lineup,squad,applyLineup}=await import('../src/formation-rules.js')
   const {b}=data
   assert.ok(canArrange({...data,ready:true}))
-  const step=placement(b,squad(b).find(u=>u.id===130),b.tiles[3],lineup(b))
-  assert.ok(step,'Gyarados must be able to deploy on tile 3')
+  const step=placement(b,squad(b).find(u=>u.id===105),b.tiles[3],lineup(b))
+  assert.ok(step,'Marowak must be able to deploy on tile 3')
   applyLineup(b,step)
   assert.ok(validSave(data))
   fs.writeFileSync(save,JSON.stringify(data))

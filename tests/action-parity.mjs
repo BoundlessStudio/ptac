@@ -20,9 +20,9 @@ const {active,actions,itemMove,where}=await load('src/combat.js')
 // the former loadouts for the original commands, then check today's AI
 // commands against a separate recording with live loadouts.
 const earlier=process.argv.includes('--before-unlocks')
-// Keep both old command streams untouched. Of 6,826 old commands, 6,483 are
-// replayed verbatim. Signed stages can change the next actor or the knockout
-// turn. Preserve the exact prefix up to that point, with a reviewed continuation
+// Keep both old command streams untouched. Of 6,826 old commands, 6,459 are
+// replayed verbatim. Stages and capture bonuses can change the next actor
+// or target. Preserve the exact prefix up to that point, with a reviewed continuation
 // and state digest for those fights. A third recording uses the current planner.
 const previous=earlier||process.argv.includes('--before-stages')
 const tag=earlier?'combat':previous?'progress':'stages'
@@ -88,6 +88,12 @@ function replay(info,steps=[],result=''){
  // were level 50, while three late areas used a postgame party for short teams.
  const level=full?49:['cave','r23','victory'].includes(place)?50:4
  const {b,c,ctx}=wildCase(place,seed,!!full,'play',undefined,['Relaxed','Standard','Expert'][difficulty],{track:!!seek,level})
+ // Match the recorded starting bag before the Mt. Moon lantern quest.
+ if(!record&&place==='moon'){
+  assert.equal(ctx.expedition.duskLoan,1)
+  assert.equal(b.bag['Dusk Ball'],1)
+  delete b.bag['Dusk Ball']
+ }
  if(earlier){
   const keys=first.parties[place+'-'+seed]
   assert.equal(keys.length,b.units.length)
@@ -173,9 +179,25 @@ if(record){
  }
  writeFileSync(tape,'[\n'+rows.map(row=>JSON.stringify(row)).join(',\n')+'\n]\n')
 }else{
+ // At Reserve seed 369 the new Net Ball bonus catches Weedle on throw one.
+ // Keep the two recorded commands through that throw. The next command
+ // targeted the now-empty tile. Check the full state of each continuation.
+ const reserve=earlier?[
+  'ac0bca154b30ca1a16643825790b9a6f8a2720e6accbc6a1678b2db5307d49d1',2,
+  [[48,null,null,null,null,0],[26,'Great Ball',31],[16,'Absorb',26],[29,null,null,null,null,2],
+   [37,'Great Ball',29],[48,'Great Ball',29],[18,'Water Gun',16],[5,'Absorb',18],[3,'Fly',5],
+   [48,'Great Ball',5],[18,'Great Ball',5]]
+ ]:[
+  'add28b0b0ffafc00c07ca27b55f899c0950676fccf8e0b6a07848760efcc97f0',2,
+  [[70,'Great Ball',63],[48,'Great Ball',63],[16,'Leech Seed',48],[59,'Earthquake',70],
+   [37,'Fly',59],[38,'Razor Leaf',59],[44,'Great Ball',59],[27,'Hypnosis',38],[16,'Fly',27],
+   [22,'Great Ball',27],[8,'Great Ball',27]]
+ ]
  let fixed=0,continued=0,unchanged=0
  for(const [info,steps,digest] of rows){
-  const patch=revisions[tag+'-'+info[0]+'-'+info[1]]
+  const earlyCatch=info[0]==='reserve'&&info[1]===369
+  if(earlyCatch)assert.deepEqual(steps.slice(1,3),[[47,'Net Ball',51],[70,'Net Ball',51]])
+  const patch=earlyCatch?reserve:revisions[tag+'-'+info[0]+'-'+info[1]]
   if(!patch)unchanged++
   const [hash,prefix=steps.length,tail=[]]=patch||[digest]
   assert.ok(prefix>0&&prefix<=steps.length)
@@ -184,7 +206,7 @@ if(record){
   replay(info,steps.slice(0,prefix).concat(tail),hash)
  }
  if(previous)assert.deepEqual({fixed,continued,unchanged},earlier?
-  {fixed:3228,continued:35,unchanged:140}:{fixed:3255,continued:33,unchanged:133})
+  {fixed:3216,continued:36,unchanged:139}:{fixed:3243,continued:34,unchanged:133})
 }
 console.log('Combat parity',tag,habitats.length,'habitats',seen.size,'species',totals)
 if(!record){

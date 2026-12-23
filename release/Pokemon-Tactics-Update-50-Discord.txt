@@ -1,0 +1,18 @@
+**Pokémon Tactics · Update 50**
+https://ptac.rgbknights.com/
+
+**Take your save with you**
+You can now pick up a battle on your phone without moving a file. Your first three slots are still there, and you have seven more to try different teams.
+
+1. Open **Save files** in the online game. Choose **Share link** by your save. On a phone, tap the gold chain icon.
+2. Choose **Create link**. Scan the QR with your other device or send yourself the link.
+3. Open it in the browser where you play. Enter the six-digit code, choose a slot and confirm. Check the trainer’s name before replacing an existing save.
+
+Keep the code separate from the link. Anyone with both can open the copy. Links last up to 24 hours and close after six wrong codes. Your original stays on the first device. To bring your latest progress back, make a new link. Community League records stay on each device.
+
+**18 new items**
+• Try **Float Stone** for an extra Step, or **Buddy Barrier** to protect nearby teammates when you Guard.
+• Use **Eject Button** to reach an open tile up to three spaces away. **Fluffy Tail** keeps a wild Pokémon in place for its next turn, but it can still attack.
+• Give a teammate **Iron** for a Defense boost. **Full Heal** clears ailments without spending a Full Restore.
+
+All 71 items have icons in the Bag and Poké Mart. Playing offline? You get all ten slots and the new items. Use Export and Import for file backups.

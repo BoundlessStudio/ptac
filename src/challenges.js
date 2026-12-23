@@ -1,4 +1,5 @@
-import {spendBerries} from './berries.js'
+import {battleSupplies} from './rules.js'
+import {spendHeldItems} from './berries.js'
 import {riverMap,riverOrder} from './lesson.js'
 import {loanMoves as rentalMoves,towerDraft,towerStage,opponentsAt,towerVictory} from './tower.js'
 import {grant} from './kanto/rewards.js'
@@ -59,10 +60,12 @@ export function customBattle(opts){
  const map=opts.lesson?riverMap():opts.map
  const first=opts.teams[1][0]
  const edict=Object.keys(bosses).find(k=>bosses[k][0]===first)||'mirror'
- return battle({map,fieldLimit:sandbox||opts.edit?0:fieldSize(opts.level),lessonOrder:opts.lesson?riverOrder:null,label:opts.lesson?'Route 1 crossing':undefined,team:roster(opts,0),enemy:roster(opts,1),level:opts.level,objective:opts.objective,edict,
+ const field=battle({map,fieldLimit:sandbox||opts.edit?0:fieldSize(opts.level),lessonOrder:opts.lesson?riverOrder:null,label:opts.lesson?'Route 1 crossing':undefined,team:roster(opts,0),enemy:roster(opts,1),level:opts.level,objective:opts.objective,edict,
   weather:opts.weather,night:opts.night,seed:opts.seed,difficulty:opts.difficulty,mode:opts.edit?'Editor test':modes[opts.kind][1],
   wild:opts.wild||opts.objective==='capture',manual:sandbox&&opts.manual,practice:sandbox,goal:map?.goal,
   desc:sandbox?'The flask opens sandbox controls. Practice items and energy replenish automatically.':opts.edit?'Custom battlefield. Leave the test to keep editing.':'Custom skirmish. Campaign inventory and experience stay separate.'})
+ if(sandbox&&!opts.lesson)for(const name of battleSupplies)field.bag[name]??=1
+ return field
 }
 const circuits=[
  [14,1,'Clear',[12,70,114,2]], [1,8,'Rain',[55,82,131,135,9]],
@@ -118,7 +121,7 @@ export function prizeFor(c,b,ctx){
   return out
  }
  if(b.end!=='win'){out.text='Knocked out of the tournament.';return out}
- spendBerries(b,run.squad.filter(m=>m.condition!==0))
+ spendHeldItems(b,run.squad.filter(m=>m.condition!==0))
  run.n++;run.rested=false
  if(run.n>=run.limit){
   c.arenas++

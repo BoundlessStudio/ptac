@@ -3,9 +3,9 @@ import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {recordings} from '../src/music/recordings.js'
-import {staticFiles,preview} from '../tools/server.mjs'
+import {staticFiles,preview,publicFiles} from '../tools/server.mjs'
 import {createHash} from 'node:crypto'
-const root=resolve(process.argv[2]||process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist')
+const root=publicFiles(resolve(process.argv[2]||process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist'))
 const banks=JSON.parse(readFileSync('tools/action-sources.json'))
 const {decodeMotions}=await import('../src/motion-library.js')
 const manifest=JSON.parse(readFileSync(resolve(root,'assets/manifest.json')))

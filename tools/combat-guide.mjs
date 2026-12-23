@@ -103,7 +103,7 @@ for(const row of retired){
  assert.ok(!moves[row.name]&&row.users&&row.note)
  for(const opt of row.options)assert.ok(moves[opt.key])
 }
-const describeItems=items=>Object.entries(items).map(([k,[text]])=>[k,text+(gear[k]?'':' Battle Tower loan.')])
+const describeItems=items=>Object.entries(items).map(([k,[text]])=>[k,text])
 const sortNames=rows=>rows.sort(([a],[b])=>a.localeCompare(b,'en'))
 terms.push(['Abilities',sortNames(Object.entries(passives))],
  ['Held items',sortNames(describeItems(fieldGear).filter(([k])=>!stone(k)))],

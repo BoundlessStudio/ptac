@@ -37,17 +37,17 @@ async function main(){
   assert.equal(await count(),'151 of 151')
   assert.equal(await view.innerText(),'Pikachu')
   const {ids,species,passives,createMon,getLearn}=await import('../src/roster.js')
-  const {moves,fieldGear,gear,moveInfo}=await import('../src/rules.js')
+  const {moves,fieldGear,moveInfo}=await import('../src/rules.js')
   const {stone}=await import('../src/bag.js')
   const {statRule}=await import('../src/battle-stats.js')
   const data=await page.evaluate(()=>({terms:Object.fromEntries(terms),moves:Object.fromEntries(list.map(m=>[m.name,m.info])),example:document.querySelector('#rules .lesson').textContent}))
   assert.deepEqual(data.moves,Object.fromEntries(Object.entries(moves).map(([k,m])=>[k,moveInfo(m)])))
   assert.deepEqual(Object.fromEntries(data.terms.Abilities),passives)
   const held=data.terms['Held items'],evolution=data.terms['Evolution items']
-  assert.equal(held.length,35)
+  assert.equal(held.length,41)
   for(const [k,[note]] of Object.entries(fieldGear)){
    const actual=Object.fromEntries(stone(k)?evolution:held)[k]
-   assert.equal(actual,note+(gear[k]?'':' Battle Tower loan.'),k)
+   assert.equal(actual,note,k)
    assert.ok(!(stone(k)?held:evolution).some(([key])=>key===k))
   }
   assert.ok(data.example.includes(statRule))
@@ -195,7 +195,7 @@ async function main(){
    await check('field rules')
    if(width===1440)await shot('terms')
    const input=loc('#ruleQuery')
-   for(const [term,result] of [['pressure',/Pressure/],['Focus Sash',/Battle Tower loan/],['linking cord',/Evolve Kadabra/],['no-such-term',/^$/]]){
+   for(const [term,result] of [['pressure',/Pressure/],['Focus Sash',/Single use/],['linking cord',/Evolve Kadabra/],['no-such-term',/^$/]]){
     await input.fill(term)
     assert.match(await loc('#glossary').innerText(),result)
     await check('term '+term)

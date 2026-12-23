@@ -1,5 +1,6 @@
 import {artPath} from './art-path.js'
 import {observeSlot,changedSlot} from './save-slots.js'
+import {openSaveLink} from './save-sharing.js'
 import {textButton,btn,ico,ib,esc,pad} from './icons.js'
 import {person} from './portraits.js'
 import {titleTheme} from './music/catalog.js'
@@ -207,6 +208,7 @@ export const opening={
    return
   }
   if(corrupt)this.toast('Unreadable progress is preserved in Save files.',5400)
+  openSaveLink(this)
  },
  async fresh(slot,hold=false,stamp=observeSlot(slot)){
   if(!this.front)await this.launch()

@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {ids,species} from '../src/roster.js'
-import {moves} from '../src/rules.js'
-import {medicines} from '../src/combat.js'
+import {battleSupplies,moves} from '../src/rules.js'
 import {attackMotion,stepPose} from '../src/action-motion.js'
 import {itemMotions,recipientPose} from '../src/item-motion.js'
 import {travelLeg} from '../src/field-travel.js'
@@ -13,7 +12,6 @@ import {choreography} from '../src/skill-style.js'
 import {elementFX} from '../src/effects.js'
 import {plainFight} from './combat-fixture.mjs'
 
-const battleSupplies=Object.keys(itemMotions)
 const models=JSON.parse(readFileSync('assets/manifest.json'))
 const bank=JSON.parse(readFileSync('tools/action-sources.json'))
 const actor=(model,optional=true)=>({model,u:{...species[model],status:{}},
@@ -81,7 +79,7 @@ test('Each rig can walk, run, jump, cross water and withstand a shove with eithe
 })
 
 test('All supplies have a giver and recipient performance with a valid fallback on every body',()=>{
- assert.ok(medicines.every(name=>itemMotions[name]))
+ assert.deepEqual(Object.keys(itemMotions).sort(),[...battleSupplies].sort())
  assert.equal(new Set(Object.values(itemMotions).map(o=>o.kind)).size,15)
  for(const name of battleSupplies){
   assert.equal(choreography({name}).style,'supply')

@@ -5,15 +5,15 @@ import {readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
-import {preview} from '../tools/server.mjs'
+import {preview,publicFiles} from '../tools/server.mjs'
 import sharp from 'sharp'
 const names=['cast.webp','atlas.webp','atlas-night.webp']
-const site=resolve(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist')
+const site=publicFiles(resolve(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist'))
 const hash=b=>createHash('sha256').update(b).digest('hex').slice(0,16)
 const game=Object.fromEntries(names.map(name=>[name,hash(readFileSync(resolve(site,'assets',name)))]))
 const placeholder=await sharp({create:{width:16,height:16,channels:3,background:'#CC4466'}}).webp().toBuffer()
 const retired=Object.fromEntries(names.map(name=>{
- const file=resolve('sites/legends-of-the-wild/dist/assets',name)
+ const file=resolve(publicFiles('sites/legends-of-the-wild/dist'),'assets',name)
  const old=existsSync(file)?readFileSync(file):placeholder
  return ['/assets/'+name,hash(old)===game[name]?placeholder:old]
 }))

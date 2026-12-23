@@ -7,7 +7,7 @@ import {collectionLimit,freeSpaces,setCatchLimit,lessonCatch} from './capacity.j
 import {journeyValid} from './kanto/validation.js'
 import {landmarks} from './kanto/atlas.js'
 import {lasting,legalMovePool} from './kanto/care.js'
-import {leagueMatch} from './kanto/league.js'
+import {leagueMatch,restoreLeagueBag,withinLeagueStock} from './kanto/league.js'
 import {battleBriefing,contract,missionSeed,need,fieldTeam} from './campaign.js'
 import {phaseMessage} from './kanto/legend-rules.js'
 export const saveTag={version:4,journey:'kanto-3'}
@@ -16,7 +16,7 @@ import {validAssist} from './assists.js'
 import {barriers} from './barriers.js'
 import {isBerry} from './berries.js'
 import {validTrainer,trainerName,firstPartner} from './trainer.js'
-import {species,passives,getLearn} from './roster.js'
+import {species,passives,getLearn,maxLevel} from './roster.js'
 import {types,skies,moves,balls,statusText,items,gear,natures,terrainRules} from './rules.js'
 import {battlefields,regions} from './boards.js'
 import {storyline,requests,guilds,choices,bosses} from './story.js'
@@ -51,14 +51,14 @@ function validRetained(m){
  const allowed=legalMovePool(m)
  return m.legacy.every(k=>allowed.has(k))
 }
-const traits=(m,tower=false,field=false)=>plain(m)&&dex(m.id)&&(field||m.stages===undefined&&m.transformed===undefined&&m.original===undefined&&m.copy===undefined)&&flags(m,['luminous','favorite'])&&met(m.met)&&(m.caughtIn===undefined||balls.includes(m.caughtIn))&&m.form==null&&num(m.level,1,55)
+const traits=(m,field=false)=>plain(m)&&dex(m.id)&&(field||m.stages===undefined&&m.transformed===undefined&&m.original===undefined&&m.copy===undefined)&&flags(m,['luminous','favorite'])&&met(m.met)&&(m.caughtIn===undefined||balls.includes(m.caughtIn))&&m.form==null&&num(m.level,1,maxLevel)
  &&m.role==null&&m.mastery==null&&m.inherit==null&&natures.includes(m.nature)
  &&list(m.iv,n=>num(n,0,3),6,6)&&list(m.skills,i=>num(i,0,7),0,4)&&m.skills.every((k,i)=>(k>>1)===i)&&deck(m.moves)
  &&(m.fieldAilments===undefined||plain(m.fieldAilments)&&Object.entries(m.fieldAilments).every(([k,n])=>lasting.includes(k)&&num(n,1,99)))
- &&(!m.held||has(gear,m.held)||tower&&m.held==='Focus Sash')&&num(m.bond,0,100)&&num(m.xp)&&(m.nickname==null||text(m.nickname,15))
+ &&(!m.held||has(gear,m.held))&&num(m.bond,0,100)&&num(m.xp)&&(m.nickname==null||text(m.nickname,15))
  &&(m.condition==null||Number.isFinite(m.condition)&&m.condition>=0&&m.condition<=1)&&validRetained(m)
 const statuses=d=>plain(d)&&Object.entries(d).every(([k,n])=>
- has(statusText,k)&&num(n,1,k==='alert'||k==='recharge'?1:99)&&
+ has(statusText,k)&&num(n,1,({alert:1,recharge:1,wingedBoots:3,slowSmoke:2,fluffyTail:1,fullHeal:1,sirenSong:1})[k]||99)&&
  (!isStat(k)||!Object.hasOwn(d,changes[k].opposite)))
 // Update 41 stored a number of remaining turns under each status key.
 // The two signs could never coexist. One old effect is one stage, even
@@ -88,8 +88,8 @@ function validTransformation(u){
   unique(old.moves)&&formStats.every(k=>num(old[k]))&&num(old.speed,1)&&num(old.steps,0,30)&&num(old.jump,0,15)&&
   Object.keys(old).every(k=>formStats.includes(k)||['types','moves','passive','mode'].includes(k))
 }
-function fighter(u,tower){
- return traits(u,tower,true)&&u.wisp===undefined&&u.wide===undefined&&text(u.name,40)&&u.name.length>0&&validTransformation(u)&&num(u.turns)&&flags(u,['npc','boss','wild','escort','moved','spotted','reserve','deployed','replaced','treated'])&&num(u.uid,1)&&slot(u.i)&&num(u.side,0,1)&&num(u.dir,0,3)&&num(u.hp,0,u.max)&&num(u.max,1)
+function fighter(u){
+ return traits(u,true)&&u.wisp===undefined&&u.wide===undefined&&text(u.name,40)&&u.name.length>0&&validTransformation(u)&&num(u.turns)&&flags(u,['npc','boss','wild','escort','moved','spotted','reserve','deployed','replaced','treated'])&&num(u.uid,1)&&slot(u.i)&&num(u.side,0,1)&&num(u.dir,0,3)&&num(u.hp,0,u.max)&&num(u.max,1)
   &&num(u.cap,1)&&num(u.energy,0,u.cap)&&num(u.attack)&&num(u.defense)&&num(u.spAttack)&&num(u.spDefense)&&num(u.speed,1)&&num(u.at)&&num(u.steps,0,30)&&num(u.jump,0,15)
   &&(u.healChain===undefined||num(u.healChain,1,2))
   &&(u.notice===undefined||u.wild&&plain(u.notice)&&validNotice(u.notice,num,slot))
@@ -103,6 +103,7 @@ function fighter(u,tower){
   &&(u.locked===undefined||u.held==='Choice Scarf'&&u.moves.includes(u.locked)&&moves[u.locked].p>0)
   &&(u.seededBy===undefined||num(u.seededBy,1))&&(u.pursuit===undefined||plain(u.pursuit)&&num(u.pursuit.uid,1)&&num(u.pursuit.hit,1))
   &&statuses(u.status)&&validStages(u)&&has(passives,u.passive)&&list(u.types,k=>types.includes(k),1,2)
+  &&(u.sashUsed==null||u.sashUsed===true&&u.held===''&&!u.berryUsed)
   &&(u.berryUsed==null||isBerry(u.berryUsed)&&u.held==='')
   &&(!u.undo||Array.isArray(u.undo)&&slot(u.undo[0])&&num(u.undo[1],0,3)&&num(u.undo[2],1,u.max)&&statuses(u.undo[3])&&(!u.undo[4]||list(u.undo[4],v=>text(v)))&&(u.undo[5]==null||isBerry(u.undo[5])&&u.berryUsed===u.undo[5]))
 }
@@ -110,11 +111,9 @@ function tile(t){
  return t&&slot(t.i)&&num(t.x,0,10)&&num(t.z,0,7)&&t.i===t.z*11+t.x&&num(t.h,0,6)&&has(terrainRules,t.kind)
   &&['','tree','rock','wall','vines'].includes(t.prop)&&(t.wallType===undefined||t.prop==='wall'&&['Ice','Steel'].includes(t.wallType))&&(!t.dry||has(terrainRules,t.dry))&&(!t.thaw||has(terrainRules,t.thaw))
 }
-function field(b,c,ctx){
+function field(b,c){
  if(!b||b.w!==11||b.h!==8||!index(battlefields,b.id)||!region(b.region)||!has(objectives,b.objective)||!skies.includes(b.weather)||!difficulties.includes(b.difficulty))return false
- // The battle label is display text. Only the current Tower can issue a Sash.
- const tower=ctx?.kind==='tower'&&ctx.run?.format===2
- if(!list(b.units,u=>fighter(u,tower&&!u.side&&!u.npc&&u.index!=null),2,180)||!active(b)||!unit(b,b.mark)||!unique(b.units.map(v=>v.uid))||!b.end&&!b.replacement&&!active(b).hp)return false
+ if(!list(b.units,fighter,2,180)||!active(b)||!unit(b,b.mark)||!unique(b.units.map(v=>v.uid))||!b.end&&!b.replacement&&!active(b).hp)return false
  if(b.end&&b.units.some(u=>u.stages))return false
  if(b.units.some(u=>u.notice&&(!u.side||b.mode!=='Expedition'||unit(b,u.notice.uid)?.side!==0)))return false
  if(b.wishes!==undefined&&(!list(b.wishes,w=>plain(w)&&!!unit(b,w.uid)&&slot(w.i)&&num(w.at,b.time,b.time+50)&&num(w.hp,1,unit(b,w.uid).max),0,88)||
@@ -139,7 +138,8 @@ function field(b,c,ctx){
   ||b.wave.round>(b.objective==='control'?3:5)
   ||!b.units.some(u=>u.side&&!u.npc&&u.index!=null&&u.id===b.wave.id&&u.level===b.wave.level)))return false
  if(b.units.some(v=>!validAssist(b,v)))return false
- if(!list(b.casts,c=>c&&unit(b,c.uid)&&!unit(b,c.uid).reserve&&slot(c.i)&&has(moves,c.name)&&moves[c.name].delay>0&&num(c.at))||!list(b.log,t=>text(t),0,160))return false
+ if(!list(b.casts,c=>c&&unit(b,c.uid)&&!unit(b,c.uid).reserve&&slot(c.i)&&has(moves,c.name)&&moves[c.name].delay>0&&num(c.at)&&
+  (c.stayPut===undefined||c.stayPut===true&&moves[c.name].effect==='dash'))||!list(b.log,t=>text(t),0,160))return false
  if(b.catchEdition!==1)return false
  if(!num(b.time)||!num(b.nextRound,1)||!num(b.round,1,50)||!num(b.serial,1)||!num(b.level,1,55)||!num(b.seed,0,4294967295))return false
  if(!text(b.name)||!text(b.label)||!text(b.mode,40)||!text(b.desc)||!num(b.progress)||!num(b.goalHP))return false
@@ -168,7 +168,7 @@ function field(b,c,ctx){
   if(!b.end||!plain(r)||r.next&&!run(r.next))return false
   if(['respect','guardian','text'].some(k=>r[k]!==undefined&&!text(r[k])))return false
   for(const key of ['extras','names','gained','learned','mastered'])if(r[key]&&!list(r[key],s=>text(s)))return false
-  if(r.growth!==undefined&&!list(r.growth,g=>plain(g)&&index(c.box,g.index)&&num(g.from,1,55)&&num(g.xp)&&num(g.choices,0,4)&&list(g.moves,k=>has(moves,k),0,50),0,6))return false
+  if(r.growth!==undefined&&!list(r.growth,g=>plain(g)&&index(c.box,g.index)&&num(g.from,1,maxLevel)&&num(g.xp)&&num(g.choices,0,4)&&list(g.moves,k=>has(moves,k),0,50),0,6))return false
   if(r.arrivals!==undefined&&!list(r.arrivals,g=>plain(g)&&index(c.box,g.index)&&typeof g.first==='boolean',0,180))return false
   if(!unique([...(r.growth||[]),...(r.arrivals||[])].map(g=>g.index)))return false
   if(r.xp!=null&&!num(r.xp)||r.coins!=null&&!num(r.coins))return false
@@ -177,7 +177,7 @@ function field(b,c,ctx){
 }
 function towerRun(r){
  if(r.kind!=='tower'||r.format!==2||r.limit!==12||!num(r.n,0,12)||!num(r.seed,0,4294967295)||!num(r.attempt,1)||
-  typeof r.charm!=='boolean'||!list(r.squad,m=>traits(m,true),2,6)||!bag(r.pack)||!list(r.locker,k=>text(k,30),0,3))return false
+  typeof r.charm!=='boolean'||!list(r.squad,traits,2,6)||!bag(r.pack)||!list(r.locker,k=>text(k,30),0,3))return false
  const phases=r.n===12?['recruit','prize','claimed']:r.n===0?['ready']:supplyFloors.includes(r.n)?['recruit','supply','ready']:['recruit','ready']
  if(!phases.includes(r.phase))return false
  const given=supplyFloors.filter(n=>n<r.n||n===r.n&&r.phase==='ready')
@@ -227,8 +227,9 @@ function towerContext(c,b,r){
  if(Object.keys(b.bag).length!==Object.keys(r.pack).length||Object.entries(b.bag).some(([k,v])=>!has(r.pack,k)||v>r.pack[k]))return false
  const members=b.units.filter(v=>v.index!=null&&!v.npc)
  if(members.length!==team.length+q.foes.length||!unique(members.map(v=>v.side+':'+v.index)))return false
- return members.every(v=>Number.isInteger(v.index)&&(v.side?q.foes[v.index]===v.id:
-  team[v.index]?.id===v.id&&v.floor===team[v.index].floor&&v.slot===team[v.index].slot&&(!v.held||v.held===team[v.index].held)))
+ return members.every(v=>Number.isInteger(v.index)&&(v.side?q.foes[v.index]===v.id&&v.held!=='Focus Sash'&&!v.sashUsed:
+  team[v.index]?.id===v.id&&v.floor===team[v.index].floor&&v.slot===team[v.index].slot&&
+  (!v.held||v.held===team[v.index].held)&&(!v.sashUsed||team[v.index].held==='Focus Sash')))
 }
 function hasReplay(ctx,b){
  const q=ctx.main!=null?storyline[ctx.main]:requests[ctx.side]
@@ -268,7 +269,8 @@ function context(ctx,b,c){
    if(players.some(v=>v.id!==team[v.index]?.id))return false
    if(q.tutorial==='relay'&&(b.playerCount!==team.length||players.length!==team.length||!unique(players.map(v=>v.index))))return false
   }
-  if(ctx.league!=null)return num(ctx.league,0,4)&&typeof ctx.rematch==='boolean'&&b.mode==='League'&&(!!b.reward||leagueMatch(c,ctx))
+  if(ctx.league!=null)return num(ctx.league,0,4)&&typeof ctx.rematch==='boolean'&&b.mode==='League'&&
+   (!!b.reward||leagueMatch(c,ctx)&&withinLeagueStock(b.bag,c.league.pack))
  }
  if(b.end==='escaped'&&(!ctx.expedition||ctx.kind||ctx.main!=null||ctx.side!=null||!b.wild||b.practice||b.objective!=='defeat'||b.mode!=='Expedition'))return false
  if(b.trailUid!==undefined){
@@ -292,6 +294,7 @@ function context(ctx,b,c){
   if(q.clueTarget!==undefined&&(!dex(q.clueTarget)||!inHabitat(q.clueTarget,q.region,q.place)))return false
   if(q.replaced!==undefined&&(!dex(q.replaced)||!inHabitat(q.replaced,q.region,q.place)||q.enemy.includes(q.replaced)))return false
   if(q.netLoan!==undefined&&(!['safari','reserve','cerulean'].includes(q.place)||q.netLoan!==(q.place==='cerulean'?1:2)||q.emergency))return false
+  if(q.duskLoan!==undefined&&(q.place!=='moon'||q.duskLoan!==1||q.emergency||c.discoveries?.includes('lantern')))return false
   if(q.emergency!==undefined&&(q.emergency!==3||q.supplies||!b.reward&&c.bag['Poké Ball']))return false
   if(!flags(q,['locked','charm'])||!validWildRange(q))return false
   if(q.eventSpecies!==undefined&&(!dex(q.eventSpecies)||!q.enemy.includes(q.eventSpecies)))return false
@@ -376,6 +379,7 @@ function refreshBriefing(c,b,ctx){
 // progress rules, encounters and item ledgers and are never converted.
 export function restoreSave(d){
  if(!validSave(d))return null
+ restoreLeagueBag(d)
  for(const slot of [d,d.resume]){
   if(slot?.b)restoreStages(slot.b)
   if(slot?.b)refreshBriefing(d.c,slot.b,slot.ctx)
@@ -414,7 +418,7 @@ function validFields(d){
   if(!validTrainer(c.trainer)||!firstPartner(c)||!c.caught.includes(c.trainer.first))return false
   if(c.hall!==undefined&&(!plain(c.hall)||!c.ending||!num(c.hall.day,1,c.day)||
    (c.hall.name!==undefined&&c.hall.name!==trainerName(c.hall.name))||
-   !list(c.hall.team,m=>plain(m)&&dex(m.id)&&num(m.level,1,55)&&text(m.nickname,15)&&typeof m.luminous==='boolean'&&deck(m.moves),1,6)))return false
+   !list(c.hall.team,m=>plain(m)&&dex(m.id)&&num(m.level,1,maxLevel)&&text(m.nickname,15)&&typeof m.luminous==='boolean'&&deck(m.moves),1,6)))return false
   if(c.evolved!==undefined&&(!list(c.evolved,id=>dex(id)&&species[id].stage>0&&c.caught.includes(id),0,151)||!unique(c.evolved)))return false
   if(c.trail!==undefined&&!trackable(c.trail))return false
   if(c.hunt!==undefined&&!validHunt(c,c.hunt))return false
@@ -426,8 +430,8 @@ function validFields(d){
   if(c.box.some(m=>!unique(m.moves)||!m.moves.every(k=>getLearn(m).includes(k))))return false
   if(!num(c.day,1)||!num(c.hour,0,23)||!num(c.seed,0,4294967295)||c.ending&&!has(guilds,c.ending))return false
   if(!['coins','rank','tower','arenas','wins','losses','expeditions'].every(k=>num(c[k])))return false
-  if(d.resume&&(d.home||d.resume.ctx?.kind||!field(d.resume.b,c,d.resume.ctx)||!context(d.resume.ctx,d.resume.b,c)))return false
-  return d.home?!d.b&&!d.ctx:field(d.b,c,d.ctx)&&context(d.ctx,d.b,c)
+  if(d.resume&&(d.home||d.resume.ctx?.kind||!field(d.resume.b,c)||!context(d.resume.ctx,d.resume.b,c)))return false
+  return d.home?!d.b&&!d.ctx:field(d.b,c)&&context(d.ctx,d.b,c)
  }catch{return false}
 }
 

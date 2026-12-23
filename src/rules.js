@@ -1,4 +1,4 @@
-import {statText,statGroups,statWords,turnsText,changes,conditionName,resetsStats} from './battle-stats.js'
+import {statLabels,statText,statGroups,statWords,turnsText,changes,conditionName,resetsStats} from './battle-stats.js'
 import {berries} from './berries.js'
 import {ballStock} from './balls.js'
 export {balls} from './balls.js'
@@ -74,7 +74,8 @@ export const terrainRules={
  void:'Open air. No Pokémon can stop here.'
 }
 export const typeItems={Charcoal:'Fire','Mystic Water':'Water','Miracle Seed':'Grass',Magnet:'Electric','Sharp Beak':'Flying','Soft Sand':'Ground','Twisted Spoon':'Psychic','Dragon Fang':'Dragon','Black Belt':'Fighting','Hard Stone':'Rock','Metal Coat':'Steel','Spell Tag':'Ghost','Silver Powder':'Bug','Poison Barb':'Poison','Never-Melt Ice':'Ice','Silk Scarf':'Normal','Black Glasses':'Dark','Fairy Feather':'Fairy'}
-export const gear={
+export const evolutionItems=['Linking Cord','Thunder Stone','Fire Stone','Water Stone','Leaf Stone','Moon Stone']
+const originalGear={
  'Linking Cord':['Evolve Kadabra, Machoke, Graveler or Haunter without a trade.',120],
  ...berries,
  'Big Root':['Heal 30% more from draining moves, Leech Seed, Ingrain and Aqua Ring.',65],
@@ -90,14 +91,38 @@ export const gear={
  'Leftovers':['Restore 1/16 of max HP at the start of each turn.',130],
  'Shell Bell':['Restore 1 HP per 8 damage dealt to foes, rounded up.',120],
  'Expert Belt':['Super effective attacks deal 15% more damage.',140],
- ...Object.fromEntries(Object.entries(typeItems).map(([k,t])=>[k,[t+' attacks deal 15% more damage.'+(t==='Fighting'?' Seismic Toss still uses your level.':''),95]])),...Object.fromEntries(['Thunder','Fire','Water','Leaf','Moon'].map(s=>[s+' Stone',['Use this in the Bag or Gear & evolution to evolve a Pokémon that needs it.',110]]))
+ ...Object.fromEntries(Object.entries(typeItems).map(([k,t])=>[k,[t+' attacks deal 15% more damage.'+(t==='Fighting'?' Seismic Toss still uses your level.':''),95]])),...Object.fromEntries(evolutionItems.slice(1).map(s=>[s,['Use this in the Bag or Gear & evolution to evolve a Pokémon that needs it.',110]])),
 }
-// Field descriptions include Tower loans. The campaign shop, equipment
-// controls, sandbox and Bag continue to use the regular item catalogue.
-export const fieldGear={...gear,'Focus Sash':['At full HP, survive a knockout hit from a move with 1 HP. Single use.']}
+const extraGear={
+ 'Float Stone':['Move 1 extra Step each turn. Doesn’t stack with Winged Boots.',90],
+ 'Magic Balloon':['Gain 1 Jump and ignore the first extra Step of terrain cost each turn.',85],
+ 'Charging Charm':['Finish moving at least 3 tiles from your starting tile to deal 20% more melee damage this turn.',110],
+ 'Buddy Barrier':['When you Guard, adjacent allies take 20% less attack damage until your next turn. Doesn’t stack with Friend Guard.',130],
+ 'Rescue Hood':['Healing moves restore 25% more HP to teammates. No bonus for healing yourself.',100],
+ 'Rocky Helmet':['When an adjacent physical attack hits you, the attacker loses 10% of its max HP. Once per attack.',110],
+ 'Focus Sash':['At full HP, survive a knockout hit from a move with 1 HP. Single use.',65]
+}
+// Append to the saved item order. Inventory menus can put the new choices first.
+export const gear={...originalGear,...extraGear}
+export const fieldGear=gear
+export const equipment=[...Object.keys(extraGear),...Object.keys(originalGear).filter(k=>!evolutionItems.includes(k)&&!typeItems[k]&&!berries[k])]
+export const tactics={
+ 'Eject Button':['Relocate to an empty tile within 3 spaces. Your turn ends there.',65],
+ 'Slow Smoke':['Enemies on the chosen tile and adjacent tiles lose 1 Step for 2 turns. Minimum 1 Step.',45],
+ 'Siren Song':['Draw single-target attacks from enemies within 3 tiles until your next turn, if they can target you. Bosses are immune.',45],
+ 'Winged Boots':['Gain 1 Step for your next 3 turns. Doesn’t stack with Float Stone.',35],
+ 'Fluffy Tail':['Stop one wild Pokémon from moving on its next turn. It can still attack.',35]
+}
+export const vitamins={Protein:'attackUp',Iron:'defenseUp',Calcium:'spAttackUp',Zinc:'spDefenseUp',Carbos:'haste'}
+export const baseMedicines=['Potion','Full Restore','Ether','Revive']
+export const medicines=[...baseMedicines,'Full Heal']
+export const battleSupplies=[...medicines,...Object.keys(tactics),...Object.keys(vitamins)]
 export const items={
  Potion:['Restore up to 32 HP. Works during sleep, but can’t revive a fainted Pokémon.',20], 'Full Restore':['Heal to full HP and clear ailments. Stat changes stay. Can’t revive a fainted Pokémon.',55],
  Revive:['Choose any fainted Pokémon. Restores half HP and, in battle, half EP.',70], Ether:['Recover up to 5 EP and clear ailments. Stat changes stay.',20],
+ 'Full Heal':['Cure ailments. In battle, also prevent new ailments until the target’s next turn.',30],
+ ...tactics,
+ ...Object.fromEntries(Object.entries(vitamins).map(([k,s])=>[k,['Raise '+statLabels[changes[s].stat]+' by one stage in battle.',45]])),
  ...ballStock,
  ...gear
 }
@@ -123,6 +148,11 @@ export const statusText={
  alert:'Blocks new sleep and flinching until this Pokémon takes its next action.',
  recharge:'Misses the next turn after a powerful attack. Switching and healing cannot remove it.',
  veil:'Cannot be targeted from more than two spaces away.',sleep:'Misses turns until sleep ends or damage wakes it. A missed turn grants Alert.',
+ slowSmoke:'Move 1 fewer Step each turn, to a minimum of 1.',
+ sirenSong:'Draws eligible single-target attacks from enemies within 3 tiles.',
+ wingedBoots:'Move 1 extra Step each turn. Doesn’t stack with Float Stone.',
+ fluffyTail:'Cannot move this turn. Can still attack.',
+ fullHeal:'Protected from new ailments until the next turn.',
  guard:'Incoming damage is halved until the next turn.'
 }
 export const effectText={
@@ -179,6 +209,7 @@ export function moveInWeather(m,weather){
 // Normal attacks remain visible under Physical and Special.
 // Fixed HP still counts as an attack, including for type immunity and switches.
 export const fixedDamage=m=>m.name==='Seismic Toss'
+export const meleeAttack=m=>m.r===1&&m.category==='Physical'&&m.p>0&&!fixedDamage(m)
 export const conducts=m=>m.type==='Electric'&&!m.item&&m.p>0
 export const sameTypeBonus=(u,m)=>m.p>0&&m.effect!=='struggle'&&!fixedDamage(m)&&u.types.includes(m.type)
 export const coverageMove=(s,m)=>m.p>0&&m.type!=='Normal'&&!s.types.includes(m.type)

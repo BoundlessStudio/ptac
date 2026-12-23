@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {staticFiles} from '../tools/server.mjs'
+import {staticFiles,publicFiles} from '../tools/server.mjs'
 import {variants} from '../src/variants.js'
 const url=new URL(process.argv[2]||'https://ptac.rgbknights.com/')
-const root=resolve('sites/legends-of-the-wild/dist')
+const root=publicFiles(resolve(process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild','dist'))
 const paths=[...staticFiles(root)].sort()
 const retired=['assets/forms.webp',...Object.keys(variants).map(id=>'assets/models/'+id+'.bin')]
 const work=[...paths,...retired]

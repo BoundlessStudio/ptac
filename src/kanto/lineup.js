@@ -4,7 +4,7 @@ import {completeDex} from '../collection.js'
 import {mixSeed,trailSeed,shinyDenominator,rollShiny} from '../wild-odds.js'
 import {createMon,wildMon,trainerGear,species,getLearn} from '../roster.js'
 import {clamp,rng,choose,moves} from '../rules.js'
-import {capFor,rivalSlots} from './leaders.js'
+import {encounterCapFor,rivalSlots} from './leaders.js'
 import {tmFor} from './care.js'
 import {prepareMoves,trainOpponent} from './opponents.js'
 
@@ -19,7 +19,7 @@ const trainerMoves={18:[1,'Fly'],77:[2,'Flame Wheel'],136:[2,'Mystical Fire'],14
 const guardianMoves={current:{82:[1,'Metal Sound']},storm:{82:[1,'Metal Sound'],125:[3,'Thunder Wave']}}
 function wildLevel(c,q,roll){
  // Scaled habitats and existing scouted saves keep the original capped roll.
- if(!q.wildRange)return clamp(q.level+Math.floor(roll*4)-1,1,capFor(c))
+ if(!q.wildRange)return clamp(q.level+Math.floor(roll*4)-1,1,encounterCapFor(c))
  const [lo,hi]=q.wildRange
  return lo+Math.floor(roll*(hi-lo+1))
 }

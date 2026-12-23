@@ -17,7 +17,7 @@ require('./launch.cjs')(async({cmd,page,ready,wait,cell,assert})=>{
  await cmd('copy:1');await wait(()=>game.page==='confirm')
  await cmd('back')
  await page.evaluate(()=>{
-  for(const key of [1,2,3])localStorage.setItem('ptac-kanto-3-'+key,'null')
+  for(let key=1;key<=10;key++)localStorage.setItem('ptac-kanto-3-'+key,'null')
  })
  await page.reload();await ready()
  assert.equal(await page.evaluate(()=>game.autosave),false)

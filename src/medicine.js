@@ -1,5 +1,6 @@
 import {active,unit,medicines,medicinePlan,useReserveMedicine} from './combat.js'
 import {artFace,btn,ico,esc} from './icons.js'
+import {itemIcon} from './item-icons.js'
 import {meter} from './ui.js'
 
 const stock=(b,id)=>medicines.map(k=>medicinePlan(b,id,k)).filter(Boolean)
@@ -36,7 +37,7 @@ export function reviewMedicine(app,id,name){
  const details=`<div class="remedy-subject">${artFace(v,64)}<div><strong>${esc(v.name)}</strong> <small>${v.hp?'In Poké Ball':'Fainted · Slot '+(v.index+1)}</small>
   ${meter('HP',v.hp,v.max,'hp')}${meter('EP',v.energy,v.cap,'ep')}</div></div>`
  const rows=options.map(p=>{
-  const body=`${ico('FlaskRound',21)}<span><b>${p.name}</b><small>${effect(v,p)}</small></span><em>×${b.bag[p.name]}</em>`
+  const body=`${itemIcon(p.name,28)}<span><b>${p.name}</b><small>${effect(v,p)}</small></span><em>×${b.bag[p.name]}</em>`
   return options.length===1?'<div class="remedy-row current">'+body+'</div>':
     btn('remedy:'+id+':'+p.name,body,'remedy-row'+(p===plan?' current':''),'','aria-pressed="'+(p===plan)+'"')
  }).join('')

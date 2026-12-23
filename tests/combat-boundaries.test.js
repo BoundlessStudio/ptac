@@ -26,7 +26,7 @@ const partner=(id,held='',moves)=>({...createMon(id,25,0),held,...(moves&&{moves
 const rates={129:255,19:255,16:255,7:45,150:3}
 const limit=2**32
 const initial=roll=>Math.imul(roll-1013904223,4276115653)>>>0
-function toss({id=129,ball='Poké Ball',sky='Clear',round=1,bonus=0,night=false,injury=0,
+function toss({id=129,ball='Poké Ball',sky='Clear',round=1,bonus=0,night=false,place,injury=0,
  status='',slow=false,charm=false,shiny=false,expected,recipient,max=fighter(id,25).max}={}){
  const hp=max-injury
  const value=22*rates[id]/255+62*injury/max+bonus+(sky==='Rain'||sky==='Snow'?5:0)+
@@ -40,6 +40,7 @@ function toss({id=129,ball='Poké Ball',sky='Clear',round=1,bonus=0,night=false,
   assert.equal(v.id,id)
   assert.equal(v.max,max)
   b.round=round;b.night=night;b.seed=initial(roll);observer.at=1
+  if(place)b.place=place
   assert.equal((Math.imul(b.seed,1664525)+1013904223)>>>0,roll)
   v.hp=hp;v.luminous=shiny
   if(status)v.status[status]=2
@@ -72,7 +73,7 @@ function toss({id=129,ball='Poké Ball',sky='Clear',round=1,bonus=0,night=false,
 test('capture cutoff accepts the final winning roll and rejects equality and higher rolls',()=>{
  toss({ball:'Great Ball',bonus:13,sky:'Rain',injury:21,expected:50})
  toss({ball:'Great Ball',bonus:13,sky:'Rain',expected:40})
- toss({ball:'Net Ball',bonus:35,sky:'Rain',expected:62})
+ toss({ball:'Net Ball',bonus:42,sky:'Rain',expected:69})
  toss({id:150,expected:5})
  toss({ball:'Master Ball',id:150,expected:100})
 })
@@ -85,11 +86,17 @@ test('Oak’s Pidgey · catch preview, throw and both sides of the roll agree at
  }
 })
 test('capture bonuses respect the Timer cap, round, weather, condition and species',()=>{
+ for(const [round,bonus] of [[1,0],[5,0],[6,5],[7,10],[10,25],[14,45],[15,50],[16,50]])
+  toss({round,ball:'Timer Ball',bonus,expected:22+bonus})
  for(const round of [1,2,5,6,7]){
-  toss({round,ball:'Timer Ball',bonus:[0,0,7,0,0,28,35,35][round]})
-  toss({round,ball:'Quick Ball',bonus:round===1?32:0})
+  toss({round,ball:'Quick Ball',bonus:round===1?42:0,expected:round===1?64:22})
  }
- for(const night of [false,true])toss({ball:'Dusk Ball',night,bonus:night?34:0})
+ for(const night of [false,true]){
+  for(const place of ['moon','rock','diglett','seafoam','victory','cave'])
+   toss({ball:'Dusk Ball',place,night,bonus:42,expected:64})
+  for(const place of [undefined,'r4','tower','plant','cerulean'])
+   toss({ball:'Dusk Ball',place,night,bonus:night?42:0,expected:night?64:22})
+ }
  toss({ball:'Net Ball',id:19})
  toss({ball:'Premier Ball',id:7,slow:true})
  toss({ball:'Ultra Ball',bonus:26,id:7,sky:'Snow',shiny:true,charm:true,status:'sleep',slow:true})

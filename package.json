@@ -45,6 +45,7 @@
     "test:fields": "node tests/field-review.mjs",
     "test:resizing": "node tests/render-resize.mjs",
     "test:tabs": "node tests/two-windows.mjs",
+    "test:save-links": "node --test tests/save-links.test.js tests/slot-races.test.js tests/saves.test.js && npm run build && node tests/save-sharing.mjs --all",
     "test:kanto:playtest": "node tools/kanto-playtest.mjs && node tests/kanto-playtest.mjs",
     "test:status": "npm run guide:status && node tests/kanto-status.mjs",
     "guide:status": "node tools/kanto-status.mjs",

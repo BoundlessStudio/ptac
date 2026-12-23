@@ -20,7 +20,7 @@
  .world-map .rest-map{font-size:13px;padding:3px 8px}
 }
 
-.bag-panel .item-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:9px 13px}
+.bag-panel .item-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:9px 12px}
 .bag-panel .item-row b>span{font-size:13px;color:var(--gold);padding-left:5px}
 .bag-panel .item-row aside{display:flex;gap:7px;flex-wrap:wrap}
 .bag-panel .item-row .mini{min-width:56px;min-height:36px;line-height:1.2}
@@ -37,7 +37,9 @@
 .recipient:enabled:hover{border-color:var(--gold);background:#fcdd9711}
 .recipient:disabled{opacity:.6}
 @media(max-width:560px){
- .bag-panel .item-row:has(.use-item){grid-template-columns:23px minmax(0,1fr)}
+ .bag-panel .item-row{--art:clamp(34px,10vw,42px);grid-template-columns:var(--art) minmax(0,1fr) auto}
+ .bag-panel .item-row>.item-art,.bag-panel .item-row>.ball-art{width:var(--art);height:var(--art)}
+ .bag-panel .item-row:has(.use-item){grid-template-columns:var(--art) minmax(0,1fr)}
  .bag-panel .item-row:has(.use-item) aside{grid-column:2;gap:5px}
  .bag-panel .tabs{top:-14px}
  .bag-panel .tabs button{padding-inline:5px;font-size:13px}

@@ -2,7 +2,7 @@ const openGroup=require('./kanto-open-group.cjs')
 const fs=require('node:fs')
 const folder='.work/kanto/field-notes'
 fs.mkdirSync(folder,{recursive:true})
-require('./launch.cjs')(async({page,cmd,wait,ready,assert})=>{
+require('./launch.cjs')(async({page,cmd,wait,ready,cell,assert})=>{
  const {charmParty,fieldParty}=await import('./kanto-fixtures.mjs')
  const {encounter,prepareExpedition,leaveWild,settle}=await import('../src/campaign.js')
  const {save,helper,visit,verify}=await import('./kanto-path.mjs')
@@ -37,6 +37,39 @@ require('./launch.cjs')(async({page,cmd,wait,ready,assert})=>{
    assert.deepEqual(bad,[],key+' '+width+' '+JSON.stringify(bad))
   }
  }
+ // Walk into range and use the miners' only loan on a daytime Sandshrew.
+ const miners=fieldParty(11)
+ visit(miners,'moon')
+ Object.assign(miners,{hour:12,bag:{},coins:0,cityStep:5})
+ await load(miners)
+ await tap('discoveries');await tap('discovery:lantern');await at('discovery')
+ assert.match(await page.locator('.dialog').innerText(),/lend you one Dusk Ball/)
+ await check('lantern')
+ await tap('explore');await at('brief')
+ const brief=await page.locator('.brief').innerText()
+ assert.match(brief,/On loan · 1 Dusk Ball/)
+ assert.doesNotMatch(brief,/No Poké Balls left/)
+ await page.setViewportSize({width:1440,height:900})
+ await tap('deploy');await wait(()=>game.player()&&!game.page&&!game.acting)
+ assert.equal(await page.evaluate(()=>game.b.night),false)
+ await cell(39);await wait(()=>game.mode==='skills')
+ await tap('capture');await tap('aim:Dusk Ball');await tap('aimAt:5')
+ await tap('catchDetails');await at('catchDetails')
+ assert.match(await page.locator('.catch-subject').innerText(),/Sandshrew/)
+ assert.equal(await page.locator('.catch-subject>b').innerText(),'64%')
+ assert.match(await page.locator('.catch-ball').innerText(),/\+42 points.*daylight/s)
+ await check('cave-odds')
+ await tap('close');await tap('confirm')
+ await wait(()=>game.b.captured.includes(5)&&(game.page==='firstReturn'||game.player()&&!game.page&&!game.acting))
+ await tap('runWild');await tap('confirmRun');await at('result')
+ assert.match(await page.locator('.result').innerText(),/Field note · By lantern light/)
+ await tap('world');await reload()
+ assert.equal((await state()).box.at(-1).met.ball,'Dusk Ball')
+ assert.equal((await state()).bag['Dusk Ball'],undefined)
+ await tap('discoveries');await tap('discovery:lantern');await tap('collectFind:lantern')
+ await tap('world');await reload()
+ assert.equal((await state()).bag.Revive,2)
+ assert.ok((await state()).discoveries.includes('lantern'))
  // Both outcomes leave a note for the existing local collection screen.
  for(const [place,id,key,explore,services] of [['cerulean',118,'pool','Explore city','City services'],['forest',10,'bugs','Explore area','Field services']]){
   const team=fieldParty(212);team.cityStep=5;visit(team,place)

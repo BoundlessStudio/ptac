@@ -6,7 +6,7 @@ import {rematches} from './arenas.js'
 import {rocketTeam} from './opponents.js'
 import {reactions,sceneFor,battledInPallet} from './plot.js'
 import {catalogByKey,complete,guilds,choices,requests,storyline,contextOf} from '../story.js'
-import {gyms,gymTeam,rivalTeam,capFor,levelFor,elite,titleDefense,leagueFarewell} from './leaders.js'
+import {gyms,gymTeam,rivalTeam,capFor,encounterCapFor,levelFor,elite,titleDefense,leagueFarewell} from './leaders.js'
 import {towns,landmarks,gymPlaces,atEnd} from './atlas.js'
 import {guideFor,travelHint,helperPlaces} from '../traversal.js'
 import {honors,localFor} from './requests.js'
@@ -74,7 +74,7 @@ export function unmet(c,q){
 export function missionAt(c,q){
  if(!q)return
  if(q.key==='silphTest'&&c.commitment)q=silphCase(q,c.commitment)
- const badgeCount=c.badges.length,cap=capFor(c)
+ const badgeCount=c.badges.length,cap=encounterCapFor(c)
  const out={...q,...sceneFor(c,q),enemy:q.enemy.slice(),level:q.fixed||q.tutorial?q.level:Math.min(cap-1,levelFor(c)+(q.side?0:2))}
  if(mistyGift(c,q))out.partner=7
  if(q.coach!=null){

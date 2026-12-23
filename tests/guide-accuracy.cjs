@@ -55,7 +55,7 @@ require('./launch.cjs')(async({page,assert,wait,snap})=>{
   const id=learners.get(k)
   help.push({unit:active(id,k),key:k,move:true,facts:[moveInfo(m),moveNote(m,55)]})
  }
- assert.equal(help.length,274)
+ assert.equal(help.length,280)
  for(const [width,height] of [[1366,768],[390,844],[844,390],[320,568]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(130)
   await enter('skills')
@@ -123,6 +123,6 @@ require('./launch.cjs')(async({page,assert,wait,snap})=>{
    await page.evaluate(()=>{game.close();game.mode='menu';game.paint()})
   }
   assert.equal(await save(),baseline)
-  console.log(width+'×'+height+' · 192 moves, 47 abilities, 35 held items. Read, scroll and return without changing the team.')
+  console.log(width+'×'+height+' · 192 moves, 47 abilities, 41 held items. Read, scroll and return without changing the team.')
  }
 },1366,768,undefined,true)

@@ -1,3 +1,9 @@
+.item-art{display:inline-block;vertical-align:middle;flex:none;width:var(--item-size);height:var(--item-size);background:url(item-icons.webp) no-repeat;background-size:900% 700%;filter:drop-shadow(0 2px 2px #071a268f)}
+.bag-panel .gift-only{color:#a5efce;font:800 13px var(--sans);text-align:center;min-width:68px}
+.bag-panel .item-section{font:800 14px var(--sans);color:var(--gold);margin:18px 0 0;padding:6px 0;border-bottom:1px solid var(--line)}
+.bag-panel .tabs button{padding-inline:6px}
+.palette .move-ico>.item-art{width:100%;height:100%}
+.palette.bag .panel-head,.palette.capture .panel-head{position:sticky;top:0;z-index:1;background:#11293b}
 .bag-panel .item-row aside .pick-count{color:var(--dim);min-width:46px;padding-inline:9px}
 .bag-panel .item-row aside .one-price{min-width:84px}
 .bag-panel .item-row:has(.one-price) aside{align-items:center;flex-wrap:nowrap}
@@ -5,7 +11,7 @@
 .mart-order .dialog-body>*{min-width:0}
 .order-head{display:flex;align-items:center;gap:15px;border-bottom:1px solid #e8ba6e42;padding-bottom:15px;color:var(--gold);font-size:17px}
 .order-head svg,.order-bonus svg{flex-shrink:0}
-.order-head span{font-size:13px;margin-left:6px;color:#98edc3}
+.order-head div span{font-size:13px;margin-left:6px;color:#98edc3}
 .mart-order small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
 .order-amount{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(90px,122px) 42px;gap:6px;align-items:center}
 .order-amount label{font-size:16px;font-weight:800}
@@ -38,7 +44,7 @@
  .dialog.mart-order{width:min(660px,calc(100vw - 22px))}
  .mart-order .dialog-body{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:8px 15px;padding:11px 14px}
  .order-head{grid-column:1;grid-row:1;gap:10px;padding:0;border:0;font-size:15px}
- .order-head svg{width:31px}
+ .order-head svg,.order-head .item-art{width:36px;height:36px}
  .mart-order small,#cart-total p{font-size:12px}
  .mart-order .dialog-body button,.mart-order .order-amount input{height:38px}
  .order-amount{grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr) 37px minmax(70px,83px) 37px;gap:4px}

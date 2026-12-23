@@ -157,7 +157,7 @@ for(const [id,place,a,b,first,second,prior] of [
  assert.ok(need(c,repeat),'completed meeting offered again')
 })
 
-const assignments={bugs:'forest',pool:'cerulean',buoy:'vermilion',chime:'tower',quick:'safari',quiet:'reserve',relay:'victory',echo:'cave'}
+const assignments={bugs:'forest',lantern:'moon',pool:'cerulean',buoy:'vermilion',chime:'tower',quick:'safari',quiet:'reserve',relay:'victory',echo:'cave'}
 function survey(key,{hour=12,place=assignments[key],end='win',foe,party,flags={},faints=0,capture=true}={},expected=true){
  const c=fieldParty(818)
  Object.assign(c,{hour,place,techniques:['strength','flash'],discoveries:['shaft'],...flags})
@@ -169,7 +169,7 @@ function survey(key,{hour=12,place=assignments[key],end='win',foe,party,flags={}
  assert.equal(c.observations?.includes(key)??false,expected,key+' trigger '+JSON.stringify({hour,place,end,foe,party,flags,faints,capture}))
  assert.equal(r.extras.length,Number(expected),key+' should award once')
 }
-test('Eight location surveys require the right time, catch, party or outcome and can only award once',()=>{
+test('Nine location surveys require the right time, catch, party or outcome and can only award once',()=>{
  assert.deepEqual(Object.fromEntries(Object.entries(discoveries).filter(([,d])=>d.goal).map(([k,d])=>[k,d.place])),assignments)
  for(const key of Object.keys(assignments))survey(key,{place:'pallet'},false)
  for(const hour of Array.from({length:24},(_,i)=>i)){
@@ -180,7 +180,11 @@ test('Eight location surveys require the right time, catch, party or outcome and
  for(const capture of [false,true]){
   survey('bugs',{capture},capture)
   survey('bugs',{capture,foe:{id:25}},false)
-  for(const caughtIn of ['Net Ball','Poké Ball','Master Ball'])for(const id of [10,60]){
+  for(const caughtIn of ['Dusk Ball','Net Ball','Poké Ball','Master Ball']){
+   survey('lantern',{capture,foe:{id:41,caughtIn}},capture&&caughtIn==='Dusk Ball')
+   survey('lantern',{place:'rock',capture,foe:{id:41,caughtIn}},false)
+  }
+  for(const caughtIn of ['Dusk Ball','Net Ball','Poké Ball','Master Ball'])for(const id of [10,60]){
    survey('pool',{capture,foe:{id,caughtIn}},capture&&id===60&&caughtIn==='Net Ball')
   }
   for(const caughtRound of [1,2,3,4])survey('quick',{capture,foe:{caughtRound}},capture&&caughtRound<=3)
@@ -305,13 +309,15 @@ test('Journey supplies use the local loan, Research rank, discount and remaining
   const expected=group(base,p,9)
   for(const score of [2,3])for(const claimed of [true,false])for(const coins of [price-1,price])
    for(const stock of ['','Poké Ball','Great Ball','Ultra Ball','Quick Ball','Net Ball','Dusk Ball','Timer Ball','Premier Ball','Master Ball']){
-    const c={...base,bond:{...base.bond,Research:score},coins,bag:stock?{[stock]:1}:{},discoveries:claimed?['pool']:[]}
+    const c={...base,bond:{...base.bond,Research:score},coins,bag:stock?{[stock]:1}:{},discoveries:claimed?['pool','lantern']:[]}
     const q=expedition(c)
     const loan=['safari','reserve'].includes(p.id)?2:p.id==='cerulean'&&!claimed?1:0
     const supplies=score===3?2:0
-    const emergency=!loan&&!supplies&&coins<price&&(!stock||stock==='Master Ball')?3:0
+    const dusk=p.id==='moon'&&!claimed?1:0
+    const emergency=!loan&&!dusk&&!supplies&&coins<price&&(!stock||stock==='Master Ball')?3:0
     const key=p.id+' rank '+score+' coins '+coins+' '+stock
     assert.deepEqual([q.netLoan||0,q.supplies,q.emergency||0],[loan,supplies,emergency],key+' loan')
+    assert.equal(q.duskLoan||0,dusk,key+' Dusk Ball')
     assert.deepEqual(q.enemy,expected.enemy,key+' rerolled')
    }
  }

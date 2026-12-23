@@ -8,15 +8,17 @@ import {rmSync} from 'node:fs'
 import {variants} from '../src/variants.js'
 import {recordings} from '../src/music/recordings.js'
 import {hostedModel} from './hosted-glb.mjs'
-const site=resolve('sites/legends-of-the-wild')
-// A fresh clone can produce the same static build without a linked Site.
-// Validate the publishing target whenever a managed checkout is present.
+const candidate=process.argv.includes('--candidate')
+const site=resolve(candidate?'.work/kanto/candidate':process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild')
+// Local browser suites use the flat candidate with the SQLite preview.
+// A linked Site also needs the Worker and its private database migration.
 const hosting=resolve(site,'.openai/hosting.json')
-if(existsSync(hosting)||existsSync(resolve(site,'.git'))){
+const worker=!candidate&&(existsSync(hosting)||existsSync(resolve(site,'.git'))||process.argv.includes('--worker'))
+if(worker&&existsSync(hosting)){
  const config=JSON.parse(readFileSync(hosting,'utf8'))
- assert.ok(config.project_id&&config.static.directory==='dist')
+ assert.ok(config.project_id&&config.d1==='DB'&&!config.static,'Use the save-link Worker manifest with a DB binding.')
 }
-const dir=resolve(process.argv.includes('--candidate')?'.work/kanto/candidate':process.env.TACTICS_SITE_DIR||site,'dist')
+const dir=resolve(site,worker?'dist/client':'dist')
 if(process.argv.includes('--preview')){
  const listener=await preview(dir,Number(process.argv[3])||0)
  console.log('Local: http://127.0.0.1:'+listener.address().port+'/')
@@ -96,5 +98,18 @@ if(process.argv.includes('--preview')){
  const bytes=[...ok].reduce((n,file)=>n+statSync(resolve(dir,file)).size,0)
  const initial=[25,4,7,1,19,16,133].reduce((n,id)=>n+models[id].bytes,0)
  console.log({files:ok.size,models:Object.keys(models).length,bytes,initial,samples,maxAngle})
+ if(worker){
+  await build({entryPoints:['server/save-links.js'],outfile:resolve(site,'dist/server/index.js'),bundle:true,format:'esm',target:'es2022'})
+  mkdirSync(resolve(site,'drizzle'),{recursive:true})
+  for(const file of readdirSync('server/drizzle')){
+   const source=resolve('server/drizzle',file),out=resolve(site,'drizzle',file)
+   if(existsSync(out))assert.ok(readFileSync(source).equals(readFileSync(out)),'Existing migration changed '+file)
+   else copyFileSync(source,out)
+  }
+  if(existsSync(hosting)){
+   mkdirSync(resolve(site,'dist/.openai'),{recursive:true})
+   copyFileSync(hosting,resolve(site,'dist/.openai/hosting.json'))
+  }
+ }
 }
 

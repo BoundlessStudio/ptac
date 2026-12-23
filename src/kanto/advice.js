@@ -217,8 +217,9 @@ export function adviceFor(c,topic,{id,b,actor}={}){
  if(!b&&(!topic||['Journey','Legendary','Research'].includes(topic))){
   const hold=pausedStep(c)
   if(hold)return {text:hold}
-  if(c.league)return {text:c.league.n===4?'Just one battle left! Check the HP of your team and the supplies in your League bag.':
-   'Match '+(c.league.n+1)+' of 5 is next. Save between wins. Your recovery kit has to last through all five matches.'}
+  if(c.league)return {text:c.league.n===4?'Just one battle left! Check your team’s HP and remaining supplies.':
+   'Match '+(c.league.n+1)+' of 5 is next. Save between wins. '+(c.league.rematch?
+    'Your recovery kit has to last through all five matches.':'Use medicine from your Bag to get ready for the next match.')}
  }
  const squad=c.league?.squad||c.order.map(i=>c.box[i])
  const team=squad.filter(m=>m.condition!==0)

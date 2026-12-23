@@ -436,7 +436,8 @@ async function run(browser,size,flow,starter){
    assert.deepEqual(solo.filter(v=>v.reserve).map(v=>[v.id,v.hp]),[[25,0]])
   }
   if(flow==='recovery'){
-   const c=viridian(25,46)
+   // A rainy hunt where the 69% Net Ball misses and the follow-up Great Ball catches.
+   const c=viridian(25,1692)
    visit(c,'cerulean')
    await start(checkSave(c,'coach1'))
    await touch('auto')
@@ -454,9 +455,9 @@ async function run(browser,size,flow,starter){
    })
    await page.touchscreen.tap(...xy)
    await item('tryMove:ball').waitFor()
-   assert.match(await item('tryMove:ball').innerText(),/Net Ball[\s\S]*62%/)
+   assert.match(await item('tryMove:ball').innerText(),/Net Ball[\s\S]*69%/)
    await touch('tryMove:ball');await touch('position:37');await touch('takePosition')
-   assert.match(await item('confirm').innerText(),/62%/)
+   assert.match(await item('confirm').innerText(),/69%/)
    await touch('confirm')
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('ptac-kanto-3-1')).b.round===2)
    await item('move').waitFor()

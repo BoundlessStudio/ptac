@@ -76,7 +76,7 @@ test('Stock changes update the visible clue even if the expedition copy was writ
 
 test('An optional survey cannot promise a species missing from this group or tell players to damage a full-HP catch',()=>{
  const c=postgame(351);c.bond.Research=0
- for(const [key,target,other] of [['buoy',harborSpecies(c),19],['pool',7,1],['bugs',10,25],['chime',92,104],['quick',25,10],['quiet',25,10],['relay',25,7],['echo',1,7]]){
+ for(const [key,target,other] of [['buoy',harborSpecies(c),19],['pool',7,1],['lantern',41,74],['bugs',10,25],['chime',92,104],['quick',25,10],['quiet',25,10],['relay',25,7],['echo',1,7]]){
   const d=discoveries[key]
   const q={place:d.place,enemy:[other],setup:d.title+' · '+d.goal,wild:true}
   const tip=setupLine(c,q)

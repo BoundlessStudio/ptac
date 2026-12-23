@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
-import {preview,staticFiles} from '../tools/server.mjs'
+import {preview,staticFiles,publicFiles} from '../tools/server.mjs'
 import {field} from './combat-fixture.mjs'
 import {browserState} from './browser-state.mjs'
-const dir=resolve(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist')
+const dir=publicFiles(resolve(process.env.TACTICS_SITE_DIR||'.work/kanto/candidate','dist'))
 const manifest=JSON.parse(readFileSync('assets/manifest.json'))
 const sources=JSON.parse(readFileSync('tools/action-sources.json'))
 const files=staticFiles(dir)

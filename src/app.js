@@ -4,6 +4,7 @@ import {handleClub,installClub,matchGuard} from './community/wire.js'
 import {command} from './community/match.js'
 import {watchGraphics} from './graphics-recovery.js'
 import {slotKey,watchSlot} from './save-slots.js'
+import {openSaveLink} from './save-sharing.js'
 import {showDrill,labAction} from './kanto/drill-ui.js'
 import {blockedCatch} from './capacity.js'
 import {renderGuidance,noteAction,recommendation as oakAdvice} from './kanto/oak.js'
@@ -138,6 +139,7 @@ class Game{
  }
  dialog(key,title,content,opts={}){
   const tabs=opts.menuTabs,refocus=tabs&&document.activeElement?.closest('.menu-tabs')
+  if(this.page==='title'&&(key==='saves'||key==='receiveSave'))$('#toast').classList.remove('on')
   if(this.page==='settings'&&key!=='settings')this.keyPending=null
   const keepSlot=key===this.page&&opts.cls==='compare-moves'&&this.modal.querySelector('.choose-slot button:focus-visible')
   this.modalState(key!=='scene',key==='scene');this.hideViewer?.();this.page=key;this.previous=opts.back??'game'
@@ -1017,7 +1019,7 @@ try{
  game.launch().then(()=>{
   openMusicLink(game)
   installClub(game)
-  window.addEventListener('hashchange',()=>openMusicLink(game))
+  window.addEventListener('hashchange',()=>{openSaveLink(game);openMusicLink(game)})
  }).catch(failure)
 }catch(e){failure(e)}
 

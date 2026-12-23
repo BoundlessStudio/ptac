@@ -1,17 +1,46 @@
 import {rememberTeam} from '../trainer.js'
 import {canEnterLeague,leagueEncounter,pendingChoice} from './progress.js'
-import {party,carryHealth,useMedicine,fit} from './care.js'
+import {party,carryHealth,useMedicine,fit,bagCeiling} from './care.js'
+import {battleSupplies} from '../rules.js'
 import {ending} from '../story.js'
 
-// Each attempt battles with copies. Restarting an attempt cannot restore
-// spent items to the campaign twice, or leave a half-healed team in the PC.
+// The entry Bag stays intact until the challenger wins. Title defenses
+// always draw from a separate kit.
 export const leagueKit={Potion:6,'Full Restore':6,Revive:5,Ether:2}
+export const leagueStock=c=>c.ending?leagueKit:c.bag
 export const leagueContext=c=>({league:c.league.n,rematch:c.league.rematch})
 export const leagueMatch=(c,ctx)=>c.league&&ctx?.league===c.league.n&&ctx.rematch===c.league.rematch
 export function enterLeague(c){
  if(!canEnterLeague(c)||pendingChoice(c)||c.run||!party(c).some(fit))return false
- c.league={n:0,rematch:!!c.ending,order:c.order.slice(),squad:structuredClone(party(c)),pack:{...leagueKit}}
+ c.league={n:0,rematch:!!c.ending,order:c.order.slice(),squad:structuredClone(party(c)),pack:{...leagueStock(c)}}
+ if(!c.ending)c.league.supplies='bag'
  return true
+}
+function withKit(bag,kit){
+ const stock={...bag}
+ for(const [k,n] of Object.entries(kit))stock[k]=Math.min(bagCeiling,(stock[k]||0)+n)
+ return stock
+}
+// Older challenges started with the defense kit. Add the Bag once to the
+// desk and live battle separately so a mid-turn save keeps its spending.
+export function restoreLeagueBag({c,b,ctx,resume}){
+ const run=c.league
+ if(!run||run.rematch||run.supplies!==undefined)return
+ run.supplies='combined'
+ run.pack=withKit(c.bag,run.pack)
+ for(const slot of [{b,ctx},resume]){
+  if(slot?.b&&!slot.b.reward&&leagueMatch(c,slot.ctx))slot.b.bag=withKit(c.bag,slot.b.bag)
+ }
+}
+export function withinLeagueStock(pack,stock){
+ return Object.keys(pack).length===Object.keys(stock).length&&
+  Object.entries(pack).every(([k,n])=>Object.hasOwn(stock,k)&&n<=stock[k])
+}
+export function validLeaguePack(c){
+ const {supplies,rematch,pack}=c.league
+ if(supplies===undefined)return withinLeagueStock(pack,leagueKit)
+ if(rematch||!['bag','combined'].includes(supplies))return false
+ return withinLeagueStock(pack,supplies==='bag'?c.bag:withKit(c.bag,leagueKit))
 }
 export function leaveLeague(c){
  if(!c.league)return false
@@ -64,6 +93,8 @@ export function settleLeague(c,b,ctx,r){
   return
  }
  if(!c.ending){
+  // Use any remaining loaned items first. They never enter the real Bag.
+  for(const k of battleSupplies)if(c.bag[k])c.bag[k]=Math.min(c.bag[k],run.pack[k]??c.bag[k])
   c.ending=ending(c)
   rememberTeam(c)
   r.coins=1200;c.coins+=r.coins

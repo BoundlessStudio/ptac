@@ -1,8 +1,11 @@
 // The Gym adapts to the number of prior Badges, never to the player's lead.
 // Each row is a complete, hand-picked 0–6 badge roster. The last slot is the ace.
-export const caps=[10,15,20,25,30,35,40,45,55]
+import {maxLevel} from '../roster.js'
+export const caps=[10,15,20,25,30,35,40,45,maxLevel]
 export const capFor=c=>caps[c.badges.length]
-export const levelFor=c=>Math.max(5,capFor(c)-5)
+// The last Badge opens extra training without raising the opposition.
+export const encounterCapFor=c=>Math.min(55,capFor(c))
+export const levelFor=c=>Math.max(5,encounterCapFor(c)-5)
 export const gyms=[
  ['Brock','Rock','Boulder','Rock Tomb','Pewter Gym','Clear',
  'I left a path up each side of the quarry. Take the ridge or break through my guard. Either way, keep a partner close.',[
@@ -76,7 +79,7 @@ export function rivalTeam(first,stage,badges=8){
 // Between matches, plan for the next team without seeing the same
 // dialogue at the entry desk, in the briefing and on the battlefield.
 export const leagueAdvice=[
- 'Lorelei · Ice. Check the matchups before you lead. You’ll have one recovery kit for all five battles.',
+ 'Lorelei · Ice. Check the matchups before you lead. Your supplies need to last all five battles.',
  'Bruno · Fighting. Check your party for lingering status. A Full Restore treats it along with missing HP.',
  'Agatha · Ghost. Bring an attack that can hit Ghost types. Normal and Fighting attacks won’t connect.',
  'Lance · Dragon. Try Ice moves against Dragonite and Electric moves against Gyarados. Leave room for a switch.',

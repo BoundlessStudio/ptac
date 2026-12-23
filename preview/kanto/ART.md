@@ -6,7 +6,7 @@ The game draws its terrain, battle pieces and silhouettes in 3D. A painted backg
 
 ## Backdrop production
 
-I made these nine landscape images with the built-in imagegen tool. Each used the [existing backdrop](../../assets/crown.webp) from the supplied project for framing and atmosphere. The first prompt paragraph below was followed by the location paragraph for each image. The full-bleed originals were converted to WebP at quality 90 for the game.
+I made these nine landscape images with the built-in imagegen tool. I used a backdrop from the original project as a reference for framing and atmosphere. The first prompt paragraph below was followed by the location paragraph for each image. The full-bleed originals were converted to WebP at quality 90 for the game.
 
 ### Shared prompt
 

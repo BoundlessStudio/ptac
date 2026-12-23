@@ -28,7 +28,7 @@ index	fault	test	file	assertion	detail
 26	Accept old save formats	Current undo states round-trip but incompatible campaigns and removed conditions are rejected	saves.test.js	assert.equal(restoreSave({...copy(file),version}),null)	-
 27	Accept incompatible campaigns	Current undo states round-trip but incompatible campaigns and removed conditions are rejected	saves.test.js	assert.equal(restoreSave({...copy(file),journey}),null)	-
 28	Heal a revived reserve only on the field	Off-field Revive survives a reload and carries into the next encounter without deploying	kanto-health.test.js	assert.equal(team[5].condition,expected.hp/target.max)	-
-29	Give a free League revive	Lead moves one healthy partner to the front during the League, even with duplicate species	kanto-league.test.js	assert.equal(c.league.pack.Revive,leagueKit.Revive-1)	-
+29	Give a free League revive	Lead moves one healthy partner to the front during the League, even with duplicate species	kanto-league.test.js	assert.equal(c.league.pack.Revive,c.bag.Revive-1)	-
 30	Normal attacks count as coverage	Verify every new pairing at its original form, modern coverage and compatible prior evolutions	modern-combat.test.js	assert.equal(ready,143)	-
 31	Attacks that change the user’s stats never appear in the filter	Verify every new pairing at its original form, modern coverage and compatible prior evolutions	modern-combat.test.js	assert.deepEqual([openers,withStat,early],[150,90,76])	-
 32	Incoming lightning follows water that has already drained	Storm forecasts resolve the terrain first and preserve the current reach of instant attacks	storm-orders.test.js	assert.equal(order.cells.includes(v.i),later,key)	{"kind":"water","flood":1,"dry":"grass"} · 48

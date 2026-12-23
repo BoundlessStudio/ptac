@@ -109,12 +109,8 @@ async function home(){
  await sharp('.work/terrain-views/25-play2.jpg').resize(640,360).webp({quality:92}).toFile(covers+'/field.webp')
  render('home',root+'/index.html',{ROWS:rows.join('\n'),FIRE:file(moveScene('Flamethrower').n),MOVECOUNT:String(Object.keys(moves).length)})
  render('directory','preview/index.html',{HEADING:'Pokémon Tactics',KICKER:'Gameplay gallery',LINKS:`<a href="kanto/index.html">Kanto combat update <small>${Object.keys(moves).length} move clips, all 151 Pokémon, 48 fields and three Kanto story clips</small></a>
- <a href="history/index.html">Earlier releases <small>The original Kanto move list and earlier gameplay galleries</small></a>`})
+ <a href="history/index.html">Earlier releases <small>The first 257 Kanto move clips</small></a>`})
  render('directory','preview/history/index.html',{HEADING:'Earlier releases',KICKER:'Gameplay archive',LINKS:`<a href="../kanto/index.html">The Kanto Journey <small>Return to the current gallery</small></a>
- <a href="kanto-moves/index.html">First Kanto move library <small>257 examples from before the combat update</small></a>
- <p>These earlier recordings show the original region, story and rules. They predate Kanto.</p>
- <a href="../opening.mp4">Original opening</a><a href="../tactics.mp4">Original tactical battles</a><a href="../finale.mp4">Original finale</a>
- <a href="../skills/index.html">Original skill previews</a><a href="../skills/library.html">Earlier move library</a>
- <a href="../model-review.html">Earlier Pokémon models</a><a href="../terrain-review.html">Earlier battlefields</a>`})
+ <a href="kanto-moves/index.html">First Kanto move library <small>257 examples from before the combat update</small></a>`})
 }
 if(args.includes('--home'))await home()

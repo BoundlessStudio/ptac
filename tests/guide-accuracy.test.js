@@ -199,8 +199,8 @@ test('47 ability entries match all 151 actual partners. Immune move reactions he
 })
 
 test('Held item glossary covers each campaign item and Tower loan. Stat bonuses match actual loadouts and evolution eligibility',()=>{
- assert.equal(Object.keys(gear).length,40)
- assert.equal(Object.keys(fieldGear).filter(k=>!stone(k)).length,35)
+ assert.equal(Object.keys(gear).length,47)
+ assert.equal(Object.keys(fieldGear).filter(k=>!stone(k)).length,41)
  for(const [k,[words]] of Object.entries(fieldGear)){
   checked(words,k)
   assert.ok(words.length<150,k)

@@ -502,7 +502,7 @@ await publicJourney('adventure',async game=>{
    if(finished(await journey()))return
    if(attempt)for(let i=0;i<6;i++){
     const c=await journey()
-    if(c.order.every(k=>c.box[k].level>=55))break
+    if(c.order.every(k=>c.box[k].level>=capFor(c)))break
     await wild(training[(i+attempt)%training.length])
    }
    await visit('indigo')

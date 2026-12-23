@@ -21,7 +21,8 @@ import {encodeSave,restoreSave} from '../src/saves.js'
 const stages={defense:-2,speed:3,spAttack:4}
 
 test('The Community League keeps all 190 previous move indices and item IDs. Reset moves use two additional IDs',()=>{
- assert.equal(createHash('sha256').update(JSON.stringify([moveNames.slice(0,190),itemNames])).digest('hex'),'adf505c2b6028322e2c8fb397552060045f2fd4c21ff6ff51584cb6fd896d850')
+ assert.equal(createHash('sha256').update(JSON.stringify([moveNames.slice(0,190),itemNames.slice(0,41)])).digest('hex'),'adf505c2b6028322e2c8fb397552060045f2fd4c21ff6ff51584cb6fd896d850')
+ assert.deepEqual(itemNames.slice(41),['Float Stone','Magic Balloon','Charging Charm','Buddy Barrier','Rescue Hood','Rocky Helmet','Focus Sash'])
  assert.deepEqual(moveNames.slice(190,192),['Haze','Clear Smog'])
 })
 test('Every eligible species can recover its reset move in the Reminder, send a challenge and play that loadout',()=>{

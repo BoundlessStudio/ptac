@@ -2,7 +2,7 @@ import {shortCondition,statSummary,stageLabel} from './battle-stats.js'
 // Public information only. These labels are taken from the forecast that
 // Confirm uses, including recoil, landing damage, berries and phase limits.
 import {esc,ico,artFace,ib} from './icons.js'
-import {beaconGuard,travelerGuard,alive,statusGuard,where} from './combat.js'
+import {beaconGuard,travelerGuard,alive,allyGuard,where} from './combat.js'
 import {hudObstacles} from './objective-pin.js'
 import {travelPartner} from './objectives.js'
 import {species} from './roster.js'
@@ -82,7 +82,7 @@ export function protectiveLinks(b,mover=null,tile=null){
  if(guard)add(guard,guest.i,guest.uid,'−35%',guest.name)
  if(beacon)add(beacon,b.goal,'beacon','−50%','the beacon')
  for(const v of alive(field)){
-  const helper=statusGuard(field,v,where(field,v),'Friend Guard')
+  const helper=allyGuard(field,v)
   if(helper&&!out.some(l=>l.uid===v.uid&&l.target===helper.uid&&l.bonus==='−20%'))add(helper,v.i,v.uid,'−20%',v.name)
  }
  return out

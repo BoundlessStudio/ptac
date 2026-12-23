@@ -2,14 +2,16 @@ import {mapReturn,menuCard,menuTools} from './game-menu.js'
 import {checkpoint} from './community/play.js'
 import {refreshMessages,mailLabel} from './community/contacts.js'
 import {callFrequency,callModes,callHint} from './community/call-frequency.js'
-import {slotKey as sKey,stored,sameSave,observeSlot,checkConfirmation,selectSlot,watchSlot,conflictMessage} from './save-slots.js'
+import {slotKey as sKey,saveSlots,observeSlot,checkConfirmation,selectSlot,watchSlot,conflictMessage} from './save-slots.js'
+import {read,write,raw,temporary,occupied,getSlot,slotEntry,saveTitle,progressText} from './save-files.js'
+import {saveLinkAction} from './save-sharing.js'
+import {sharingSupported} from './save-transfer.js'
 import {catchModes,throwLimit} from './auto-catch.js'
 import {btn,esc,ico,label,artFace,ib,pad} from './icons.js'
 import {canRun,newCampaign,openField,party} from './campaign.js'
 import {species} from './roster.js'
 import {recordSightings} from './collection.js'
 import {battle,unit,active,where} from './combat.js'
-import {whereabouts} from './kanto/atlas.js'
 import {regions,battlefields} from './boards.js'
 import {screensExtra} from './journey.js'
 import {canArrange} from './formation.js'
@@ -18,37 +20,17 @@ import {audioChannels} from './audio-options.js'
 import {musicRoom,musicInput} from './music/room.js'
 
 const percent=level=>Math.round(level*100)+'%'
-// Keep a session copy for export when file:// storage is disabled or full.
-const temporary=new Map()
-const raw=k=>{
- const value=stored(k),draft=temporary.get(k)
- return draft&&(value===undefined||sameSave(value,draft.base))?draft.value:value??null
+export {read}
+function slotAction(slot,command,icon,text,style=''){
+ return btn(command+':'+slot,ico(icon,18)+'<span>'+text+'</span>','mini slot-action '+style,text+' · Slot '+pad(slot))
 }
-const occupied=i=>raw(sKey(i))!=null
-export const read=k=>{try{return JSON.parse(raw(k))}catch{return null}}
-const write=(k,data)=>{
- const value=typeof data==='string'?data:JSON.stringify(data)
- try{localStorage.setItem(k,value);temporary.delete(k);return true}
- catch{temporary.set(k,{value,base:stored(k)});return false}
-}
-const getSlot=n=>restoreSave(read(sKey(n)))
-function saveTitle(d){
- const c=d.c
- const place=d.towerDraft?'Battle Tower draft':d.b?.label||
-  (c.league?'League match '+(c.league.n+1)+' / 5':c.puzzle?whereabouts(c).name+' · Field puzzle':whereabouts(c).name)
- return c.trainer.name+' · '+place
-}
-function progressText(d){
- const c=d.c,n=c.badges.length
- return [n+' Badge'+(n===1?'':'s'),c.caught.length+' caught',c.ending?'Champion':null,c.commitment].filter(Boolean).join(' · ')
-}
-function slotHeading(i,d,here){
- const exists=occupied(i)
+function slotHeading({slot:i,data:d,value},here){
+ const exists=value!=null
  const name=d?saveTitle(d):exists?'Unreadable':'Empty'
- const description=d?progressText(d)+' · '+new Date(d.saved).toLocaleString():
-  exists?'Export to preserve the original file.':'Available for a new game.'
+ const description=d?progressText(d)+' · '+new Date(d.saved).toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}):
+  exists?'Export to preserve the original file.':''
  const id='Slot '+pad(i)+(here?' · Current':'')+(temporary.has(sKey(i))?' · Temporary':'')
- return `<div class="save-row" role="group" aria-label="${esc(id+' · '+name)}"><div>${label(id)}<h3>${esc(name)}</h3><p>${esc(description)}</p></div>`
+ return `<div class="save-row${exists?'':' empty-slot'}" role="group" aria-label="${esc(id+' · '+name)}"><div>${label(id)}<h3>${esc(name)}</h3>${description?'<p>'+esc(description)+'</p>':''}</div>`
 }
 export const select=(id,values,current,labels=values,name=id)=>`<select data-opt="${id}" aria-label="${esc(name)}">${values.map((v,i)=>`<option value="${esc(v)}" ${String(current)===String(v)?'selected':''}>${esc(labels[i])}</option>`).join('')}</select>`
 export const saveJSON=(name,d)=>{
@@ -61,7 +43,7 @@ export const screens={
  ...screensExtra,
  titleSlots(){
   const current=read('ptac-kanto-3-slot')
-  const entries=[1,2,3].map(slot=>({slot,data:getSlot(slot),value:raw(sKey(slot))}))
+  const entries=saveSlots.map(slotEntry)
   const valid=entries.filter(s=>s.data)
   const saved=valid.find(s=>s.slot===current)||valid.sort((a,b)=>b.data.saved-a.data.saved)[0]
   const empty=entries.find(e=>e.value==null)
@@ -208,34 +190,37 @@ export const screens={
   this.keyPending=null;this.settingsMenu();this.paint()
  },
  saveMenu(){
-  if(this.front){
-   const {entries,empty,saved}=this.titleSlots()
-   this.importSlot=empty?.slot||saved?.slot||1
-   const rows=entries.map(({slot:i,data:d,value})=>{
-    return `${slotHeading(i,d,false)}<div class="row">
-      ${d?btn('continueSlot:'+i,'Load','mini'):''}
-      ${value==null?'':btn('export:'+i,ico('Download',16)+'Export','mini')}
-      ${btn('import:'+i,'Import','mini')}${btn('newGame:'+i,'New game','mini')}</div></div>`
-   }).join('')
-   this.dialog('saves','Save files',rows+'<input id="restore" type="file" accept="application/json,.json" data-opt="restore" hidden>'+
-    '<p class="note">Choose a slot to import a backup or start over. You’ll be asked before an existing file is replaced.</p>',
-    {back:'mainTitle',foot:btn('mainTitle','Main menu','secondary')})
-   return
+  const {entries,empty,saved}=this.titleSlots(),front=this.front
+  if(front)this.importSlot=empty?.slot||saved?.slot||1
+  else{
+   // Return to the same menu after sharing, refreshing or cancelling.
+   if(!['saves','shareSave'].includes(this.page)&&!(this.page==='confirm'&&this.previous==='saveMenu'))this.savesBack=this.page
+   watchSlot(this)
   }
-  // Keep the opener across Save now, slot refreshes and cancelled overwrites.
-  if(this.page!=='saves'&&!(this.page==='confirm'&&this.previous==='saveMenu'))this.savesBack=this.page
-  const back=this.savesBack==='leagueDesk'&&this.home&&this.c.league?'leagueDesk':'menu'
-  watchSlot(this)
-  const conflict=!!this.slotConflict
-  this.dialog('saves','Save files',[1,2,3].map(i=>{
-   let d=getSlot(i)
-   const here=i===this.slot
-   return `${slotHeading(i,d,here)}
-    <div class="row">${d&&(!here||conflict)?btn('load:'+i,here?'Load latest':'Load','mini'):''}
-    ${!here?btn('copy:'+i,'Save here','mini'):''}
-    ${occupied(i)?btn('export:'+i,ico('Download',16)+'Export','mini'):''}
-    ${btn('newGame:'+i,'New game','mini')}</div></div>`
-  }).join('')+`<input id="restore" type="file" accept="application/json,.json" data-opt="restore" hidden><p class="note">${conflict?conflictMessage:!this.autosave?'Autosave is paused to preserve old files. Export this game or choose a slot to overwrite.':temporary.size?'Temporary saves last only until this tab closes. Export a backup before reloading or closing.':'Progress saves after every action. Export a backup to keep it when you move the game or switch browsers.'}</p>`,{back,foot:(!this.autosave?btn('exportCurrent','Export current game','gold'):'')+btn('import',ico('Upload',16)+'Import save','secondary')+btn('saveNow',conflict?'Replace slot':'Save now',conflict?'secondary':'gold')})
+  const back=front?'mainTitle':this.savesBack==='leagueDesk'&&this.home&&this.c.league?'leagueDesk':'menu'
+  const conflict=!front&&this.slotConflict
+  const note=conflict?conflictMessage:!front&&!this.autosave?'Autosave is paused to preserve old files. Export this game or choose a slot to overwrite.':
+   temporary.size?'Temporary saves last only until this tab closes. Export a backup before reloading or closing.':''
+  const canShare=sharingSupported()
+  const rows=entries.map(entry=>{
+   const {slot:i,data:d,value}=entry,here=!front&&i===this.slot
+   return `${slotHeading(entry,here)}<div class="row slot-actions">
+    ${d&&(!here||conflict)?slotAction(i,front?'continueSlot':'load','Play',here?'Load latest':'Load'):''}
+    ${d&&canShare?slotAction(i,'saveLink:prepare','Link2','Share link','share-link'):''}
+    ${!front&&!here?slotAction(i,'copy','Save','Save here'):''}
+    ${value==null?'':slotAction(i,'export','Download','Export','export-save')}
+    ${front?slotAction(i,'import','Upload','Import'):''}
+    ${slotAction(i,'newGame','Plus','New game')}</div></div>`
+  }).join('')
+  const foot=front?btn('mainTitle','Main menu','secondary'):
+   (!this.autosave?btn('exportCurrent','Export current game','gold'):'')+
+    btn('import',ico('Upload',16)+'Import save','secondary')+btn('saveNow',conflict?'Replace slot':'Save now',conflict?'secondary':'gold')
+  const used=entries.filter(e=>e.value!=null).length
+  this.dialog('saves','Save files',(note?'<p class="note">'+esc(note)+'</p>':'')+rows+
+   '<input id="restore" type="file" accept="application/json,.json" data-opt="restore" hidden>',
+   {back,foot,width:810,cls:'save-list',label:used+' of '+entries.length+' slots used'})
+  const selected=front?saved?.slot:this.slot
+  if(selected>1&&!note)this.modal.querySelectorAll('.save-row')[selected-1]?.scrollIntoView({block:'nearest'})
  },
  onInput(el){
   if(this.page==='musicRoom')return musicInput(this,el)
@@ -296,6 +281,7 @@ export const screens={
    case 'bind':this.keyPending=a;this.settingsMenu();break
    case 'resetKeys':this.settings.keys={};this.options();this.settingsMenu();this.paint();break
    case 'saveMenu':this.saveMenu();break
+   case 'saveLink':return saveLinkAction(this,args)
    case 'saveNow':{
     watchSlot(this)
     if(!this.autosave){

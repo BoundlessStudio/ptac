@@ -123,8 +123,9 @@ export function getLearn(m){
  if(m.id===132)return s.learn.slice()
  return [...new Set([...s.learn.filter((k,i)=>m.level>=learnedAt(i,s)),...(m.legacy||[])])]
 }
+export const maxLevel=60
 export const costForLevel=l=>40+l*4
-export function levelUp(m,xp,cap=55){
+export function levelUp(m,xp,cap=maxLevel){
  const before=m.level
  m.xp+=xp
  while(m.level<cap&&m.xp>=costForLevel(m.level)){m.xp-=costForLevel(m.level);m.level++}
@@ -155,8 +156,8 @@ export function derive(m){
  const spAttack=s.spa+Math.floor(1.2*l)+(m.iv[3]||0)+(n==='Modest'?3:0)+b.spAttack
  const spDefense=s.spdDef+Math.floor(.75*l)+(m.iv[4]||0)+(n==='Calm'?3:0)+b.spDefense
  const speed=s.spd+(m.iv[5]||0)+(n==='Curious'?6:0)+b.speed
- const steps=(s.spd>=131?5:s.spd>=97?4:3)
- const jump=(['climb','jump'].includes(s.mode)?3:1)+(n==='Wild'?1:0)+(s.stage>0?1:0)
+ const steps=(s.spd>=131?5:s.spd>=97?4:3)+(h==='Float Stone'?1:0)
+ const jump=(['climb','jump'].includes(s.mode)?3:1)+(n==='Wild'?1:0)+(s.stage>0?1:0)+(h==='Magic Balloon'?1:0)
  const cap=6+(n==='Patient'?2:0)
  const scale=(value,rate)=>Math.round(value*rate)
  const young=h==='Eviolite'&&s.evolutions.length>0

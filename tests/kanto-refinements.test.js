@@ -94,7 +94,7 @@ test('Celadon improves every price even after Viridian and all normal group disc
  const c=viridian()
  for(const name of ['viridian0','viridian1','viridian2','celadon0','celadon1'])clear(c,name)
  const stock=Object.keys(items).filter(forSale)
- assert.equal(stock.length,51)
+ assert.equal(stock.length,69)
  const before=stock.map(k=>price(c,k))
  clear(c,'celadon2')
  assert.equal(c.badges.length,0)

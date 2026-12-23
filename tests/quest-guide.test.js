@@ -326,8 +326,8 @@ test('Seven field techniques have the correct teacher, destination and real help
  assert.match(access(c,'seafoam'),/Surf.*warden’s crossing.*Safari Zone/)
 })
 
-test('All 25 discoveries distinguish an earned note, claim, earlier stop, puzzle, hour or hunt. Only a catch can return early',()=>{
- assert.equal(Object.keys(discoveries).length,25)
+test('All 26 discoveries distinguish an earned note, claim, earlier stop, puzzle, hour or hunt. Only a catch can return early',()=>{
+ assert.equal(Object.keys(discoveries).length,26)
  const detail=(c,key)=>{
   let result
   discoveryAction({home:true,c,dialog(id,title,body,opts){result={id,title,body:clean(body),...opts}}},'discovery',key)

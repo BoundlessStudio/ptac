@@ -42,9 +42,9 @@ function catchOne(b,name,unhurt=false,round=1){
  b.cur=lead.uid
 }
 
-test('Discovery ledger covers 25 local activities with no duplicate or unearned rewards after reload',()=>{
+test('Discovery ledger covers 26 local activities with no duplicate or unearned rewards after reload',()=>{
  let c=charmParty(33)
- assert.equal(Object.keys(discoveries).length,25)
+ assert.equal(Object.keys(discoveries).length,26)
  assert.deepEqual(discoveriesAt('missing'),[])
  assert.equal(claimDiscovery(c,'constructor'),false)
  assert.equal(claimDiscovery(c,'porch'),false)
@@ -63,12 +63,12 @@ test('Discovery ledger covers 25 local activities with no duplicate or unearned 
    assert.equal(discoveryLock(c,key),d.goal)
    assert.equal(claimDiscovery(c,key),false)
    const {b,ctx}=go(c)
-   if(['bugs','pool','buoy','quick','quiet'].includes(key)){
+   if(['bugs','lantern','pool','buoy','quick','quiet'].includes(key)){
     const v=unit(b,b.mark)
-    const id=({bugs:10,pool:60,buoy:harborSpecies(c),quick:29,quiet:10})[key]
+    const id=({bugs:10,lantern:41,pool:60,buoy:harborSpecies(c),quick:29,quiet:10})[key]
     assert.ok(localPool(landmarks[c.place]).includes(id))
     v.id=id
-    v.caughtIn=key==='pool'?'Net Ball':'Great Ball'
+    v.caughtIn=key==='pool'?'Net Ball':key==='lantern'?'Dusk Ball':'Great Ball'
     v.caughtRound=3;v.caughtUnhurt=true;v.captured=true;v.left=true;v.hp=0;b.captured.push(v.uid)
    }
    if(key==='chime')unit(b,b.mark).id=92
@@ -103,7 +103,7 @@ test('Discovery ledger covers 25 local activities with no duplicate or unearned 
   assert.equal(claimDiscovery(c,key),false)
   assert.deepEqual(c,saved)
  }
- assert.equal(c.discoveries.length,25)
+ assert.equal(c.discoveries.length,26)
  assert.deepEqual(revisit(c),[])
  for(const edit of [
   d=>d.observations.push('bugs'),d=>d.observations=['album'],d=>d.discoveries.push('hedge'),
@@ -250,6 +250,57 @@ test('Safari sprint, fishing and gentle capture credit use the actual ball, HP a
  assert.equal(obs(c,'victory',56,{}),0)
  assert.equal(obs(c,'cave',42,{}),0)
 })
+test('By lantern light needs a kept Mt. Moon Dusk Ball catch. The loan expires and the reward is paid once',()=>{
+ const start=fieldParty(219)
+ visit(start,'moon')
+ start.hour=12;start.coins=0;start.bag={}
+ for(const outcome of ['unused','other','loss','win','run']){
+  const c=structuredClone(start)
+  if(outcome==='other')c.bag['Net Ball']=1
+  if(outcome==='win')c.bag['Dusk Ball']=2
+  const {b,ctx}=go(c),q=ctx.expedition
+  assert.equal(b.night,false)
+  assert.equal(q.duskLoan,1)
+  assert.equal(q.emergency,undefined)
+  assert.match(q.setup,/By lantern light.*Dusk Ball/)
+  assert.equal(b.bag['Dusk Ball'],(c.bag['Dusk Ball']||0)+1)
+  assert.equal(claimDiscovery(c,'lantern'),false)
+  verify(c,b,ctx)
+  const bad=structuredClone(save(c,b,ctx))
+  bad.ctx.expedition.duskLoan=2
+  assert.equal(restoreSave(bad),null)
+  if(outcome!=='unused')catchOne(b,outcome==='other'?'Net Ball':'Dusk Ball')
+  const stored=restoreSave(JSON.parse(JSON.stringify(save(c,b,ctx))))
+  assert.ok(stored)
+  const {c:player,b:battle,ctx:context}=stored
+  if(outcome==='run'||outcome==='unused')assert.ok(leaveWild(player,battle,context))
+  else{battle.end=outcome==='loss'?'loss':'win';settle(player,battle,context)}
+  const earned=['run','win'].includes(outcome)
+  assert.equal(!!player.observations?.includes('lantern'),earned)
+  assert.equal(player.bag['Dusk Ball'],c.bag['Dusk Ball'])
+  verify(player,battle,context)
+  if(outcome==='loss'){
+   assert.equal(expedition(player).duskLoan,undefined)
+   visit(player,'moon')
+  }
+  assert.equal(expedition(player).duskLoan,1)
+  if(!earned)continue
+  assert.equal(player.box.at(-1).met.ball,'Dusk Ball')
+  assert.ok(battle.reward.extras.some(line=>line.includes('By lantern light')))
+  const back=resumed(player),before=back.bag.Revive||0
+  assert.ok(claimDiscovery(back,'lantern'))
+  assert.equal(back.bag.Revive,before+2)
+  const again=resumed(back)
+  assert.equal(claimDiscovery(again,'lantern'),false)
+  assert.equal(expedition(again).duskLoan,undefined)
+ }
+ // Fields saved before the survey existed still load without a loan.
+ const legacy=go(start)
+ delete legacy.ctx.expedition.duskLoan
+ delete legacy.ctx.expedition.setup
+ delete legacy.b.bag['Dusk Ball']
+ verify(start,legacy.b,legacy.ctx)
+})
 test('Dig on a live cave expedition keeps a real catch and costs one hour without extra prizes, even across a reload',()=>{
  const c=charmParty(219)
  const activeOrder=c.order.slice()
@@ -259,8 +310,7 @@ test('Dig on a live cave expedition keeps a real catch and costs one hour withou
  visit(c,'moon')
  c.hour=23
  const q=prepareExpedition(c),ctx={expedition:q},b=encounter(c,ctx)
- b.bag['Ultra Ball']=1
- catchOne(b,'Ultra Ball')
+ catchOne(b,'Dusk Ball')
  const {exit}=returnPlan(c,b,ctx)
  assert.ok(adjacent('moon').some(r=>r.to===exit))
  const no=structuredClone(c);no.techniques=no.techniques.filter(t=>t!=='burrow')
@@ -276,6 +326,8 @@ test('Dig on a live cave expedition keeps a real catch and costs one hour withou
  assert.equal(rc.coins,oldCash)
  assert.equal(rc.box.length,n+1)
  assert.equal(rc.box.at(-1).met.place,here)
+ assert.ok(rc.observations.includes('lantern'))
+ assert.equal(rc.bag['Dusk Ball'],undefined)
  assert.equal(rc.entrance,undefined)
  assert.equal(rc.hunt,undefined)
  assert.match(rb.reward.text,/Dug out/)

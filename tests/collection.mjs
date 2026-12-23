@@ -84,8 +84,8 @@ function coach(b,u){
   const premier=options.find(o=>o.name==='Premier Ball')
   if(premier&&(chosen.name==='Poké Ball'||!report.caught['Premier Ball']&&!v.luminous&&premier.chance>=50))chosen=premier
  }
- // Use a Timer Ball after its round bonus has started. Quicker KOs can
- // otherwise finish an entire collection with no successful Timer throws.
+ // Try a Timer Ball after the opener, even before its bonus starts.
+ // A collection run can finish without a single round 6 throw.
  if(profile==='catcher'&&!v.luminous&&b.round>1&&!report.caught['Timer Ball']){
   const timer=options.find(o=>o.name==='Timer Ball'&&o.chance>=50)
   if(timer)chosen=timer

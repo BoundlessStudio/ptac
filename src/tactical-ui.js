@@ -10,7 +10,8 @@ import {explain} from './terms.js'
 import {sameTypeBonus,types,color,iconNames,items,moveInfo,moves,weatherShift,dangerousWeather} from './rules.js'
 import {species,movementNames} from './roster.js'
 import {ballIcon} from './balls.js'
-import {switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,hasFieldSpace,medicinePlan,reviveEnergy,ballChoices,active,alive,unit,where,passengers,range,speedDelay,timeline,projectedTurn} from './combat.js'
+import {itemIcon} from './item-icons.js'
+import {wishText,switchingMove,pivotOptions,missedTurn,launchStats,beaconGuard,beaconHit,hasFieldSpace,medicinePlan,reviveEnergy,ballChoices,active,alive,unit,where,passengers,range,speedDelay,timeline,projectedTurn} from './combat.js'
 import {canCompare} from './positions.js'
 import {needsWarning,peacefulTarget,aimObstacle} from './planning.js'
 import {possibleBreaks} from './orders.js'
@@ -35,7 +36,7 @@ function landingNote(b,p){
  const {i,threats}=p.landing
  return flag(threats.length?'Eye':'ShieldCheck','Land at '+coord(b.tiles[i])+' · '+reachReport(b,p,threats),threats.length?'risk':'')
 }
-const typeStamp=m=>m.item?m.target==='wild'?ballIcon(m.name,24):ico('FlaskRound',22):`<span class="type short" style="--t:${color(m.type)}" title="${m.type}">${ico(iconNames[types.indexOf(m.type)],16)}</span>`
+const typeStamp=m=>m.item?itemIcon(m.name,28):`<span class="type short" style="--t:${color(m.type)}" title="${m.type}">${ico(iconNames[types.indexOf(m.type)],16)}</span>`
 
 function interruptionHint(q){
  const kind=q.cause==='KO'?'knock you out':'interrupt'
@@ -279,13 +280,13 @@ export function aimHUD(app,t,p){
   !guided&&picks.length&&m.r?'<div class="target-choices"><small>Target</small>'+picks.map(v=>btn('aimAt:'+v.uid,fieldFace(v,30),'aim-unit'+(app.target===app.points.get(v.uid)?' chosen':''),'Target '+v.name+(v.transformed?' as '+species[v.transformed].name:'')+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
  const party=revive?reviveChoices(reserve,true):
   reserve.length?'<div class="target-choices reserve-targets"><small>In Poké Balls</small>'+reserve.map(v=>btn('remedy:'+v.uid,artFace(v,32),'aim-unit','Check '+m.name+' for '+v.name+' · '+v.hp+' / '+v.max+' HP')).join('')+'</div>':''
- const noTarget=reserve.length?'Choose a partner in its Poké Ball':revive?(b.fieldLimit?'No fainted partners':'No fallen ally on an open tile in range'):odds?'No wild Pokémon in range':m.item?'No ally needs this item in range':'No valid target in range'
+ const noTarget=reserve.length?'Choose a partner in its Poké Ball':revive?(b.fieldLimit?'No fainted partners':'No fallen ally on an open tile in range'):odds||m.name==='Fluffy Tail'?'No eligible wild Pokémon in range':m.name==='Eject Button'?'No open landing in range':m.name==='Slow Smoke'?'No enemies in range':m.item?'No ally needs this item in range':'No valid target in range'
  const choose=m.target==='empty'?'an empty tile':m.target==='tile'?(quick?'a tile or portrait':'a tile'):'a target'
  const hint=revive&&b.fieldLimit&&!picks.length?noTarget:app.noPositions&&!reserve.length?'No target in reach, even after walking':
   m.effect==='copy'?(picks.length?'Choose an ally or foe':'Move closer to an ally or foe to copy its form'):m.effect==='swap'&&!m.p&&!t?'Aim at a foe or loose cover':!picks.length&&['ally','wild','fallen','enemy'].includes(m.target)?noTarget:t?aimObstacle(b,u,m,t):'Choose '+choose
  const replies=!guided&&p?.delay&&!p.turn.interruption&&t?.i===app.target?possibleBreaks(b,u.uid,m,t.i):null
  const examples=p&&!m.p&&!guided&&!p.turn?.pivot?p.rows.map(r=>statExample(b,r,p.follow)):[]
- const notes=p?.wish?flag('HeartPulse','Wish · Tile '+coord(t)+' · Up to '+p.wish.hp+' HP in 50 ticks for whoever stands here.'):p?effects(b,u,m,p,guided,replies,examples.some(s=>s?.linked)):''
+ const notes=p?.wish?flag('HeartPulse','Wish · Tile '+coord(t)+' · Up to '+wishText(u,p.wish.hp)+' in 50 ticks for whoever stands here.'):p?effects(b,u,m,p,guided,replies,examples.some(s=>s?.linked)):''
  const fort=app.aimSubject==='fort'&&app.target!=null&&p?.goal
  const lead=p&&!fort&&!m.item&&!guided&&app.target!=null&&p.rows.length?
   p.rows.find(r=>r.uid===(app.aimSubject??app.versus?.uid))||p.rows.find(r=>app.points.get(r.uid)===t.i)||p.rows.find(r=>unit(b,r.uid).i===t.i)||p.rows[0]:null

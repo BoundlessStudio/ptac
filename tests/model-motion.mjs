@@ -2,6 +2,7 @@
 // to bake the Pokédex camera. Test run -> clip transitions as well as the
 // anchor at each key. Moving attack roots are valid if they come home.
 import {readFileSync} from 'node:fs'
+import {publicFiles} from '../tools/server.mjs'
 import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {AnimationMixer,LoopOnce} from 'three'
@@ -29,7 +30,7 @@ const authored={
 }
 for(const id of keys){
  const model=models[id],path=model.path
- const packed=web?readFileSync((process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild')+'/dist/'+path.replace('.js','.bin')):
+ const packed=web?readFileSync(publicFiles((process.env.TACTICS_SITE_DIR||'sites/legends-of-the-wild')+'/dist')+'/'+path.replace('.js','.bin')):
   offline(path)
  const glb=gunzipSync(packed),end=20+glb.readUInt32LE(12)
  const data=JSON.parse(glb.subarray(20,end)),buf=glb.subarray(end+8)

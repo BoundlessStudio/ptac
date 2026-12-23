@@ -23,7 +23,7 @@ export function setupLine(c,q){
  const key=discoveriesAt(q.place).find(k=>discoveries[k].goal&&q.setup.startsWith(discoveries[k].title+' · '))
  if(!key)return q.setup
  const tip='Optional · '+discoveries[key].title+' · '
- if(!ready&&['bugs','pool','buoy','quick','quiet'].includes(key))
+ if(!ready&&['bugs','lantern','pool','buoy','quick','quiet'].includes(key))
   return tip+'You can come back for this catch on another trip.'
  const has=t=>q.enemy.some(id=>species[id].types.includes(t))
  if(key==='buoy'&&!q.enemy.includes(harborSpecies(c)))return tip+species[harborSpecies(c)].name+' isn’t in this group. Check the harbor clock before your next trip.'
@@ -45,6 +45,11 @@ export function fieldNote(b,c){
   if(fullHealthSurvey(c,b.place)&&tracked.hp===tracked.max&&b.bag['Net Ball']&&!blockedCatch(b))
    return 'Try a Net Ball on '+tracked.name+' while it still has all its HP.'
   return b.desc?.startsWith('Tracking ')?b.desc:'Tracking '+tracked.name+' on the field.'
+ }
+ if(c&&b.place==='moon'&&!c.observations?.includes('lantern')){
+  if(b.units.some(v=>b.captured.includes(v.uid)&&v.caughtIn==='Dusk Ball'))
+   return 'Win or use Run to keep your Dusk Ball catch and earn the miners’ field note.'
+  if(b.bag['Dusk Ball']&&!blockedCatch(b))return 'For “By lantern light”, catch any wild Pokémon here with a Dusk Ball.'
  }
  if((blockedCatch(b)||!ballCount(b.bag))&&b.desc==='Catch new partners or clear the field.')return ''
  return b.desc

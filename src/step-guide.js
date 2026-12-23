@@ -9,9 +9,11 @@ import {routeHUD} from './tactical-ui.js'
 
 // Describe only effects that apply to this partner on this board. Movement
 // cost can differ even for two partners looking at the same stretch of river.
-function terrainNotes(b,u,t,route,field){
+function terrainNotes(b,u,t,route,field,path){
  const notes=[]
- const cost=terrainCost(b,u,t)
+ const discount=u.held==='Magic Balloon'?path.find(i=>terrainCost(b,u,b.tiles[i])>1):undefined
+ const cost=terrainCost(b,u,t)-Number(discount===t.i)
+ if(discount!=null)notes.push('Magic Balloon saved 1 Step')
  if(cost>1)notes.push('Tile cost '+cost)
  if(route.wet&&u.status.burn)notes.push('Clears burn')
  if(wet(t)){
@@ -33,7 +35,7 @@ export function stepReading(b,t,path,orders){
  if(!u||!path?.length||t?.i!==path.at(-1))return
  const route=routeInfo(b,u,t,path,orders)
  const field=afterStep(b,t.i,route)
- const notes=terrainNotes(b,u,t,route,field)
+ const notes=terrainNotes(b,u,t,route,field,path)
  const guest=travelPartner(b)
  if(guest&&field){
   const was=travelerGuard(b,guest),next=travelerGuard(field)
@@ -55,6 +57,7 @@ export function stepReading(b,t,path,orders){
   if(hit.high)result.tactical.push(hit.high>0?'High ground +'+7*hit.high+'%':'Low ground −'+7*Math.abs(hit.high)+'%')
   if(m.r>1&&dist(t,field.tiles[best.aim])>range(field,actor,m))result.tactical.push('Range +1')
   if(hit.friendship)result.tactical.push('Friendship +10%')
+  if(hit.notes?.includes('Charging Charm +20%'))result.tactical.push('Charging Charm +20%')
  }else if(option&&t.h>where(field,option.v).h+1&&actions(actor,field).some(m=>m.p>0&&m.r>1)){
   notes.push('Ranged moves reach 1 tile farther when aimed 2+ levels down')
  }

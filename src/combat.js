@@ -3,14 +3,14 @@ import {blocksType,empowers,dampens,contactStatus,ignoreIntimidate} from './abil
 import {noticeWild} from './kanto/wild-sense.js'
 import {noteFaint,noteProtection,recordImpact,noteStrike} from './battle-report.js'
 import {blockedCatch,catchAllowed} from './capacity.js'
-import {changes,statLabels,stageLabel,signedStage,currentStages,clearFieldStats,stageOf,stageToken,stageAmount,stageApplies,isStat,speedRate,battleStat,statGroups,changeStat,clearStats,shortCondition,conditionName} from './battle-stats.js'
+import {changes,stageLimit,statLabels,stageLabel,signedStage,currentStages,clearFieldStats,stageOf,stageToken,stageAmount,stageApplies,isStat,speedRate,battleStat,statGroups,changeStat,clearStats,shortCondition,conditionName} from './battle-stats.js'
 import {rollShiny,shinyDenominator} from './wild-odds.js'
 import {startAssist,finishAssist} from './assists.js'
 import {barriers,barrierUp,layerLabel,layerHP} from './barriers.js'
 import {ailment,innateBlock} from './conditions.js'
 import {isBerry,takeBerry} from './berries.js'
 import {ballBonus,capsuleStyles} from './balls.js'
-import {conducts,fixedDamage,sameTypeBonus,clamp,affinity,skies,balls,moves,typeItems,moveInWeather,struggle} from './rules.js'
+import {tactics,vitamins,medicines,battleSupplies,conducts,meleeAttack,fixedDamage,sameTypeBonus,clamp,affinity,skies,balls,moves,typeItems,moveInWeather,struggle} from './rules.js'
 import {canCopy,transform,revert,needsStruggle,formNameOf} from './transform.js'
 import {board,at,closest,dist,near,dirs,valid,wet} from './boards.js'
 import {createMon,wildMon,derive,species,health} from './roster.js'
@@ -180,7 +180,7 @@ function sendOut(b,v,i,dir,ticks){
 }
 function clearTransient(u){
  for(const k of ['decoy','flash','repeat','healChain','locked','disabled','seededBy','pursuit','protectWait'])delete u[k]
- for(const k of ['seed','pursuit','help','confusion','guard','protect','grounded','aquaRing','reflect','screen'])delete u.status[k]
+ for(const k of ['seed','pursuit','help','confusion','guard','protect','grounded','aquaRing','reflect','screen','wingedBoots','slowSmoke','sirenSong','fluffyTail','fullHeal'])delete u.status[k]
 }
 function exchange(b,u,v,plan,pass=false){
  if(plan.pursuit){
@@ -520,7 +520,12 @@ export function timeline(b,count=8,throughUid=null,{skips,faints,move,aim,passen
  }
  return list
 }
-const naturalSteps=u=>u.steps+(u.passive==='Run Away'&&u.hp<u.max/2?2:0)
+function naturalSteps(u){
+ let steps=u.steps
+ if(u.passive==='Run Away'&&u.hp<u.max/2)steps+=2
+ if(u.status.wingedBoots&&u.held!=='Float Stone')steps++
+ return u.status.slowSmoke&&steps>1?steps-1:steps
+}
 export function terrainCost(b,u,t){
  if(skyborn(u)||ghost(u)||digs(u))return 1
  const cost=1+Number(wet(t)&&!swimming(u))+Number(t.kind==='lava'&&!u.types.includes('Fire'))
@@ -529,6 +534,11 @@ export function terrainCost(b,u,t){
  // Snare allows one adjacent tile, including in snow. Never grant a
  // crossing the Pokémon couldn't make with its normal movement budget.
  return u.status.snare&&cost<=naturalSteps(u)?1:cost
+}
+// The balloon pays for one point of rough ground over the entire walk.
+export function pathCost(b,u,path){
+ const cost=path.reduce((n,i)=>n+terrainCost(b,u,b.tiles[i]),0)
+ return cost-Number(u.held==='Magic Balloon'&&cost>path.length)
 }
 export function movement(b,u,journey=false){
  const paths=walkable(b,u,journey)
@@ -541,11 +551,12 @@ export function movement(b,u,journey=false){
  return paths
 }
 export function movementBudget(u){
- return u.status.ingrain?0:u.status.snare||u.status.bind?1:naturalSteps(u)
+ return u.status.ingrain||u.status.fluffyTail?0:u.status.snare||u.status.bind?1:naturalSteps(u)
 }
 function walkable(b,u,journey,avoid,origin=where(b,u)){
  const max=journey?Infinity:movementBudget(u)
  const cost=new Map([[origin.i,0]]),paths=new Map([[origin.i,[]]]),open=[origin]
+ const free=u.held==='Magic Balloon'?new Set([origin.i]):null
  const occupied=new Map()
  for(const other of alive(b))if(other!==u)for(const t of footprint(b,other))occupied.set(t.i,other)
  if(b.goalHP>0)occupied.set(b.goal,{side:b.goalSide})
@@ -562,8 +573,11 @@ function walkable(b,u,journey,avoid,origin=where(b,u)){
    if(rival&&rival.side!==u.side&&!soar&&!phase&&!dig)continue
    if(!soar&&!phase&&!dig&&t.h-current.h>u.jump)continue
    const extra=terrainCost(b,u,t)
-   const n=cost.get(current.i)+extra+(journey?routePenalty(b,u,t):0)
-   if(n>max||cost.get(t.i)<=n)continue
+   const discount=free?.has(current.i),keep=discount&&extra===1
+   const n=cost.get(current.i)+extra-(discount&&!keep?1:0)+(journey?routePenalty(b,u,t):0)
+   // On a tie prefer the route that can still waive its next surcharge.
+   if(n>max||cost.get(t.i)<n||cost.get(t.i)===n&&(!keep||free.has(t.i)))continue
+   if(free)keep?free.add(t.i):free.delete(t.i)
    cost.set(t.i,n);paths.set(t.i,[...paths.get(current.i),t.i]);open.push(t)
    if(landable(t))ok.add(t.i)
   }
@@ -723,25 +737,47 @@ export const movableCover=t=>['wall','vines','rock'].includes(t?.prop)
 const immovable=v=>v.boss||!!v.status?.ingrain
 function shiftSpace(b,u,src){return near(b,src).find(c=>valid(c)&&!(b.goalHP&&c.i===b.goal)&&!occupant(b,c,u)&&!footprint(b,u,src).includes(c))}
 export const tooLate=(b,m)=>!!m?.delay&&b.time+(moveInWeather(m,b.weather).delay||0)>=finalTick(b)
+// A song limits new, direct attacks only. Keep area effects, scripted
+// objectives and charges already committed to a tile independent of it.
+function drawnAway(b,u,m,t,src){
+ if(!(m.p>0)||m.shape!=='single'||m.effect==='chain'||u.boss||u.escort||b.lesson!=null||b.tutorial)return false
+ if(b.goalHP&&t.i===b.goal||conducts(m)&&wet(t))return false
+ if(!b.units.some(v=>v.side!==u.side&&v.status.sirenSong&&v.hp&&!v.reserve))return false
+ const target=occupant(b,t,u)
+ if(target?.escort||target?.status.sirenSong)return false
+ return foes(b,u).some(v=>v.status.sirenSong&&gap(b,u,v,src)<=3&&(!v.status.veil||gap(b,u,v,src)<=2)&&
+  attackFrom(b,u,m,where(b,v),src))
+}
+const smokeTarget=(u,v)=>v.side!==u.side&&!v.status.protect&&!v.decoy&&(v.status.slowSmoke||0)<2
 export function validTarget(b,u,m,t,src=where(b,u),checkUnit=true){
  if(tooLate(b,m)||m.target==='wild'&&blockedCatch(b))return false
  const p=attackFrom(b,u,m,t,src)
  if(!p)return false
  const d=dist(p,t),self=t.i===src.i
- if(self&&m.r>0&&['tile','enemy','empty','wild','pokemon'].includes(m.target))return false
+ if(self&&m.r>0&&m.effect!=='slowSmoke'&&['tile','enemy','empty','wild','pokemon'].includes(m.target))return false
  if(m.effect==='struggle'&&!actions(u,b).includes(struggle))return false
  if(m.effect==='wish')return !blockedMove(u,m)&&valid(t)&&!(b.goalHP&&t.i===b.goal)&&!b.wishes?.some(w=>w.i===t.i)
  if(blockedMove(u,m)&&m.effect!=='copy')return false
  if(m.effect==='baton'&&!pivotOptions(b,u,m).length)return false
  if(m.target==='field')return self
+ if(drawnAway(b,u,m,t,src))return false
+ if(m.item){
+  if(m.name==='Eject Button'&&(u.status.bind||u.status.snare)&&d>1)return false
+  if(m.name==='Slow Smoke')return valid(t)&&affected(b,u,m,t,src).length>0
+ }
  if(!checkUnit)return true
  const v=self?u:occupant(b,t,u)
+ if(m.name==='Fluffy Tail')return !!(v?.wild&&!v.boss&&v.side!==u.side&&!v.status.fluffyTail&&!v.status.protect&&!v.decoy&&(!v.status.veil||d<=2))
  if(m.effect==='copy')return canCopy(u,v)&&(v.side===u.side||!v.status.veil||d<=2)
  if(m.target==='tile')return !v?.status.veil||v.side===u.side||d<=2
  if(m.target==='ally'){
   if(v?.side!==u.side||m.effect==='help'&&v===u)return false
   if(m.effect==='shift')return v!==u&&!immovable(v)&&!!shiftSpace(b,u,src)
-  if(m.item)return canTreat(v,m.name)
+  if(m.item){
+   if(Object.hasOwn(vitamins,m.name))return stageOf(v,changes[m.effect].stat)<stageLimit
+   if(m.name==='Winged Boots'||m.name==='Siren Song')return self&&!u.status[m.effect]
+   return canTreat(v,m.name)
+  }
   return true
  }
  if(shiftsCover(m)&&movableCover(t)){
@@ -790,9 +826,27 @@ export function actions(u,b){
  if(b&&mutualImmunity(b,u))list[list.findIndex(m=>m.p>0)]=struggle
  return list
 }
-export const itemMove=name=>({name,type:'Normal',r:balls.includes(name)?5:3,c:0,p:0,item:true,target:balls.includes(name)?'wild':name==='Revive'?'fallen':'ally',shape:'single'})
+const tacticalActions={
+ 'Eject Button':{target:'empty',effect:'warp'},
+ 'Slow Smoke':{target:'tile',shape:'cross',effect:'slowSmoke'},
+ 'Siren Song':{r:0,effect:'sirenSong'},
+ 'Winged Boots':{r:0,effect:'wingedBoots'},
+ 'Fluffy Tail':{target:'enemy',effect:'fluffyTail'}
+}
+export function itemMove(name){
+ const ball=balls.includes(name)
+ if(!ball&&!battleSupplies.includes(name))return
+ return {name,type:'Normal',r:ball?5:3,c:0,p:0,item:true,target:ball?'wild':name==='Revive'?'fallen':'ally',shape:'single',
+  ...tacticalActions[name],...(vitamins[name]?{effect:vitamins[name],stages:1}:{})}
+}
 export function blockedMove(u,m){
- if(!m||m.item||m.effect==='struggle')return ''
+ if(!m||m.effect==='struggle')return ''
+ if(u.status.fluffyTail&&['warp','ferry','swap'].includes(m.effect))return 'Fluffy Tail prevents movement.'
+ if(m.item){
+  if(m.name==='Eject Button'&&u.status.ingrain)return 'Ingrain prevents movement.'
+  if(m.name==='Winged Boots'&&(u.held==='Float Stone'||u.status.wingedBoots))return 'Already moving an extra Step.'
+  return ''
+ }
  if(u.locked&&u.locked!==m.name)return 'Choice Scarf locks '+u.name+' into '+u.locked+' until recalled.'
  if(u.disabled?.name===m.name)return 'Cursed Body disabled this move for one turn.'
  if(m.effect==='protect'&&u.protectWait)return 'Protect and Detect need one turn to recover.'
@@ -857,7 +911,7 @@ export function area(b,u,m,t,src=where(b,u)){
 const quakeUser=(u,m,v)=>m.name==='Earthquake'&&(v===u||u.uid!=null&&v.uid===u.uid)
 export function affected(b,u,m,t,src=where(b,u)){
  const cells=area(b,u,m,t,src)
- return alive(b).filter(v=>!quakeUser(u,m,v)&&(m.shape!=='ring'&&m.name!=='Dig'||v!==u)&&(m.target!=='ally'||v.side===u.side)&&footprint(b,v,v===u?src:where(b,v)).some(c=>cells.includes(c)))
+ return alive(b).filter(v=>(m.effect!=='slowSmoke'||smokeTarget(u,v))&&!quakeUser(u,m,v)&&(m.shape!=='ring'&&m.name!=='Dig'||v!==u)&&(m.target!=='ally'||v.side===u.side)&&footprint(b,v,v===u?src:where(b,v)).some(c=>cells.includes(c)))
 }
 function captureField(b,v){
  if(['Rain','Snow'].includes(b.weather))return b.weather
@@ -902,7 +956,11 @@ export function ballChoices(b,u,v){
  })).sort((a,c)=>c.chance-a.chance||capsuleStyles[a.name].price-capsuleStyles[c.name].price)
 }
 export function statusGuard(b,v,src,passive){
- return alive(b).find(w=>w!==v&&w.side===v.side&&w.passive===passive&&gap(b,v,w,src)<=1)
+ return alive(b).find(w=>w.uid!==v.uid&&w.side===v.side&&w.passive===passive&&gap(b,v,w,src)<=1)
+}
+export function allyGuard(b,v,src=where(b,v)){
+ return statusGuard(b,v,src,'Friend Guard')||b.units.find(w=>w.held==='Buddy Barrier'&&w.status.guard&&
+  w.hp&&!w.reserve&&w.side===v.side&&w.uid!==v.uid&&gap(b,v,w,src)===1)
 }
 function synergy(b,u,src){
  return friends(b,u).some(w=>w.bond>=35&&u.bond>=35&&gap(b,u,w,src)<=1)
@@ -929,6 +987,13 @@ export function weatherPower(weather,type){
 // ulps below the tie. Allow the round-off from the modifier chain before
 // rounding once, to the nearest whole HP. No intermediate rounding.
 const roundPower=n=>Math.round(n+Math.abs(n)*Number.EPSILON*8)
+export function healingAmount(u,v,hp){
+ return u?.held==='Rescue Hood'&&v&&v.uid!==u.uid&&v.side===u.side?Math.round(hp*1.25):hp
+}
+// Wish follows the tile. Its occupant at impact decides the Hood bonus.
+export function wishText(u,hp){
+ return hp+' HP'+(u.held==='Rescue Hood'?' ('+Math.round(hp*1.25)+' for teammates)':'')
+}
 // Only an inspection supplies a notes array. Keep each explanation next
 // to the actual multiplier so a weather change or charge cannot drift.
 export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=null){
@@ -941,7 +1006,7 @@ export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=nul
  if(v!==u&&m.target!=='ally'&&v.status.protect&&m.name!=='Feint')return {power:0,mult:0,reason:'Protected'}
  if(!mult)return {power:0,mult:0,reason:blocksType(v,m)||'No effect'}
  if(v!==u&&v.decoy&&m.target!=='ally'&&!m.p)return {power:0,mult:0,reason:'Substitute'}
- if(m.effect==='wish')return {power:0,mult:1,wish:Math.ceil(u.max/2)}
+ if(m.effect==='wish')return {power:0,mult:1,wish:healingAmount(u,v,Math.ceil(u.max/2))}
  if(m.effect==='rest')return {power:v.hp-v.max,mult:1}
  if(m.effect==='synthesis'){
   const clear=b.weather==='Clear'||u.held==='Utility Umbrella'&&['Sun','Rain'].includes(b.weather)
@@ -952,7 +1017,12 @@ export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=nul
   const source=immune(b,v,m.effect)
   if(source)return {power:0,mult:0,blockedBy:source,reason:source+' blocks '+(m.effect==='slow'?'Speed drop':isStat(m.effect)?conditionName(m.effect):m.effect)}
  }
- if(m.p<=0)return {power:Math.max(v.hp-v.max,m.p-(m.p?u.level:0)),mult:1}
+ if(!m.p)return {power:0,mult:1}
+ if(m.p<0){
+  const base=u.level-m.p,heal=healingAmount(u,v,base)
+  if(heal>base)notes?.push('Rescue Hood +25%')
+  return {power:Math.max(v.hp-v.max,-heal),mult:1}
+ }
  if(fixedDamage(m)){
   notes?.push('Fixed damage · Lv. '+u.level)
   return finishDamage(u,v,m,{power:u.level,mult,category:m.category},cover)
@@ -971,6 +1041,12 @@ export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=nul
  const boost=empowers(u,m,mult,v)
  if(boost!==1){factor*=boost;notes?.push(u.passive+' +'+Math.round((boost-1)*100)+'%')}
  if(u.status.help){factor*=1.5;notes?.push('Helping Hand +50%')}
+ // Only the net distance of a voluntary walk counts. A dash, a winding
+ // path or movement on a previous turn cannot prime the charm.
+ if(u.held==='Charging Charm'&&meleeAttack(m)&&
+    dist(u.moved&&u.undo?b.tiles[u.undo[0]]:where(b,u),origin)>=3){
+  factor*=1.2;notes?.push('Charging Charm +20%')
+ }
  if(u.held==='Metronome'&&u.repeat?.name===m.name){
   const bonus=Math.min(.4,.2*u.repeat.count)
   factor*=1+bonus;notes?.push('Metronome +'+Math.round(100*bonus)+'%')
@@ -990,8 +1066,9 @@ export function forecast(b,u,m,v,src=where(b,u),charge=null,notes=null,cover=nul
  if((m.category==='Physical'?v.status.reflect:v.status.screen)&&!breaksScreens(m)){
   factor*=.5;defenseFactor*=.5;notes?.push((m.category==='Physical'?'Reflect':'Light Screen')+' −50%')
  }
- if(statusGuard(b,v,dest,'Friend Guard')){
-  factor*=.8;defenseFactor*=.8;notes?.push('Friend Guard −20%')
+ const shield=allyGuard(b,v,dest)
+ if(shield){
+  factor*=.8;defenseFactor*=.8;notes?.push((shield.passive==='Friend Guard'?'Friend Guard':'Buddy Barrier')+' −20%')
  }
  if(b.weather==='Sandstorm'&&v.passive==='Sand Veil'){factor*=.8;defenseFactor*=.8;notes?.push('Sand Veil −20%')}
  if(v.status.guard){factor*=.5;defenseFactor*=.5;notes?.push('Guard −50%')}
@@ -1107,7 +1184,7 @@ export function exposure(b,v,src=where(b,v),time=b.time){
  const rounds=time>=b.nextRound?1+Math.floor((time-b.nextRound)/105):0
  return {
   scorch:body.some(p=>p.burn>rounds&&(!rounds||b.weather!=='Rain')||p.kind==='lava')&&!v.types.includes('Fire')?Math.ceil(v.max*.12):0,
-  poison:body.some(p=>p.cloud>rounds)&&!v.types.includes('Poison')&&!v.types.includes('Steel'),
+  poison:!v.status.fullHeal&&body.some(p=>p.cloud>rounds)&&!v.types.includes('Poison')&&!v.types.includes('Steel'),
   wet:soaked,heal:0
  }
 }
@@ -1217,6 +1294,7 @@ function cleanse(v,b,reason){
  }
 }
 function immune(b,v,s){
+ if(v.status.fullHeal&&ailment(s))return 'Full Heal'
  return innateBlock(v,s)||(v.status.alert&&(s==='sleep'||s==='flinch')?'Alert':
   s==='burn'&&groundedInWater(b,v)?'Water':'')
 }
@@ -1286,7 +1364,7 @@ function status(b,u,v,m,immediate,lost=0){
  if(e==='rest'){
   cleanse(v,b,m.name)
   delete v.status.alert
-  if(triggerBerry(b,v,{status:'sleep'}))return
+  if(v.status.fullHeal||triggerBerry(b,v,{status:'sleep'}))return
   v.status.sleep=3
   signal(b,v,'status','Rest · Asleep',{key:'sleep'})
   return
@@ -1362,13 +1440,14 @@ function beacon(b,u,m,shield){
   event(b,'label',{i:b.goal,text:'Barrier down · '+after})
  }
 }
-export const medicines=['Potion','Full Restore','Ether','Revive']
+export {medicines}
 function canTreat(v,name){
  if(name==='Revive')return v.hp===0
  if(!v.hp)return false
  if(name==='Potion')return v.hp<v.max
  if(name==='Full Restore')return v.hp<v.max||sick(v)
  if(name==='Ether')return v.energy<v.cap||sick(v)
+ if(name==='Full Heal')return sick(v)||!v.reserve&&!v.status.fullHeal
  return false
 }
 function restoreEnergy(b,v,amount,name){
@@ -1384,6 +1463,12 @@ function treat(b,v,name,inBall){
   v.at=b.time+65;v.status={};v.moved=false;delete v.undo;delete v.spotted;delete v.replaced
   if(inBall){v.reserve=true;v.restAt=b.time}
   else event(b,'arrive',{uid:v.uid,i:v.i})
+ }else if(name==='Full Heal'){
+  cleanse(v,inBall?null:b,name)
+  if(!inBall){
+   v.status.fullHeal=1
+   signal(b,v,'status','Full Heal',{key:'fullHeal'})
+  }
  }else if(name==='Ether'){restoreEnergy(inBall?null:b,v,5,name);cleanse(v,inBall?null:b,name)}
  else{
   const heal=name==='Full Restore'?v.max:32
@@ -1430,8 +1515,27 @@ export function useReserveMedicine(b,uid,name){
 }
 function applyItem(b,u,m,t,uid){
  const v=m.target==='fallen'?reviveTarget(b,u,t,uid):occupant(b,t)
- if(!v||!b.bag[m.name])return
  if(!b.practice)b.bag[m.name]--
+ if(Object.hasOwn(tactics,m.name)){
+  const cells=area(b,u,m,t)
+  log(b,u.name+' used '+m.name+'.')
+  const targets=affected(b,u,m,t)
+  event(b,'cast',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'Normal',cells:cells.map(c=>c.i),recipients:targets.map(x=>x.uid)})
+  if(m.name==='Eject Button'){
+   const penalty=pursuitCost(b,u,t)
+   event(b,'walk',{uid:u.uid,path:[u.i,t.i],style:'warp'})
+   u.i=t.i
+   if(penalty){clearCondition(u,'pursuit');harm(b,u,penalty,'Pursuit')}
+   hazard(b,u)
+   return
+  }
+  for(const target of targets){
+   // The user's own activation ticks once when this action finishes.
+   target.status[m.effect]=m.name==='Winged Boots'?4:m.name==='Slow Smoke'?2:1
+   signal(b,target,'status',m.name,{key:m.effect})
+  }
+  return
+ }
  if(balls.includes(m.name)){
   const success=roll(b)*100<captureOdds(b,u,v,m)
   event(b,'capture',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'toss',target:v.uid,success,
@@ -1447,6 +1551,7 @@ function applyItem(b,u,m,t,uid){
  log(b,u.name+' used '+m.name+' on '+v.name+'.')
  const returnsToBall=m.name==='Revive'&&teamMember(v)&&!hasFieldSpace(b,v.side)
  event(b,'cast',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'Fairy',cells:[t.i],recipient:v.uid,inBall:returnsToBall})
+ if(Object.hasOwn(vitamins,m.name)){stageChange(b,v,m.effect,1);return}
  treat(b,v,m.name,returnsToBall)
  if(returnsToBall)log(b,v.name+' recovers in its Poké Ball.')
 }
@@ -1538,12 +1643,12 @@ function resolve(b,u,m,t,passenger,charge,reports){
  if(m.effect==='wish'){
   const wish={uid:u.uid,i:t.i,at:b.time+50,hp:Math.ceil(u.max/2)}
   ;(b.wishes??=[]).push(wish)
-  event(b,'label',{i:t.i,kind:'heal',text:'Wish · +'+wish.hp+' in 50'})
+  event(b,'label',{i:t.i,kind:'heal',text:'Wish · +'+wishText(u,wish.hp)+' in 50'})
   log(b,'Wish will heal the occupant of this tile in 50 ticks.')
   return
  }
  if(m.effect==='weather')changeWeather(b,m.arg)
- if(['warp','ferry','dash'].includes(m.effect)&&!u.boss){
+ if(['warp','ferry','dash'].includes(m.effect)&&!u.boss&&!u.status.fluffyTail&&!charge?.stayPut){
   const dest=m.effect==='dash'?near(b,t).filter(c=>valid(c)&&!occupant(b,c)&&!(b.goalHP&&c.i===b.goal)).sort((a,d)=>dist(a,src)-dist(d,src))[0]:t
   const trip=m.effect==='ferry'?ferryPlan(b,u,dest,passenger):null
   if(dest&&!occupant(b,dest)){
@@ -1555,7 +1660,7 @@ function resolve(b,u,m,t,passenger,charge,reports){
    }
   }
  }
- let drained=0,pivotHit=false
+ let drained=0,pivotHit=false,helmet=false
  for(const [v,{power,mult,reason,stopped,gearBoost,decoy},cover,notes] of struck){
   if(cover.prevented&&u.side!==v.side)noteProtection(b,v.side,cover.prevented,cover.escort)
   if(v===u&&m.p>0&&m.shape==='ring')continue
@@ -1578,6 +1683,7 @@ function resolve(b,u,m,t,passenger,charge,reports){
   }
   if(m.effect==='berry')takeBite(b,u,v)
   if(stopped==='Focus Sash'){
+   v.sashUsed=true
    v.held=''
    log(b,v.name+' held on with its Focus Sash.')
    signal(b,v,'item','Focus Sash')
@@ -1590,9 +1696,14 @@ function resolve(b,u,m,t,passenger,charge,reports){
   if(v.side!==u.side&&power>0)drained+=Math.max(0,lost)
   if(b.pairDrill&&lost>0&&!u.side&&m.category==='Physical'&&stageOf(v,'defense')<0&&
      u.assist?.move==='Tail Whip'&&u.assist.targets.includes(v.uid))b.pairHit=true
-  if(lost>0)contactEffects(b,u,v,m,gap(b,u,v)<=1,immediate)
+  if(lost>0){
+   const close=gap(b,u,v)<=1
+   if(v.held==='Rocky Helmet'&&v.side!==u.side&&m.category==='Physical'&&close)helmet=true
+   contactEffects(b,u,v,m,close,immediate)
+  }
   status(b,u,v,m,immediate,lost)
  }
+ if(helmet&&u.passive!=='Magic Guard')harm(b,u,Math.ceil(u.max/10),'Rocky Helmet')
  if(hitsBeacon)beacon(b,u,m,shield)
  if(m.p>0){
   delete u.status.help
@@ -1618,18 +1729,24 @@ function resolve(b,u,m,t,passenger,charge,reports){
   signal(b,u,'recharge','Recharge next turn')
  }
 }
+// A delayed dash must remember the movement restriction on its launch
+// turn, even if Fluffy Tail wears off before the attack lands.
+function launchState(u,m){
+ return {full:u.energy===u.cap,momentum:!!u.moved,first:u.turns<=1,
+  ...(m.effect==='dash'&&u.status.fluffyTail?{stayPut:true}:{})}
+}
 // Project just the impact. Never run the turn queue or spend a capture roll
 // during planning. Charged attacks are conditional on the same board at impact.
 export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
- m=moveInWeather(m,b.weather)
- if(!u?.hp||!validTarget(b,u,m,t)||m.target==='wild'||m.item&&!b.bag[m.name])return
+ m=moveInWeather(m?.item?itemMove(m.name):m,b.weather)
+ if(!u?.hp||!m||!validTarget(b,u,m,t)||m.target==='wild'||m.item&&!b.bag[m.name])return
  if(m.target==='fallen'&&passenger!=null&&!reviveTarget(b,u,t,passenger))return
  if(switchingMove(m)&&passenger!=null&&!pivotTarget(b,u,m,passenger))return false
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return
  const copy=structuredClone({...b,log:[],events:[]})
  const actor=unit(copy,u.uid),aim=copy.tiles[t.i]
  if(t.i!==u.i)actor.dir=facing(where(copy,actor),aim)
- const charge={full:u.energy===u.cap,momentum:!!u.moved,first:u.turns<=1}
+ const charge=launchState(u,m)
  if(!m.delay)resolve(copy,actor,m,aim,passenger,charge,reports)
  spendEnergy(copy,actor,m)
  // A delayed move pays now. A later impact can change the weather, energy
@@ -1665,7 +1782,7 @@ export function projectImpact(b,u,m,t,passenger,receipt=null,reports=null){
  return copy
 }
 export function act(b,m,i,passenger){
- m=moveInWeather(m,b.weather)
+ m=moveInWeather(m?.item?itemMove(m.name):m,b.weather)
  const u=active(b),t=b.tiles[i]
  if(!u||!u.hp||b.end||b.replacement||u.status.recharge||!affordable(u,m)||!validTarget(b,u,m,t)||m.item&&!b.bag[m.name])return false
  if(m.target==='fallen'&&passenger!=null&&!reviveTarget(b,u,t,passenger))return false
@@ -1674,7 +1791,7 @@ export function act(b,m,i,passenger){
  if(m.effect==='ferry'&&!ferryPlan(b,u,t,passenger))return false
  if(t.i!==u.i)u.dir=facing(where(b,u),t)
  if(m.delay){
-  b.casts.push({uid:u.uid,name:m.name,i,at:b.time+m.delay,full:u.energy===u.cap,momentum:!!u.moved,first:u.turns<=1})
+  b.casts.push({uid:u.uid,name:m.name,i,at:b.time+m.delay,...launchState(u,m)})
   log(b,u.name+' is charging '+m.name+' for '+m.delay+' ticks.')
   signal(b,u,'charge','Charging',{move:m.name,delay:m.delay})
  }else resolve(b,u,m,t,passenger)
@@ -1753,7 +1870,7 @@ function tickStatus(u,b){
   if(u.disabled.duration===1)delete u.disabled
   else u.disabled={...u.disabled,duration:u.disabled.duration-1}
  }
- for(const key in u.status)if(key!=='help'&&key!=='guard'&&key!=='recharge'&&--u.status[key]<=0){
+ for(const key in u.status)if(key!=='help'&&key!=='guard'&&key!=='sirenSong'&&key!=='fullHeal'&&key!=='recharge'&&--u.status[key]<=0){
   clearCondition(u,key)
   if(b&&u.hp&&key!=='alert')recovery(b,u,key,'')
  }
@@ -1786,7 +1903,7 @@ function chargeRisk(b,u,m,t){
  const caster=unit(field,u.uid)
  tickStatus(caster)
  field.casts.sort((a,c)=>a.at-c.at)
- field.casts.push({uid:u.uid,name:m.name,i:t.i,at,prospective:true})
+ field.casts.push({uid:u.uid,name:m.name,i:t.i,at,prospective:true,...launchState(u,m)})
  while(field.casts.length&&!field.casts[0].prospective){
   const c=field.casts[0]
   const result=projectCharge(field,c)
@@ -2064,7 +2181,7 @@ function shedSkin(u,b){
 // partners keep their turn count and any lingering status conditions.
 function startTurn(b,u){
  b.cur=u.uid;u.turns++
- delete u.status.guard;delete u.status.protect
+ delete u.status.guard;delete u.status.protect;delete u.status.sirenSong;delete u.status.fullHeal
  shedSkin(u,b)
  if(u.passive!=='Magic Guard'){
   if(u.status.burn)harm(b,u,burnDamage(u),'Burn')
@@ -2095,7 +2212,7 @@ function forecastClock(copy,time){
  copy.time=time
  for(const wish of copy.wishes||[])if(wish.hp&&wish.at<=time){
   const target=occupant(copy,copy.tiles[wish.i])
-  if(target)harm(copy,target,-wish.hp,'Wish')
+  if(target)harm(copy,target,-healingAmount(unit(copy,wish.uid),target,wish.hp),'Wish')
   wish.hp=0
  }
 }
@@ -2137,7 +2254,7 @@ function next(b){
    const target=occupant(b,b.tiles[wish.i])
    if(target){
     event(b,'cast',{uid:wish.uid,i:wish.i,to:wish.i,cells:[wish.i],name:'Wish',element:'Normal'})
-    harm(b,target,-wish.hp,'Wish')
+    harm(b,target,-healingAmount(unit(b,wish.uid),target,wish.hp),'Wish')
     signal(b,target,'heal','Wish')
    }else{
     log(b,'Wish landed on an empty tile.')

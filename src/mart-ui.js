@@ -1,8 +1,7 @@
 import {discount} from './kanto/care.js'
 import {btn,ico,esc} from './icons.js'
-import {items,balls} from './rules.js'
-import {berryIcon} from './berry-icons.js'
-import {ballIcon} from './balls.js'
+import {items} from './rules.js'
+import {itemIcon} from './item-icons.js'
 import {price} from './campaign.js'
 import {capacity,earnsBall,quote,sellPrice,souvenir,trade} from './mart.js'
 
@@ -13,8 +12,8 @@ const lookup=(app,key)=>app.modal.querySelector('[data-act="'+key+'"]')
 const money=n=>n.toLocaleString('en-US')+' ₽'
 
 function openOrder(app){
- const {k,buy,icon}=app.cart,c=app.c,max=capacity(c,k,buy),unit=buy?price(c,k):sellPrice(k)
- const art=balls.includes(k)?ballIcon(k,45):berryIcon(k,46)||ico(icon,35)
+ const {k,buy}=app.cart,c=app.c,max=capacity(c,k,buy),unit=buy?price(c,k):sellPrice(k)
+ const art=itemIcon(k,54)
  const header=`<div class="order-head">${art}<div><strong>${money(unit)} each</strong>${buy&&discount(c,k)?' <span>'+discount(c,k)+'% off</span>':''}
   <small>${esc(items[k][0])}</small></div></div>`
  const step=`<div class="order-amount">
@@ -57,7 +56,7 @@ export function updateOrder(app,el){
  const gift=r.bonus?'Free with this order · '+r.bonus+' '+souvenir+(r.bonus===1?'':'s'):'One free Premier Ball per 10 in this order.'
  summary.innerHTML=`<div><span>In Bag</span><b>${(c.bag[k]||0).toLocaleString('en-US')} → ${r.count.toLocaleString('en-US')}</b></div>
   <div><span>Money</span><b>${money(c.coins)} → ${money(r.after)}</b></div>
-  ${buy&&earnsBall(k)?'<p class="order-bonus '+(r.bonus?'earned':'')+'">'+ballIcon(souvenir,21)+gift+'</p>':''}`
+  ${buy&&earnsBall(k)?'<p class="order-bonus '+(r.bonus?'earned':'')+'">'+itemIcon(souvenir,24)+gift+'</p>':''}`
 }
 
 function finish(app,n){
@@ -71,12 +70,12 @@ function finish(app,n){
  if(r)app.toast((buy?'Bought ':'Sold ')+k+(n===1?'':' ×'+n)+(r.bonus?' · +'+r.bonus+' '+souvenir+(r.bonus===1?'':'s'):''),r.bonus?3000:1400)
 }
 
-export function marketAction(app,cmd,a,itemIcon){
+export function marketAction(app,cmd,a){
  if(!app.home)return false
  if(['buy','quantity','sell'].includes(cmd)){
   const buy=cmd!=='sell',focus=cmd+':'+a
   if(app.page!=='inventory'||buy!==app.shopOpen||!capacity(app.c,a,buy)||!lookup(app,focus))return true
-  app.cart={k:a,buy,icon:itemIcon(a),focus,scroll:app.modal.querySelector('.dialog-body').scrollTop}
+  app.cart={k:a,buy,focus,scroll:app.modal.querySelector('.dialog-body').scrollTop}
   if(cmd==='buy')finish(app,1)
   else openOrder(app)
   return true

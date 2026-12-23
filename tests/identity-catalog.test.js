@@ -128,8 +128,9 @@ test('Challenge Cards only reference the current moves and held items. Retired e
  const equipment=Object.keys(gear)
  assert.deepEqual(moveNames,active)
  assert.deepEqual(itemNames,['',...equipment])
- assert.equal(equipment.length,40)
- for(const k of equipment)assert.ok(dex.items.includes(k.toLowerCase().replace('é','e').replaceAll(' ','-')),k)
+ assert.equal(equipment.length,47)
+ const spinOffs=equipment.filter(k=>!dex.items.includes(k.toLowerCase().replace('é','e').replaceAll(' ','-')))
+ assert.deepEqual(spinOffs,['Magic Balloon','Charging Charm','Buddy Barrier','Rescue Hood'])
  for(const k of Object.keys(old.gear))if(!gear[k])assert.ok(!itemNames.includes(k))
 })
 

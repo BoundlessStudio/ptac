@@ -26,7 +26,7 @@ export function partnerAlert(m,index){
 export function partyCare(c){
  const alerts=party(c).map(partnerAlert).filter(Boolean)
  if(!alerts.length)return ''
- const care=alerts.some(a=>!a.faint)?'Full Restore for conditions':''
+ const care=alerts.some(a=>!a.faint)?(c.bag?.['Full Heal']?'Full Heal or Full Restore for conditions':'Full Restore for conditions'):''
  const revive=alerts.some(a=>a.faint)?'Revive for fainted Pokémon':''
  return '<span class="k-care-list">'+alerts.map(a=>'<span>'+esc(a.text)+'</span>').join('')+
   '<small>Visit a Pokémon Center for free care, or open the Bag. Use '+[care,revive].filter(Boolean).join(' and ')+'.</small></span>'

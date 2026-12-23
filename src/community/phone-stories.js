@@ -18,10 +18,13 @@ const starterNotes={
 function lab(c){
  const speciesId=firstId(c)
  if(!complete(c,'relay'))return ['What was my partner like at the lab?',starterNotes[speciesId]]
- if(c.league)return ['How do we get ready?',c.league.n===4?
-  'Just one battle left! Check your team and use the last of your League kit if you need it.':
-  c.league.n?'You’ve won '+c.league.n+' of 5 matches. Save between wins and check your League bag before the next one.':
-  'Five battles ahead! Check your League bag before the first match. Save between wins.']
+ if(c.league){
+  const stock=c.league.rematch?'League kit':'Bag'
+  return ['How do we get ready?',c.league.n===4?
+   'Just one battle left! Check your team and use medicine from your '+stock+' if you need it.':
+   c.league.n?'You’ve won '+c.league.n+' of 5 matches. Save between wins and check your '+stock+' before the next one.':
+   'Five battles ahead! Check your '+stock+' before the first match. Save between wins.']
+ }
  if(c.badges.length===8&&!c.ending)return ['Any advice for my next trip?',
   leagueHint(c)?'Eight Badges! You’ve come a long way, '+(c.trainer?.name||'Trainer')+'! '+leagueHint(c):
   'Get ready for five battles at Indigo Plateau. Save between wins and check your team before each match!']

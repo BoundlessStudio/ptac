@@ -1,5 +1,5 @@
 // A Berry takes the ordinary held-item slot. The battle owns its copy.
-// Only victory or a confirmed return can spend a campaign partner's item.
+// Campaign wins, blackouts and confirmed returns spend triggered items.
 export const berries={
  'Sitrus Berry':['If damage leaves half HP or less, restore ¼ of max HP. Single use.',36],
  'Lum Berry':['Stop the next ailment, such as sleep or poison. Doesn’t block stat drops. Single use.',30],
@@ -30,12 +30,12 @@ export function takeBerry(v,trigger){
  return receipt
 }
 
-export function berrySpending(b,team){
+export const spentHeld=v=>v.sashUsed?'Focus Sash':isBerry(v.berryUsed)?v.berryUsed:''
+export function spentHolders(b,team){
  return b.units.filter(v=>!v.side&&!v.npc&&v.deployed&&Number.isInteger(v.index)&&
-  isBerry(v.berryUsed)&&team[v.index]?.held===v.berryUsed)
+  spentHeld(v)&&team[v.index]?.held===spentHeld(v))
 }
-
-export function spendBerries(b,team){
- for(const v of berrySpending(b,team))team[v.index].held=''
+export function spendHeldItems(b,team){
+ for(const v of spentHolders(b,team))team[v.index].held=''
 }
 

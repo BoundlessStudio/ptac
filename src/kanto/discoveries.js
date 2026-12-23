@@ -18,6 +18,7 @@ export const discoveries={
  dance:{place:'moon',title:'Moonlit footprints',night:true,story:'Tiny silhouettes dance across a ridge of shining rock. Follow the little star-shaped tracks to find Clefairy.',trail:35,item:'Moon Stone'},
  shaft:{place:'moon',title:'The miners’ passage',move:'strength',story:'Two rockfalls block a mine tunnel. Roll each boulder onto its plate to reach an old fossil cart and open a passage to Route 5.',route:'Route 5 tunnel',item:'Hard Stone'},
  amber:{place:'moon',title:'Prints in the stone',move:'flash',story:'Flash reveals a spiral shell and the imprint of a claw. Photograph both for the team at Cinnabar Lab.',item:'Dusk Ball',n:2},
+ lantern:{place:'moon',title:'By lantern light',goal:'Catch any wild Pokémon at Mt. Moon with a Dusk Ball. The cave bonus works even in daylight.',story:'A miner holds up a lantern while you mark the spot on the survey map. The crew shares two Revives from their first-aid kit.',item:'Revive',n:2},
  pool:{place:'cerulean',title:'Canal fishing contest',goal:'Catch a Water-type Pokémon here with a Net Ball. The club lends you one each trip until you claim the prize.',story:'Your catch wins a ribbon from the Cerulean Anglers. Their best fishing waters are off the club pier.',item:'Mystic Water'},
  pier:{place:'fishing',title:'Under the jetty',move:'swim',story:'Surf beneath the planks. A glimmer of blue scales leads to the quiet bend in the river where Dratini feed.',trail:147,item:'Net Ball',n:2},
  buoy:{place:'vermilion',title:'Harbor Pokémon count',goal:'Catch the Pokémon shown on the harbor clock during a wild expedition here.',story:'The ferrymaster pins your sketch to the wheelhouse wall and hands you a parcel of fast-drying supplies.',item:'Quick Ball',n:3},
@@ -117,6 +118,7 @@ export function noteSurvey(c,b,q,r){
  const won=b.end==='win'
  const checks={
   bugs:()=>caught.some(v=>type(v,'Bug')),
+  lantern:()=>caught.some(v=>v.wild&&v.caughtIn==='Dusk Ball'),
   pool:()=>caught.some(v=>v.caughtIn==='Net Ball'&&type(v,'Water')),
   buoy:()=>caught.some(v=>v.id===harborSpecies(c)),
   chime:()=>won&&b.units.some(v=>v.wild&&type(v,'Ghost')),

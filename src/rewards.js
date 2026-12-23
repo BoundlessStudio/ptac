@@ -1,4 +1,4 @@
-import {species,costForLevel,canEvolve,skillPoints} from './roster.js'
+import {species,costForLevel,canEvolve,skillPoints,maxLevel} from './roster.js'
 import {moveAwards} from './kanto/move-practice.js'
 import {list} from './kanto/wording.js'
 import {moves,color} from './rules.js'
@@ -79,10 +79,10 @@ export function growth(c,r){
    artFace(e[0],27)+'Evolve into '+species[e[0]].name+ico('ChevronRight',14),'mini evolve-now'):'').join('')
   const train=skillPoints(m)&&(g.choices||r.badge)?btn('newTraining:'+g.index,ico('PlusCircle',14)+'Train stats · '+skillPoints(m),'mini train-now'):''
   const level=m.level>g.from?'Lv. '+g.from+' → '+m.level:'Lv. '+m.level
-  const percentage=m.level===55?100:Math.min(100,100*m.xp/costForLevel(m.level))
+  const percentage=m.level===maxLevel?100:Math.min(100,100*m.xp/costForLevel(m.level))
   return `<div class="xp-row">${artFace(m,44)}<div>
    <div class="between"><b>${nameOf(m)}</b><span class="${g.from<m.level?'gain':''}">${level}</span></div>
-   <div class="gain-bar" role="meter" aria-label="${nameOf(m)} EXP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percentage)}" aria-valuetext="${m.level===55?'Maximum level':m.xp+' of '+costForLevel(m.level)+' EXP'}"><i style="width:${percentage}%"></i></div>
+   <div class="gain-bar" role="meter" aria-label="${nameOf(m)} EXP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(percentage)}" aria-valuetext="${m.level===maxLevel?'Maximum level':m.xp+' of '+costForLevel(m.level)+' EXP'}"><i style="width:${percentage}%"></i></div>
    ${train||evolve?'<div class="reward-options">'+evolve+train+'</div>':''}
    </div><b>${g.xp?'+'+g.xp+' EXP':'MAX'}</b>
 </div>`

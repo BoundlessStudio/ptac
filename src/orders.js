@@ -3,7 +3,7 @@ import {roleOf} from './field-cues.js'
 import {teamNote} from './play-notes.js'
 import {barriers,barrierUp,layerLabel,layerHP} from './barriers.js'
 import {moveInWeather} from './rules.js'
-import {tooLate,active,unit,actions,targets,affordable,affected,timeline,projectedTurn,move as walk,movement,validTarget,footprint,chargeTurns} from './combat.js'
+import {wishText,tooLate,active,unit,actions,targets,affordable,affected,timeline,projectedTurn,move as walk,movement,validTarget,footprint,chargeTurns} from './combat.js'
 import {preview,needsWarning,incoming,orderImpact,routeInfo} from './planning.js'
 import {timed,finalTick,waveNote,bannerState} from './objectives.js'
 import {ico,artFace,esc,btn} from './icons.js'
@@ -162,7 +162,7 @@ export function orderPanel(b,move,aim,step=null,passenger=null){
   const time=`<time>${clockText(e,i)}</time>`
   if(e.kind==='wish'){
    const t=b.tiles[e.order.i]
-   return '<li class="pulse-order">'+time+ico('HeartPulse',19)+'<div><b>Wish · '+(e.order.preview?'Preview':'Tile '+(t.x+1)+', '+(t.z+1))+'</b><small>Restore up to '+e.order.hp+' HP to whoever occupies the tile.</small></div></li>'
+   return '<li class="pulse-order">'+time+ico('HeartPulse',19)+'<div><b>Wish · '+(e.order.preview?'Preview':'Tile '+(t.x+1)+', '+(t.z+1))+'</b><small>Restore up to '+wishText(unit(b,e.order.uid),e.order.hp)+' to whoever occupies the tile.</small></div></li>'
   }
   if(e.kind==='round'){
    return `<li class="pulse-order">${time}${ico('Flag',19)}<div><b>${e.finalRound?'End of round '+b.round:'Round '+(b.round+1)}</b>${e.conditions.length?'<small>'+esc(e.conditions.join(' · '))+'</small>':''}</div></li>`

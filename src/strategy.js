@@ -5,7 +5,7 @@ import {changes,statGroups,changeStat,stageOf,stageAmount,stageApplies} from './
 import {innateBlock} from './conditions.js'
 import {moves} from './rules.js'
 import {dist,near,wet} from './boards.js'
-import {missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget,affected,timeline,projectStart,targets} from './combat.js'
+import {movementBudget,missedTurn,waitGain,where,unit,gap,actions,alive,affordable,exposure,flank,forecast,footprint,passengers,ferryPlan,speedDelay,effectiveness,area,landingRoute,watched,routeAlarm,movement,validTarget,affected,timeline,projectStart,targets} from './combat.js'
 import {species} from './roster.js'
 import {preview} from './planning.js'
 import {finalTick} from './objectives.js'
@@ -268,7 +268,7 @@ function recoveryRisk(b,u,p,orders){
   for(const reply of actions(v,b)){
    if(reply.p<=0||!affordable(v,reply)||first+reply.delay>=until)continue
    const reach=reply.r+(reply.shape==='burst'?2:reply.shape==='cross'||reply.shape==='ring'?1:0)
-   if(distance>reach+v.steps)continue
+   if(distance>reach+movementBudget(v))continue
    const power=forecast(b,v,reply,target).power
    strongest=Math.max(strongest,power*(distance>reach?.65:1))
   }

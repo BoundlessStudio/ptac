@@ -94,7 +94,7 @@ test('Journey advice changes at the League, at a pinned Gym, in town and after a
  assert.deepEqual([chapter(q),adviceFor(q).place],['Pokémon League','indigo'])
  assert.ok(enterLeague(q))
  assert.equal(goalOptions(q)[0].league,0)
- assert.match(adviceFor(q).text,/recovery kit/)
+ assert.match(adviceFor(q).text,/medicine from your Bag/)
  const done=allContent(postgame(),{check:false})
  assert.equal(chapter(done),'Champion')
  assert.equal(hometown(done),10)

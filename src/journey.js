@@ -3,6 +3,7 @@ import {rewardLines} from './kanto/rewards.js'
 import {opponentLevels} from './kanto/lineup.js'
 import {questGuide,firstTrialReward} from './kanto/mission-guide.js'
 import {canBringBalls} from './capacity.js'
+import {localBallLoan} from './balls.js'
 import {closingLine} from './kanto/plot.js'
 import {finishCommunity} from './community/play.js'
 import {reportLink,showBreakdown,oakDebrief} from './battle-report-ui.js'
@@ -34,7 +35,8 @@ import {firstId,firstPartner} from './trainer.js'
 import {trainerScreens,badgeReward} from './trainer-ui.js'
 import {medal} from './badges.js'
 import {centrePanel} from './centre.js'
-import {berryIcon} from './berry-icons.js'
+import {itemIcon} from './item-icons.js'
+import {spentHeld} from './berries.js'
 import {joined,growth,faintedReport} from './rewards.js'
 import {wildStars,completeDex} from './collection.js'
 import {leaveLeague} from './kanto/league.js'
@@ -142,6 +144,7 @@ export const screensExtra={
   const foes=opponentsFor(c,ctx,q)
   const supplies=q.tutorial?'':emptyBag(c,q,home)
   const range=foes.length?opponentLevels(foes):q.level
+  const ballLoan=localBallLoan(q)
   this.dialog('brief',q.title,`<div class="brief top-story">
    <div class="region-title">${person(leader,90)}<div><h3>${cast[leader][0]} ${g?badge(g.type):''}</h3><p>${esc(briefLine(c,q))}</p>${lesson}</div></div>
    ${deploy&&!league&&!c.league&&!q.tutorial?starterCare(c,team,limit,down):''}
@@ -152,7 +155,7 @@ export const screensExtra={
    ${home&&q.tutorial==='forest'&&!lock&&!done?'<p>Practice first with my Rattata and Pidgey. Your own team and supplies stay as they are.</p>'+btn('rehearse:forest',ico('Play',16)+'Practice with Oak','secondary'):''}
    ${q.edict?guardianBrief(q,c,weather,!done&&!lock):''}
    ${q.setup?'<p>'+esc(setupLine(c,q))+'</p>':''}
-   ${q.netLoan?'<p>On loan · '+q.netLoan+' Net Ball'+(q.netLoan>1?'s':'')+' for this outing.</p>':''}
+   ${ballLoan?'<p>On loan · '+ballLoan.count+' '+ballLoan.name+(ballLoan.count>1?'s':'')+' for this outing.</p>':''}
    ${q.emergency?'<p>Three emergency Poké Balls are on loan for this expedition only.</p>':''}${q.supplies?'<p>Includes '+q.supplies+' loaned Great Balls for this encounter.</p>':''}</article>
    ${supplies}
    <div class="between">${label((q.wild?'Wild':q.edict?'Legendary':'Opponents')+' · Lv. '+range)} <span class="forecast">${ico(weatherIcon[weather],17)} ${weather}</span></div>
@@ -229,7 +232,7 @@ export const screensExtra={
   const survey=surveyGuide(ctx.expedition?.place,r.extras)
   const extras=rewardLines(r.extras?.filter(k=>k!==survey?.note&&!(trial&&r.respect&&k===q.trial.gift)))
   const partyReport=won&&q&&r.growth?.length
-  const berries=q&&(won||escaped||r.blackout!=null)?b.units.filter(v=>!v.side&&!v.npc&&v.berryUsed):[]
+  const consumed=q&&(won||escaped||r.blackout!=null)?b.units.filter(v=>!v.side&&!v.npc&&spentHeld(v)):[]
   const retry=!won&&!escaped&&q&&!q.tutorial
   const recruit=retry&&soloOuting(c,b)
   // A League result survives the run advancing or ending. contract() uses
@@ -252,7 +255,7 @@ export const screensExtra={
    ${trial?`<div class="guardian-progress prize-trial">
     <b>${r.respect?'Respect earned · 1/2 victories':'Trust earned · 2/2 victories'}</b>
     <small>${esc(r.text||'')}${r.respect?' Gift · '+esc(q.trial.gift):''}</small></div>`:''}
-  ${berries.length?'<div class="spent-berries">'+berries.map(v=>'<span>'+berryIcon(v.berryUsed,21)+esc(v.name)+' ate a '+esc(v.berryUsed)+'</span>').join('')+'</div>':''}
+  ${consumed.length?'<div class="spent-berries">'+consumed.map(v=>'<span>'+itemIcon(spentHeld(v),24)+esc(v.name)+(v.sashUsed?' used a Focus Sash':' ate a '+esc(v.berryUsed))+'</span>').join('')+'</div>':''}
   ${joined(c,r)}
   ${growth(c,r)}
   ${extras?.length?'<p class="gain">'+esc(extras.join(' · '))+'</p>':''}

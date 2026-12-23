@@ -2,12 +2,13 @@ import {switchingMove,act,actions,active,wait,undo,rally,switchPokemon,sendRepla
 import {board} from '../boards.js'
 import {battleRounds} from '../objectives.js'
 import {auto} from '../ai.js'
-import {balls} from '../rules.js'
+import {baseMedicines,balls} from '../rules.js'
 import {species} from '../roster.js'
 import {requireWin,fixedParty,prepared,requireRule,int,deployment,loaners} from './design.js'
 import {cardId,decodeCard,encodeCard} from './codec.js'
 
-const battleItems=[...medicines,...balls]
+// Published replays encode items by index. Keep the original medicine and ball IDs fixed.
+const battleItems=[...baseMedicines,...balls,'Full Heal']
 export function buildMatch(card,chosen){
  const allies=fixedParty(card)||chosen
  const map=deployment(card,allies)

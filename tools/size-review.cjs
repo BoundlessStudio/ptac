@@ -61,7 +61,7 @@ require('../tests/launch.cjs')(async({page,assert})=>{
    out[name]=f.canvas.toDataURL('image/webp',.965)
   }
   a.root.visible=false;a.ring.visible=false;a.shadow.visible=false
-  return {out,height:a.height,k:a.stance.k}
+  return {out,height:a.height,k:a.show.scale.x/a.scale}
  },id)
  for(let i=0;i<selected.length;i+=12){
   const batch=selected.slice(i,i+12)

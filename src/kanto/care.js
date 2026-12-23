@@ -1,5 +1,5 @@
 import {health,derive,species,getLearn,levelUp,costForLevel} from '../roster.js'
-import {spendBerries} from '../berries.js'
+import {spendHeldItems} from '../berries.js'
 import {standing,honor,capFor} from './progress.js'
 import {whereabouts} from './atlas.js'
 import {gear,items,balls,moves} from '../rules.js'
@@ -14,7 +14,7 @@ export const bagCeiling=100_000_000
 export const add=(c,k,n=1)=>c.bag[k]=Math.min(bagCeiling,(c.bag[k]||0)+n)
 export const lasting=['burn','poison','sleep','paralysis','toxic']
 export function carryHealth(b,team){
- spendBerries(b,team)
+ spendHeldItems(b,team)
  for(const v of b.units){
   if(v.side||v.npc||(!v.deployed&&!v.treated)||v.index==null||!team[v.index])continue
   const m=team[v.index]
@@ -37,11 +37,17 @@ export function healAtCentre(c){
  if(!whereabouts(c).center||c.league)return 0
  return healTeam(c.box)
 }
-export const restores=['Potion','Full Restore','Revive']
+export const restores=['Potion','Full Restore','Revive','Full Heal']
 export function useMedicine(m,bag,name){
  if(!m||!restores.includes(name)||!bag[name])return false
  const down=!fit(m)
  if(down!==(name==='Revive'))return false
+ if(name==='Full Heal'){
+  if(!m.fieldAilments)return false
+  delete m.fieldAilments
+  bag[name]--
+  return true
+ }
  const max=derive(m).max,hp=health(m,max)
  if(!down&&hp>=max&&!(m.fieldAilments&&name==='Full Restore'))return false
  m.condition=name==='Revive'?Math.ceil(max/2)/max:name==='Full Restore'?1:Math.min(1,(hp+32)/max)

@@ -9,7 +9,7 @@ import {moves,moveInWeather} from './rules.js'
 import {wet,dist,valid} from './boards.js'
 import {
  active,queuedMove,missedTurn,unit,alive,where,occupant,atSeal,beaconGuard,protectsBeacon,footprint,actions,affordable,tooLate,targets,validTarget,area,affected,attackFrom,los,range,
- forecast,projectImpact,projectLanding,projectStart,ballChoices,captureOdds,itemMove,startDamage,exposure,terrainCost,movementBudget,movement,connected,lightningArea,routeAlarm,reviveTarget,
+ forecast,projectImpact,projectLanding,projectStart,ballChoices,captureOdds,itemMove,startDamage,exposure,pathCost,movementBudget,movement,connected,lightningArea,routeAlarm,reviveTarget,
  waitGain,projectReplacement,projectSwitch,timeline,speedDelay,gap,flank,projectGuard,projectCharge,stormHit,shiftsCover,movableCover
 } from './combat.js'
 
@@ -162,7 +162,7 @@ export function preview(b,u,m,t,passenger,catchFor=null,inspectImpact){
   // Use the actual damage receipts. Confusion and recoil can both occur,
   // and a Berry, immunity or early knockout can change either amount.
   const selfDamage=before===u?after.events.filter(e=>e.type==='hp'&&e.uid===u.uid&&e.amount>0&&
-   ['Confusion','Recoil','Substitute'].includes(e.source)).map(({source,amount})=>({source,amount})):[]
+   ['Confusion','Recoil','Substitute','Rocky Helmet'].includes(e.source)).map(({source,amount})=>({source,amount})):[]
   if(!selfDamage.length&&!stats.length&&!hit&&!delta&&!moved&&!interrupted&&!added.length&&!removed.length&&!phase&&!copied&&(!energy||v.uid===u.uid))continue
   const report=reports.get(before.uid),notes=report?.notes||[]
   const f=report?.hit||(hit?forecast(b,u,m,before,where(b,u),null,notes):{})
@@ -345,7 +345,7 @@ export function guardPlan(b,u){
 export function routeInfo(b,u,t,path,orders=incoming(b)){
  if(!path)return
  const body=footprint(b,u,t)
- const cost=path.reduce((n,i)=>n+Math.max(...footprint(b,u,b.tiles[i]).map(p=>terrainCost(b,u,p))),0)
+ const cost=pathCost(b,u,path)
  const effects=exposure(b,u,t)
  const landing=isBerry(u.held)&&(effects.scorch||effects.poison)?projectLanding(b,u,t):null
  if(landing?.berry?.prevented==='poison')effects.poison=false

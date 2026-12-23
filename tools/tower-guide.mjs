@@ -16,6 +16,7 @@ function shot(id,file,title){
  copyFileSync(resolve(source,file+'.png'),img)
  return `<button class="shot" aria-label="Enlarge · ${title}"><img alt="${title}" src="${url(img,'image/png')}"></button>`
 }
+copyFileSync(resolve(source,'details-390.png'),'preview/tower-details.png')
 const desktop=shot('prep','prep-1440','Starting Pokémon and Reserves on floor 5')
 const cards=gallery.map(([id,img,title,copy],i)=>`<article>${shot(id,img,title)}
 <div><small>0${i+1}</small><h3>${title}</h3><p>${copy}</p></div></article>`).join('')
@@ -56,8 +57,8 @@ article{display:grid;grid-template-columns:38% 1fr;align-items:center}article di
 <p>Start with two rentals. Build a team across twelve floors and bring one rival home.</p>
 <p><b>Menu → Game modes → Battle Tower</b></p></div></header>
 <main class="wrap">
-<aside><b>Have an older Tower run?</b> Choose <b>Restart free</b> to draft a new team or <b>Leave Tower</b> to resume the campaign. Your best floor, wallet, items and Pokémon carry over. Back returns to the title and leaves the old save unchanged.
-<details><summary>See the restart prompt</summary><img alt="End your old Tower run? Leave Tower or Restart free." src="${url('preview/tower-restart.png','image/png')}"></details></aside>
+<aside><b>Choosing your rentals</b> Check a rental’s stats and moves before you pick. Look at range and recovery time to see how your two partners can cover each other.
+<details><summary>See a rental’s stats and moves</summary><img alt="A level 25 rental with its stats and four moves" src="${url('preview/tower-details.png','image/png')}"></details></aside>
 <section class="lineup">${desktop}<div><small>Team preparation</small><h2>Swap exactly two Pokémon</h2>
 <p>Tap <b>Swap</b> on a starter and <b>Deploy</b> on a reserve, in either order. The other four stay put. Tap the first Pokémon again to cancel.</p>
 <p>Check <b>Rental</b> or the floor number to tell two of the same species apart. You can inspect moves, equip gear and heal right here.</p></div></section>

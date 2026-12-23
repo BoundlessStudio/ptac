@@ -1,7 +1,7 @@
 import {species} from '../roster.js'
 import {clamp} from '../rules.js'
 import {localPool} from './atlas.js'
-import {capFor,levelFor} from './leaders.js'
+import {encounterCapFor,levelFor} from './leaders.js'
 
 // Inclusive levels by habitat, independent of the shared biome, battle map
 // and species pool. All other habitats retain the party and Badge curve.
@@ -27,7 +27,7 @@ export function expeditionLevels(c,p){
  if(range)return {level:Math.floor((range[0]+range[1])/2),wildRange:range.slice()}
  const floor=Math.max(3,levelFor(c)-7)
  const mean=c.order.reduce((n,i)=>n+c.box[i].level,0)/c.order.length
- return {level:clamp(Math.round(mean)-1,floor,capFor(c))}
+ return {level:clamp(Math.round(mean)-1,floor,encounterCapFor(c))}
 }
 // Map previews never book a group. For an adaptive habitat the current
 // booking keeps its level even when the trainer changes the party.
@@ -36,7 +36,7 @@ export function habitatLevels(c,p){
  const range=fixedRange(p)
  if(range)return range
  const level=c.hunt?.place===p.id&&!c.hunt.wildRange?c.hunt.level:expeditionLevels(c,p).level
- return [Math.max(1,level-1),Math.min(capFor(c),level+2)]
+ return [Math.max(1,level-1),Math.min(encounterCapFor(c),level+2)]
 }
 export function wildLevelLabel(c,p){
  const range=habitatLevels(c,p)

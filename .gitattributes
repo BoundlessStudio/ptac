@@ -17,14 +17,6 @@ assets/game.js binary
 # Optional authoring files and high-resolution review media use Git LFS.
 # The complete playable build in assets/ works even with LFS smudging off.
 *.blend filter=lfs diff=lfs merge=lfs -text
-preview/opening.mp4 filter=lfs diff=lfs merge=lfs -text
-preview/finale.mp4 filter=lfs diff=lfs merge=lfs -text
-preview/selected-pokemon.mp4 filter=lfs diff=lfs merge=lfs -text
-preview/tactics.mp4 filter=lfs diff=lfs merge=lfs -text
-preview/skills/*.mp4 filter=lfs diff=lfs merge=lfs -text
-preview/model-review.html filter=lfs diff=lfs merge=lfs -text
-preview/terrain-review.html filter=lfs diff=lfs merge=lfs -text
-
 preview/kanto/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 preview/kanto/*-review.html filter=lfs diff=lfs merge=lfs -text
 preview/history/kanto-moves/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

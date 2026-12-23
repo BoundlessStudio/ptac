@@ -13,7 +13,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  const slots=[journey('Dan & Brook',192),journey('WWWWWWWWWWWWWW',193),save(postgame())]
  const [one,two,champion]=slots
  const active=key=>wait(k=>game.page===k,key)
- const stored=()=>page.evaluate(()=>[1,2,3].map(n=>JSON.parse(localStorage.getItem('ptac-kanto-3-'+n))))
+ const stored=()=>page.evaluate(()=>Array.from({length:10},(_,i)=>JSON.parse(localStorage.getItem('ptac-kanto-3-'+(i+1)))))
  const touched=async name=>{
   for(const [width,height] of [[320,568],[480,320],[844,390],[390,844],[1024,768],[1440,900]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(74)
@@ -25,7 +25,8 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  const names=async()=>{
   const rows=page.locator('.save-row[role=group]')
   const headers=await rows.locator('h3').allTextContents()
-  assert.equal(headers.length,3)
+  assert.equal(headers.length,10)
+  assert.deepEqual(headers.slice(3),Array(7).fill('Empty'))
   assert.equal(headers[0],'Dan & Brook · Viridian City')
   assert.equal(headers[1],two.c.trainer.name+' · Viridian City')
   assert.match(await rows.nth(2).innerText(),new RegExp('Champion.*'+champion.c.commitment))
@@ -66,6 +67,7 @@ require('./launch.cjs')(async({page,cmd,wait,assert,snap})=>{
  const after=await stored()
  assert.deepEqual(after[0],before[0])
  assert.deepEqual(after[2],before[2])
+ assert.deepEqual(after.slice(3),before.slice(3))
  assert.equal(after[1].c.trainer.name,'Dan & Brook')
  assert.equal(after[1].c.seed,one.c.seed)
  assert.equal(await page.evaluate(()=>game.slot),2)

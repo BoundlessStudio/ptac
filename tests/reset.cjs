@@ -40,7 +40,7 @@ const options={sound:false,music:.17,speed:1,quality:'Balanced',reduced:true}
   await wait('.opening-menu')
   assert.equal(await page.locator('[data-act="ackReset"]').count(),0)
   assert.equal(await page.locator('[data-act^="continueSlot:"]').count(),0)
-  for(let i of [1,2,3])assert.equal(await read(key+i),null)
+  for(let i=1;i<=10;i++)assert.equal(await read(key+i),null)
   const prefs=JSON.parse(await read('pwt-options'))
   for(const [k,v] of Object.entries(options))assert.equal(prefs[k],v,k)
   await click('saveMenu')
@@ -51,7 +51,7 @@ const options={sound:false,music:.17,speed:1,quality:'Balanced',reduced:true}
    await page.waitForFunction(()=>document.querySelector('#toast')?.textContent.includes('cannot be imported'))
    assert.equal(await page.locator('[data-act="restoreSlot"]').count(),0)
    assert.equal(await read(oldkey+2),legacy)
-   for(const i of [1,2,3])assert.equal(await read(key+i),null)
+   for(let i=1;i<=10;i++)assert.equal(await read(key+i),null)
   }
   await click('mainTitle');await click('firstGame');await click('storySkip')
   await page.locator('#trainerName').fill('New trainer')
@@ -71,6 +71,6 @@ const options={sound:false,music:.17,speed:1,quality:'Balanced',reduced:true}
   assert.equal(await read(last+'1'),live)
   assert.equal(await read('ptac-community-1-guest'),'test guest')
   assert.deepEqual(errors,[])
-  console.log('Single reset notice, preferences, three empty Kanto slots, five incompatible imports, untouched original and a new journey passed.')
+  console.log('Single reset notice, preferences, ten empty Kanto slots, five incompatible imports, untouched original and a new journey passed.')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

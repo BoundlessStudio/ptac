@@ -1,4 +1,4 @@
-import {blockedCatch,freeSpaces,boxFull} from './capacity.js'
+import {blockedCatch,freeSpaces,boxFull,hasBallSupply} from './capacity.js'
 import {artFace,btn,esc,ico} from './icons.js'
 import {canRun,expedition,need,revealExpedition} from './campaign.js'
 import {modeBlock} from './challenges.js'
@@ -106,7 +106,7 @@ export function emptyBag(c,q,home){
   notice='<div class="out-of-balls" role="status"><div><b>'+label+'</b><small>Party and PC share one limit.</small></div>'+
    (home?btn('team:box',ico('Users',16)+'PC Storage','mini'):'')+'</div>'
  }
- if(ballCount(c.bag,q.supplies||q.netLoan||q.emergency))return notice
+ if(hasBallSupply(c,q))return notice
  return notice+'<div class="out-of-balls" role="status"><div><b>No Poké Balls left</b><small>You can battle, but you cannot catch a Pokémon without a ball.</small></div>'+
   (home?btn('shop:Supplies',ico('ShoppingBag',16)+'Poké Mart','mini'):'')+'</div>'
 }

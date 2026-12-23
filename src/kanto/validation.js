@@ -6,7 +6,7 @@ import {guilds,choices,catalogByKey,storyline,requests,complete,passes} from '..
 import {teachers} from '../traversal.js'
 import {puzzles,travelPlan} from './travel.js'
 import {gyms,worldOpen,rocketLeads,honor,notoriety,pendingChoice} from './progress.js'
-import {leagueKit} from './league.js'
+import {validLeaguePack} from './league.js'
 import {guardians,guardianProgress} from '../collection.js'
 
 const sameSet=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(value=>b.includes(value))
@@ -81,7 +81,7 @@ export function journeyValid(c,{has,list,num,unique,plain,traits,bag}){
  if(c.league!==undefined){
   const r=c.league
   if(!plain(r)||c.place!=='indigo'||!complete(c,'summit')||r.rematch!==!!c.ending||!num(r.n,0,4)||!bag(r.pack)||pendingChoice(c))return false
-  if(!sameSet(Object.keys(r.pack),Object.keys(leagueKit))||Object.entries(r.pack).some(([k,n])=>n>leagueKit[k]))return false
+  if(!validLeaguePack(c))return false
   if(!list(r.squad,traits,c.order.length,c.order.length)||!r.squad.some(m=>m.condition!==0))return false
   if(!Array.isArray(r.order)||!sameSet(r.order,c.order))return false
   if(r.squad.some((m,i)=>{

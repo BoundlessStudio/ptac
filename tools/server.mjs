@@ -5,9 +5,15 @@ import {createServer} from 'node:http'
 import {createReadStream,statSync,readFileSync} from 'node:fs'
 import {extname,resolve} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
+import {saveLinkPath} from '../src/save-link-format.js'
 const root=fileURLToPath(new URL('../',import.meta.url))
-// Only generated distribution folders can contain these obsolete backdrops.
-// Source artwork and earlier packaged releases stay available for reference.
+// Candidates and older static releases use dist/. A linked Worker release
+// keeps all public files in dist/client/ and its code outside that directory.
+export function publicFiles(dir){
+ const client=resolve(dir,'client')
+ return statSync(resolve(client,'index.html'),{throwIfNoEntry:false})?.isFile()?client:dir
+}
+// A reused distribution folder can contain backdrops from an earlier build.
 export const retiredBackdrops=['valley.webp','canyon.webp','skyreach.webp','crown.webp']
 // Limit every distribution to the 151 base meshes. The full local manifest
 // stays available to the Blender pipeline and the stand-alone rig inspector.
@@ -28,7 +34,7 @@ export function staticFiles(dir=root,{offline=false}={}){
  const ok=new Set(['index.html','NOTICES.txt','assets/manifest.json','assets/game.js','assets/game.css',
  ...fieldSkies.map(k=>'assets/'+k+'.webp'),
  ...['cast','faces','shiny'].map(k=>'assets/icons-'+k+'.webp'),
- 'assets/crest.svg','assets/cast.webp','assets/atlas.webp','assets/atlas-night.webp','assets/faces.webp','assets/shiny.webp',
+ 'assets/item-icons.webp','assets/crest.svg','assets/cast.webp','assets/atlas.webp','assets/atlas-night.webp','assets/faces.webp','assets/shiny.webp',
  ...['cinzel700','lora500','lora600','nunito-sans600','nunito-sans800'].map(s=>'assets/'+s+'.woff2')])
  const models=runtimeManifest(dir)
  const format=models[1].path.endsWith('.bin')?'mp3':'js'
@@ -41,11 +47,17 @@ export function staticFiles(dir=root,{offline=false}={}){
  return ok
 }
 export function preview(dir=root,port=0){
+ dir=publicFiles(dir)
  const ok=staticFiles(dir)
  const manifest=manifestBytes(dir)
+ let links
  const server=createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
+  if(req.url.startsWith(saveLinkPath)){
+   links??=import('./save-link-preview.mjs').then(m=>m.linkPreview(server))
+   return links.then(send=>send(req,res)).catch(()=>{res.writeHead(503);res.end()})
+  }
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{Allow:'GET, HEAD'});return res.end()}
   const key=req.url.split('?')[0].slice(1)||'index.html'
   if(key==='favicon.ico'){res.writeHead(204);return res.end()}

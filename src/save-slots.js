@@ -1,5 +1,6 @@
 // Compare against the actual save that was opened, even across a lengthy
 // model load or a confirmation dialog. A timestamp-only refresh is harmless.
+export const saveSlots=Object.freeze(Array.from({length:10},(_,i)=>i+1))
 export const slotKey=i=>'ptac-kanto-3-'+i
 export function stored(k){
  try{return localStorage.getItem(k)}catch{return undefined}

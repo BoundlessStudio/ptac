@@ -21,13 +21,14 @@ import {incoming} from './planning.js'
 import {pendingAim,aimedOrders,tickCount,tickDelay,turnTiming} from './orders.js'
 import {currentStep,stepHUD,riverSteps,riverCoaching} from './lesson.js'
 import {textButton,ico,esc,btn,facingArrow,ib,artFace,fieldFace,label,cost,weatherIcon,ornament,pad,dexno} from './icons.js'
-import {sameTypeBonus,types,color,iconNames,balls,items,fieldGear,moveInfo,moves,weatherRules,dangerousWeather,terrainRules} from './rules.js'
+import {sameTypeBonus,types,color,iconNames,balls,items,baseMedicines,battleSupplies,fieldGear,moveInfo,moves,weatherRules,dangerousWeather,terrainRules} from './rules.js'
 import {species,passives,instincts} from './roster.js'
 import {roundLimit,finalTick,bannerState,canRally,progressText,timed,travelPartner,waveBlocked,waveFull,waveNote,waveTiles} from './objectives.js'
 import {canRun} from './campaign.js'
 import {regions,dist} from './boards.js'
+import {itemIcon} from './item-icons.js'
 import {ballIcon,specialBall,ballCount} from './balls.js'
-import {movementBudget,medicines,tooLate,beaconGuard,travelerGuard,goalTitle,goalHelp,legendaryAdvice,missionField,atSeal,alive,reserves,waitGain,unit,active,where,actions,affordable,timeline,itemMove,affected,validTarget,range,forecast,occupant,fronts,passengers,ferryPlan,watched,reviveTarget} from './combat.js'
+import {movementBudget,tooLate,beaconGuard,travelerGuard,goalTitle,goalHelp,legendaryAdvice,missionField,atSeal,alive,reserves,waitGain,unit,active,where,actions,affordable,timeline,itemMove,affected,validTarget,range,forecast,occupant,fronts,passengers,ferryPlan,watched,reviveTarget} from './combat.js'
 export function smallMove(k,tag=''){
  const m=typeof k==='string'?moves[k]:k
  return `<span class="move-ico" style="--t:${color(m.type)}">${typeIcon(m.type,19)}</span><span class="move-text"><b>${esc(m.name)} ${tag}</b><small>${m.type} · ${m.effect==='haze'?'Entire field':m.r?m.r+' tile'+(m.r===1?'':'s'):'Self'} · ${explain(moveInfo(m),m)}</small></span>${cost(m.c)}`
@@ -229,7 +230,7 @@ export function guardPanel(plan,u){
  return `<div class="aim-panel panel tactics-card guard" aria-label="Guard direction">
  <div class="panel-head">${ico('Shield',18)}<strong>Face and guard</strong>${ib('back','X','Cancel guard','plain',17)}</div>
  <div class="tactics-scroll">
- <p>Halve attack damage for ${plan.guard} ticks.</p>
+ <p>Halve attack damage for ${plan.guard} ticks.${u.held==='Buddy Barrier'?' Buddy Barrier also cuts damage to adjacent allies by 20%.':''}</p>
  ${v?`<div class="guard-foe">${artFace(v,32)}<span><b>${esc(v.name)}</b><small>${note}</small></span></div>`:''}
  <div class="guard-choices">${[3,0,1,2].map(d=>{
   const {angle,damage,berry}=plan.directions[d]
@@ -244,7 +245,7 @@ export function guardPanel(plan,u){
 function skillPanel(app,u){
  const b=app.b,mode=app.mode
  if(!['skills','capture','bag'].includes(mode))return ''
- const opts=mode==='skills'?actions(u,b):(mode==='capture'?balls.filter(k=>!specialBall(k)||b.bag[k]):medicines).map(itemMove)
+ const opts=mode==='skills'?actions(u,b):(mode==='capture'?balls.filter(k=>!specialBall(k)||b.bag[k]):battleSupplies.filter(k=>b.bag[k]||baseMedicines.includes(k))).map(itemMove)
  const follow=mode==='skills'&&followThrough(b,u)
  const read=mode==='skills'?app.matchRead:null
  const title={skills:'Choose a move',capture:'Choose a Poké Ball',bag:'Use an item'}[mode]
@@ -253,12 +254,12 @@ function skillPanel(app,u){
    const reach=!m.item&&m.r?range(b,u,m):0
    const late=tooLate(b,m)
    const unavailable=actionRestriction(b,u,m)
-   const disabled=m.item?!b.bag[m.name]:late||!affordable(u,m)||!!unavailable
+   const disabled=late||!affordable(u,m)||!!unavailable||m.item&&!b.bag[m.name]
    const note=unavailable|| (disabled&&!late&&!m.item&&u.energy<m.c?'Needs '+m.c+' EP · '+u.energy+' available':late?'Too late · '+(finalTick(b)-b.time)+' ticks left, needs '+m.delay:m.item?items[m.name][0]:
     read&&m.afterHit?m.category+' • '+statWords(m,b.weather)+' on hit • '+m.p+' power':moveInfo(m))
    const same=sameTypeBonus(u,m)
    const timing=m.recharge?'<span class="move-time recharge">Skip next turn</span>':m.delay?'<span class="move-time">Charge +'+m.delay+'</span>':m.name==='Solar Beam'?'<span class="move-time sun">Instant</span>':''
-   const choice=btn('aim:'+m.name,`<span class="move-ico" style="--t:${m.item?'#f6c980':color(m.type)}">${m.item?mode==='capture'?ballIcon(m.name,26):ico('FlaskRound',22):typeIcon(m.type,20)}</span>
+   const choice=btn('aim:'+m.name,`<span class="move-ico" style="--t:${m.item?'#f6c980':color(m.type)}">${m.item?mode==='capture'?ballIcon(m.name,26):itemIcon(m.name,28):typeIcon(m.type,20)}</span>
     <span class="move-text"><span><b>${esc(m.name)}${same?'<span class="same-star" data-tip="Same-type attack bonus · 18% more damage" tabindex="0">✦</span>':''}</b>${timing}<small>${m.item?'':m.type+' · '+(reach?reach+(reach===1?' tile':' tiles'):'Self')}</small></span>
     ${read?.rows?.[i]?.blocked===note?'':'<small>'+explain(note)+'</small>'}${comparisonLine(read,i)}${follow?.move===m.name?'<small class="follow-row">'+ico('PawPrint',13)+'After '+esc(follow.first)+'</small>':''}</span><span class="uses">${m.item?'×'+(b.bag[m.name]||0):m.c?cost(m.c):'Free'}</span>`,late?'move-row missed-window':'move-row',null,disabled?'disabled':'')
    return mode==='skills'?'<div '+(disabled?'data-unavailable="'+i+'" ':'')+'class="skill-choice'+(read?.best&&read.best===read.rows[i]?' top-choice':'')+'">'+choice+ib('moveGuide:'+i,'Info','About '+m.name,'plain skill-info',19)+'</div>':choice
@@ -361,7 +362,7 @@ export function helpContent(app){
  ['Swords','Moves','Tap an opponent to compare moves. Check the outline and tap a damage number for details. Red warns that you could hit a teammate. A clock means the move lands later.'],
  ['Route','Compare positions','Choose a move and select Compare positions. Pick a target, then a blue tile or a row. The eye counts enemies who can hit you without moving. Review the damage before you commit.'],
  ['Ball','Catch','A wild Pokémon is easier to catch at low HP or when it has a condition like sleep. False Swipe leaves at least 1 HP, but it won’t hit Ghost types. Check for a burn or poison that could make your target faint.'],
- ['Ball','Choosing a Poké Ball','Pick a target to compare your chances. Try a Quick Ball in round 1, a Net Ball for Water or Bug types, a Dusk Ball at night or a Timer Ball in a long battle. You keep your catches if you win or use Run on an expedition.'],
+ ['Ball','Choosing a Poké Ball','Pick a target to compare your chances. Try a Quick Ball in round 1, a Net Ball for Water or Bug types, a Dusk Ball in caves or at night, or a Timer Ball after round 5. You keep your catches if you win or use Run on an expedition.'],
  ['Ball','After a Pokémon faints','If you have a choice of partners, the clock pauses. Compare their timing and check the landing tile. You only pay the time to send one out. Auto follows party order but looks for a safer pick if a foe could knock it out before your next turn.'],
  ['FlaskRound','Party medicine','Choose an item in the Bag, then a portrait. Revive brings any fainted partner back with half HP and half EP. It returns to its tile if you can reach it within three tiles and there’s room. Otherwise it recovers in its Poké Ball. Other medicine reaches allies within three tiles or in their Poké Balls. Using one item ends your turn.'],
  ['Shield','Guard or wait','Face your opponent to protect your back. Guard halves most attack damage, but won’t reduce fixed damage. End Turn restores up to 2 EP and can bring your next turn forward.'],
@@ -395,7 +396,7 @@ export function inspectContent(b,u){
  <p>${u.types.map(k=>badge(k)).join(' ')} ${kind} · ${esc(u.mode)} · Facing ${fronts[u.dir]}</p>
  ${trial?'<p>'+trial+'</p>':''}
  ${u.wild?'<p><b>'+instinct[0]+'</b> · '+instinct[1]+'</p>':''}
- <p><b>${u.passive}</b> · ${passives[u.passive]}</p><p>${esc(u.nature)} · ${esc(u.held||(u.berryUsed?u.berryUsed+' eaten':'No held item'))}${u.held?' · '+esc(heldEffect(u)):''}</p>
+ <p><b>${u.passive}</b> · ${passives[u.passive]}</p><p>${esc(u.nature)} · ${esc(u.held||(u.sashUsed?'Focus Sash used':u.berryUsed?u.berryUsed+' eaten':'No held item'))}${u.held?' · '+esc(heldEffect(u)):''}</p>
  ${next?'<p>Charging '+esc(next.name)+' · '+(next.at-b.time)+' ticks</p>':''}
  ${conditionDetails(u)}
  <div class="rule-grid">${actions(u,b).map(m=>`<div class="rule"><h3>${badge(m.type,true)} ${esc(m.name)} ${cost(m.c)}</h3><p>${m.effect==='haze'?'Entire field':'Range '+range(b,u,m)} · ${explain(moveInfo(m),m)}</p></div>`).join('')}</div>

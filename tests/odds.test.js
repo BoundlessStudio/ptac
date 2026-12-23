@@ -238,15 +238,15 @@ test('The 5% floor and 99% ceiling apply after all bonuses, including the one st
  assert.equal(captureOdds(b,u,v,normal),5)
  const g=catchGuide(b,u,v,quick)
  assert.equal(g.base,5)
- assert.equal(g.chance,36)
+ assert.equal(g.chance,46)
  assert.equal(g.species,22*species[133].catchRate/255)
- assert.equal(g.points,g.species+32)
+ assert.equal(g.points,g.species+42)
  v.stages={speed:-1}
- assert.equal(captureOdds(b,u,v,quick),52)
+ assert.equal(captureOdds(b,u,v,quick),62)
  v.stages.speed=-6
- assert.equal(captureOdds(b,u,v,quick),52)
+ assert.equal(captureOdds(b,u,v,quick),62)
  v.status.sleep=1
- assert.equal(captureOdds(b,u,v,quick),52)
+ assert.equal(captureOdds(b,u,v,quick),62)
  v.hp=1;u.held='Catching Charm';b.weather='Rain'
  assert.equal(captureOdds(b,u,v,quick),99)
 })

@@ -1,17 +1,23 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {save,verify,eight} from './kanto-path.mjs'
+import {save,verify,eight,visit,clearBattle} from './kanto-path.mjs'
 import {fieldParty} from './kanto-fixtures.mjs'
 import {enterLeague,leaveLeague,leagueContext,leagueLead,leagueFormation,leagueHeal,leagueKit} from '../src/kanto/league.js'
 import {validSave,restoreSave} from '../src/saves.js'
-import {contract,encounter,settle} from '../src/campaign.js'
+import {contract,encounter,expedition,settle} from '../src/campaign.js'
 import {healTeam} from '../src/kanto/care.js'
+import {capFor} from '../src/kanto/leaders.js'
+import {companion,legalPartner} from '../src/community/design.js'
+import {costForLevel,levelUp} from '../src/roster.js'
+import {useReserveMedicine} from '../src/combat.js'
+import {trade} from '../src/mart.js'
 import {invariant} from './battle-invariants.mjs'
 
 const file=eight(fieldParty(12,[16,1,6,16,7,25],36),{check:false})
 healTeam(file.box)
 function entrant(){
  const c=structuredClone(file)
+ Object.assign(c.bag,{Revive:12,'Full Restore':9,'Full Heal':3,Protein:2})
  c.box[c.order[0]].condition=.45
  c.box[c.order[4]].condition=0
  return c
@@ -64,7 +70,7 @@ test('Lead moves one healthy partner to the front during the League, even with d
  assert.ok(leagueHeal(c,4,'Revive'))
  assert.ok(leagueLead(c,4))
  assert.ok(c.league.squad[0].condition>=.5)
- assert.equal(c.league.pack.Revive,leagueKit.Revive-1)
+ assert.equal(c.league.pack.Revive,c.bag.Revive-1)
  assert.ok(!leagueHeal(c,0,'Revive'))
  const data=save(c,encounter(c,leagueContext(c)),leagueContext(c))
  assert.ok(validSave(data))
@@ -92,7 +98,7 @@ for(let n=0;n<5;n++)test('Losing match '+(n+1)+' resets the entire challenge to 
   if(i<n){
    assert.ok(c.league.squad[0].condition<.3)
    assert.ok(leagueHeal(c,0,'Full Restore'))
-   assert.equal(c.league.pack['Full Restore'],leagueKit['Full Restore']-i-1)
+   assert.equal(c.league.pack['Full Restore'],c.bag['Full Restore']-i-1)
    assert.ok(!c.league.squad[0].fieldAilments)
   }
  }
@@ -100,7 +106,7 @@ for(let n=0;n<5;n++)test('Losing match '+(n+1)+' resets the entire challenge to 
  assert.deepEqual(original(c),initial)
  assert.ok(enterLeague(c))
  assert.equal(c.league.n,0)
- assert.deepEqual(c.league.pack,leagueKit)
+ assert.deepEqual(c.league.pack,c.bag)
  assert.deepEqual(c.league.order,c.order)
 })
 test('First championship and rematch each need all five wins, with a single payout',()=>{
@@ -108,6 +114,14 @@ test('First championship and rematch each need all five wins, with a single payo
  for(const rematch of [false,true]){
   assert.ok(enterLeague(c))
   assert.equal(c.league.rematch,rematch)
+  assert.deepEqual(c.league.pack,rematch?leagueKit:c.bag)
+  assert.notEqual(c.league.pack,rematch?leagueKit:c.bag)
+  if(rematch){
+   assert.ok(leagueHeal(c,4,'Revive'))
+   const broken=save(structuredClone(c))
+   broken.c.league.pack.Revive=leagueKit.Revive+1
+   assert.equal(validSave(broken),false)
+  }
   for(let i=0;i<5;i++){
    const ctx=leagueContext(c)
    assert.equal(ctx.rematch,rematch)
@@ -124,6 +138,92 @@ test('First championship and rematch each need all five wins, with a single payo
   after[3]+=1200
   assert.deepEqual(original(c),after)
  }
+})
+
+test('Purchased supplies last across the first run and are deducted once on victory, including the final battle',()=>{
+ const c=entrant()
+ assert.ok(trade(c,'Revive',true,7))
+ const bag={...c.bag}
+ assert.ok(enterLeague(c))
+ assert.ok(leagueHeal(c,0,'Potion'))
+ const ctx=leagueContext(c),b=encounter(c,ctx)
+ assert.equal(b.bag.Revive,19)
+ assert.equal(b.bag.Protein,2)
+ b.cur=b.units.find(u=>!u.side&&!u.reserve).uid
+ assert.ok(useReserveMedicine(b,b.units.find(u=>!u.side&&u.index===4).uid,'Revive'))
+ assert.equal(b.bag.Revive,18)
+ const suspended=save(c,b,ctx)
+ const over=structuredClone(suspended)
+ over.b.bag.Revive=20
+ assert.equal(validSave(over),false)
+ const resumed=restoreSave(structuredClone(suspended))
+ resumed.b.end='win'
+ settle(resumed.c,resumed.b,resumed.ctx)
+ const run=checkCopy(resumed.c)
+ assert.equal(run.league.pack.Revive,18)
+ assert.deepEqual(run.bag,bag)
+ for(let i=1;i<4;i++)round(run,i,false)
+ const last=leagueContext(run),final=encounter(run,last)
+ assert.equal(final.bag.Revive,18)
+ final.bag.Protein--
+ final.end='win'
+ settle(run,final,last)
+ settle(run,final,last)
+ assert.deepEqual(run.bag,{...bag,Revive:18,Potion:bag.Potion-1,Protein:1})
+ verify(run,final,last)
+ assert.ok(enterLeague(run))
+ assert.deepEqual(run.league.pack,leagueKit)
+ assert.deepEqual(encounter(run,leagueContext(run)).bag,leagueKit)
+})
+
+test('Old first-run checkpoints add the Bag once, preserve spent kit items and never award leftover supplies',()=>{
+ const c=entrant(),bag={...c.bag}
+ assert.ok(enterLeague(c))
+ delete c.league.supplies
+ c.league.pack={...leagueKit,Revive:2}
+ c.league.n=4
+ const desk=checkCopy(c)
+ assert.deepEqual(desk.league.pack,{...bag,Revive:14,Potion:12,'Full Restore':15,Ether:5})
+ assert.deepEqual(checkCopy(desk).league,desk.league)
+ const ctx=leagueContext(c),b=encounter(c,ctx)
+ b.bag.Revive--
+ const resumed=restoreSave(structuredClone(save(c,b,ctx)))
+ assert.equal(resumed.b.bag.Revive,13)
+ assert.deepEqual(restoreSave(structuredClone(resumed)),resumed)
+ resumed.b.end='win'
+ settle(resumed.c,resumed.b,ctx)
+ assert.deepEqual(resumed.c.bag,bag)
+ verify(resumed.c)
+})
+
+test('Eight Badges allow training past 55 to 60 without scaling up the League or wild opponents',()=>{
+ const c=entrant()
+ assert.equal(capFor(c),60)
+ visit(c,'r1')
+ healTeam(c.box)
+ for(const i of c.order)c.box[i].level=55
+ const lead=c.box[c.order[0]]
+ lead.xp=costForLevel(55)-1
+ clearBattle(c,{expedition:expedition(c)})
+ assert.ok(lead.level>55)
+ for(const i of c.order)levelUp(c.box[i],100000)
+ assert.deepEqual([lead.level,lead.xp],[60,0])
+ assert.ok(legalPartner(companion(lead)))
+ assert.ok(!legalPartner({...companion(lead),level:61}))
+ const {b}=clearBattle(c,{expedition:expedition(c)})
+ assert.ok(b.units.filter(u=>u.side).every(u=>u.level<=55))
+ assert.deepEqual([lead.level,lead.xp],[60,0])
+ const broken=save(structuredClone(c))
+ broken.c.box[c.order[0]].level=61
+ assert.equal(validSave(broken),false)
+ visit(c,'indigo')
+ assert.ok(enterLeague(c))
+ for(let n=0;n<5;n++){
+  const field=encounter(c,leagueContext(c))
+  assert.ok(field.units.every(u=>u.level===(u.side?45+n*2:60)))
+  round(c,n,false)
+ }
+ assert.ok(checkCopy(c).hall.team.every(m=>m.level===60))
 })
 
 test('League matchups preserve downed slots, duplicated partners, supplies, entry state and checkpoint order',()=>{

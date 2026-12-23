@@ -1,15 +1,17 @@
 import {artFace,btn,esc,ico} from './icons.js'
-import {ballIcon} from './balls.js'
+import {ballIcon,inCave} from './balls.js'
 import {active,catchGuide,unit} from './combat.js'
 import {items} from './rules.js'
 
-function ballHelp(name,bonus){
+function ballHelp(name,bonus,b){
  if(!bonus)return items[name][0]
  switch(name){
   case 'Net Ball':return 'This target is a Water or Bug type.'
   case 'Quick Ball':return 'It’s still the first round.'
-  case 'Timer Ball':return bonus<35?'The catch bonus grows each round until round 6.':'The Timer Ball has reached its full bonus.'
-  case 'Dusk Ball':return 'Nighttime gives this ball a boost.'
+  case 'Timer Ball':return bonus<50?'The bonus grows by 5 points each round until round 15.':'The Timer Ball has reached its full bonus.'
+  case 'Dusk Ball':
+   if(inCave(b))return b.night?'The cave and night bonuses count only once.':'The cave bonus works even in daylight.'
+   return 'Nighttime gives this ball a boost.'
   default:return 'This bonus applies in every encounter.'
  }
 }
@@ -28,7 +30,7 @@ export function showCatchGuide(app){
   g.whistle?'Catching Charm +12':'',v.luminous?'Shiny −6':''].filter(Boolean)
  const subject=`<div class="catch-subject">${artFace(v,55)}<div><strong>${v.luminous?'Shiny ':''}${esc(v.name)}</strong><small>${esc(v.types.join(' / '))} · ${v.hp} / ${v.max} HP</small></div>
   <b>${g.chance}%</b></div>`
- const summary=`<div class="catch-ball">${ballIcon(m.name,36)}<div><strong>${esc(m.name)} ×${b.bag[m.name]}${boost}</strong><small>${esc(ballHelp(m.name,g.bonus))}</small></div></div>`
+ const summary=`<div class="catch-ball">${ballIcon(m.name,36)}<div><strong>${esc(m.name)} ×${b.bag[m.name]}${boost}</strong><small>${esc(ballHelp(m.name,g.bonus,b))}</small></div></div>`
  const rows=[
   g.half?detail('At '+g.half.hp+' HP',g.half.chance):'',
   g.last!=null?detail('At 1 HP',g.last):'',

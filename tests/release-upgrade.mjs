@@ -5,13 +5,13 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import {preview} from '../tools/server.mjs'
+import {preview,publicFiles} from '../tools/server.mjs'
 import {validSave} from '../src/saves.js'
 
 const folder=resolve('.work/kanto/candidate/dist')
 if(!existsSync(resolve(folder,'index.html')))throw Error('Run npm run build:candidate before testing the hosted build.')
 const source=process.argv.find(s=>s.startsWith('--legacy='))?.slice(9)
-const old=resolve(source||'sites/legends-of-the-wild/dist')
+const old=publicFiles(resolve(source||'sites/legends-of-the-wild/dist'))
 const oldIndex=resolve(old,'index.html')
 const legacyBuild=existsSync(oldIndex)&&readFileSync(oldIndex,'utf8').includes('Legends of the Wild')
 if(source)assert.ok(legacyBuild,'Supply a pre-Kanto build with --legacy')
@@ -27,7 +27,7 @@ page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
 const wait=fn=>page.waitForFunction(fn,null,{timeout:40000})
 const tap=key=>page.locator('[data-act="'+key+'"]:visible').last().click()
 const slots=()=>page.evaluate(()=>[1,2,3].map(i=>localStorage.getItem('pwt-story-v2-'+i)))
-const kanto=()=>page.evaluate(()=>[1,2,3].map(i=>JSON.parse(localStorage.getItem('ptac-kanto-3-'+i))))
+const kanto=()=>page.evaluate(()=>Array.from({length:10},(_,i)=>JSON.parse(localStorage.getItem('ptac-kanto-3-'+(i+1)))))
 try{
  if(legacyBuild){
   await page.route(url,route=>route.fulfill({path:oldIndex,contentType:'text/html; charset=utf-8'}))
@@ -78,7 +78,7 @@ try{
  else await page.goto(url+'#test')
  await wait(()=>window.game?.page==='newVersion')
  assert.match(await page.title(),/The Kanto Journey/)
- assert.deepEqual(await kanto(),[null,null,null])
+ assert.deepEqual(await kanto(),Array(10).fill(null))
  assert.match(await page.locator('#modal').innerText(),/fresh|new game|start again/i)
  await tap('ackReset');await wait(()=>game.page==='title')
  assert.equal(await page.locator('[data-act^="continueSlot:"]').count(),0)
@@ -94,15 +94,15 @@ try{
   await page.evaluate(()=>document.querySelector('#toast').textContent='')
   await page.locator('#restore').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(raw)})
   await wait(()=>document.querySelector('#toast').textContent.includes('cannot be imported'))
-  assert.deepEqual(await kanto(),[null,null,null])
+  assert.deepEqual(await kanto(),Array(10).fill(null))
  }
  await tap('mainTitle');await tap('firstGame');await tap('storySkip')
  await page.locator('#trainerName').fill('New Journey')
  await tap('meetStarters');await tap('partnerPick:7');await tap('beginJourney')
  await wait(()=>game.page==='scene'&&game.ready)
  await tap('enterBattle');await wait(()=>document.querySelector('.oak-coach'))
- const [s,t,u]=await kanto()
- assert.ok(validSave(s)&&!t&&!u)
+ const [s,...others]=await kanto()
+ assert.ok(validSave(s)&&others.every(value=>value===null))
  assert.deepEqual(s.c.caught,[7]);assert.deepEqual(s.c.box.map(m=>m.id),[7])
  assert.equal(s.c.place,'pallet')
  for(const key of ['badges','tms','done','side','techniques','keyItems'])assert.deepEqual(s.c[key],[])

@@ -28,13 +28,22 @@ test('All 151 species use their catch rates. Net, Quick, Timer and Dusk activate
     assert.equal(captureOdds(b,u,v,itemMove(k)),clamp(Math.round(points),5,99))
    }
   }
-  assert.equal(ballBonus(b,v,'Net Ball'),s.types.some(t=>t==='Water'||t==='Bug')?35:0)
+  assert.equal(ballBonus(b,v,'Net Ball'),s.types.some(t=>t==='Water'||t==='Bug')?42:0)
  }
+ assert.match(items['Quick Ball'][0],/42 points in round 1\b/)
+ assert.equal(items['Quick Ball'][1],70)
+ assert.match(items['Net Ball'][0],/42 points for Water or Bug/)
+ assert.equal(items['Net Ball'][1],60)
+ assert.match(items['Dusk Ball'][0],/42 points in caves or at night/)
+ assert.equal(items['Dusk Ball'][1],70)
+ assert.match(items['Timer Ball'][0],/first 5 rounds.*\+5 points per round.*\+50/)
+ assert.equal(items['Timer Ball'][1],55)
  for(const night of [true,false])for(let i=1;i<50;i++){
   b.night=night;b.round=i
-  assert.equal(ballBonus(b,v,'Dusk Ball'),night?34:0)
-  assert.equal(ballBonus(b,v,'Quick Ball'),i===1?32:0)
-  assert.equal(ballBonus(b,v,'Timer Ball'),Math.min(35,(i-1)*7))
+  assert.equal(ballBonus(b,v,'Dusk Ball'),night?42:0)
+  assert.equal(ballBonus(b,v,'Quick Ball'),i===1?42:0)
+  assert.equal(ballBonus(b,v,'Timer Ball'),i<=5?0:i>=15?50:5*(i-5))
+  if(i<=5)assert.equal(captureOdds(b,u,v,itemMove('Timer Ball')),captureOdds(b,u,v,itemMove('Poké Ball')))
  }
  assert.equal(balls.length,9)
  assert.equal(new Set(balls.map(k=>ballIcon(k))).size,balls.length)
@@ -68,18 +77,23 @@ test('Previewing every ball never rolls the outcome. Each throw consumes only it
   assert.ok(validSave({...saveTag,c,b,ctx,home:false}))
  }
 })
-test('Auto selects the highest actual catch chance and breaks capped ties with price',()=>{
+test('Auto selects the highest actual catch chance and breaks ties with price',()=>{
  const b=battle({team:[25],enemy:[7],wild:true,objective:'capture',bag:all})
  const [u,v]=b.units
  b.cur=u.uid;v.i=at(b,5,4).i;u.i=at(b,3,4).i
  for(const t of b.tiles)Object.assign(t,{kind:'grass',h:1,prop:''})
  const choice=()=>plan(b).m?.name
  v.hp=Math.round(v.max*.8)
- assert.equal(choice(),'Net Ball')
+ assert.equal(choice(),'Net Ball') // Same odds as Quick Ball on Squirtle, lower price.
  b.bag['Net Ball']=0;assert.equal(choice(),'Quick Ball')
  b.round=2;assert.equal(choice(),'Ultra Ball')
  b.night=true;assert.equal(choice(),'Dusk Ball')
- b.round=6;assert.equal(choice(),'Timer Ball')
+ b.round=6;assert.equal(choice(),'Dusk Ball')
+ b.night=false;assert.equal(choice(),'Ultra Ball')
+ b.round=10;assert.equal(choice(),'Ultra Ball')
+ b.round=11;assert.equal(choice(),'Timer Ball')
+ b.night=true;b.round=13;assert.equal(choice(),'Dusk Ball')
+ b.round=14;assert.equal(choice(),'Timer Ball')
  v.hp=1;v.status.sleep=2;u.held='Catching Charm'
  const [master,top]=ballChoices(b,u,v)
  assert.equal(master.name,'Master Ball')

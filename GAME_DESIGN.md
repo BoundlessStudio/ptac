@@ -132,7 +132,7 @@ Each Gym has a trainer and a Leader. Give each of the seven opening Leaders a ro
 
 | Badges already won | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Training cap | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 55 |
+| Training cap | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 60 |
 | Leader’s ace | 9 | 14 | 19 | 24 | 29 | 34 | 39 | 44 | — |
 
 These are the initial balance targets. Giovanni is eighth and requires the Rocket story to be resolved. A Leader demonstrates tactics available to the player. Award a Badge, prize money, a signature TM and further local opportunities on first victory only.
@@ -352,7 +352,11 @@ Keep their identity visible even when Transform changes a model. Neither battle 
 
 ## 14. The League and life as Champion
 
-After Victory Road, let players inspect all five opponents at the League desk. Use Prepare for Indigo to compare optional move changes at Victory Road and the League desk. After a loss, check the PC before suggesting a reachable trail. Weigh the moves’ power, relevant attack stats and weaknesses to enemy moves. Name up to two moves and their targets. Entry locks the party, moves and gear. Carry damage and persistent conditions. Share six Potions, six Full Restores, five Revives and two Ethers across all five matches. Allow saves, treatment and starter swaps between wins.
+After Victory Road, let players inspect all five opponents at the League desk. Use Prepare for Indigo to compare optional move changes at Victory Road and the League desk. After a loss, check the PC before suggesting a reachable trail. Weigh the moves’ power, relevant attack stats and weaknesses to enemy moves. Name up to two moves and their targets.
+
+The eighth Badge lets players train to level 60. Keep the five opponents at levels 45, 47, 49, 51 and 53. Before the first title, let players stock up at the desk’s Poké Mart and use their own Bag across all five matches. Deduct what they used when they win the title. For title defenses, supply one kit of six Potions, six Full Restores, five Revives and two Ethers. Keep the player’s Bag intact.
+
+Entry locks the party, moves and gear. Carry damage and persistent conditions. Allow saves, treatment and starter swaps between wins.
 
 | Opponent | Specialty | Tactical question |
 | --- | --- | --- |
@@ -466,13 +470,13 @@ Gym rematches change tactics, weather and the field. Leaders favor their signatu
 
 ## 18. Return trips and local discoveries
 
-There are 59 destinations, 71 connections and 25 local discoveries. Show the reason to return, the missing skill and the reward. A win can record progress. The player claims each discovery once.
+There are 59 destinations, 71 connections and 26 local discoveries. Show the reason to return, the missing skill and the reward. A win can record progress. The player claims each discovery once.
 
 | Where to return | What to try |
 | --- | --- |
 | Pallet and Route 1 | Tell Mom about the first Badge. Search the long grass. Use Cut by the fence to open the hidden shortcut to Viridian City. |
 | Viridian Forest | Bring back a Bug type, clear a hidden path or spend a Potion to treat a hurt Pokémon. |
-| Mt. Moon | Visit after dark for Clefairy tracks. Use Strength on the miners’ route and Flash to reveal prints in the rock. |
+| Mt. Moon | Catch any wild Pokémon here with a Dusk Ball for “By lantern light”. The miners lend one per outing until you claim two Revives. Visit after dark for Clefairy tracks. Use Strength on the miners’ route and Flash to reveal prints in the rock. |
 | Cerulean and Vermilion | Enter a Net Ball fishing contest or catch the species indicated by the harbor clock. Check ferry departures before sailing. |
 | Lavender and Celadon | Leave a flower for a friendship boost. Cut through Hidden Grove to Route 3 and check the hollow tree. |
 | Safari Zone | Catch by round three with loaned Net Balls. In the reserve, try a full-HP capture without using the Master Ball. |

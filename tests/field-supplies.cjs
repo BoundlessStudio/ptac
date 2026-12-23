@@ -2,7 +2,7 @@
 require('./launch.cjs')(async({page,assert})=>{
  const {plainFight}=await import('./combat-fixture.mjs')
  const {act,itemMove,useReserveMedicine}=await import('../src/combat.js')
- const {medicines:battleSupplies}=await import('../src/combat.js')
+ const {battleSupplies}=await import('../src/rules.js')
  const setup=(name,reserve=false,sleep=false)=>{
   const {b,u,g,v,observer}=plainFight({team:[25,9,6],enemy:[19,7],fieldLimit:2,wild:true})
   b.mode='Expedition'
@@ -90,5 +90,5 @@ require('./launch.cjs')(async({page,assert})=>{
  assert.ok(reserve.calls.some(c=>c[0]===3&&c[1]==='portrait'),JSON.stringify(reserve))
  assert.ok(!reserve.calls.some(c=>c[0]===2))
  await check(setup('Ether'),true)
- console.log('All available medicines, sleep, reserve with an occupied last tile and reduced motion passed.')
+ console.log('All 15 supplies, sleep, reserve with an occupied last tile and reduced motion passed.')
 },1366,768)

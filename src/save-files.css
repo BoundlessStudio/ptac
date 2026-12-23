@@ -1,0 +1,80 @@
+.save-list .dialog-body{padding-block:4px 12px}
+.save-list .save-row{gap:10px;padding:13px 0}
+.save-list .save-row:last-of-type{border:0}
+.save-list .save-row>div:first-child{flex:1 1 250px}
+.save-list .save-row .row{gap:7px}
+.save-list .save-row .mini{font-size:14px;gap:5px}
+.save-list .slot-action:not(.share-link,.export-save) svg{display:none}
+.save-list .share-link{color:var(--gold);background:#56432b80;border-color:#e6b860a8}
+.save-list .mini:hover,.save-transfer .mini:hover{border-color:var(--gold);filter:brightness(1.2)}
+.save-list .empty-slot{padding:9px 0}
+.save-list .empty-slot>div:first-child{flex:1 1 90px}
+.save-list .empty-slot h3{color:var(--dim);font:600 14px var(--sans);margin-top:4px}
+.save-list .save-row .overline,.save-transfer .overline{font-size:12px;letter-spacing:.08em}
+.save-list .note{margin:8px 0}
+.save-transfer .dialog-head>div,.transfer-summary>div,.transfer-slot>span{min-width:0;overflow-wrap:anywhere}
+.save-transfer .dialog-body{font-size:16px}
+.save-transfer .dialog-body .transfer-hint,.transfer-summary p{font-size:14px}
+.transfer-summary{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+.transfer-summary svg,.transfer-input{color:var(--gold)}
+.transfer-summary h3{margin-bottom:3px}
+.transfer-status:not(:empty),.transfer-warning{margin-top:14px;padding:10px 12px;background:#071b2e99;border-radius:8px;color:var(--gold)}
+.transfer-status:empty{display:none}
+.transfer-warning{color:#ffbcaa}
+.transfer-send{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:20px}
+.transfer-send canvas{width:100%;height:auto;border-radius:9px;image-rendering:pixelated}
+.transfer-send p{line-height:1.4}
+.transfer-digits{margin:14px 0 9px}
+.transfer-digits strong,.save-transfer input#transfer-code{font:800 28px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.09em}
+.save-transfer input,.transfer-digits strong{user-select:text;-webkit-user-select:text}
+.save-transfer input.transfer-url{display:block;width:100%;margin:17px 0 10px;font-size:16px;min-height:44px}
+.transfer-expiry{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.transfer-expiry p{flex:1 1 175px}
+.transfer-expiry button{color:#ffc2af}
+.save-transfer .foot button,.save-transfer .dialog-body button{min-height:44px}
+.transfer-input{display:grid;gap:6px;margin:18px 0 10px;font-size:14px;font-weight:800}
+.save-transfer input#transfer-code{text-align:center;color:var(--ivory);width:100%}
+.save-transfer input#transfer-code::placeholder{color:var(--dim);opacity:.8}
+.transfer-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;padding:3px}
+.transfer-slot{border:1px solid #6d8fa882;padding:11px 13px;border-radius:9px;text-align:left;justify-content:space-between;background:#091c2f80;color:var(--dim);font-size:15px}
+.transfer-slot.occupied{border-color:var(--line);background:#274359;color:var(--ivory)}
+.transfer-slot:hover{border-color:var(--gold);background:#345269}
+.transfer-slot b{display:block;margin-top:5px}
+.transfer-slot svg{color:var(--gold)}
+@media(max-width:780px){
+ .save-list .save-row{gap:8px;padding-block:11px}
+ .save-list .save-row .slot-actions{flex-wrap:nowrap;gap:8px;justify-content:flex-end}
+ .save-list .save-row .slot-action{width:clamp(44px,13vw,52px);height:44px;padding:0;flex:none}
+ .save-list .save-row .slot-action span{display:none}
+ .save-list .save-row .slot-action svg{display:block;width:21px;height:21px}
+ .save-list .empty-slot{padding-block:7px}
+ .save-list .save-row h3{margin-top:4px}
+}
+@media(max-width:600px){
+ .save-list .save-row:not(.empty-slot) .slot-actions{flex-basis:100%}
+ .save-list .save-row .slot-actions{gap:clamp(6px,2.5vw,12px)}
+}
+@media(max-width:560px){
+ .save-transfer .dialog-body p{font-size:16px}
+ .save-transfer .transfer-summary p{font-size:14px}
+ .save-transfer .foot button{flex:auto}
+ .transfer-send{grid-template-columns:1fr;justify-items:center;text-align:center;gap:12px}
+ .transfer-send canvas{max-width:166px}
+ .transfer-digits{margin:10px 0 5px}
+ .transfer-digits .overline{justify-content:center}
+ .transfer-slot{padding:10px;font-size:14px}
+ .transfer-slot svg{display:none}
+}
+@media(max-width:360px){
+ .save-list .empty-slot>div:first-child{flex-basis:66px}
+ .save-list .save-row .slot-actions{gap:6px}
+ .save-transfer .foot button{padding-inline:7px}
+}
+@media(max-height:470px){
+ .save-transfer .dialog-body,.save-list .dialog-body{padding-block:9px}
+ .save-transfer .foot,.save-list .foot{padding-block:7px}
+ .save-transfer .foot button{padding-block:5px;min-height:36px}
+ .transfer-send{grid-template-columns:minmax(96px,30%) 1fr;gap:12px}
+ .transfer-send p{font-size:14px}
+ .transfer-digits{margin:5px 0}
+}

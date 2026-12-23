@@ -6,20 +6,18 @@ import {capFor,worldOpen} from './kanto/progress.js'
 import {whereabouts,landmarks} from './kanto/atlas.js'
 import {textButton,btn,ib,ico,label,esc,artFace,pad,dexno,cost} from './icons.js'
 import {transformGuide} from './transform.js'
-import {isBerry} from './berries.js'
-import {berryIcon} from './berry-icons.js'
-import {ballIcon} from './balls.js'
+import {itemIcon} from './item-icons.js'
 import {capacity,forSale,sellPrice} from './mart.js'
 import {marketAction,updateOrder} from './mart-ui.js'
-import {types,moves,moveInfo,items,balls,gear,natures,natureText,color,altersStats,coverageMove} from './rules.js'
-import {species,health,passives,instincts,ids,derive,getLearn,learnedAt,skillPoints,evoText,canEvolve,evolutionPlan,evolve,costForLevel,movementNames as walk} from './roster.js'
+import {types,moves,moveInfo,items,gear,natures,natureText,color,altersStats,coverageMove} from './rules.js'
+import {species,health,passives,instincts,ids,derive,getLearn,learnedAt,skillPoints,evoText,canEvolve,evolutionPlan,evolve,costForLevel,maxLevel,movementNames as walk} from './roster.js'
 import {statKeys,statNames,statLong,trainingOptions,trainingTypes} from './training.js'
 import {explain} from './terms.js'
 import {practicePlan,moveAwards} from './kanto/move-practice.js'
 import {reviewMoves} from './move-guide.js'
 import {fieldStatus} from './status-ui.js'
 import {fieldSkills} from './traversal.js'
-import {applyItemPlan,itemPlan,inactiveGear,medicine,stone,stoneFor} from './bag.js'
+import {bagTabs,tabFor,applyItemPlan,itemPlan,inactiveGear,medicine,stone,stoneFor} from './bag.js'
 import {fieldSize,unit,effectiveness} from './combat.js'
 import {party,contract,chapterFor,add,price,record,expedition} from './campaign.js'
 import {dexIndex,completeDex} from './collection.js'
@@ -50,8 +48,6 @@ function learnerName(c,index){
 }
 const title=m=>esc((m.luminous?'✦ ':'')+partnerName(m))
 const worth=(s)=>s.rarity===3?'Legendary':s.rarity===2?'Rare':s.rarity===1?'Uncommon':'Common'
-const category=k=>!gear[k]?'Supplies':stone(k)?'Stones':'Held items'
-const itemIcon=k=>balls.includes(k)?'Ball':category(k)==='Stones'?'Gem':gear[k]?'Package':k==='Ether'?'Zap':'FlaskRound'
 const cash=c=>`<span class="money">${ico('Coins',17)} ${c.coins} ₽</span>`
 const locked='<p class="note">This is your saved party. Visit Battle party for live HP and energy. Change moves, held items and training between battles.</p>'
 const playButtons=`<div class="viewer-controls">
@@ -72,7 +68,7 @@ function card(c,index,limit=0,compare=''){
  <small>${s.types.join(' / ')} · ${compare||s.passive}${status&&hp?' · '+esc(status):''}</small>
  ${meter('HP',hp,d.max,'hp')}
  <div class="pins">${evo?'<em>'+ico('Sparkles',13)+'Ready to evolve</em>':points?'<em>'+ico('PlusCircle',13)+points+' training choice'+(points>1?'s':'')+'</em>':'<span>'+ico('Heart',13)+m.bond+'</span>'}
- ${m.held?'<span>'+ico('Package',13)+esc(m.held)+'</span>':''}</div></div>`,'mon-card'+(starting?' starting':hp?'':' fainted'),desc.join(' · '),next?'data-notice':'')
+ ${m.held?'<span>'+itemIcon(m.held,18)+esc(m.held)+'</span>':''}</div></div>`,'mon-card'+(starting?' starting':hp?'':' fainted'),desc.join(' · '),next?'data-notice':'')
 }
 export {smallMove}
 const statPaint=['#6cdaa1','#ffa279','#efca6b','#7fc4ff','#a9a1fc','#f78fc4']
@@ -119,14 +115,14 @@ function training(m,edit){
 function gearList(c,m,edit){
  const describe=k=>{
   if(!k)return 'Remove held gear'
-  if(category(k)!=='Stones')return esc([gear[k][0],inactiveGear(m,k)].filter(Boolean).join(' '))
+  if(!stone(k))return esc([gear[k][0],inactiveGear(m,k)].filter(Boolean).join(' '))
   const s=species[m.id],path=s.evolutions.find(([,method,v])=>method==='Item'&&v===k)
   return path?'Evolves '+title(m)+' into '+species[path[0]].name+'. Preview below.':'No effect on '+title(m)+'.'
  }
- const options=Object.keys(gear).filter(k=>category(k)!=='Supplies'&&(c.bag[k]||m.held===k))
+ const options=Object.keys(gear).filter(k=>c.bag[k]||m.held===k)
  return `<h3>Held item</h3><p>Replaced items return to your bag. Evolution uses a matching held item first.</p>
  ${!edit?'<p class="note">Change held items and evolve between battles, outside a League run.</p>':''}
- <div class="role-list">${['',...options].map(k=>btn('equip:'+k,`<span>${m.held===k?ico('CircleCheck',18):berryIcon(k,22)||ico('Package',18)}</span><span><b>${k||'No item'}</b> <small>${describe(k)}</small></span>${k&&m.held!==k?'×'+c.bag[k]:''}`,m.held===k?'current':'',null,disabled(!edit))).join('')}</div>
+ <div class="role-list">${['',...options].map(k=>btn('equip:'+k,`<span>${itemIcon(k,32)||ico(m.held===k?'CircleCheck':'Package',18)}</span><span><b>${k||'No item'}</b> <small>${describe(k)}</small></span>${k&&m.held!==k?'×'+c.bag[k]:''}`,m.held===k?'current':'',null,disabled(!edit))).join('')}</div>
  <h3>Evolution</h3>${evolutions(c,m,edit)}`
 }
 function evolutions(c,m,edit){
@@ -165,11 +161,11 @@ function evolutionPreview(c,m,next){
 }
 function bio(c,m,edit){
  const s=species[m.id],d=derive(m),status=fieldStatus(m)
- const care=!edit?'':fit(m)?'Heal at a Pokémon Center or use a Full Restore.':'Use a Revive from your Bag or visit a Pokémon Center for free care.'
+ const care=!edit?'':fit(m)?'Visit a Pokémon Center or use Full Heal or Full Restore.':'Use a Revive from your Bag or visit a Pokémon Center for free care.'
  return `<div class="mon-stats">${status?'<p class="partner-health"><strong>'+esc(status)+'</strong> '+care+'</p>':''}<div class="row">${typesOf(m.id)} <span>${walk[s.mode]} · ${d.steps} steps · Jump ${d.jump}</span></div>
  ${statBars(statKeys.map(k=>d[k]))}
  ${meter('HP',health(m),d.max,'hp')}
- ${m.level<55?meter('XP',m.xp,costForLevel(m.level),'ep'):'<p>Maximum level</p>'}
+ ${m.level<maxLevel?meter('XP',m.xp,costForLevel(m.level),'ep'):'<p>Maximum level</p>'}
  <div class="between"><span class="stat">${ico('Heart',16)}<b>${m.bond}</b> ${explain('Friendship')}</span>${stat('Zap',d.cap,'Energy')+stat('Package',m.held||'No item','')}</div>
  <div class="rule"><h3>${ico('Star',18)} ${s.passive}</h3><p>${passives[s.passive]}</p><p>${m.nature} · ${natureText[natures.indexOf(m.nature)]}</p>
  ${m.held?'<p><b>'+esc(m.held)+'</b> · '+esc([gear[m.held][0],inactiveGear(m)].filter(Boolean).join(' '))+'</p>':''}
@@ -403,26 +399,28 @@ export const teamScreens={
  inventory(tab='Supplies',shop=false){
   this.itemTab=tab;this.shopOpen=shop;this.cart=null
   const c=this.c
-  if(this.page==='world'||this.page==='menu'||this.page==='cityLesson')this.invBack=this.page==='cityLesson'?'world':this.page
+  if(['world','menu','cityLesson','leagueDesk'].includes(this.page))this.invBack=this.page==='cityLesson'?'world':this.page
   if(this.page==='brief')this.invBack='returnBrief'
-  const tabs=['Supplies','Held items','Stones']
+  const tabs=Object.keys(bagTabs)
   const nav=`<nav class="tabs">${tabs.map(t=>btn((shop?'shop:':'bagView:')+t,t==='Stones'?'Evolution':t,t===tab?'active':'')).join('')}</nav>`
-  const list=Object.keys(items).filter(k=>category(k)===tab&&(shop?forSale(k):c.bag[k]))
-  const rows=list.map(k=>{
+  const groups=Object.entries(bagTabs[tab])
+  const list=groups.flatMap(([label,names])=>names.filter(k=>shop||c.bag[k]).map((k,i)=>({k,heading:i?'':label})))
+  const rows=list.map(({k,heading})=>{
    const cost=price(c,k),sell=sellPrice(k)
    const use=medicine(k)||stone(k)
    const available=disabled(!capacity(c,k,shop))
-   const act=shop?btn('quantity:'+k,'Qty','mini pick-count','Choose quantity of '+k,available)+
+   const act=shop&&!forSale(k)?'<span class="gift-only">Gift only</span>':shop?btn('quantity:'+k,'Qty','mini pick-count','Choose quantity of '+k,available)+
     btn('buy:'+k,ico('Coins',15)+' '+cost+' ₽','mini one-price','Buy one '+k+' for '+cost+' ₽',available):this.home?
     (use?btn('bagTargets:use:'+k,'Use','mini use-item','Use '+k):'')+
     (gear[k]?btn('bagTargets:give:'+k,'Give','mini use-item','Give '+k):'')+
     (k==='Master Ball'||!whereabouts(c).center?'':btn('sell:'+k,'Sell · '+sell+' ₽','mini sell-item','Sell '+k,available)):''
    const match=stone(k)?c.order.map(i=>c.box[i]).filter(m=>stoneFor(m,k)>=0):[]
-   const summary=stone(k)?match.length?'Ready in your party · '+match.map(title).join(', '):'No one in your party can use this '+(k==='Linking Cord'?'cord':'stone')+'.':esc(items[k][0])
-   return `<div class="item-row">${balls.includes(k)?ballIcon(k,25):berryIcon(k,26)||ico(itemIcon(k),22)}<div><b>${k} <span>×${c.bag[k]||0}</span></b><small>${summary}</small></div><aside>${act}</aside></div>`
+   const summary=shop&&k==='Premier Ball'?'Get one free for every 10 of the same ball bought in one order. Same catch chance as a Poké Ball.':stone(k)?match.length?'Ready in your party · '+match.map(title).join(', '):'No one in your party can use this '+(k==='Linking Cord'?'cord':'stone')+'.':esc(items[k][0])
+   return (heading?'<h3 class="item-section">'+heading+'</h3>':'')+`<div class="item-row">${itemIcon(k,48)}<div><b>${k} <span>×${c.bag[k]||0}</span></b><small>${summary}</small></div><aside>${act}</aside></div>`
   }).join('')
-  const note=shop?(list.some(k=>discount(c,k))?'Your discounts are included. ':'')+'Tap a price to buy one or Qty to choose how many.'+
-    (tab==='Supplies'?' Get a free Premier Ball for every 10 of the same ball in one order.':tab==='Held items'?' Give a Berry to a Pokémon from the Bag. It can eat it once during battle.':''):
+  const note=shop?(list.some(({k})=>discount(c,k))?'Your discounts are included. ':'')+'Tap a price to buy one or Qty to choose how many.'+
+    (tab==='Supplies'?' Get a free Premier Ball for every 10 of the same ball in one order.':tab==='Held items'?' Give a Berry to a Pokémon from the Bag. It can eat it once during battle.':tab==='Battle items'?' These single-use items cost one action in battle.':''):
+   tab==='Battle items'?'Use these from the Bag in battle. Each costs one action. Switching clears vitamin boosts unless you use Baton Pass.':
    !this.home?'You can use supplies in battle. Change held items between battles.':
    tab==='Stones'?'Use an item to preview evolution, or give it to a Pokémon to hold.':tab==='Held items'?'Each Pokémon can hold one item. The previous item returns to the Bag.':'Use medicine here or in battle. Poké Balls and Ethers are used in battle.'
   this.dialog('inventory',shop?'Poké Mart':'Bag',nav+'<p class="note">'+note+'</p>'+(rows||'<p class="empty">None in your bag. Visit the Poké Mart in any town.</p>'),{cls:'bag-panel',back:this.invBack||'world',label:shop?'Buy supplies':'Items',width:735,foot:cash(c)+(this.home&&whereabouts(c).center&&!c.league?btn(shop?'bagView:'+tab:'shop:'+tab,shop?'View bag':'Shop','secondary'):'')+btn('back','Done','gold')})
@@ -435,11 +433,11 @@ export const teamScreens={
   const choices=list.map(i=>({m:c.box[i],i,p:itemPlan(c,i,k,mode)})).filter(x=>x.p)
   if(box)choices.sort((a,b)=>Number(!!a.p.reason)-Number(!!b.p.reason))
   const nav=`<nav class="tabs">${btn(key,'Party',box?'':'active')}${btn(key+':box','Storage',box?'active':'')}</nav>`
-  const help=isBerry(k)?berryIcon(k,28)+' '+esc(items[k][0])+' Choose a holder.':mode==='give'?'Choose a Pokémon to hold this item.':stone(k)?'Choose a Pokémon to preview its evolution.':'Choose a Pokémon to heal. This uses one '+k+'.'
+  const help=itemIcon(k,36)+' '+(mode==='give'?esc(items[k][0])+' Choose a holder.':stone(k)?'Choose a Pokémon to preview its evolution.':'Choose a Pokémon to treat. This uses one '+k+'.')
   const listBody=choices.map(({m,i,p})=>btn('bagApply:'+i,artFace(m,48)+`<div><b>${title(m)} <small>Lv. ${m.level}</small></b>
    <small>${esc(p.reason||p.summary)}${p.returned?' · Return '+esc(p.returned)+' to Bag':''}</small></div>`+
    (p.reason?'':ico('ChevronRight',18)),'recipient',null,disabled(!!p.reason))).join('')
-  const back='bagView:'+category(k)
+  const back='bagView:'+tabFor(k)
   this.dialog('bagTarget',k,nav+'<p>'+help+'</p><div class="recipients">'+(listBody||'<p>No Pokémon here.</p>')+'</div>',{back,width:590,label:'Bag · '+c.bag[k]+' left',foot:btn(back,'Cancel','secondary')})
  },
  dex(){
@@ -505,7 +503,7 @@ export const teamScreens={
  },
  teamAction(cmd,args){
   const [a]=args,i=+a,c=this.c,index=this.monIndex,m=c.box[index]
-  if(collectionAction(this,cmd,a)||marketAction(this,cmd,a,itemIcon))return true
+  if(collectionAction(this,cmd,a)||marketAction(this,cmd,a))return true
   const show=(tab=this.profileTab)=>{this.save();this.profile(index,tab)}
   switch(cmd){
    case 'learnTM':if(this.page==='profile'&&this.home&&teachTM(c,index,a)){show('moves');this.toast('Learned '+a+'. Choose an equipped move to swap it in.')}break
@@ -656,7 +654,7 @@ export const teamScreens={
        this.monIndex=i
        this.teamAction('evolve',[String(plan.path)])
       }else if(applyItemPlan(c,i,k,mode)){
-       this.save();this.inventory(category(k))
+       this.save();this.inventory(tabFor(k))
        if(mode!=='give')this.audio.fx('heal')
        this.toast(partnerName(c.box[i])+' · '+(mode==='give'?'Now holding '+k:plan.summary))
       }

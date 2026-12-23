@@ -470,6 +470,11 @@ export function playJourney(options={}){
   throw Error('Stalled at '+key)
  }
  function readyLeague(attempt){
+  // Buy supplies at Indigo Plateau before the first title. A defense
+  // always uses its own fixed kit, regardless of the trainer's stock.
+  if(!c.ending&&(prepared||attempt))for(const [item,count] of [['Revive',8],['Full Restore',8]]){
+   while((c.bag[item]||0)<count&&buy(item)){}
+  }
   // Read coverage, range and power from the move list. In particular,
   // bring an Ice or Rock move for Lance, and a way to target Ghosts.
   for(const index of c.order){
@@ -544,7 +549,7 @@ export function playJourney(options={}){
    }
    assert.equal(JSON.stringify([c.box,c.order,c.bag,c.coins]),original)
    if(options.leagueStudy&&[2,7,12].includes(attempt))studyLastMatch(lostMatch)
-   if(attempt%2===0)for(let i=0;i<5&&C.party(c).some(m=>m.level<55);i++)wild(trainAt[(attempt+2+i)%7])
+   if(attempt%2===0)for(let i=0;i<5&&C.party(c).some(m=>m.level<capFor(c));i++)wild(trainAt[(attempt+2+i)%7])
    assert.ok(setOrder(c,[...c.order.slice(1),c.order[0]]))
   }
   throw Error('Failed to win the Pokémon League')

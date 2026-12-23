@@ -6,7 +6,7 @@
 
 **Scale** — 59 destinations, 71 connections, 44 story encounters, 78 optional requests, 48 tactical fields, 24 speaking characters, eight Gyms and a five-match League. The 122 story and request entries reuse fields. Wild expeditions, the League, the rental Tower and practice matches are separate. The roster has 151 base Pokémon, 184 Pokémon moves and eight distinct battlefield techniques.
 
-**[Update 43 is live](https://ptac.rgbknights.com/).** You can keep playing your Update 41 campaign. If you last played before Update 41, start a new journey in one of three separate slots. Earlier data stays intact. Audio, graphics and accessibility preferences carry over. Export new saves in format 4 and share new Challenge Cards in format 2. [Read the Update 43 patch notes](release/Pokemon-Tactics-Update-43.html).
+**[Play online](https://ptac.rgbknights.com/).** You can keep playing your Update 41 campaign. If you last played before Update 41, start a new journey in one of ten separate slots. Earlier data stays intact. Audio, graphics and accessibility preferences carry over. Export new saves in format 4 and share new Challenge Cards in format 2. [Read the Update 43 patch notes](release/Pokemon-Tactics-Update-43.html).
 
 **[Update 43 story and combat recheck](V2_STORY_REVIEW.md)** covers the changes since Update 41, including quest directions, dialogue, battlefield warnings and persistent stat stages. An Update 41 player can continue without restarting.
 
@@ -20,7 +20,7 @@ The checklist follows Jamie’s final answers. **Built** means the feature is in
 | World and narrative | Built | Kanto replaces the fictional map, geography, missions, dialogue, Leaders and Badges. Rocket operations and rival encounters connect the regions. | [Story](src/kanto/plot.js) |
 | Old politics | Retired | The Crown, Commons, Keepers, political reputation, faction endings and guardian mythology are out of the campaign. | [Design](GAME_DESIGN.md) |
 | Battlefield trainers | Retired | Trainers speak, teach, introduce battles and direct teams. No trainer pieces, trainer HP, stamina, classes, specializations or proximity checks for switching, catches or items. | [Battle setup](src/campaign.js) |
-| Old save conversions | Retired | No legacy journeys, collection transfers or conversions. Older saves are detected and rejected. The game leaves them separate from the three new slots. | [Upgrade checks](tests/release-upgrade.mjs) |
+| Old save conversions | Retired | No legacy journeys, collection transfers or conversions. Older saves are detected and rejected. The game leaves them separate from the ten current slots. | [Upgrade checks](tests/release-upgrade.mjs) |
 | Reset and preferences | Built | Explain the change once. Start the collection, shinies, Pokédex, levels, friendships, inventory, currency, story, requests, reputation, exploration, Tower and suspended battles from scratch. Keep device preferences. | [Reset checks](tests/reset.cjs) |
 | Backup controls | Built | Name the trainer and destination on saves. Import, export, cancel and confirm replacement. Reject incompatible files without damaging the selected slot. | [Slot checks](tests/save-identity.cjs) |
 
@@ -60,7 +60,7 @@ The checklist follows Jamie’s final answers. **Built** means the feature is in
 
 | Work | Status | What changed | Evidence |
 | --- | --- | --- | --- |
-| Free order and caps | Built | Choose any order for seven Gyms. Scale by Badges, independent of the player’s lead. The nine caps are 10, 15, 20, 25, 30, 35, 40, 45 and 55. | [Levels](src/kanto/leaders.js) |
+| Free order and caps | Built | Choose any order for seven Gyms. The nine training caps are 10, 15, 20, 25, 30, 35, 40, 45 and 60. The last Badge lets players outlevel the League. | [Levels](src/kanto/leaders.js) |
 | Gym encounters | Built | Each Gym has a coach, a themed field and a Leader. A first victory grants its Badge, prize money, reusable signature TM and access to local follow-ups. | [108 lineups](tests/kanto-lineups.test.js) |
 | Pewter and Cerulean | Built | Brock teaches height and defense with Boulder and Rock Tomb. Misty teaches water and crossings with Cascade and Water Pulse. | [Leaders](src/kanto/leaders.js) |
 | Vermilion and Celadon | Built | Lt. Surge uses Speed and timing with Thunder and Thunderbolt. Erika uses status and area control with Rainbow and Energy Ball. | [Leaders](src/kanto/leaders.js) |
@@ -133,7 +133,7 @@ The checklist follows Jamie’s final answers. **Built** means the feature is in
 | Work | Status | What changed | Evidence |
 | --- | --- | --- | --- |
 | Five consecutive fights | Built | Lorelei, Bruno, Agatha, Lance, then the rival. Inspect opposing teams before entry. Lock the party and gear. Carry injuries and conditions. Save, treat and reorder between wins. | [League rules](src/kanto/league.js) |
-| Shared supplies | Built | Six Potions, six Full Restores, five Revives and two Ethers across the challenge. A defeat or withdrawal restores entry state and restarts at Lorelei without the ordinary blackout penalty. | [League tests](tests/kanto-league.test.js) |
+| Shared supplies | Built | Stock up at the entry desk and use the campaign Bag through the first title. Winning spends used items. Title defenses share six Potions, six Full Restores, five Revives and two Ethers. A loss or withdrawal restores entry supplies and restarts at Lorelei. | [League tests](tests/kanto-league.test.js) |
 | Hall of Fame | Built | Record the actual winning lineup. Award 1,200 ₽ for the first title. Show the personalized conclusion and allow future defenses. | [Title run](tests/league-run.cjs) |
 | Two legendary victories | Built | First victory earns respect, Seen and a keepsake. A harder second fight earns trust, one recruit and Caught. Show progress in the Pokédex. Roll shiny eligibility on joining. | [Recruitment](tests/guardian-recruit.cjs) |
 | Legendary birds | Built | Articuno at Seafoam, Zapdos at the Power Plant and Moltres on Victory Road. First encounters can happen before the League. Recruitment opens after the title. Missed first meetings remain available. | [Trials](src/kanto/legend-rules.js) |
@@ -169,6 +169,7 @@ The checklist follows Jamie’s final answers. **Built** means the feature is in
 | 01 Storage capacity | Verified | Use one 5,000-partner limit for balls, Run, rewards, PC choices, the Tower and suspended battles. Never replace a valid slot with invalid state. | [Checks](tests/capacity.test.js) · [Checks](tests/capacity.cjs) |
 | Concurrent saves | Verified | Pause a stale tab when another tab changes or clears the slot. Keep both copies through Export or Save here. Check again after every overwrite, import or reload prompt. | [Rules](tests/slot-races.test.js) · [Three sizes](tests/slot-races.cjs) · [Three browsers](tests/two-windows.mjs) |
 | 02 Large backups | Verified | Export and reimport a full PC, including metadata, names, moves and a suspended battle. Accept valid current-format exports above 2 MB and reject incompatible journeys before writing. | [Checks](tests/capacity.test.js) · [Checks](tests/capacity.cjs) |
+| Save links | Verified | Share an encrypted copy online. Open the link or QR, enter a separate code and confirm a destination in one of ten slots. Keep the original and protect the chosen slot if storage fails or another tab changes it. | [Service](tests/save-links.test.js) · [Browser checks](tests/save-sharing.mjs) |
 
 ## 12 · P1 · Rewards and teaching
 
@@ -288,7 +289,7 @@ The checklist follows Jamie’s final answers. **Built** means the feature is in
 | Indigo Plateau | Verified | Give all five League opponents a shared visual identity, including the Champion’s Court, at normal and close zoom. | [Checks](tests/field-sites.test.js) · [Checks](tests/kanto-scenes.cjs) |
 | Atlas and portraits | Verified | Approved 6,144 × 4,096 map and 24 originals matched byte for byte. Packed portraits leave room for headwear and align shoulders. Checked all 24 at six dialogue sizes and 35, 45, 72 and 136 pixels, with role colors and readable labels. | [Checks](tests/kanto-art.test.js) · [Checks](tests/portrait-scale.cjs) · [Checks](tests/artwork.cjs) |
 | Kanto recordings | Verified | 23 songs and nine alternate arrangements in the Music Room. All 35 album tracks have individual sleeves, original MPEG frames and artist credits. Verified the M3U8, embedded titles and Route 209 through Route 1. | [Checks](tests/music.test.js) · [Checks](tests/music.cjs) · [Checks](tests/soundtrack.mjs) |
-| Previews and history | Verified | The Kanto gallery has three Kanto recordings, 192 searchable move clips on 42 fields, 1,661 model views and 320 terrain shots. The earlier campaign has a separate archive. | [Checks](preview/kanto/index.html) · [Checks](preview/history/index.html) · [Checks](tests/kanto-media.mjs) |
+| Previews and history | Verified | The Kanto gallery has three Kanto recordings, 192 searchable move clips on 42 fields, 1,661 model views and 320 terrain shots. The archive holds the first 257 Kanto move clips. | [Checks](preview/kanto/index.html) · [Checks](preview/history/index.html) · [Checks](tests/kanto-media.mjs) |
 | Previously cached artwork | Verified | Start the game after caching the old cast and both maps. Use the current artwork in dialogue, on the map and in the Music Room. Verify generated URLs against file contents. | [Warm browser](tests/art-upgrade.mjs) · [Site files](tests/hosted.mjs) |
 | Release identity | Verified | The live 1,200 × 630 Community League card uses six posed game models and custom Badges. A new filename and checksum replace the old preview. The previous image URL still works. | [Checks](tools/social.mjs) · [Checks](tests/sharing.mjs) |
 | Art and sound tests | Verified | Decoded all 8,890 move frames and 5,474 gameplay frames. Checked the three sound mixes, local links and six screen layouts. All 35 album tracks retain their original MPEG audio. | [Checks](tests/kanto-reels.mjs) · [Checks](tests/review.mjs) · [Checks](tests/soundtrack.mjs) |

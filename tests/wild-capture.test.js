@@ -79,9 +79,10 @@ const rates={
 const rate=Object.fromEntries(Object.entries(rates).flatMap(([k,g])=>g.map(id=>[id,Number(k)])))
 const names=['Poké Ball','Great Ball','Ultra Ball','Quick Ball','Net Ball','Dusk Ball','Timer Ball','Master Ball','Premier Ball']
 const moves=names.map(itemMove)
+const timerByRound=[0,0,0,0,0,5,10,15,20,25,30,35,40,45,50,50]
 function points(id,dark,round){
  const net=dex[id].types.some(t=>t==='Bug'||t==='Water')
- return [0,13,26,round===1?32:0,net?35:0,dark?34:0,[0,0,7,14,21,28][round]??35,100,0]
+ return [0,13,26,round===1?42:0,net?42:0,dark?42:0,timerByRound[round-1],100,0]
 }
 function odds(id,max,hp){
  const denom=255*max
@@ -137,7 +138,7 @@ test('Time, habitat, weather and condition bonuses use the correct thresholds, w
   const {b,u,v}=fixture(id)
   v.hp=Math.floor(v.max*3/4)
   const base=odds(id,v.max,v.hp),t=b.tiles[v.i]
-  for(const sky of skies)for(const dark of [false,true])for(const round of [1,2,3,4,5,6,7]){
+  for(const sky of skies)for(const dark of [false,true])for(let round=1;round<=timerByRound.length;round++){
    Object.assign(b,{night:dark,weather:sky,round})
    const weather=sky==='Rain'||sky==='Snow'?5:0
    const bonus=points(id,dark,round),available=ballChoices(b,u,v)

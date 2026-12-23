@@ -10,13 +10,13 @@ import {lineup,missionSeed} from './kanto/lineup.js'
 import {trainerStyle} from './kanto/opponents.js'
 import {availablePool,wildOpen,expeditionLevels,matchesHabitatRange} from './kanto/populations.js'
 import {whereabouts,homeTown,landmarks,placeEnding} from './kanto/atlas.js'
-import {ballCount} from './balls.js'
+import {ballCount,localBallLoan} from './balls.js'
 import {price,party,add,bagCeiling,carryHealth,healTeam,healAtCentre,fitCount} from './kanto/care.js'
 import {rewardMission,recruit} from './kanto/rewards.js'
 import {leagueFight,leagueMatch,settleLeague} from './kanto/league.js'
 export {party,add,price,healAtCentre} from './kanto/care.js'
 export {register,decide,claimPartner} from './kanto/rewards.js'
-import {berrySpending} from './berries.js'
+import {spentHeld,spentHolders} from './berries.js'
 import {completeDex,recordSightings} from './collection.js'
 import {freshSeed,mixSeed,trailSeed,rareTrail,rareSlotChance,shinyDenominator,rollShiny} from './wild-odds.js'
 import {planTrail,resolveTrail} from './trails.js'
@@ -191,9 +191,10 @@ export function expedition(c,options){
  // Emergency loans stay on this outing. Resting never adds sellable stock.
  const loan=safariLoan(c,place)
  if(loan)q.netLoan=loan
+ if(place==='moon'&&!found(c,'lantern'))q.duskLoan=1
  const local=discoveriesAt(place).find(k=>discoveries[k].goal&&!found(c,k)&&!c.observations?.includes(k))
  if(local)q.setup=discoveries[local].title+' · '+discoveries[local].goal+(local==='buoy'?' Now featuring '+species[harborSpecies(c)].name+'.':'')
- if(!q.supplies&&!loan&&c.coins<price(c,'Poké Ball')&&ballCount(c.bag)===(c.bag['Master Ball']||0))q.emergency=3
+ if(!q.supplies&&!localBallLoan(q)&&c.coins<price(c,'Poké Ball')&&ballCount(c.bag)===(c.bag['Master Ball']||0))q.emergency=3
  if(firstOuting(c))q.setup=canBringBalls(c,q)?firstHuntTip:firstBattleTip
  if(h.revealed){
   q.locked=true;q.charm=h.charm
@@ -283,7 +284,8 @@ export function encounter(c,ctx,difficulty='Standard'){
  }
  if(q.emergency)bag['Poké Ball']=q.emergency
  if(q.supplies)bag['Great Ball']=Math.min(bagCeiling,(bag['Great Ball']||0)+q.supplies)
- if(q.netLoan)bag['Net Ball']=Math.min(bagCeiling,(bag['Net Ball']||0)+q.netLoan)
+ const loan=localBallLoan(q)
+ if(loan)bag[loan.name]=Math.min(bagCeiling,(bag[loan.name]||0)+loan.count)
  const arena=q.rematch!=null?rematchCourt(board(q.map),q.rematch):q.map
  const b=battle({team,campaign:true,wildStarts:roaming&&firstOuting(c)?[42,20,75]:null,gym:q.gym,fieldLimit:q.fieldLimit||fieldSize(q.level),enemy:foe,map:arena,difficulty,seed,level:q.level,weather:q.weather||(q.n===0&&script?'Clear':climate(c,q.region,q.place)),
   mode:ctx.league!=null?'League':script?'Story':roaming?'Expedition':q.edict?'Legendary':'Request',label:q.title,bag,
@@ -314,9 +316,10 @@ function spentBag(c,b,q){
  const bag={...b.bag}
  // Expiring loan balls are spent before the trainer’s own supply.
  if(q.emergency)bag['Poké Ball']=0
- if(q.netLoan){
-  if(c.bag['Net Ball']===undefined)delete bag['Net Ball']
-  else bag['Net Ball']=Math.min(c.bag['Net Ball'],bag['Net Ball']||0)
+ const loan=localBallLoan(q)
+ if(loan){
+  if(c.bag[loan.name]===undefined)delete bag[loan.name]
+  else bag[loan.name]=Math.min(c.bag[loan.name],bag[loan.name]||0)
  }
  if(q.supplies)bag['Great Ball']=Math.min(c.bag['Great Ball']||0,bag['Great Ball']||0)
  return bag
@@ -349,10 +352,11 @@ export function returnPlan(c,b,ctx){
  if(!canRun(b,ctx)||b.captured.length>freeSpaces(c)||b.journeyKey!==trailSeed(c))return
  const bag=spentBag(c,b,ctx.expedition)
  const spent=Object.entries(c.bag).map(([k,n])=>[k,n-(bag[k]||0)]).filter(([,n])=>n>0)
- for(const v of berrySpending(b,party(c))){
-  const prior=spent.find(row=>row[0]===v.berryUsed)
+ for(const v of spentHolders(b,party(c))){
+  const item=spentHeld(v)
+  const prior=spent.find(row=>row[0]===item)
   if(prior)prior[1]++
-  else spent.push([v.berryUsed,1])
+  else spent.push([item,1])
  }
  const caught=b.captured.map(uid=>unit(b,uid))
  const fainted=b.units.filter(v=>!v.side&&!v.npc&&!v.hp&&v.index!=null).length

@@ -59,10 +59,14 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert,cell,ready})=>{
   assert.deepEqual(given,[chance,name,b.units[6].i])
   assert.equal(await page.locator('.catch-stock').innerText(),'×'+b.bag[name])
   assert.equal((await page.locator('.aim-panel [data-act=confirm]').innerText()).trim(),'Throw · '+chance+'%')
-  if(['Quick Ball','Premier Ball'].includes(name)){
+  if(['Quick Ball','Premier Ball','Timer Ball'].includes(name)){
    await cmd('catchDetails');await is('catchDetails')
    assert.equal(await page.locator('.catch-subject>b').innerText(),chance+'%')
    assert.match(await page.locator('.catch-ball').innerText(),new RegExp(name))
+   if(name==='Timer Ball'){
+    assert.equal(chance,expected.find(o=>o.name==='Poké Ball').chance)
+    assert.match(await page.locator('.catch-ball').innerText(),/first 5 rounds.*\+5 points per round.*\+50/s)
+   }
    assert.match(await page.locator('.catch-reasons').innerText(),/at full HP.*Poké Ball is 22%/i)
    assert.match(await page.locator('.catch-reasons').innerText(),/Speed drop.*16 points once.*no catch bonus/)
    if(name==='Quick Ball')await check('odds-guide')

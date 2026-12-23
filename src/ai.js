@@ -9,7 +9,7 @@ import {trainerPreference} from './kanto/opponents.js'
 import {followThrough} from './teamwork.js'
 import {sharedWeakness} from './matchups.js'
 import {escorting,missionUnit,bannerState,waveTiles,roundLimit} from './objectives.js'
-import {speedDelay,stormHit,feeding,missedTurn,queuedMove,landingRoute,launchStats,beaconHit,tooLate,ballChoices,projectSwitch,beaconGuard,protectsBeacon,switchPlan,switchPokemon,reserves,routeAlarm,shiftsCover,movableCover,escortPlan,rescueApproach,movement,active,alive,affected,unit,where,forecast,effectiveness,skyborn,actions,affordable,validTarget,act,move,wait,itemMove,facing,occupant,area,watched,flank,captureOdds,footprint,exposure,gap} from './combat.js'
+import {healingAmount,movementBudget,speedDelay,stormHit,feeding,missedTurn,queuedMove,landingRoute,launchStats,beaconHit,tooLate,ballChoices,projectSwitch,beaconGuard,protectsBeacon,switchPlan,switchPokemon,reserves,routeAlarm,shiftsCover,movableCover,escortPlan,rescueApproach,movement,active,alive,affected,unit,where,forecast,effectiveness,skyborn,actions,affordable,validTarget,act,move,wait,itemMove,facing,occupant,area,watched,flank,captureOdds,footprint,exposure,gap} from './combat.js'
 import {near,dist,wet} from './boards.js'
 import {fixedDamage,moves} from './rules.js'
 import {incoming} from './planning.js'
@@ -365,7 +365,7 @@ function chooseTurn(b){
    const aims=use?[b.tiles[use.target]]:aimTiles.get(m)
    for(const t of aims??candidates(b,u,m,other,allies,src)){
     if(!validTarget(b,u,m,t,src))continue
-    let score=0,passenger,contact=false,finisher=false
+    let score=0,passenger,contact=false,finisher=false,helmet=false
     const relay=relays.has(m)&&relayChoice(b,relays.get(m),src,chargeHazards.has(src.i))
     if(relay){
      score=relay.score;passenger=relay.passenger
@@ -375,7 +375,7 @@ function chooseTurn(b){
     }else if(m.effect==='wish'){
      const recipient=t.i===src.i?u:occupant(b,t,u)
      if(!recipient||recipient.side!==u.side||drawnOut||recipient.hp>=recipient.max*.75)continue
-     score=Math.min(recipient.max-recipient.hp,Math.ceil(u.max/2))*(recipient===u||recipient.at>=b.time+50?.65:.36)
+     score=Math.min(recipient.max-recipient.hp,healingAmount(u,recipient,Math.ceil(u.max/2)))*(recipient===u||recipient.at>=b.time+50?.65:.36)
     }else if(use){score=use.score;passenger=use.passenger}
     else if(m.item){
      if(!catchGoal||!footprint(b,marked).includes(t))continue
@@ -537,6 +537,11 @@ function chooseTurn(b){
       }
       score+=amount+wildAttack(b,u,v,src,instinct)+signatureValue(u,m,v,instinct)
       if(['Flame Body','Poison Point','Static','Cursed Body'].includes(v.passive)&&m.category==='Physical'&&power>0&&gap(b,u,v,src)<=1)contact=true
+      if(!helmet&&v.held==='Rocky Helmet'&&u.passive!=='Magic Guard'&&m.category==='Physical'&&power>0&&(gap(b,u,v,src)<=1||m.effect==='dash'&&!u.status.fluffyTail&&!u.boss)){
+       helmet=contact=true
+       const cost=Math.ceil(u.max/10)
+       score-=cost+(cost>=u.hp?70:0)
+      }
       if(v===restore&&amount>0)score+=Math.min(amount,8+b.round)
       // Concentrate damage on a contested banner before its holder can
       // heal again. Repeated chip hits can otherwise cancel out entirely.
@@ -578,7 +583,7 @@ function chooseTurn(b){
      if(m.afterHit&&score>0)score+=statValue(u,m)*.5
      if(catchGoal&&(m.delay||m.recharge)&&m.p>0)continue
      if(m.delay){
-      const vulnerable=other.some(v=>v.at<b.time+m.delay&&!missedTurn(v)&&gap(b,u,v,src)<=v.steps+3&&
+      const vulnerable=other.some(v=>v.at<b.time+m.delay&&!missedTurn(v)&&gap(b,u,v,src)<=movementBudget(v)+3&&
        actions(v,b).some(k=>!k.delay&&affordable(v,k)&&(['flinch','sleep','push','pull','throw','swap','interrupt'].includes(k.effect))))
       score*=smart?vulnerable?.58:.81:.65
      }

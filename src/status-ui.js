@@ -5,6 +5,7 @@ import {statusText} from './rules.js'
 // Use the same pictures above a partner and in the two places that
 // explain it. Show the most urgent conditions first in a crowded battle.
 const symbols={
+ slowSmoke:['ChevronsDown','#e9beff'],wingedBoots:['ChevronsUp','#ffc477'],fluffyTail:['Lock','#ffcda1'],sirenSong:['Crosshair','#ffe590'],fullHeal:['ShieldCheck','#a3efa1'],
  recharge:['Hourglass','#ffcd73'],
  sleep:['Moon','#c1bfff'],paralysis:['Zap','#ffdb78'],flinch:['TriangleAlert','#ffa473'],toxic:['FlaskRound','#fdadfb'],poison:['FlaskRound','#eda4ff'],burn:['Flame','#ff9d70'],
  pursuit:['Crosshair','#ffa599'],bind:['Lock','#ffa599'],seed:['Leaf','#fea3a8'],grounded:['ArrowDown','#ffc477'],confusion:['CircleHelp','#faabff'],snare:['Lock','#f9bd86'],slow:['ChevronsDown','#f9bd86'],

@@ -387,6 +387,28 @@ A Linking Cord lets you evolve Kadabra, Machoke, Graveler or Haunter.
 You can complete all 151 entries on one save.
 You spend one stone only when you confirm the evolution.
 
+Choose Held items for equipment that takes one held slot. Float Stone
+adds 1 Step. Magic Balloon adds 1 Jump and saves 1 Step on rough ground.
+Finish a walk at least 3 tiles from your starting tile for Charging
+Charm to boost melee damage by 20%. Buddy Barrier lets Guard protect
+adjacent teammates. Rescue Hood boosts healing moves used on teammates.
+Rocky Helmet hurts an adjacent physical attacker once per attack.
+Focus Sash lets a partner at full HP survive a knockout hit with 1 HP.
+It breaks after one use and follows the same spending rules as Berries.
+
+Find Battle items in the shop and Bag. Using one in battle costs your
+action. Eject Button moves you to an open tile within 3 spaces. Slow
+Smoke slows enemies in a small area. Siren Song draws nearby single-
+target attacks. Winged Boots adds 1 Step for your next 3 turns unless
+you already have Float Stone. Fluffy Tail stops a wild Pokémon from
+moving on its next turn. It can still attack.
+
+Vitamins raise one stat by one stage in battle. Protein raises Attack,
+Iron raises Defense, Calcium raises Sp. Atk, Zinc raises Sp. Def and
+Carbos raises Speed. Switching clears stages unless you use Baton Pass.
+Full Heal is under Supplies. It clears ailments without healing HP. In
+battle it also protects a partner on the field until its next turn.
+
 Buy Berries at the Poké Mart under Held items. In Bag, choose Give and
 select a partner. Each Berry takes one held item slot and works once.
 - Sitrus restores a quarter of max HP after a hit leaves half HP or less.
@@ -396,7 +418,9 @@ select a partner. Each Berry takes one held item slot and works once.
 
 Read the forecast to see which Pokémon will eat a Berry. The HP bar shows
 the result after healing. If a step triggers a Berry, Undo puts it back.
-Winning or using Run spends any Berries eaten. Defeat restores them.
+In campaign battles, any Berries your Pokémon eat stay used up after a
+win or a blackout. Run and Dig out also spend those Berries. Discard hunt
+restores them, but you lose the Pokémon you caught on that expedition.
 
 Use Gear & evolution to preview the stat and ability changes. You can use
 a stone from the bag or one already held. Training follows the new types.
@@ -407,7 +431,14 @@ CATCH WILD POKÉMON
 
 Choose Catch and a wild Pokémon to compare the chances of your Poké Balls.
 Try Quick Balls in the first round, Net Balls on Water or Bug types, Dusk
-Balls at night and Timer Balls later in a fight. Weakening the target helps.
+Balls in caves or at night, and Timer Balls after round 5. A Timer Ball
+matches a Poké Ball for the first 5 rounds, then gains 5 percentage
+points per round up to a bonus of 50 in round 15.
+Weakening the target helps.
+
+At Mt. Moon, catch a wild Pokémon with a Dusk Ball for By lantern light.
+The miners lend you one per outing. Win or return safely, then open
+Discoveries at Mt. Moon to collect two Revives.
 
 Tap the info icon next to the chosen ball to see how the species, HP,
 status, ball and conditions affect your chances. The game adds the points,
@@ -449,10 +480,14 @@ the only group that can reach rank five. The other two can reach rank four.
 Defeat the first seven Gyms and resolve the takeover to open Viridian Gym.
 Then cross Victory Road, face your rival and reach Indigo Plateau.
 
-The Elite Four and Champion are five consecutive battles. Heal first.
-Entry locks your party and its current HP. After each win, use your League
-kit, change the lead or save at the desk. Losing or withdrawing restores
-your party and supplies to their entry state. The next run starts with Lorelei.
+With eight Badges you can train to level 60. Heal your party and stock up
+at the entry desk’s Poké Mart before facing the Elite Four and Champion.
+Use your Bag across all five battles. Winning the title spends the items
+you used. Title defenses use a fixed League kit and leave your Bag intact.
+
+Entry locks your party and its current HP. After each win, heal, change
+the lead or save at the desk. Losing or withdrawing restores your party
+and supplies to their entry state. The next run starts with Lorelei.
 
 BATTLE TOWER
 
@@ -545,10 +580,19 @@ Settings allows changes to the main controls, speed, graphics and difficulty.
 
 KEEP YOUR SAVE
 
-Use Menu → Save files → Export before changing browsers, moving this folder,
-clearing browser data or closing a temporary session. The three slots are
-stored in your browser. Import restores a backup into the selected slot after
-confirmation. The battlefield editor has its own map import and export.
+Your browser keeps ten save slots. In the online game, choose Save files →
+Share link beside the journey you want to copy. On a phone, tap the gold
+chain icon. Select Create link. On your other device, scan the QR or open
+the link in your usual browser. Enter the six-digit code, choose a slot
+and confirm. Send the code separately.
+
+The link lasts up to 24 hours. Your original stays on this device. Make a
+new link to bring back later progress. Community League records stay local.
+
+For the offline game, use Save files → Export before moving this folder,
+clearing browser data or closing a temporary session. Import restores the
+JSON backup into the slot you choose after confirmation. The battlefield
+editor has its own map import and export.
 
 This private local build uses the supplied Gen1 collection. See NOTICES.txt
 for credits. The package includes no grant of redistribution rights.

@@ -1,27 +1,34 @@
+import {landmarks} from './kanto/atlas.js'
+
 // A bonus is an additive number of percentage points. Keep the three
 // original values stable so a suspended throw keeps its previous odds.
 export const capsuleStyles={
  'Poké Ball':{shell:'#ed3a34',trim:'#ead39a',base:'#fff8e7',price:12,desc:'Catch a wild Pokémon. Low HP, an ailment or a Speed drop helps.'},
  'Great Ball':{shell:'#1572d5',trim:'#f24c28',base:'#fff8e7',price:35,desc:'Adds 13 points to the catch chance.'},
  'Ultra Ball':{shell:'#1b2843',trim:'#ffbd39',base:'#fff8e7',price:90,desc:'Adds 26 catch points before the 99% limit.'},
- 'Quick Ball':{shell:'#138cca',trim:'#ffe345',base:'#8bcfeb',price:70,desc:'Adds 32 points in round 1. Throw early.'},
- 'Net Ball':{shell:'#13978c',trim:'#18293e',base:'#e4fff6',price:60,desc:'Adds 35 points for Water or Bug Pokémon.'},
- 'Dusk Ball':{shell:'#193447',trim:'#80ea70',base:'#58b978',price:70,desc:'Adds 34 points at night, from 18:00 to 06:00.'},
- 'Timer Ball':{shell:'#f6edde',trim:'#d94736',base:'#faf8f3',price:55,desc:'Adds 7 points per completed round, up to 35 in round 6.'},
+ 'Quick Ball':{shell:'#138cca',trim:'#ffe345',base:'#8bcfeb',price:70,desc:'Adds 42 points in round 1. Throw early.'},
+ 'Net Ball':{shell:'#13978c',trim:'#18293e',base:'#e4fff6',price:60,desc:'Adds 42 points for Water or Bug Pokémon.'},
+ 'Dusk Ball':{shell:'#193447',trim:'#80ea70',base:'#58b978',price:70,desc:'Adds 42 points in caves or at night (18:00–06:00).'},
+ 'Timer Ball':{shell:'#f6edde',trim:'#d94736',base:'#faf8f3',price:55,desc:'Same as a Poké Ball for the first 5 rounds. Then +5 points per round, up to +50.'},
  'Master Ball':{shell:'#7646b3',trim:'#ef7cc1',base:'#fff8e7',price:1000000,desc:'A gift from Silph Co. Catches any wild Pokémon you can throw at. Throw it yourself.'},
  'Premier Ball':{shell:'#fffaf3',trim:'#df354a',base:'#ffffff',seam:'#df354a',price:12,desc:'A gift from the Poké Mart. Same catch chance as a Poké Ball.'}
 }
 export const balls=Object.keys(capsuleStyles)
 export const ballCount=(bag,loaned=0)=>balls.reduce((n,k)=>n+(bag[k]||0),loaned)
+export function localBallLoan(q){
+ if(q.netLoan)return {name:'Net Ball',count:q.netLoan}
+ if(q.duskLoan)return {name:'Dusk Ball',count:q.duskLoan}
+}
+export const inCave=b=>!!landmarks[b.place]?.cave
 export const ballStock=Object.fromEntries(balls.map(name=>[name,[capsuleStyles[name].desc,capsuleStyles[name].price]]))
 export function ballBonus(b,v,name){
  switch(name){
   case 'Great Ball':return 13
   case 'Ultra Ball':return 26
-  case 'Quick Ball':return b.round===1?32:0
-  case 'Net Ball':return (v.original?.types||v.types).some(t=>t==='Water'||t==='Bug')?35:0
-  case 'Dusk Ball':return b.night?34:0
-  case 'Timer Ball':return Math.max(0,Math.min(35,(b.round-1)*7))
+  case 'Quick Ball':return b.round===1?42:0
+  case 'Net Ball':return (v.original?.types||v.types).some(t=>t==='Water'||t==='Bug')?42:0
+  case 'Dusk Ball':return b.night||inCave(b)?42:0
+  case 'Timer Ball':return Math.max(0,Math.min(50,(b.round-5)*5))
   default:return 0
  }
 }

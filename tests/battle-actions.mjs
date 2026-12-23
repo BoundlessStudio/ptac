@@ -1,4 +1,4 @@
-// Each of 192 moves, four medicines and nine balls plays once in a field
+// Each move, battle supply and ball plays once in a field
 // with each of the 151 species. Each pair of the other declared factors
 // must also occur in a completed trial. Synthetic kits exercise Transform
 // and interactions that cannot be reached in a single starting party.
@@ -7,13 +7,13 @@ import {field} from './combat-fixture.mjs'
 import {crossOptions,selection} from './battle-coverage.mjs'
 import {invariant} from './battle-invariants.mjs'
 import {ids,createMon,species} from '../src/roster.js'
-import {moves,skies,gear,terrainRules,balls,moveInWeather,statusText} from '../src/rules.js'
-import {act,active,unit,itemMove,medicines,validTarget,where,actions,switchingMove} from '../src/combat.js'
+import {moves,skies,gear,terrainRules,balls,battleSupplies,moveInWeather,statusText} from '../src/rules.js'
+import {act,active,unit,itemMove,validTarget,where,actions,switchingMove} from '../src/combat.js'
 import {preview,needsWarning} from '../src/planning.js'
 import {battleStat,isStat,changeStat,statKeys,stageOf} from '../src/battle-stats.js'
 import {resultMark} from '../src/field-cues.js'
 
-const list=Object.keys(moves).concat(medicines,balls)
+const list=Object.keys(moves).concat(battleSupplies,balls)
 const owners=Object.fromEntries(Object.keys(moves).map(k=>[k,ids.filter(id=>species[id].learn.includes(k))]))
 const equipment=['',...Object.keys(gear)]
 const terrain=Object.keys(terrainRules).filter(k=>k!=='void')
@@ -26,7 +26,7 @@ const matrix=crossOptions({
  cost:['exact','full'],slot:[0,1,2,3],level:[1,5,12,25,55],bond:[10,35,100],
  network:['none','water','marsh','ice'],dark:[true,false],difficulty:['Standard','Relaxed','Expert']
 },0x4c544331)
-assert.equal(matrix.size,205*151)
+assert.equal(matrix.size,216*151)
 const count={charges:0,balls:0,changed:0,allies:0,immune:0,misses:0,knockouts:0,berries:0,rejections:0,obstructed:0,noSummon:0}
 const health=(max,kind)=>({one:1,quarter:Math.ceil(max/4),half:Math.ceil(max/2),full:max})[kind]
 const snapshot=b=>JSON.stringify(b)
@@ -36,7 +36,7 @@ function scenario(i,q){
  const mon=(id,held)=>({...createMon(id,q.level,i+19),held,bond:q.bond})
  const {b,u,g,observer,v,w}=field({
   team:[mon(id,q.attackerGear),mon(q.species,''),4,...(switchingMove(m)?[1]:[])],fieldLimit:switchingMove(m)?3:0,enemy:[mon(q.species,q.foeGear),35,19],
-  weather:q.sky,wild:m.target==='wild',seed:(Math.imul(i+9,0x61799b1)+719)>>>0,
+  weather:q.sky,wild:m.target==='wild'||m.name==='Fluffy Tail',seed:(Math.imul(i+9,0x61799b1)+719)>>>0,
   level:q.level,night:q.dark,difficulty:q.difficulty
  })
  // Keep the observer first in this isolated impact test. Sky Attack
@@ -91,7 +91,10 @@ function run(i,q){
   }
   else if(m.effect==='substitute')u.hp=u.max
   else if(m.effect==='swap'&&v.status.ingrain)t=where(b,w)
-  else if(u.status.ingrain||u.status.bind){delete u.status.ingrain;delete u.status.bind}
+  else if(m.name==='Winged Boots'){u.held='';delete u.status.wingedBoots}
+  else if(m.name==='Siren Song')delete u.status.sirenSong
+  else if(m.name==='Fluffy Tail'){delete v.status.fluffyTail;delete v.status.protect}
+  else if(u.status.ingrain||u.status.bind||u.status.fluffyTail){delete u.status.ingrain;delete u.status.bind;delete u.status.fluffyTail}
   else assert.fail('unexpected rejection '+q.command)
  }
  assert.ok(validTarget(b,u,m,t),'alternate aim must be legal')
@@ -168,7 +171,7 @@ function run(i,q){
   }
   assert.equal(after.i,(m.name!=='Revive'?arrival?.i:null)??row?.landing??a.i,'landing for '+a.uid)
   const spent=p.berries?.find(e=>(e.takenFrom??e.uid)===a.uid)
-  assert.equal(after.held,spent?'':a.held,'equipment '+a.uid)
+  assert.equal(after.held,spent||row?.stopped==='Focus Sash'?'':a.held,'equipment '+a.uid)
   if(after!==u)assert.equal(after.energy,a.energy+(row?.energy||0),'EP '+a.uid)
   else if(p.turn.ep!=null)assert.equal(after.energy,p.turn.ep+(p.delay&&row?.energy||0),'caster EP')
   for(const key of Object.keys(after.status)){

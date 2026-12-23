@@ -1,5 +1,5 @@
 import {artFace,esc,ico,btn,label} from '../icons.js'
-import {ids,species,derive} from '../roster.js'
+import {ids,species,derive,maxLevel} from '../roster.js'
 import {moves} from '../rules.js'
 import {statKeys,statNames,trainingTypes,trainingOptions} from '../training.js'
 import {companion,rental,loaners,legalMoves,legalPartner,prepared,requireRule} from './design.js'
@@ -85,7 +85,7 @@ function partnerEditor(app,keep=false){
   return pick('mon:move:'+i,'Move '+(i+1),['',...allowed],m.moves[i]??'',['Empty',...descriptions])
  }).join('')
  const statsUI=grid(statKeys.map((k,i)=>pick('mon:iv:'+i,statNames[i]+' · '+stats[k],[0,1,2,3],m.iv[i])).join(''),3)
- const equipment=grid(pick('mon:level','Original level',range(1,55),m.level)+pick('mon:nature','Nature',natures,m.nature)+
+ const equipment=grid(pick('mon:level','Original level',range(1,maxLevel),m.level)+pick('mon:nature','Nature',natures,m.nature)+
   pick('mon:held','Held item',itemNames,m.held,itemNames.map(k=>k||'None'))+pick('mon:bond','Friendship',range(0,100),m.bond))
  const rule=c.levels+' · '+c.items+'. The preview applies these rules. Changing original level resets moves and limits training.'
  sheet(app,'mon',monName(m),section(partnerLine(effective,index,c.active,66)+note(rule))+source+

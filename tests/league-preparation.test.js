@@ -153,7 +153,39 @@ test('Save files returns to the League between matches and to Campaign from the 
  assert.deepEqual(app.c,before)
 })
 
-test('Every League brief points to the actual matchup control and shared kit, keeping ordinary duel advice',()=>{
+test('The League desk shows the campaign Bag and Mart before entry, then only usable stock and treatment',()=>{
+ const app=desk(),{c}=app
+ Object.assign(c.bag,{Revive:14,'Full Heal':2,Protein:4})
+ delete c.bag.Potion
+ c.box[c.order[0]].fieldAilments={sleep:2}
+ app.leagueDesk()
+ assert.match(app.body,/Your Bag/)
+ assert.match(app.body,/Revive ×14/)
+ assert.match(app.body,/Protein ×4/)
+ assert.match(app.body,/data-act="shop"/)
+ assert.doesNotMatch(app.body,/League kit|undefined|Master Ball|Leftovers/)
+ app.teamAction('shop',[])
+ assert.equal(app.opts.back,'leagueDesk')
+ app.leagueDesk()
+ app.leagueAction('leagueEnter',[])
+ assert.doesNotMatch(app.body,/data-act="shop"|League kit|undefined/)
+ assert.match(app.body,/Potion ×0/)
+ assert.match(app.body,/leagueHeal:0:Full Heal/)
+ app.leagueAction('leagueHeal',['0','Full Heal'])
+ assert.equal(c.league.pack['Full Heal'],1)
+ assert.equal(c.league.squad[0].fieldAilments,undefined)
+ assert.equal(c.bag['Full Heal'],2)
+ assert.doesNotMatch(app.body,/leagueHeal:0:Full Heal/)
+ for(let n=0;n<5;n++)clearBattle(c,leagueContext(c))
+ app.leagueDesk()
+ assert.match(app.body,/League kit/)
+ assert.match(app.body,/Revive ×5/)
+ assert.doesNotMatch(app.body,/data-act="shop"|Revive ×14|Protein ×4/)
+ app.leagueAction('leagueEnter',[])
+ app.leagueAction('leagueNext',[])
+ assert.match(app.body,/League kit must last all five rematches/)
+})
+test('Every League brief points to the actual matchup control and Bag, keeping ordinary duel advice',()=>{
  const app=desk(),{c}=app
  assert.ok(enterLeague(c))
  for(let n=0;n<5;n++){
@@ -165,7 +197,7 @@ test('Every League brief points to the actual matchup control and shared kit, ke
   app.leagueAction('leagueNext',[])
   assert.equal(app.opts.back,'leagueDesk')
   assert.match(app.body,/Back, then <b>Compare types &amp; swap starters/)
-  assert.match(app.body,/healing items must last all five League battles/)
+  assert.match(app.body,/Use items from your Bag in battle and heal between matches/)
   assert.doesNotMatch(app.body,/Type matchups shows|Trained Pokémon cannot be captured/)
  }
  const q={...contract(c,leagueContext(c))}
@@ -189,7 +221,7 @@ test('At the last door, swapping the first and third starters really trades thei
  assert.deepEqual(c.league.squad.slice(3),run.squad.slice(3))
  assert.deepEqual(c.league.pack,run.pack)
 })
-test('Revive reports the new starter and displaced reserve, saves once and spends only the League kit',()=>{
+test('Revive reports the new starter and displaced reserve, saves once and spends only the active run’s stock',()=>{
  const app=desk(),{c}=app
  c.box[0].condition=0;c.box[2].condition=.75
  assert.ok(enterLeague(c))

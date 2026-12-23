@@ -1,6 +1,6 @@
 import {communityOpen,leagueHint,playerName} from './access.js'
 import {board,battlefields,valid,near,closest,wet,regions} from '../boards.js'
-import {createMon,derive,species} from '../roster.js'
+import {createMon,derive,species,maxLevel} from '../roster.js'
 import {moves,affinity} from '../rules.js'
 import {legalMovePool} from '../kanto/care.js'
 import {needsMark} from '../workshop.js'
@@ -40,7 +40,7 @@ export function rental(id,level=50){
 export const loaners=(ids=[25,9,6,3,94,143])=>ids.map(id=>rental(id))
 export const legalMoves=m=>[...legalMovePool(m)]
 export function legalPartner(m){
- if(!exact(m,['id','level','nature','iv','moves','skills','bond','held','luminous'])||!int(m.id,1,151)||!int(m.level,1,55)||
+ if(!exact(m,['id','level','nature','iv','moves','skills','bond','held','luminous'])||!int(m.id,1,151)||!int(m.level,1,maxLevel)||
   !int(m.bond,0,100)||!natures.includes(m.nature)||!itemNames.includes(m.held)||typeof m.luminous!=='boolean'||
   !row(m.iv,6,6)||!m.iv.every(n=>int(n,0,3))||!row(m.skills,0,Math.min(4,Math.floor(m.level/4)))||
   !m.skills.every((n,i)=>int(n,i*2,i*2+1))||!row(m.moves,1,4)||!distinct(m.moves))return false

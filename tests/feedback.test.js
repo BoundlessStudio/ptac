@@ -209,14 +209,14 @@ test('A win names only deployed partners who fainted, missed EXP and still need 
  healTeam(c.box)
  assert.equal(faintedReport(c,b),'')
 })
-test('Full party sends a duplicate to storage, preserving the lead order and capping EXP at 55',()=>{
+test('Full party sends a duplicate to storage, preserving the lead order and capping EXP at 60',()=>{
  const c=postgame(483)
  helper(c,16);helper(c,18)
  const ctx={expedition:expedition(c)}
  ctx.expedition.enemy=[16,19]
  c.order=[1,3,2,0,5,4]
- c.box[1].level=55
- c.box[3].level=54;c.box[3].xp=costForLevel(54)-4
+ c.box[1].level=60
+ c.box[3].level=59;c.box[3].xp=costForLevel(59)-4
  const b=encounter(c,ctx)
  const v=b.units.find(v=>v.side&&v.id===16)
  b.captured=[v.uid];b.end='win'
@@ -226,7 +226,7 @@ test('Full party sends a duplicate to storage, preserving the lead order and cap
  assert.deepEqual(r.growth.map(v=>v.index),c.order)
  assert.equal(r.growth[0].xp,0)
  assert.equal(r.growth[1].xp,4)
- assert.equal(c.box[3].level,55)
+ assert.equal(c.box[3].level,60)
  assert.deepEqual(r.arrivals,[{index:6,first:false}])
  assert.ok(validSave(save(c,b,ctx)))
 })
