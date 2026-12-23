@@ -1,7 +1,7 @@
 {
  "1": {
   "file": "assets/motions/001.js",
-  "bytes": 91402,
+  "bytes": 96492,
   "sources": {
    "walk": "pm0001_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0001_00_00_00155_land02.gfbanm",
@@ -19,12 +19,13 @@
    "strike": "pm0001_00_00_00410_attack02.gfbanm",
    "release": "pm0001_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0001_00_00_00501_damage02.gfbanm",
-   "spring": "pm0001_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0001_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0001_00_00_00522_down01_end.gfbanm"
   }
  },
  "2": {
   "file": "assets/motions/002.js",
-  "bytes": 127024,
+  "bytes": 134368,
   "sources": {
    "walk": "pm0002_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0002_00_00_00155_land02.gfbanm",
@@ -42,12 +43,14 @@
    "strike": "pm0002_00_00_00410_attack02.gfbanm",
    "release": "pm0002_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0002_00_00_00501_damage02.gfbanm",
-   "spring": "pm0002_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0002_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0002_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0002_00_00_00522_down01_end.gfbanm"
   }
  },
  "3": {
   "file": "assets/motions/003.js",
-  "bytes": 154630,
+  "bytes": 180883,
   "sources": {
    "walk": "pm0003_00_00_00030_walk01_loop",
    "land": "pm0003_00_00_00155_land02",
@@ -64,12 +67,14 @@
    "strike": "pm0003_00_00_00410_attack02",
    "release": "pm0003_00_00_00462_rangeattack02_end",
    "flinch": "pm0003_00_00_00501_damage02",
-   "spring": "pm0003_00_00_00150_jumpup01_start"
+   "spring": "pm0003_00_00_00150_jumpup01_start",
+   "nibble": "pm0003_00_00_00294_eat02_loop",
+   "rise": "pm0003_00_00_00522_down01_end"
   }
  },
  "4": {
   "file": "assets/motions/004.js",
-  "bytes": 132549,
+  "bytes": 143632,
   "sources": {
    "walk": "pm0004_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0004_00_00_00155_land02.gfbanm",
@@ -87,12 +92,14 @@
    "strike": "pm0004_00_00_00410_attack02.gfbanm",
    "release": "pm0004_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0004_00_00_00501_damage02.gfbanm",
-   "spring": "pm0004_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0004_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0004_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0004_00_00_00522_down01_end.gfbanm"
   }
  },
  "5": {
   "file": "assets/motions/005.js",
-  "bytes": 99042,
+  "bytes": 105436,
   "sources": {
    "walk": "pm0005_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0005_00_00_00155_land02.gfbanm",
@@ -110,12 +117,14 @@
    "strike": "pm0005_00_00_00410_attack02.gfbanm",
    "release": "pm0005_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0005_00_00_00501_damage02.gfbanm",
-   "spring": "pm0005_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0005_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0005_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0005_00_00_00522_down01_end.gfbanm"
   }
  },
  "6": {
   "file": "assets/motions/006.js",
-  "bytes": 236310,
+  "bytes": 295731,
   "sources": {
    "walk": "pm0006_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0006_00_00_00155_land02.gfbanm",
@@ -131,12 +140,16 @@
    "windup": "pm0006_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0006_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0006_00_00_00501_damage02.gfbanm",
-   "spring": "pm0006_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0006_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0006_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0006_00_00_00522_down01_end.gfbanm",
+   "glide": "pm0006_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0006_00_00_20100_run01_loop.gfbanm"
   }
  },
  "7": {
   "file": "assets/motions/007.js",
-  "bytes": 82782,
+  "bytes": 98665,
   "sources": {
    "walk": "pm0007_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0007_00_00_00155_land02.gfbanm",
@@ -154,12 +167,16 @@
    "strike": "pm0007_00_00_00410_attack02.gfbanm",
    "release": "pm0007_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0007_00_00_00501_damage02.gfbanm",
-   "spring": "pm0007_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0007_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0007_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0007_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0007_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0007_00_00_10100_run01_loop.gfbanm"
   }
  },
  "8": {
   "file": "assets/motions/008.js",
-  "bytes": 91045,
+  "bytes": 105518,
   "sources": {
    "walk": "pm0008_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0008_00_00_00155_land02.gfbanm",
@@ -177,12 +194,16 @@
    "strike": "pm0008_00_00_00410_attack02.gfbanm",
    "release": "pm0008_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0008_00_00_00501_damage02.gfbanm",
-   "spring": "pm0008_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0008_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0008_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0008_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0008_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0008_00_00_10100_run01_loop.gfbanm"
   }
  },
  "9": {
   "file": "assets/motions/009.js",
-  "bytes": 150133,
+  "bytes": 178957,
   "sources": {
    "walk": "pm0009_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0009_00_00_00155_land02.gfbanm",
@@ -200,7 +221,11 @@
    "strike": "pm0009_00_00_00410_attack02.gfbanm",
    "release": "pm0009_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0009_00_00_00501_damage02.gfbanm",
-   "spring": "pm0009_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0009_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0009_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0009_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0009_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0009_00_00_10100_run01_loop.gfbanm"
   }
  },
  "10": {
@@ -341,7 +366,7 @@
  },
  "23": {
   "file": "assets/motions/023.js",
-  "bytes": 134068,
+  "bytes": 147621,
   "sources": {
    "land": "pm0023_00_00_00155_land02.gfbanm",
    "eat": "pm0023_00_00_00291_eat01_loop.gfbanm",
@@ -357,12 +382,14 @@
    "strike": "pm0023_00_00_00410_attack02.gfbanm",
    "release": "pm0023_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0023_00_00_00501_damage02.gfbanm",
-   "spring": "pm0023_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0023_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0023_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0023_00_00_00522_down01_end.gfbanm"
   }
  },
  "24": {
   "file": "assets/motions/024.js",
-  "bytes": 90550,
+  "bytes": 93798,
   "sources": {
    "walk": "pm0024_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0024_00_00_00155_land02.gfbanm",
@@ -378,12 +405,13 @@
    "windup": "pm0024_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0024_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0024_00_00_00501_damage02.gfbanm",
-   "spring": "pm0024_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0024_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0024_00_00_00522_down01_end.gfbanm"
   }
  },
  "25": {
   "file": "assets/motions/025.js",
-  "bytes": 141825,
+  "bytes": 162815,
   "sources": {
    "walk": "pm0025_00_00_00030_walk01_loop",
    "land": "pm0025_00_00_00155_land02",
@@ -401,12 +429,16 @@
    "strike": "pm0025_00_00_00410_attack02",
    "release": "pm0025_00_00_00462_rangeattack02_end",
    "flinch": "pm0025_00_00_00501_damage02",
-   "spring": "pm0025_00_00_00150_jumpup01_start"
+   "spring": "pm0025_00_00_00150_jumpup01_start",
+   "nibble": "pm0025_00_00_00294_eat02_loop",
+   "rise": "pm0025_00_00_00522_down01_end",
+   "paddle": "pm0025_00_00_10030_walk01_loop",
+   "swim": "pm0025_00_00_10100_run01_loop"
   }
  },
  "26": {
   "file": "assets/motions/026.js",
-  "bytes": 98309,
+  "bytes": 111073,
   "sources": {
    "walk": "pm0026_00_00_00030_walk01_loop",
    "land": "pm0026_00_00_00155_land02",
@@ -424,12 +456,15 @@
    "strike": "pm0026_00_00_00410_attack02",
    "release": "pm0026_00_00_00462_rangeattack02_end",
    "flinch": "pm0026_00_00_00501_damage02",
-   "spring": "pm0026_00_00_00150_jumpup01_start"
+   "spring": "pm0026_00_00_00150_jumpup01_start",
+   "nibble": "pm0026_00_00_00294_eat02_loop",
+   "rise": "pm0026_00_00_00522_down01_end",
+   "paddle": "pm0026_00_00_10030_walk01_loop"
   }
  },
  "27": {
   "file": "assets/motions/027.js",
-  "bytes": 93104,
+  "bytes": 97612,
   "sources": {
    "walk": "pm0027_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0027_00_00_00155_land02.gfbanm",
@@ -446,12 +481,13 @@
    "strike": "pm0027_00_00_00410_attack02.gfbanm",
    "release": "pm0027_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0027_00_00_00501_damage02.gfbanm",
-   "spring": "pm0027_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0027_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0027_00_00_00522_down01_end.gfbanm"
   }
  },
  "28": {
   "file": "assets/motions/028.js",
-  "bytes": 162111,
+  "bytes": 171027,
   "sources": {
    "walk": "pm0028_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0028_00_00_00155_land02.gfbanm",
@@ -468,7 +504,8 @@
    "strike": "pm0028_00_00_00410_attack02.gfbanm",
    "release": "pm0028_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0028_00_00_00501_damage02.gfbanm",
-   "spring": "pm0028_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0028_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0028_00_00_00522_down01_end.gfbanm"
   }
  },
  "29": {
@@ -535,7 +572,7 @@
  },
  "35": {
   "file": "assets/motions/035.js",
-  "bytes": 98002,
+  "bytes": 104544,
   "sources": {
    "walk": "pm0035_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0035_00_00_00155_land02.gfbanm",
@@ -553,12 +590,14 @@
    "strike": "pm0035_00_00_00410_attack02.gfbanm",
    "release": "pm0035_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0035_00_00_00501_damage02.gfbanm",
-   "spring": "pm0035_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0035_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0035_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0035_00_00_00522_down01_end.gfbanm"
   }
  },
  "36": {
   "file": "assets/motions/036.js",
-  "bytes": 121523,
+  "bytes": 129023,
   "sources": {
    "walk": "pm0036_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0036_00_00_00155_land02.gfbanm",
@@ -576,12 +615,14 @@
    "strike": "pm0036_00_00_00410_attack02.gfbanm",
    "release": "pm0036_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0036_00_00_00501_damage02.gfbanm",
-   "spring": "pm0036_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0036_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0036_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0036_00_00_00522_down01_end.gfbanm"
   }
  },
  "37": {
   "file": "assets/motions/037.js",
-  "bytes": 148950,
+  "bytes": 161116,
   "sources": {
    "walk": "pm0037_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0037_00_00_00155_land02.gfbanm",
@@ -598,12 +639,14 @@
    "strike": "pm0037_00_00_00410_attack02.gfbanm",
    "release": "pm0037_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0037_00_00_00501_damage02.gfbanm",
-   "spring": "pm0037_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0037_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0037_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0037_00_00_00522_down01_end.gfbanm"
   }
  },
  "38": {
   "file": "assets/motions/038.js",
-  "bytes": 355591,
+  "bytes": 382344,
   "sources": {
    "walk": "pm0038_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0038_00_00_00155_land02.gfbanm",
@@ -620,12 +663,14 @@
    "windup": "pm0038_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0038_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0038_00_00_00501_damage02.gfbanm",
-   "spring": "pm0038_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0038_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0038_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0038_00_00_00522_down01_end.gfbanm"
   }
  },
  "39": {
   "file": "assets/motions/039.js",
-  "bytes": 66760,
+  "bytes": 78051,
   "sources": {
    "walk": "pm0039_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0039_00_00_00155_land02.gfbanm",
@@ -643,12 +688,16 @@
    "strike": "pm0039_00_00_00410_attack02.gfbanm",
    "release": "pm0039_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0039_00_00_00501_damage02.gfbanm",
-   "spring": "pm0039_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0039_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0039_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0039_00_00_00522_down01_end.gfbanm",
+   "glide": "pm0039_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0039_00_00_20100_run01_loop.gfbanm"
   }
  },
  "40": {
   "file": "assets/motions/040.js",
-  "bytes": 100008,
+  "bytes": 110934,
   "sources": {
    "walk": "pm0040_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0040_00_00_00155_land02.gfbanm",
@@ -666,7 +715,10 @@
    "strike": "pm0040_00_00_00410_attack02.gfbanm",
    "release": "pm0040_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0040_00_00_00501_damage02.gfbanm",
-   "spring": "pm0040_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0040_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0040_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0040_00_00_00522_down01_end.gfbanm",
+   "glide": "pm0040_00_00_20030_walk01_loop.gfbanm"
   }
  },
  "41": {
@@ -691,7 +743,7 @@
  },
  "43": {
   "file": "assets/motions/043.js",
-  "bytes": 108992,
+  "bytes": 114158,
   "sources": {
    "walk": "pm0043_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0043_00_00_00155_land02.gfbanm",
@@ -709,12 +761,13 @@
    "strike": "pm0043_00_00_00410_attack02.gfbanm",
    "release": "pm0043_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0043_00_00_00501_damage02.gfbanm",
-   "spring": "pm0043_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0043_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0043_00_00_00522_down01_end.gfbanm"
   }
  },
  "44": {
   "file": "assets/motions/044.js",
-  "bytes": 131852,
+  "bytes": 141179,
   "sources": {
    "walk": "pm0044_00_00_00030_walk01_loop",
    "land": "pm0044_00_00_00155_land02",
@@ -732,12 +785,14 @@
    "strike": "pm0044_00_00_00410_attack02",
    "release": "pm0044_00_00_00462_rangeattack02_end",
    "flinch": "pm0044_00_00_00501_damage02",
-   "spring": "pm0044_00_00_00150_jumpup01_start"
+   "spring": "pm0044_00_00_00150_jumpup01_start",
+   "nibble": "pm0044_00_00_00294_eat02_loop",
+   "rise": "pm0044_00_00_00522_down01_end"
   }
  },
  "45": {
   "file": "assets/motions/045.js",
-  "bytes": 86041,
+  "bytes": 91930,
   "sources": {
    "walk": "pm0045_00_00_00030_walk01_loop",
    "land": "pm0045_00_00_00155_land02",
@@ -755,7 +810,9 @@
    "strike": "pm0045_00_00_00410_attack02",
    "release": "pm0045_00_00_00462_rangeattack02_end",
    "flinch": "pm0045_00_00_00501_damage02",
-   "spring": "pm0045_00_00_00150_jumpup01_start"
+   "spring": "pm0045_00_00_00150_jumpup01_start",
+   "nibble": "pm0045_00_00_00294_eat02_loop",
+   "rise": "pm0045_00_00_00522_down01_end"
   }
  },
  "46": {
@@ -783,7 +840,7 @@
  },
  "48": {
   "file": "assets/motions/048.js",
-  "bytes": 196537,
+  "bytes": 203420,
   "sources": {
    "walk": "pm0048_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0048_00_00_00155_land02.gfbanm",
@@ -801,12 +858,13 @@
    "strike": "pm0048_00_00_00410_attack02.gfbanm",
    "release": "pm0048_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0048_00_00_00501_damage02.gfbanm",
-   "spring": "pm0048_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0048_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0048_00_00_00522_down01_end.gfbanm"
   }
  },
  "49": {
   "file": "assets/motions/049.js",
-  "bytes": 89252,
+  "bytes": 96155,
   "sources": {
    "walk": "pm0049_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0049_00_00_20155_land02.gfbanm",
@@ -823,12 +881,14 @@
    "strike": "pm0049_00_00_20410_attack02.gfbanm",
    "release": "pm0049_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0049_00_00_20501_damage02.gfbanm",
-   "spring": "pm0049_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0049_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0049_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0049_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "50": {
   "file": "assets/motions/050.js",
-  "bytes": 17223,
+  "bytes": 17894,
   "sources": {
    "walk": "pm0050_00_00_00030_walk01_loop.gfbanm",
    "eat": "pm0050_00_00_00291_eat01_loop.gfbanm",
@@ -843,12 +903,13 @@
    "windup": "pm0050_00_00_00461_rangeattack02_loop.gfbanm",
    "strike": "pm0050_00_00_00410_attack02.gfbanm",
    "release": "pm0050_00_00_00462_rangeattack02_end.gfbanm",
-   "flinch": "pm0050_00_00_00501_damage02.gfbanm"
+   "flinch": "pm0050_00_00_00501_damage02.gfbanm",
+   "rise": "pm0050_00_00_00522_down01_end.gfbanm"
   }
  },
  "51": {
   "file": "assets/motions/051.js",
-  "bytes": 56113,
+  "bytes": 58679,
   "sources": {
    "walk": "pm0051_00_00_00030_walk01_loop.gfbanm",
    "eat": "pm0051_00_00_00291_eat01_loop.gfbanm",
@@ -863,12 +924,13 @@
    "windup": "pm0051_00_00_00461_rangeattack02_loop.gfbanm",
    "strike": "pm0051_00_00_00410_attack02.gfbanm",
    "release": "pm0051_00_00_00462_rangeattack02_end.gfbanm",
-   "flinch": "pm0051_00_00_00501_damage02.gfbanm"
+   "flinch": "pm0051_00_00_00501_damage02.gfbanm",
+   "rise": "pm0051_00_00_00522_down01_end.gfbanm"
   }
  },
  "52": {
   "file": "assets/motions/052.js",
-  "bytes": 126862,
+  "bytes": 135725,
   "sources": {
    "walk": "pm0052_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0052_00_00_00155_land02.gfbanm",
@@ -886,12 +948,14 @@
    "strike": "pm0052_00_00_00410_attack02.gfbanm",
    "release": "pm0052_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0052_00_00_00501_damage02.gfbanm",
-   "spring": "pm0052_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0052_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0052_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0052_00_00_00522_down01_end.gfbanm"
   }
  },
  "53": {
   "file": "assets/motions/053.js",
-  "bytes": 184057,
+  "bytes": 205009,
   "sources": {
    "walk": "pm0053_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0053_00_00_00155_land02.gfbanm",
@@ -909,12 +973,14 @@
    "strike": "pm0053_00_00_00410_attack02.gfbanm",
    "release": "pm0053_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0053_00_00_00501_damage02.gfbanm",
-   "spring": "pm0053_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0053_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0053_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0053_00_00_00522_down01_end.gfbanm"
   }
  },
  "54": {
   "file": "assets/motions/054.js",
-  "bytes": 121342,
+  "bytes": 140783,
   "sources": {
    "walk": "pm0054_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0054_00_00_00155_land02.gfbanm",
@@ -932,12 +998,16 @@
    "strike": "pm0054_00_00_00410_attack02.gfbanm",
    "release": "pm0054_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0054_00_00_00501_damage02.gfbanm",
-   "spring": "pm0054_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0054_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0054_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0054_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0054_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0054_00_00_10100_run01_loop.gfbanm"
   }
  },
  "55": {
   "file": "assets/motions/055.js",
-  "bytes": 116396,
+  "bytes": 132951,
   "sources": {
    "walk": "pm0055_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0055_00_00_00155_land02.gfbanm",
@@ -955,12 +1025,15 @@
    "strike": "pm0055_00_00_00410_attack02.gfbanm",
    "release": "pm0055_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0055_00_00_00501_damage02.gfbanm",
-   "spring": "pm0055_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0055_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0055_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0055_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0055_00_00_10100_run01_loop.gfbanm"
   }
  },
  "56": {
   "file": "assets/motions/056.js",
-  "bytes": 125983,
+  "bytes": 134953,
   "sources": {
    "walk": "pm0056_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0056_00_00_00155_land02.gfbanm",
@@ -977,12 +1050,14 @@
    "strike": "pm0056_00_00_00410_attack02.gfbanm",
    "release": "pm0056_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0056_00_00_00501_damage02.gfbanm",
-   "spring": "pm0056_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0056_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0056_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0056_00_00_00522_down01_end.gfbanm"
   }
  },
  "57": {
   "file": "assets/motions/057.js",
-  "bytes": 75726,
+  "bytes": 83334,
   "sources": {
    "walk": "pm0057_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0057_00_00_00155_land02.gfbanm",
@@ -999,12 +1074,14 @@
    "strike": "pm0057_00_00_00410_attack02.gfbanm",
    "release": "pm0057_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0057_00_00_00501_damage02.gfbanm",
-   "spring": "pm0057_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0057_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0057_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0057_00_00_00522_down01_end.gfbanm"
   }
  },
  "58": {
   "file": "assets/motions/058.js",
-  "bytes": 122319,
+  "bytes": 131758,
   "sources": {
    "walk": "pm0058_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0058_00_00_00155_land02.gfbanm",
@@ -1022,12 +1099,14 @@
    "strike": "pm0058_00_00_00410_attack02.gfbanm",
    "release": "pm0058_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0058_00_00_00501_damage02.gfbanm",
-   "spring": "pm0058_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0058_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0058_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0058_00_00_00522_down01_end.gfbanm"
   }
  },
  "59": {
   "file": "assets/motions/059.js",
-  "bytes": 144785,
+  "bytes": 151699,
   "sources": {
    "walk": "pm0059_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0059_00_00_00155_land02.gfbanm",
@@ -1045,12 +1124,13 @@
    "strike": "pm0059_00_00_00410_attack02.gfbanm",
    "release": "pm0059_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0059_00_00_00501_damage02.gfbanm",
-   "spring": "pm0059_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0059_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0059_00_00_00522_down01_end.gfbanm"
   }
  },
  "60": {
   "file": "assets/motions/060.js",
-  "bytes": 58005,
+  "bytes": 65284,
   "sources": {
    "walk": "pm0060_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0060_00_00_00155_land02.gfbanm",
@@ -1068,12 +1148,16 @@
    "strike": "pm0060_00_00_00410_attack02.gfbanm",
    "release": "pm0060_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0060_00_00_00501_damage02.gfbanm",
-   "spring": "pm0060_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0060_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0060_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0060_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0060_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0060_00_00_10100_run01_loop.gfbanm"
   }
  },
  "61": {
   "file": "assets/motions/061.js",
-  "bytes": 81569,
+  "bytes": 94391,
   "sources": {
    "walk": "pm0061_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0061_00_00_00155_land02.gfbanm",
@@ -1091,12 +1175,15 @@
    "strike": "pm0061_00_00_00410_attack02.gfbanm",
    "release": "pm0061_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0061_00_00_00501_damage02.gfbanm",
-   "spring": "pm0061_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0061_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0061_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0061_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0061_00_00_10100_run01_loop.gfbanm"
   }
  },
  "62": {
   "file": "assets/motions/062.js",
-  "bytes": 72449,
+  "bytes": 86193,
   "sources": {
    "walk": "pm0062_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0062_00_00_00155_land02.gfbanm",
@@ -1113,7 +1200,11 @@
    "windup": "pm0062_00_00_00461_rangeattack02_loop.gfbanm",
    "strike": "pm0062_00_00_00410_attack02.gfbanm",
    "release": "pm0062_00_00_00462_rangeattack02_end.gfbanm",
-   "spring": "pm0062_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0062_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0062_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0062_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0062_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0062_00_00_10100_run01_loop.gfbanm"
   }
  },
  "63": {
@@ -1180,7 +1271,7 @@
  },
  "69": {
   "file": "assets/motions/069.js",
-  "bytes": 196004,
+  "bytes": 209741,
   "sources": {
    "walk": "pm0069_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0069_00_00_00155_land02.gfbanm",
@@ -1198,12 +1289,14 @@
    "strike": "pm0069_00_00_00410_attack02.gfbanm",
    "release": "pm0069_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0069_00_00_00501_damage02.gfbanm",
-   "spring": "pm0069_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0069_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0069_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0069_00_00_00522_down01_end.gfbanm"
   }
  },
  "70": {
   "file": "assets/motions/070.js",
-  "bytes": 55774,
+  "bytes": 59746,
   "sources": {
    "walk": "pm0070_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0070_00_00_20155_land02.gfbanm",
@@ -1221,12 +1314,14 @@
    "strike": "pm0070_00_00_20410_attack02.gfbanm",
    "release": "pm0070_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0070_00_00_20501_damage02.gfbanm",
-   "spring": "pm0070_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0070_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0070_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0070_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "71": {
   "file": "assets/motions/071.js",
-  "bytes": 126843,
+  "bytes": 136872,
   "sources": {
    "walk": "pm0071_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0071_00_00_20155_land02.gfbanm",
@@ -1243,7 +1338,9 @@
    "strike": "pm0071_00_00_20410_attack02.gfbanm",
    "release": "pm0071_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0071_00_00_20501_damage02.gfbanm",
-   "spring": "pm0071_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0071_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0071_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0071_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "72": {
@@ -1269,7 +1366,7 @@
  },
  "74": {
   "file": "assets/motions/074.js",
-  "bytes": 85444,
+  "bytes": 93527,
   "sources": {
    "walk": "pm0074_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0074_00_00_20155_land02.gfbanm",
@@ -1287,12 +1384,14 @@
    "strike": "pm0074_00_00_20410_attack02.gfbanm",
    "release": "pm0074_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0074_00_00_20501_damage02.gfbanm",
-   "spring": "pm0074_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0074_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0074_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0074_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "75": {
   "file": "assets/motions/075.js",
-  "bytes": 114902,
+  "bytes": 120092,
   "sources": {
    "walk": "pm0075_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0075_00_00_00155_land02.gfbanm",
@@ -1309,12 +1408,13 @@
    "strike": "pm0075_00_00_00410_attack02.gfbanm",
    "release": "pm0075_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0075_00_00_00501_damage02.gfbanm",
-   "spring": "pm0075_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0075_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0075_00_00_00522_down01_end.gfbanm"
   }
  },
  "76": {
   "file": "assets/motions/076.js",
-  "bytes": 108302,
+  "bytes": 117353,
   "sources": {
    "walk": "pm0076_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0076_00_00_00155_land02.gfbanm",
@@ -1332,7 +1432,9 @@
    "strike": "pm0076_00_00_00410_attack02.gfbanm",
    "release": "pm0076_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0076_00_00_00501_damage02.gfbanm",
-   "spring": "pm0076_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0076_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0076_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0076_00_00_00522_down01_end.gfbanm"
   }
  },
  "77": {
@@ -1361,7 +1463,7 @@
  },
  "79": {
   "file": "assets/motions/079.js",
-  "bytes": 105511,
+  "bytes": 125697,
   "sources": {
    "walk": "pm0079_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0079_00_00_00155_land02.gfbanm",
@@ -1379,12 +1481,15 @@
    "strike": "pm0079_00_00_00410_attack02.gfbanm",
    "release": "pm0079_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0079_00_00_00501_damage02.gfbanm",
-   "spring": "pm0079_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0079_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0079_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0079_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0079_00_00_10100_run01_loop.gfbanm"
   }
  },
  "80": {
   "file": "assets/motions/080.js",
-  "bytes": 88120,
+  "bytes": 101391,
   "sources": {
    "walk": "pm0080_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0080_00_00_00155_land02.gfbanm",
@@ -1402,12 +1507,16 @@
    "strike": "pm0080_00_00_00410_attack02.gfbanm",
    "release": "pm0080_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0080_00_00_00501_damage02.gfbanm",
-   "spring": "pm0080_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0080_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0080_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0080_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0080_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0080_00_00_10100_run01_loop.gfbanm"
   }
  },
  "81": {
   "file": "assets/motions/081.js",
-  "bytes": 28617,
+  "bytes": 30908,
   "sources": {
    "walk": "pm0081_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0081_00_00_20155_land02.gfbanm",
@@ -1424,12 +1533,14 @@
    "strike": "pm0081_00_00_20410_attack02.gfbanm",
    "release": "pm0081_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0081_00_00_20501_damage02.gfbanm",
-   "spring": "pm0081_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0081_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0081_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0081_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "82": {
   "file": "assets/motions/082.js",
-  "bytes": 78493,
+  "bytes": 85748,
   "sources": {
    "walk": "pm0082_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0082_00_00_20155_land02.gfbanm",
@@ -1446,24 +1557,28 @@
    "strike": "pm0082_00_00_20410_attack02.gfbanm",
    "release": "pm0082_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0082_00_00_20501_damage02.gfbanm",
-   "spring": "pm0082_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0082_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0082_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0082_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "83": {
   "file": "assets/motions/083.js",
-  "bytes": 37024,
+  "bytes": 49506,
   "sources": {
    "walk": "pm0083_00_fi20_walk01.gfbanm",
    "land": "pm0083_00_ba01_landA01.gfbanm",
    "eat": "pm0083_00_kw50_eatB01.gfbanm",
    "doze": "pm0083_00_kw20_drowseB01.gfbanm",
    "snarl": "pm0083_00_ba02_roar01.gfbanm",
-   "shake": "pm0083_00_kw30_hate01.gfbanm"
+   "shake": "pm0083_00_kw30_hate01.gfbanm",
+   "launch": "pm0083_00_fi31_wait_run01.gfbanm",
+   "brake": "pm0083_00_fi31_run_wait01.gfbanm"
   }
  },
  "84": {
   "file": "assets/motions/084.js",
-  "bytes": 109320,
+  "bytes": 116237,
   "sources": {
    "walk": "pm0084_00_00_00030_walk01_loop",
    "land": "pm0084_00_00_00155_land02",
@@ -1481,12 +1596,14 @@
    "strike": "pm0084_00_00_00410_attack02",
    "release": "pm0084_00_00_00462_rangeattack02_end",
    "flinch": "pm0084_00_00_00501_damage02",
-   "spring": "pm0084_00_00_00150_jumpup01_start"
+   "spring": "pm0084_00_00_00150_jumpup01_start",
+   "nibble": "pm0084_00_00_00294_eat02_loop",
+   "rise": "pm0084_00_00_00522_down01_end"
   }
  },
  "85": {
   "file": "assets/motions/085.js",
-  "bytes": 142280,
+  "bytes": 155678,
   "sources": {
    "walk": "pm0085_00_00_00030_walk01_loop",
    "land": "pm0085_00_00_00155_land02",
@@ -1504,12 +1621,14 @@
    "strike": "pm0085_00_00_00410_attack02",
    "release": "pm0085_00_00_00462_rangeattack02_end",
    "flinch": "pm0085_00_00_00501_damage02",
-   "spring": "pm0085_00_00_00150_jumpup01_start"
+   "spring": "pm0085_00_00_00150_jumpup01_start",
+   "nibble": "pm0085_00_00_00294_eat02_loop",
+   "rise": "pm0085_00_00_00522_down01_end"
   }
  },
  "86": {
   "file": "assets/motions/086.js",
-  "bytes": 93627,
+  "bytes": 113023,
   "sources": {
    "walk": "pm0086_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0086_00_00_00155_land02.gfbanm",
@@ -1527,12 +1646,15 @@
    "strike": "pm0086_00_00_00410_attack02.gfbanm",
    "release": "pm0086_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0086_00_00_00501_damage02.gfbanm",
-   "spring": "pm0086_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0086_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0086_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0086_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0086_00_00_10100_run01_loop.gfbanm"
   }
  },
  "87": {
   "file": "assets/motions/087.js",
-  "bytes": 85495,
+  "bytes": 105480,
   "sources": {
    "walk": "pm0087_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0087_00_00_00155_land02.gfbanm",
@@ -1549,12 +1671,17 @@
    "windup": "pm0087_00_00_10461_rangeattack02_loop.gfbanm",
    "release": "pm0087_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0087_00_00_10501_damage02.gfbanm",
-   "spring": "pm0087_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0087_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0087_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0087_00_00_10522_down01_end.gfbanm",
+   "paddle": "pm0087_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0087_00_00_10100_run01_loop.gfbanm",
+   "blast": "pm0087_00_00_10462_rangeattack02_end.gfbanm"
   }
  },
  "88": {
   "file": "assets/motions/088.js",
-  "bytes": 220874,
+  "bytes": 232758,
   "sources": {
    "walk": "pm0088_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0088_00_00_00155_land02.gfbanm",
@@ -1570,12 +1697,13 @@
    "windup": "pm0088_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0088_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0088_00_00_00501_damage02.gfbanm",
-   "spring": "pm0088_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0088_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0088_00_00_00522_down01_end.gfbanm"
   }
  },
  "89": {
   "file": "assets/motions/089.js",
-  "bytes": 229215,
+  "bytes": 239786,
   "sources": {
    "walk": "pm0089_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0089_00_00_00155_land02.gfbanm",
@@ -1590,12 +1718,13 @@
    "curious": "pm0089_00_00_00011_defaultidle02.gfbanm",
    "windup": "pm0089_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0089_00_00_00462_rangeattack02_end.gfbanm",
-   "spring": "pm0089_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0089_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0089_00_00_00522_down01_end.gfbanm"
   }
  },
  "90": {
   "file": "assets/motions/090.js",
-  "bytes": 23657,
+  "bytes": 26408,
   "sources": {
    "walk": "pm0090_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0090_00_00_00155_land02.gfbanm",
@@ -1613,12 +1742,15 @@
    "strike": "pm0090_00_00_00410_attack02.gfbanm",
    "release": "pm0090_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0090_00_00_00501_damage02.gfbanm",
-   "spring": "pm0090_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0090_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0090_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0090_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0090_00_00_10100_run01_loop.gfbanm"
   }
  },
  "91": {
   "file": "assets/motions/091.js",
-  "bytes": 28958,
+  "bytes": 31407,
   "sources": {
    "walk": "pm0091_00_00_10030_walk01_loop.gfbanm",
    "land": "pm0091_00_00_10155_land02.gfbanm",
@@ -1636,12 +1768,14 @@
    "strike": "pm0091_00_00_10410_attack02.gfbanm",
    "release": "pm0091_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0091_00_00_10501_damage02.gfbanm",
-   "spring": "pm0091_00_00_10150_jumpup01_start.gfbanm"
+   "spring": "pm0091_00_00_10150_jumpup01_start.gfbanm",
+   "rise": "pm0091_00_00_10522_down01_end.gfbanm",
+   "blast": "pm0091_00_00_10462_rangeattack02_end.gfbanm"
   }
  },
  "92": {
   "file": "assets/motions/092.js",
-  "bytes": 36280,
+  "bytes": 39418,
   "sources": {
    "walk": "pm0092_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0092_00_00_20155_land02.gfbanm",
@@ -1658,12 +1792,14 @@
    "strike": "pm0092_00_00_20410_attack02.gfbanm",
    "release": "pm0092_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0092_00_00_20501_damage02.gfbanm",
-   "spring": "pm0092_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0092_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0092_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0092_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "93": {
   "file": "assets/motions/093.js",
-  "bytes": 126648,
+  "bytes": 137076,
   "sources": {
    "walk": "pm0093_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0093_00_00_20155_land02.gfbanm",
@@ -1680,12 +1816,15 @@
    "strike": "pm0093_00_00_20410_attack02.gfbanm",
    "release": "pm0093_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0093_00_00_20501_damage02.gfbanm",
-   "spring": "pm0093_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0093_00_00_20150_jumpup01_start.gfbanm",
+   "nibble": "pm0093_00_00_20294_eat02_loop.gfbanm",
+   "rise": "pm0093_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0093_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "94": {
   "file": "assets/motions/094.js",
-  "bytes": 68735,
+  "bytes": 77891,
   "sources": {
    "walk": "pm0094_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0094_00_00_00155_land02.gfbanm",
@@ -1703,7 +1842,11 @@
    "strike": "pm0094_00_00_00410_attack02.gfbanm",
    "release": "pm0094_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0094_00_00_00501_damage02.gfbanm",
-   "spring": "pm0094_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0094_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0094_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0094_00_00_00522_down01_end.gfbanm",
+   "glide": "pm0094_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0094_00_00_20100_run01_loop.gfbanm"
   }
  },
  "95": {
@@ -1718,7 +1861,7 @@
  },
  "96": {
   "file": "assets/motions/096.js",
-  "bytes": 124161,
+  "bytes": 133097,
   "sources": {
    "walk": "pm0096_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0096_00_00_00155_land02.gfbanm",
@@ -1736,12 +1879,14 @@
    "strike": "pm0096_00_00_00410_attack02.gfbanm",
    "release": "pm0096_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0096_00_00_00501_damage02.gfbanm",
-   "spring": "pm0096_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0096_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0096_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0096_00_00_00522_down01_end.gfbanm"
   }
  },
  "97": {
   "file": "assets/motions/097.js",
-  "bytes": 146841,
+  "bytes": 157756,
   "sources": {
    "walk": "pm0097_00_00_00030_walk01_loop",
    "land": "pm0097_00_00_00155_land02",
@@ -1759,7 +1904,9 @@
    "strike": "pm0097_00_00_00410_attack02",
    "release": "pm0097_00_00_00462_rangeattack02_end",
    "flinch": "pm0097_00_00_00501_damage02",
-   "spring": "pm0097_00_00_00150_jumpup01_start"
+   "spring": "pm0097_00_00_00150_jumpup01_start",
+   "nibble": "pm0097_00_00_00294_eat02_loop",
+   "rise": "pm0097_00_00_00522_down01_end"
   }
  },
  "98": {
@@ -1784,7 +1931,7 @@
  },
  "100": {
   "file": "assets/motions/100.js",
-  "bytes": 12703,
+  "bytes": 13312,
   "sources": {
    "walk": "pm0100_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0100_00_00_00155_land02.gfbanm",
@@ -1801,12 +1948,13 @@
    "strike": "pm0100_00_00_00410_attack02.gfbanm",
    "release": "pm0100_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0100_00_00_00501_damage02.gfbanm",
-   "spring": "pm0100_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0100_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0100_00_00_00522_down01_end.gfbanm"
   }
  },
  "101": {
   "file": "assets/motions/101.js",
-  "bytes": 23665,
+  "bytes": 25485,
   "sources": {
    "walk": "pm0101_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0101_00_00_00155_land02.gfbanm",
@@ -1822,12 +1970,13 @@
    "windup": "pm0101_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0101_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0101_00_00_00501_damage02.gfbanm",
-   "spring": "pm0101_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0101_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0101_00_00_00522_down01_end.gfbanm"
   }
  },
  "102": {
   "file": "assets/motions/102.js",
-  "bytes": 66991,
+  "bytes": 70984,
   "sources": {
    "walk": "pm0102_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0102_00_00_00155_land02.gfbanm",
@@ -1845,12 +1994,13 @@
    "strike": "pm0102_00_00_00410_attack02.gfbanm",
    "release": "pm0102_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0102_00_00_00501_damage02.gfbanm",
-   "spring": "pm0102_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0102_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0102_00_00_00522_down01_end.gfbanm"
   }
  },
  "103": {
   "file": "assets/motions/103.js",
-  "bytes": 208650,
+  "bytes": 217015,
   "sources": {
    "walk": "pm0103_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0103_00_00_00155_land02.gfbanm",
@@ -1868,7 +2018,8 @@
    "strike": "pm0103_00_00_00410_attack02.gfbanm",
    "release": "pm0103_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0103_00_00_00501_damage02.gfbanm",
-   "spring": "pm0103_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0103_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0103_00_00_00522_down01_end.gfbanm"
   }
  },
  "104": {
@@ -1895,7 +2046,7 @@
  },
  "106": {
   "file": "assets/motions/106.js",
-  "bytes": 98519,
+  "bytes": 103844,
   "sources": {
    "walk": "pm0106_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0106_00_00_00155_land02.gfbanm",
@@ -1913,12 +2064,13 @@
    "strike": "pm0106_00_00_00410_attack02.gfbanm",
    "release": "pm0106_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0106_00_00_00501_damage02.gfbanm",
-   "spring": "pm0106_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0106_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0106_00_00_00522_down01_end.gfbanm"
   }
  },
  "107": {
   "file": "assets/motions/107.js",
-  "bytes": 85436,
+  "bytes": 89659,
   "sources": {
    "walk": "pm0107_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0107_00_00_00155_land02.gfbanm",
@@ -1936,7 +2088,8 @@
    "strike": "pm0107_00_00_00410_attack02.gfbanm",
    "release": "pm0107_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0107_00_00_00501_damage02.gfbanm",
-   "spring": "pm0107_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0107_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0107_00_00_00522_down01_end.gfbanm"
   }
  },
  "108": {
@@ -1952,7 +2105,7 @@
  },
  "109": {
   "file": "assets/motions/109.js",
-  "bytes": 47380,
+  "bytes": 52558,
   "sources": {
    "walk": "pm0109_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0109_00_00_20155_land02.gfbanm",
@@ -1969,12 +2122,14 @@
    "strike": "pm0109_00_00_20410_attack02.gfbanm",
    "release": "pm0109_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0109_00_00_20501_damage02.gfbanm",
-   "spring": "pm0109_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0109_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0109_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0109_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "110": {
   "file": "assets/motions/110.js",
-  "bytes": 88832,
+  "bytes": 101347,
   "sources": {
    "walk": "pm0110_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0110_00_00_20155_land02.gfbanm",
@@ -1991,12 +2146,14 @@
    "strike": "pm0110_00_00_20410_attack02.gfbanm",
    "release": "pm0110_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0110_00_00_20501_damage02.gfbanm",
-   "spring": "pm0110_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0110_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0110_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0110_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "111": {
   "file": "assets/motions/111.js",
-  "bytes": 109643,
+  "bytes": 114157,
   "sources": {
    "walk": "pm0111_00_00_00030_walk01_loop",
    "land": "pm0111_00_00_00155_land02",
@@ -2014,12 +2171,13 @@
    "strike": "pm0111_00_00_00410_attack02",
    "release": "pm0111_00_00_00462_rangeattack02_end",
    "flinch": "pm0111_00_00_00501_damage02",
-   "spring": "pm0111_00_00_00150_jumpup01_start"
+   "spring": "pm0111_00_00_00150_jumpup01_start",
+   "rise": "pm0111_00_00_00522_down01_end"
   }
  },
  "112": {
   "file": "assets/motions/112.js",
-  "bytes": 111690,
+  "bytes": 120008,
   "sources": {
    "walk": "pm0112_00_00_00030_walk01_loop",
    "land": "pm0112_00_00_00155_land02",
@@ -2037,12 +2195,14 @@
    "strike": "pm0112_00_00_00410_attack02",
    "release": "pm0112_00_00_00462_rangeattack02_end",
    "flinch": "pm0112_00_00_00501_damage02",
-   "spring": "pm0112_00_00_00150_jumpup01_start"
+   "spring": "pm0112_00_00_00150_jumpup01_start",
+   "nibble": "pm0112_00_00_00294_eat02_loop",
+   "rise": "pm0112_00_00_00522_down01_end"
   }
  },
  "113": {
   "file": "assets/motions/113.js",
-  "bytes": 139501,
+  "bytes": 146672,
   "sources": {
    "walk": "pm0113_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0113_00_00_00155_land02.gfbanm",
@@ -2060,7 +2220,9 @@
    "strike": "pm0113_00_00_00410_attack02.gfbanm",
    "release": "pm0113_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0113_00_00_00501_damage02.gfbanm",
-   "spring": "pm0113_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0113_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0113_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0113_00_00_00522_down01_end.gfbanm"
   }
  },
  "114": {
@@ -2087,7 +2249,7 @@
  },
  "116": {
   "file": "assets/motions/116.js",
-  "bytes": 69732,
+  "bytes": 75701,
   "sources": {
    "walk": "pm0116_00_00_10030_walk01_loop.gfbanm",
    "land": "pm0116_00_00_10155_land02.gfbanm",
@@ -2105,12 +2267,14 @@
    "strike": "pm0116_00_00_10410_attack02.gfbanm",
    "release": "pm0116_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0116_00_00_10501_damage02.gfbanm",
-   "spring": "pm0116_00_00_10150_jumpup01_start.gfbanm"
+   "spring": "pm0116_00_00_10150_jumpup01_start.gfbanm",
+   "rise": "pm0116_00_00_10522_down01_end.gfbanm",
+   "blast": "pm0116_00_00_10462_rangeattack02_end.gfbanm"
   }
  },
  "117": {
   "file": "assets/motions/117.js",
-  "bytes": 74017,
+  "bytes": 80154,
   "sources": {
    "walk": "pm0117_00_00_10030_walk01_loop.gfbanm",
    "land": "pm0117_00_00_10155_land02.gfbanm",
@@ -2128,7 +2292,9 @@
    "strike": "pm0117_00_00_10410_attack02.gfbanm",
    "release": "pm0117_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0117_00_00_10501_damage02.gfbanm",
-   "spring": "pm0117_00_00_10150_jumpup01_start.gfbanm"
+   "spring": "pm0117_00_00_10150_jumpup01_start.gfbanm",
+   "rise": "pm0117_00_00_10522_down01_end.gfbanm",
+   "blast": "pm0117_00_00_10462_rangeattack02_end.gfbanm"
   }
  },
  "118": {
@@ -2154,25 +2320,29 @@
  },
  "120": {
   "file": "assets/motions/120.js",
-  "bytes": 18976,
+  "bytes": 24395,
   "sources": {
    "walk": "pm0120_00_fi20_walk01.gfbanm",
    "land": "pm0120_00_ba01_landA01.gfbanm",
    "eat": "pm0120_00_kw50_eatB01.gfbanm",
    "doze": "pm0120_00_kw20_drowseB01.gfbanm",
    "shake": "pm0120_00_kw30_hate01.gfbanm",
-   "look": "pm0120_00_ba10_waitB01.gfbanm"
+   "look": "pm0120_00_ba10_waitB01.gfbanm",
+   "launch": "pm0120_00_fi31_wait_run01.gfbanm",
+   "brake": "pm0120_00_fi31_run_wait01.gfbanm"
   }
  },
  "121": {
   "file": "assets/motions/121.js",
-  "bytes": 21296,
+  "bytes": 26164,
   "sources": {
    "walk": "pm0121_00_fi20_walk01.gfbanm",
    "land": "pm0121_00_ba01_landA01.gfbanm",
    "eat": "pm0121_00_kw50_eatB01.gfbanm",
    "shake": "pm0121_00_kw30_hate01.gfbanm",
-   "look": "pm0121_00_ba10_waitB01.gfbanm"
+   "look": "pm0121_00_ba10_waitB01.gfbanm",
+   "launch": "pm0121_00_fi31_wait_run01.gfbanm",
+   "brake": "pm0121_00_fi31_run_wait01.gfbanm"
   }
  },
  "122": {
@@ -2187,7 +2357,7 @@
  },
  "123": {
   "file": "assets/motions/123.js",
-  "bytes": 79714,
+  "bytes": 86990,
   "sources": {
    "walk": "pm0123_00_00_00030_walk01_loop",
    "land": "pm0123_00_00_00155_land02",
@@ -2205,7 +2375,10 @@
    "strike": "pm0123_00_00_00410_attack02",
    "release": "pm0123_00_00_00462_rangeattack02_end",
    "flinch": "pm0123_00_00_00501_damage02",
-   "spring": "pm0123_00_00_00150_jumpup01_start"
+   "spring": "pm0123_00_00_00150_jumpup01_start",
+   "rise": "pm0123_00_00_00522_down01_end",
+   "glide": "pm0123_00_00_20030_walk01_loop",
+   "flight": "pm0123_00_00_20100_run01_loop"
   }
  },
  "124": {
@@ -2220,7 +2393,7 @@
  },
  "125": {
   "file": "assets/motions/125.js",
-  "bytes": 139125,
+  "bytes": 150402,
   "sources": {
    "walk": "pm0125_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0125_00_00_00155_land02.gfbanm",
@@ -2238,12 +2411,14 @@
    "strike": "pm0125_00_00_00410_attack02.gfbanm",
    "release": "pm0125_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0125_00_00_00501_damage02.gfbanm",
-   "spring": "pm0125_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0125_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0125_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0125_00_00_00522_down01_end.gfbanm"
   }
  },
  "126": {
   "file": "assets/motions/126.js",
-  "bytes": 165758,
+  "bytes": 178814,
   "sources": {
    "walk": "pm0126_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0126_00_00_00155_land02.gfbanm",
@@ -2261,7 +2436,9 @@
    "strike": "pm0126_00_00_00410_attack02.gfbanm",
    "release": "pm0126_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0126_00_00_00501_damage02.gfbanm",
-   "spring": "pm0126_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0126_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0126_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0126_00_00_00522_down01_end.gfbanm"
   }
  },
  "127": {
@@ -2276,7 +2453,7 @@
  },
  "128": {
   "file": "assets/motions/128.js",
-  "bytes": 183424,
+  "bytes": 198184,
   "sources": {
    "walk": "pm0128_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0128_00_00_00155_land02.gfbanm",
@@ -2294,12 +2471,14 @@
    "strike": "pm0128_00_00_00410_attack02.gfbanm",
    "release": "pm0128_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0128_00_00_00501_damage02.gfbanm",
-   "spring": "pm0128_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0128_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0128_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0128_00_00_00522_down01_end.gfbanm"
   }
  },
  "129": {
   "file": "assets/motions/129.js",
-  "bytes": 118513,
+  "bytes": 142030,
   "sources": {
    "walk": "pm0129_00_00_00030_walk01_loop",
    "land": "pm0129_00_00_00155_land02",
@@ -2316,12 +2495,16 @@
    "strike": "pm0129_00_00_10410_attack02",
    "release": "pm0129_00_00_10450_rangeattack01",
    "flinch": "pm0129_00_00_00501_damage02",
-   "spring": "pm0129_00_00_00150_jumpup01_start"
+   "spring": "pm0129_00_00_00150_jumpup01_start",
+   "rise": "pm0129_00_00_00522_down01_end",
+   "paddle": "pm0129_00_00_10030_walk01_loop",
+   "swim": "pm0129_00_00_10100_run01_loop",
+   "blast": "pm0129_00_00_00462_rangeattack02_end"
   }
  },
  "130": {
   "file": "assets/motions/130.js",
-  "bytes": 151111,
+  "bytes": 165191,
   "sources": {
    "walk": "pm0130_00_00_10030_walk01_loop",
    "land": "pm0130_00_00_10155_land02",
@@ -2337,12 +2520,15 @@
    "windup": "pm0130_00_00_10461_rangeattack02_loop",
    "strike": "pm0130_00_00_10410_attack02",
    "release": "pm0130_00_00_10450_rangeattack01",
-   "spring": "pm0130_00_00_10150_jumpup01_start"
+   "spring": "pm0130_00_00_10150_jumpup01_start",
+   "nibble": "pm0130_00_00_10294_eat02_loop",
+   "rise": "pm0130_00_00_10522_down01_end",
+   "blast": "pm0130_00_00_10462_rangeattack02_end"
   }
  },
  "131": {
   "file": "assets/motions/131.js",
-  "bytes": 86443,
+  "bytes": 101847,
   "sources": {
    "walk": "pm0131_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0131_00_00_00155_land02.gfbanm",
@@ -2360,12 +2546,16 @@
    "strike": "pm0131_00_00_00410_attack02.gfbanm",
    "release": "pm0131_00_00_10450_rangeattack01.gfbanm",
    "flinch": "pm0131_00_00_00501_damage02.gfbanm",
-   "spring": "pm0131_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0131_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0131_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0131_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0131_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0131_00_00_10100_run01_loop.gfbanm"
   }
  },
  "132": {
   "file": "assets/motions/132.js",
-  "bytes": 103896,
+  "bytes": 108351,
   "sources": {
    "walk": "pm0132_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0132_00_00_00155_land02.gfbanm",
@@ -2382,12 +2572,13 @@
    "strike": "pm0132_00_00_00410_attack02.gfbanm",
    "release": "pm0132_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0132_00_00_00501_damage02.gfbanm",
-   "spring": "pm0132_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0132_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0132_00_00_00522_down01_end.gfbanm"
   }
  },
  "133": {
   "file": "assets/motions/133.js",
-  "bytes": 121844,
+  "bytes": 138701,
   "sources": {
    "walk": "pm0133_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0133_00_00_00155_land02.gfbanm",
@@ -2405,12 +2596,16 @@
    "strike": "pm0133_00_00_00410_attack02.gfbanm",
    "release": "pm0133_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0133_00_00_00501_damage02.gfbanm",
-   "spring": "pm0133_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0133_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0133_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0133_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0133_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0133_00_00_10100_run01_loop.gfbanm"
   }
  },
  "134": {
   "file": "assets/motions/134.js",
-  "bytes": 127575,
+  "bytes": 147675,
   "sources": {
    "walk": "pm0134_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0134_00_00_00155_land02.gfbanm",
@@ -2428,12 +2623,16 @@
    "strike": "pm0134_00_00_00410_attack02.gfbanm",
    "release": "pm0134_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0134_00_00_00501_damage02.gfbanm",
-   "spring": "pm0134_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0134_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0134_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0134_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0134_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0134_00_00_10100_run01_loop.gfbanm"
   }
  },
  "135": {
   "file": "assets/motions/135.js",
-  "bytes": 150953,
+  "bytes": 173931,
   "sources": {
    "walk": "pm0135_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0135_00_00_00155_land02.gfbanm",
@@ -2451,12 +2650,16 @@
    "strike": "pm0135_00_00_00410_attack02.gfbanm",
    "release": "pm0135_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0135_00_00_00501_damage02.gfbanm",
-   "spring": "pm0135_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0135_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0135_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0135_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0135_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0135_00_00_10100_run01_loop.gfbanm"
   }
  },
  "136": {
   "file": "assets/motions/136.js",
-  "bytes": 138872,
+  "bytes": 160903,
   "sources": {
    "walk": "pm0136_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0136_00_00_00155_land02.gfbanm",
@@ -2474,12 +2677,16 @@
    "strike": "pm0136_00_00_00410_attack02.gfbanm",
    "release": "pm0136_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0136_00_00_00501_damage02.gfbanm",
-   "spring": "pm0136_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0136_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0136_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0136_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0136_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0136_00_00_10100_run01_loop.gfbanm"
   }
  },
  "137": {
   "file": "assets/motions/137.js",
-  "bytes": 29112,
+  "bytes": 31582,
   "sources": {
    "walk": "pm0137_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0137_00_00_20155_land02.gfbanm",
@@ -2496,7 +2703,9 @@
    "strike": "pm0137_00_00_20410_attack02.gfbanm",
    "release": "pm0137_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0137_00_00_20501_damage02.gfbanm",
-   "spring": "pm0137_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0137_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0137_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0137_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "138": {
@@ -2551,7 +2760,7 @@
  },
  "143": {
   "file": "assets/motions/143.js",
-  "bytes": 107183,
+  "bytes": 116777,
   "sources": {
    "walk": "pm0143_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0143_00_00_00155_land02.gfbanm",
@@ -2569,12 +2778,14 @@
    "strike": "pm0143_00_00_00410_attack02.gfbanm",
    "release": "pm0143_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0143_00_00_00501_damage02.gfbanm",
-   "spring": "pm0143_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0143_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0143_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0143_00_00_00522_down01_end.gfbanm"
   }
  },
  "144": {
   "file": "assets/motions/144.js",
-  "bytes": 187291,
+  "bytes": 220683,
   "sources": {
    "walk": "pm0144_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0144_00_00_00155_land02.gfbanm",
@@ -2591,12 +2802,16 @@
    "strike": "pm0144_00_00_20410_attack02.gfbanm",
    "release": "pm0144_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0144_00_00_20501_damage02.gfbanm",
-   "spring": "pm0144_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0144_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0144_00_00_20522_down01_end.gfbanm",
+   "glide": "pm0144_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0144_00_00_20100_run01_loop.gfbanm",
+   "blast": "pm0144_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "145": {
   "file": "assets/motions/145.js",
-  "bytes": 154779,
+  "bytes": 185226,
   "sources": {
    "walk": "pm0145_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0145_00_00_00155_land02.gfbanm",
@@ -2613,12 +2828,16 @@
    "strike": "pm0145_00_00_20410_attack02.gfbanm",
    "release": "pm0145_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0145_00_00_20501_damage02.gfbanm",
-   "spring": "pm0145_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0145_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0145_00_00_20522_down01_end.gfbanm",
+   "glide": "pm0145_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0145_00_00_20100_run01_loop.gfbanm",
+   "blast": "pm0145_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "146": {
   "file": "assets/motions/146.js",
-  "bytes": 258649,
+  "bytes": 304852,
   "sources": {
    "walk": "pm0146_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0146_00_00_00155_land02.gfbanm",
@@ -2635,12 +2854,16 @@
    "strike": "pm0146_00_00_20410_attack02.gfbanm",
    "release": "pm0146_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0146_00_00_20501_damage02.gfbanm",
-   "spring": "pm0146_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0146_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0146_00_00_20522_down01_end.gfbanm",
+   "glide": "pm0146_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0146_00_00_20100_run01_loop.gfbanm",
+   "blast": "pm0146_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "147": {
   "file": "assets/motions/147.js",
-  "bytes": 52981,
+  "bytes": 64238,
   "sources": {
    "walk": "pm0147_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0147_00_00_00155_land02.gfbanm",
@@ -2656,12 +2879,16 @@
    "windup": "pm0147_00_00_00461_rangeattack02_loop.gfbanm",
    "release": "pm0147_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0147_00_00_00501_damage02.gfbanm",
-   "spring": "pm0147_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0147_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0147_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0147_00_00_00522_down01_end.gfbanm",
+   "paddle": "pm0147_00_00_10030_walk01_loop.gfbanm",
+   "swim": "pm0147_00_00_10100_run01_loop.gfbanm"
   }
  },
  "148": {
   "file": "assets/motions/148.js",
-  "bytes": 81310,
+  "bytes": 88504,
   "sources": {
    "land": "pm0148_00_00_00155_land02.gfbanm",
    "eat": "pm0148_00_00_00291_eat01_loop.gfbanm",
@@ -2676,12 +2903,14 @@
    "windup": "pm0148_00_00_00461_rangeattack02_loop.gfbanm",
    "strike": "pm0148_00_00_00410_attack02.gfbanm",
    "release": "pm0148_00_00_00462_rangeattack02_end.gfbanm",
-   "spring": "pm0148_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0148_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0148_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0148_00_00_00522_down01_end.gfbanm"
   }
  },
  "149": {
   "file": "assets/motions/149.js",
-  "bytes": 177151,
+  "bytes": 210255,
   "sources": {
    "walk": "pm0149_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0149_00_00_00155_land02.gfbanm",
@@ -2699,12 +2928,17 @@
    "strike": "pm0149_00_00_20410_attack02.gfbanm",
    "release": "pm0149_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0149_00_00_20501_damage02.gfbanm",
-   "spring": "pm0149_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0149_00_00_00150_jumpup01_start.gfbanm",
+   "nibble": "pm0149_00_00_00294_eat02_loop.gfbanm",
+   "rise": "pm0149_00_00_20522_down01_end.gfbanm",
+   "glide": "pm0149_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0149_00_00_20100_run01_loop.gfbanm",
+   "blast": "pm0149_00_00_20462_rangeattack02_end.gfbanm"
   }
  },
  "150": {
   "file": "assets/motions/150.js",
-  "bytes": 180142,
+  "bytes": 200427,
   "sources": {
    "walk": "pm0150_00_00_00030_walk01_loop.gfbanm",
    "land": "pm0150_00_00_00155_land02.gfbanm",
@@ -2721,12 +2955,15 @@
    "strike": "pm0150_00_00_00410_attack02.gfbanm",
    "release": "pm0150_00_00_00462_rangeattack02_end.gfbanm",
    "flinch": "pm0150_00_00_00501_damage02.gfbanm",
-   "spring": "pm0150_00_00_00150_jumpup01_start.gfbanm"
+   "spring": "pm0150_00_00_00150_jumpup01_start.gfbanm",
+   "rise": "pm0150_00_00_00522_down01_end.gfbanm",
+   "glide": "pm0150_00_00_20030_walk01_loop.gfbanm",
+   "flight": "pm0150_00_00_20100_run01_loop.gfbanm"
   }
  },
  "151": {
   "file": "assets/motions/151.js",
-  "bytes": 101942,
+  "bytes": 110485,
   "sources": {
    "walk": "pm0151_00_00_20030_walk01_loop.gfbanm",
    "land": "pm0151_00_00_20155_land02.gfbanm",
@@ -2743,7 +2980,9 @@
    "strike": "pm0151_00_00_20410_attack02.gfbanm",
    "release": "pm0151_00_00_20450_rangeattack01.gfbanm",
    "flinch": "pm0151_00_00_20501_damage02.gfbanm",
-   "spring": "pm0151_00_00_20150_jumpup01_start.gfbanm"
+   "spring": "pm0151_00_00_20150_jumpup01_start.gfbanm",
+   "rise": "pm0151_00_00_20522_down01_end.gfbanm",
+   "blast": "pm0151_00_00_20462_rangeattack02_end.gfbanm"
   }
  }
 }

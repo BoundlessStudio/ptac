@@ -11,7 +11,8 @@ import {motionAdjustments} from './action-fixes.mjs'
 const raw='.work/actions/',out='assets/motions/'
 mkdirSync(out,{recursive:true})
 const json=f=>JSON.parse(readFileSync(f,'utf8')),models=json('assets/manifest.json')
-const catalog={}
+const subset=process.argv.slice(2).map(Number)
+const catalog=subset.length?json('tools/action-sources.json'):{}
 const types=['translation','rotation','scale']
 const dot=(v,w)=>v.reduce((n,x,i)=>n+x*w[i],0)
 const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))
@@ -119,6 +120,11 @@ function pack(id){
     // Shorten the stride while keeping the dive and the full wing motion.
     if(id===145&&name==='waist'&&type===0&&label==='strike')v[2]*=.62
     if(rotation){
+     // Spread a gentle curve over the tail so the ribbon stays behind
+     // Articuno without losing its length or its vertical undulation.
+     if(id===144&&/^tail_\d+$/.test(name)&&['flight','glide'].includes(label)){
+      v=new Quaternion().fromArray(v).multiply(new Quaternion(0,0,.06,Math.sqrt(1-.06**2))).toArray()
+     }
      if(id===95&&fieldPoses[id].rotations[name]){
       v=new Quaternion().fromArray(v).premultiply(new Quaternion().fromArray(fieldPoses[id].rotations[name])).toArray()
      }
@@ -159,6 +165,7 @@ function pack(id){
  return {file,bytes:binary.length,sources}
 }
 for(let id=1;id<=151;id++){
+ if(subset.length&&!subset.includes(id))continue
  catalog[id]=pack(id)
  if(id%10===0)console.log('Bound',id)
 }

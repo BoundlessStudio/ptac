@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {supply} from './fx-items.js'
+import {itemMotions} from './item-motion.js'
+import {biteAnchors} from './berry-anchors.js'
 import {coord} from './garden.js'
 import {disposeGroup} from './sculpt.js'
 import {color,rng,moves} from './rules.js'
@@ -29,7 +32,7 @@ function mineral({style,name}){
 function contact(c){
  const {el,g,pts,d,r,cam,support,style,tint,light,name}=c
  const wet=el==='Water',fire=el==='Fire',plant=el==='Grass'||el==='Bug'
- if(mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds','spray','pulse','sphere','mist','bubbles','tears'].includes(style)||name==='Synthesis')return
+ if(style==='supply'||mineral(c)||el==='Ice'||['swirl','weather','wind','warp','drain','sleep','glow','hymn','shield','stars','venom','seeds','spray','pulse','sphere','mist','bubbles','tears'].includes(style)||name==='Synthesis')return
  if((['cuts','dash','jaw','rush'].includes(style)&&name!=='Razor Leaf'&&pts.length<2)||style==='arc'||wet&&['jet','crest'].includes(style))return
  const earth=el==='Ground'||el==='Rock'
  const dust=[]
@@ -61,6 +64,7 @@ const specific={
  'Razor Leaf':razor,'Sky Attack':wind
 }
 const renderers={
+ supply,
  spray,mist,tears,sphere,pulse:pulses,gem:powerGem,burst:conflagration,cinder:blaze,torch:blaze,
  stars,seeds,bubbles,venom,beam,frost,rock:earth,breach:earth,stone:earth,falling:earth,
  hop:splash,crest:surf,swirl:vortex,arc:lightning,twine:tendrils,weather:callWeather,wind,
@@ -103,10 +107,14 @@ export async function elementFX(field,ev,len,tw){
   const bulb=name==='Solar Beam'&&a?.model<=3
   if(bulb)s.y=a.root.position.y+a.height*.99
   const source=a&&!bulb&&!design.support&&(name==='Lick'||['beam','jet','torch','cinder','spray','burst','seeds','sphere','pulse','bubbles','venom','wisp','arc','thorn','frost'].includes(design.style))
-  const mouth=source&&['EffMouth01','center_nose','nose','jaw','lower_jaw','head','Head'].map(n=>a.body.getObjectByName(n)).find(Boolean)
+  const socket=source&&[109,110,116].includes(a.model)&&(
+   a.model===110&&name==='Sludge Bomb'&&a.repeat?['spine_b_02',0,0,.22]:biteAnchors[a.model])
+  const mouth=source&&(socket?a.body.getObjectByName(socket[0]):
+   ['EffMouth01','center_nose','nose','jaw','lower_jaw','head','Head'].map(n=>a.body.getObjectByName(n)).find(Boolean))
   const jaw=mouth&&a.body.getObjectByName('jaw')
   const readSource=()=>{
    if(!mouth)return
+   if(socket){mouth.localToWorld(s.set(socket[1],socket[2],socket[3]));return}
    mouth.getWorldPosition(s)
    if(mouth!==jaw&&jaw&&['center_nose','nose'].includes(mouth.name)){
     // Keep the stream at the lip even when the lower jaw swings open.
@@ -135,7 +143,7 @@ export async function elementFX(field,ev,len,tw){
    lamp.position.copy(p);lamp.color.set(color);lamp.distance=range
    lamp.intensity=field.settings?.reduced?0:Math.max(0,power)
   }
-  const tint=color(el),light=new T.Color(tint).lerp(new T.Color(0xfffefa),.51)
+  const tint=itemMotions[name]?.tint??color(el),light=new T.Color(tint).lerp(new T.Color(0xfffefa),.51)
   const r=rng(ev.i*5003+ev.to*976+name.length)
   const tileAt=p=>{
    const x=Math.round(p.x+(b.w-1)*.5),z=Math.round(p.z+(b.h-1)*.5)
@@ -164,6 +172,7 @@ export async function elementFX(field,ev,len,tw){
    }
   }
   const data={...design,palette:palettes[el]||palettes.Normal,floor,wet,wetAt,s,d,g,r,ground,height,target,actor:a,right,eye,illuminate,surface:a?a.root.position.y+.05:s.y-.44,pts,cam,side,up,ahead,tint,light,name,el,nozzles}
+  if(ev.inBall)data.ball=b.units.find(v=>v.uid===ev.recipient)?.met?.ball||'Poké Ball'
   const animate=signature(data),hop=design.style==='hop',impact=hop?null:contact(data),shards=el==='Ice'&&!['weather','sleep','mist'].includes(design.style)?freeze(data):null
   const start=halo(g,tint),finish=halo(g,tint)
   const sparkle=V()
@@ -227,7 +236,9 @@ export function crossingWake(field,a,from,to,dash=false){
  const g=new T.Group(),dir=to.clone().sub(from).setY(0).normalize(),side=V(dir.z,0,-dir.x)
  field.scene.add(g)
  const waves=Array.from({length:4},(_,i)=>ribbon(g,dash?0xffb23d:0x5de3ff,0xfffff0,18))
- return {paint(p){
+ return {paint(p,prev=from,next=to,amount=1){
+  dir.copy(next).sub(prev).setY(0).normalize()
+  side.set(dir.z,0,-dir.x)
   waves.forEach((draw,i)=>{
    const sg=i%2?1:-1
    const k=i>>1
@@ -236,7 +247,7 @@ export function crossingWake(field,a,from,to,dash=false){
     q.addScaledVector(side,sg*(.21+.11*k+.26*x))
     q.y+=dash?.22+k*.18:.041+.03*k+.04*Math.sin(p*15+6*x)
     return q
-   },dash?.039:.053,dash?V(0,1,0):side,pulse(p)*.96)
+   },dash?.039:.053,dash?V(0,1,0):side,pulse(p)*.96*amount)
   })
  },dispose:()=>disposeGroup(g)}
 }

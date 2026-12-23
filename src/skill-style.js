@@ -1,4 +1,5 @@
 import {moves} from './rules.js'
+import {itemMotions} from './item-motion.js'
 
 // Choreography is independent of damage and timing in the initiative queue.
 // Input names also cover items, weather strikes and the guardians' field moves.
@@ -63,5 +64,6 @@ export function choreography(ev){
  // Wait for secondary filaments and the last of the three streams
  // before showing their hit reactions or damage numbers.
  const reaction=style==='arc'&&ev.cells?.length>1?.54:ev.name==='Tri Attack'?.58:impact
+ if(itemMotions[ev.name])return {style:'supply',impact,reaction,duration,heavy,support:true}
  return {style,impact,reaction,duration,heavy,support}
 }

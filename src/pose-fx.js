@@ -166,7 +166,13 @@ export async function eatBerry(field,a,ev,ms,tw){
  const token=field.fxToken,g=new T.Group()
  const cocoon=a.model===11||a.model===14
  const blocked=ev.asleep||ev.flinched||ev.paralyzed
- if(!cocoon&&!blocked&&a.actions.eat)a.play('eat',ms*.001)
+ const pose=ev.name!=='Sitrus Berry'&&a.actions.nibble?'nibble':'eat'
+ const chew=!cocoon&&!blocked&&a.actions[pose]
+ let swallowed=false
+ if(chew){
+  a.play(pose,ms*.001)
+  a.gesture('bite',ms*.00077)
+ }
  const start=a.root.rotation.z
  // Each attachment is relative to a moving joint on the displayed rig.
  // Transform uses this rig too, independently of the original species.
@@ -186,6 +192,11 @@ export async function eatBerry(field,a,ev,ms,tw){
   await tw(ms,p=>{
    g.visible=field.fxToken===token&&a.root.visible
    if(!g.visible)return
+   if(chew&&!swallowed&&p>=.77&&a.motion===pose&&!a.walking&&!a.root.userData.fainted){
+    swallowed=true
+    const finish=ev.name==='Leppa Berry'?'energy':ev.name==='Lum Berry'?'cleanse':'swallow'
+    a.gesture(finish,ms*.00023)
+   }
    const bite=span(p,.48,.93),open=span(p,0,.18)
    const target=mouth?mouth.localToWorld(V(x,y,z)):(a.head?.getWorldPosition(V())||a.root.position.clone().add(V(0,a.height*.53,0)))
    const approach=1-ease(span(p,.09,.62))

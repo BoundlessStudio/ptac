@@ -1,5 +1,8 @@
 import {burst,eatBerry,livingIdle,statusFX,stepFX} from './pose-fx.js'
 import {attackMotion,hitMotion,stepPose} from './action-motion.js'
+import {travelPerformance} from './field-travel.js'
+import {gestureFor} from './field-gesture.js'
+import {itemMotions,itemPose,recipientPose} from './item-motion.js'
 import {signalCard,resetSignals,clearResultSignal,impactSignals,placeSignals} from './field-feedback.js'
 import {witnesses} from './catch-feedback.js'
 import {berryIcon} from './berry-icons.js'
@@ -13,7 +16,7 @@ import {SelectionFade,prepareFade} from './selection-fade.js'
 import {createGarden,coord} from './garden.js'
 import {disposeGroup} from './sculpt.js'
 import {groundPoint,makeFooting} from './footing.js'
-import {stand,poseAt,placeStance} from './stance.js'
+import {stand,poseAt,placeStance,hoverFloor} from './stance.js'
 import {incoming} from './planning.js'
 import {shieldTiles,bannerZone,waveTiles,waveBlocked} from './objectives.js'
 import {protectsBeacon,travelerGuard,active,where,alive,unit,footprint,watched} from './combat.js'
@@ -52,6 +55,22 @@ function tw(ms,fn){
   function f(t){const p=clamp((t-t0)/Math.max(ms,1),0,1);fn(p);if(p<1)requestAnimationFrame(f);else resolve()}
   requestAnimationFrame(f)
  })
+}
+// A turn can bring a wing over a bank or free a tail from a corner.
+// Carry the clearance through the turn, with the marker on the same tile.
+async function turnStance(a,stance,point,ms){
+ const start=a.root.rotation.y,turn=wrap(stance.yaw-start)
+ const from=a.root.position.y,to=point.y+stance.lift+(floatsAtRest(a.u,a.model)?hoverFloor:0)
+ a.turning=true
+ try{
+  await tw(ms,p=>{
+   const t=p*p*(3-2*p)
+   a.root.rotation.y=start+turn*t
+   a.root.position.y=mix(from,to,to>from?p*(2-p):p*p)
+   placeStance(a,a.stance,stance,t)
+   a.placeMarker(point,turnAngle(a.u.dir),a.root.position.y-point.y)
+  })
+ }finally{a.turning=false}
 }
 // Every side that meets a different height or the edge of the blast is
 // outlined. Shared edges stay thin so the whole splash reads as one area.
@@ -473,9 +492,14 @@ export class Field{
    a.u=u
    if(u.luminous&&!a.glint)a.glint=shinyEntrance(a)
    if(!u.luminous&&a.glint){a.glint.dispose();a.glint=null}
-   let pos=this.anchor(u)
-   a.root.position.copy(pos)
-   stand(b,a,pos)
+   const pos=this.anchor(u),stance=poseAt(b,a,u.i,pos.y)
+   // Guard and terrain changes can alter the stance without a walk or cast.
+   if(a.stance&&this.playing&&!this.settings.reduced&&a.root.position.x===pos.x&&a.root.position.z===pos.z&&
+    Math.hypot(stance.lift-a.stance.lift,stance.x-a.stance.x,stance.z-a.stance.z)>.04){
+    await turnStance(a,stance,pos,160/(this.settings.speed||1))
+    if(token!==this.stageToken||this.models.get(u.uid)!==a)return
+   }
+   stand(b,a,pos,stance)
    const charging=b.casts.find(c=>c.uid===u.uid)
    statusFX(a,charging)
    if(a.aura?.name!==charging?.name){
@@ -786,7 +810,7 @@ export class Field{
    a.update(dt*(this.settings.reduced&&!this.playing?.5:1))
    if(!a.walking&&!a.turning&&!a.root.userData.fainted){
     a.root.rotation.y=a.stance.yaw
-    if(floatsAtRest(a.u,a.model))a.root.position.y=this.anchor(a.u).y+a.stance.lift+.105+Math.sin(time*2.6+a.u.uid)*.038
+    if(floatsAtRest(a.u,a.model))a.root.position.y=a.ring.position.y+a.stance.lift+hoverFloor+(1+Math.sin(time*2.6+a.u.uid))*.038
    }
   }
   this.updateLabels(dt)
@@ -854,6 +878,8 @@ function exchange(field,ev,a,path,dig){
  const delta=path[0].clone().sub(path[1])
  const across=v3(-delta.z,0,delta.x).normalize()
  const source=partner?.root.position.clone()
+ const goal=partner&&poseAt(field.b,partner,ev.path[0],path[0].y)
+ const separation=clamp((a.radius+(partner?.radius??.45))*.5+.08,.46,.8)
  const start=cover&&v3(cover.x,cover.top,cover.z)
  const pieces=cover?cover.parts.map(({obj})=>({obj,base:obj.position.clone()})):[]
  if(partner){partner.walking=true;partner.ring.visible=false;partner.shadow.visible=false}
@@ -871,20 +897,23 @@ function exchange(field,ev,a,path,dig){
    a.show.scale.multiplyScalar(1-.999*clamp((arch-.47)*5,0,1))
    return
   }
-  a.root.position.addScaledVector(across,(swapping ? .46 : 0)*arch)
+  // Send exchanging partners around opposite sides of the path. Only
+  // a solo teleport has a disappear/reappear effect.
+  if(swapping)a.root.position.addScaledVector(across,separation*arch)
+  else a.root.scale.setScalar(1-arch*.96)
   a.root.position.y+=arch*.18
-  a.root.scale.setScalar(1-arch*(swapping ? .58 : .96))
   if(partner){
-   partner.root.position.lerpVectors(source,path[0],p).addScaledVector(across,-arch*.46)
-   partner.root.position.y+=arch*.49
-   partner.root.scale.setScalar(1-.5*arch)
+   partner.root.position.lerpVectors(source,path[0],p).addScaledVector(across,-arch*separation)
+   partner.root.position.y+=arch*.49+p*goal.lift
+   placeStance(partner,partner.stance,goal,p)
    if(p===1){
     partner.walking=false;partner.shadow.visible=partner.ring.visible=true
-    stand(field.b,partner,path[0])
+    stand(field.b,partner,path[0],goal)
+    partner.placeMarker(path[0],turnAngle(partner.u.dir))
    }
   }
   if(cover){
-   const offset=delta.clone().multiplyScalar(p).addScaledVector(across,-arch*.32)
+   const offset=delta.clone().multiplyScalar(p).addScaledVector(across,-arch*separation)
    for(const {obj,base} of pieces){
     obj.position.copy(base).add(offset)
     if(obj===cover.obj)obj.position.y+=arch*.72
@@ -915,6 +944,7 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
  // A voluntary switch already has a return and release. Forced send-outs
  // and a guest emerging from the seal get the same release on their own.
  const arrivals=new Set()
+ const reviving=new Set()
  if(!b.end&&!this.settings.reduced){
   const recalled=new Set(events.filter(e=>e.type==='recall').map(e=>e.to))
   for(const e of events){
@@ -973,6 +1003,7 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
     }
    }
   }else if(ev.type==='walk'&&a){
+   if(ev.path.length<2)continue
    a.walking=true
    const path=ev.path.map(i=>groundPoint(b,a.u,b.tiles[i]))
    const steps=path.length-1
@@ -981,46 +1012,45 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    const riderStart=passenger?.root.position.clone()
    const carapace=passenger&&a.model===131?a.body.getObjectByName('waist'):null
    const landing=passenger?coord(b,b.tiles[ev.ride.to]):null
+   const riderGoal=passenger&&poseAt(b,passenger,ev.ride.to,landing.y)
    if(passenger){passenger.walking=true;passenger.ring.visible=false;passenger.shadow.visible=false}
    const hop=ev.style==='hop',rest=hop&&a.show.rotation.clone()
    const lift=ev.style==='throw'||ev.style==='shift'
    const forced=lift||ev.style==='pull'||ev.style==='push'
    const dig=ev.style==='warp'&&events.some(e=>e.type==='cast'&&e.name==='Dig'&&e.uid===ev.uid&&e.to===ev.path.at(-1))
+   const eject=ev.style==='warp'&&events.some(e=>e.type==='cast'&&e.name==='Eject Button'&&e.uid===ev.uid)
    const transfer=ev.style==='warp'?exchange(this,ev,a,path,dig):null
-   const len=(hop?568:passenger?1140:lift?564:transfer?477:Math.min(970,(153*steps+108)))*pace
-   const cadence=clamp((a.stride||2)*.16,.24,.54)*pace
+   const len=(hop?568:passenger?1140:lift?564:transfer?477:Math.min(970,153*steps+154))*pace
    const gait=stepPose(b,a.u,ev)
    const trail=stepFX(this,gait.trails,path,a)
-   const bank=a.show.rotation.z
-   if(!transfer&&!reduced){
-    if(forced)a.play('flinch',len/1000)
-    else a.play(gait.pose,gait.jump?len/1000:gait.pose==='walk'?Math.min(.44*pace,len*.00135):cadence,!gait.jump,Math.min(.07,pace*.09))
-   }
-   const fly=gait.fly
-   const wake=!reduced&&(passenger||ev.style==='dash'||gait.swim)?crossingWake(this,a,path[0],path.at(-1),!passenger):null
+   const perform=!reduced&&!transfer?travelPerformance(a,gait,path,goal,ev.style,len,pace):null
+   const swim=perform?.legs.some(l=>l.water)
+   const dash=ev.style==='dash'||a.u.status?.wingedBoots&&!forced&&!transfer
+   const wake=!reduced&&(passenger||dash||swim)?crossingWake(this,a,path[0],path.at(-1),!passenger&&!swim):null
+   if(passenger&&!reduced)passenger.play('spring',len*.00022)
    await tw(len,p=>{
+    if(token!==this.fxToken)return
     const travel=passenger?clamp((p-.17)/.66,0,1):transfer||lift?p*p*(3-2*p):forced?1-(1-p)**1.6:p
     const j=Math.min(steps-1,Math.floor(travel*steps)),t=travel*steps-j
     const prev=path[j],to=path[j+1]
-    const target=Math.atan2(to.x-prev.x,to.z-prev.z)
-    if(!forced&&!transfer){
-     const turn=wrap(target-a.root.rotation.y)
-     if(fly&&!reduced)a.show.rotation.z=bank-clamp(turn*.22,-.28,.28)*Math.sin(Math.PI*p)
-     a.root.rotation.y+=turn*.48
-    }
     a.root.position.lerpVectors(prev,to,t)
+    perform?.face(j,t)
     placeStance(a,a.stance,goal,travel)
-    a.placeMarker(a.root.position,a.root.rotation.y)
-    a.root.position.y+=mix(a.stance.lift,goal.lift,travel)
-    if(hop){
+    const clearance=mix(a.stance.lift,goal.lift,travel)
+    a.placeMarker(a.root.position,a.root.rotation.y,clearance)
+    a.root.position.y+=clearance+(floatsAtRest(a.u,a.model)?hoverFloor:0)
+    perform?.paint(j,t,travel)
+    if(hop&&!reduced){
      const rise=4*p*(1-p)
      const height=.71+Math.hypot(to.x-prev.x,to.z-prev.z)*.15+Math.abs(to.y-prev.y)*.48
      a.root.position.y+=height*rise
      a.show.rotation.x=rest.x+.39*rise*(2*p-1)
      a.show.rotation.z=rest.z+.24*rise*Math.sin(4*p*Math.PI)
-    }else a.root.position.y+=fly?.13+.44*Math.sin(p*Math.PI):(.041+Math.abs(to.y-prev.y)*.54)*Math.sin(t*Math.PI)
-    if(lift)a.root.position.y+=Math.sin(p*Math.PI)*(ev.style==='throw'?1.46:.89)
-    wake?.paint(travel);trail?.paint(travel)
+    }
+    if(lift&&!reduced)a.root.position.y+=Math.sin(p*Math.PI)*(ev.style==='throw'?1.46:.89)
+    const leg=perform?.legs[j]
+    const wet=leg?.water?(leg.toWater?t:0)+(leg.fromWater?1-t:0):0
+    wake?.paint(travel,prev,to,swim&&!passenger?wet:1);trail?.paint(travel)
     transfer?.(travel)
     if(passenger){
      const saddle=carapace?carapace.getWorldPosition(v3()):a.root.position.clone()
@@ -1028,22 +1058,27 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
      passenger.root.rotation.y=a.root.rotation.y
      const mount=clamp(p/.18,0,1),land=clamp((p-.82)/.18,0,1)
      passenger.root.position.lerpVectors(riderStart,saddle,mount).lerp(landing,land)
-     passenger.root.position.y+=.32*(Math.sin(mount*Math.PI)+Math.sin(land*Math.PI))
-     passenger.root.scale.setScalar(1-(mount-land)*.31)
+     passenger.root.position.y+=.32*(Math.sin(mount*Math.PI)+Math.sin(land*Math.PI))+land*riderGoal.lift
+     placeStance(passenger,passenger.stance,riderGoal,land)
     }
    })
-   if(hop)a.show.rotation.copy(rest)
-   a.show.rotation.z=bank
+   const finish=perform?.finish()
    wake?.dispose();trail?.dispose()
-   if(token!==this.fxToken)break
-   a.stance=goal;a.root.rotation.y=goal.yaw;placeStance(a,goal)
+   if(token!==this.fxToken){
+    a.walking=false
+    if(passenger){passenger.walking=false;passenger.ring.visible=passenger.shadow.visible=true}
+    break
+   }
+   stand(b,a,path.at(-1),goal)
    a.walking=false
-   if(!reduced&&(gait.land||hop||lift)&&a.actions.land)a.play('land',.23*pace)
+   if(!reduced&&(finish==='land'||hop||forced||eject||dig)&&a.actions.land)a.play('land',.23*pace)
    else a.settle()
    if(passenger){
-    passenger.root.scale.setScalar(1);passenger.walking=false
+    passenger.walking=false
     passenger.ring.visible=passenger.shadow.visible=true
-    stand(b,passenger,landing)
+    stand(b,passenger,landing,riderGoal)
+    if(!reduced&&passenger.actions.land)passenger.play('land',.23*pace)
+    passenger.placeMarker(landing,turnAngle(passenger.u.dir))
    }
   }else if(ev.type==='recall'&&a){
    const v=unit(b,ev.to)
@@ -1059,8 +1094,22 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    }else if(v)this.flyText(ev.i,v.name)
   }else if(ev.type==='capture'){
    announce(ev)
+   if(a&&!reduced){
+    const point=groundPoint(b,a.u,b.tiles[ev.i]),face=poseAt(b,a,ev.i,point.y)
+    if(Math.abs(wrap(face.yaw-a.root.rotation.y))>.065){
+     effects.push(turnStance(a,face,point,145*pace).then(()=>{
+      if(token===this.fxToken)stand(b,a,point,face)
+     }))
+    }
+    a.play(itemPose(a,['look','notice','windup','idle']),.54*pace)
+    a.gesture('watch',.54*pace)
+   }
    await captureFX(this,ev,2020*pace,tw,sound)
    if(token!==this.fxToken)break
+   if(a&&!reduced){
+    a.play(itemPose(a,ev.success?['refresh','notice','look','idle']:['curious','look','shake']),.42*pace)
+    a.gesture(ev.success?'recover':'watch',.42*pace)
+   }
    const target=this.models.get(ev.target)
    signalCard(this,{...ev,i:ev.to,uid:ev.target})
    if(ev.success){
@@ -1072,6 +1121,7 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    }
   }else if(ev.type==='cast'){
    procs.clear()
+   const item=itemMotions[ev.name]
    if(a){
     if(ev.name==='Rest'){
      const nap=events.find(e=>e.type==='response'&&e.uid===ev.uid&&e.pose==='nap')
@@ -1082,17 +1132,23 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
     const pos=groundPoint(b,a.u,from)
     const stance=poseAt(b,a,ev.i,pos.y),start=a.root.rotation.y
     const style=choreography(ev),turn=wrap(stance.yaw-start)
-    a.turning=true
-    if(!reduced&&Math.abs(turn)>.065){
-     await tw(86*pace,p=>{a.root.rotation.y=start+turn*p*(2-p)})
+    if(!reduced&&(Math.abs(turn)>.065||Math.abs(a.stance.lift-stance.lift)>.04)){
+     await turnStance(a,stance,pos,86*pace)
      if(token!==this.fxToken)break
     }
-    a.turning=false;a.stance=stance;a.root.rotation.y=stance.yaw;placeStance(a,stance)
+    stand(b,a,pos,stance)
     a.placeMarker(pos,turnAngle(a.u.dir))
-    const take=attackMotion(a,ev,!!(a.u.turns%2))
-    a.play(take,((style.duration+123)/1000)*pace)
+    const lead=!reduced&&Math.abs(turn)>.065?90:176
+    if(!reduced){
+     a.repeat=a.lastMove===ev.name&&!a.repeat
+     a.lastMove=ev.name
+     const take=attackMotion(a,ev,a.repeat)
+     const seconds=(style.duration+lead)*pace/1000
+     a.play(take,seconds)
+     a.gesture(item?'give':gestureFor(ev.name),seconds,(lead+style.duration*style.impact)/(style.duration+lead))
+    }
     announce(ev)
-    await wait((!reduced&&Math.abs(turn)>.065?90:176)*pace)
+    await wait(lead*pace)
    }else{
     announce(ev)
     await wait(176*pace)
@@ -1101,7 +1157,22 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    const {duration,reaction}=choreography(ev)
    effects.push(this.castFX(ev,duration*pace))
    await wait(duration*reaction*pace)
-   if(simple&&token===this.fxToken)effects.push(impactTerrain(this,ev,duration*pace))
+   if(token!==this.fxToken)break
+   if(item&&!reduced){
+    if(ev.inBall){
+     // The old field position may now belong to a different partner.
+     const marker=document.querySelector('.party-strip [data-party-uid="'+ev.recipient+'"]')
+     marker?.animate([{filter:'brightness(1)'},{filter:'brightness(1.75) drop-shadow(0 0 5px #64ffda)',transform:'translateY(-3px)'},{filter:'brightness(1)'}],{duration:390*pace})
+    }else if(item.kind==='revive')reviving.add(ev.recipient)
+    else for(const uid of ev.recipients||[ev.recipient]){
+     const target=this.models.get(uid),status=unit(before,uid)?.status
+     if(!target||target.root.userData.fainted||status?.sleep||status?.flinch||status?.paralysis)continue
+     const seconds=duration*(1-reaction)*pace/1000*(item.kind==='restore'?1.22:1)
+     if(item.kind!=='song'&&item.kind!=='boots')target.play(recipientPose(target,item),seconds)
+     target.gesture(item.kind==='spray'||item.kind==='restore'?'recover':item.kind,seconds)
+    }
+   }
+   if(simple&&!item)effects.push(impactTerrain(this,ev,duration*pace))
   }else if(ev.type==='transform'&&a){
    const u=unit(b,ev.uid)
    if(!u?.hp||u.reserve||u.transformed!==ev.id)continue
@@ -1126,10 +1197,16 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    }))
   }else if(ev.type==='hp'){
    if(a){
-    if(!reduced&&ev.amount>0)a.play(hitMotion(ev,a.u.turns%2),.38*pace)
+    if(!reduced&&ev.amount>0){
+     a.play(hitMotion(ev,a.u.turns%2),.38*pace)
+     if(ev.stopped==='Focus Sash'||ev.prevented)a.gesture('brace',.38*pace)
+    }
     const hp=ev.hp??(counts.get(ev.uid)??a.u.hp)-ev.amount
     displayHP(a,hp)
-    if(ev.amount<0)fx(a,'regen')
+    if(ev.amount<0){
+     fx(a,'regen')
+     if(!reduced&&ev.source==='Leftovers'&&!a.u.status.sleep&&a.settled)a.gesture('recover',.37*pace)
+    }
     else if(ev.assist)fx(a,'combo')
     else if(ev.prevented>=ev.amount)fx(a,'block')
     else if(ev.mult>1||ev.amount>=a.u.max*.32)fx(a,'strong')
@@ -1208,7 +1285,12 @@ Field.prototype.animate=async function(events,announce=()=>{},sound=()=>{},befor
    sound('release')
    await Promise.all([...arrivals].map(uid=>{
     const a=this.models.get(uid)
-    if(a)return switchFX(this,a,true,435*pace,tw)
+    if(!a)return
+    return switchFX(this,a,true,435*pace,tw,()=>{
+     if(!reviving.has(uid))return
+     a.play(recipientPose(a,itemMotions.Revive),.53*pace)
+     a.gesture('recover',.53*pace)
+    })
    }))
   }
   if(token!==this.fxToken)return

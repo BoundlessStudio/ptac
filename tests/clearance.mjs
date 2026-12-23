@@ -6,8 +6,8 @@ import {gunzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import {rig} from '../tools/rig-envelope.mjs'
 import {ids} from '../src/roster.js'
-import {fieldSetup,tileFit} from '../src/framing.js'
-import {stand,poseAt} from '../src/stance.js'
+import {fieldSetup,tileFit,floatsAtRest} from '../src/framing.js'
+import {stand,hoverFloor} from '../src/stance.js'
 import {battlefields,board,valid} from '../src/boards.js'
 import {fieldPoses,bankPoses} from '../src/field-poses.js'
 import {fieldIdle} from '../src/field-motion.js'
@@ -21,9 +21,9 @@ const failures=[]
 const deep=process.argv.includes('--deep')
 const overshoot=[],samples=deep?79:19
 const maps=deep?battlefields.map(board):[]
-const survey={positions:0,full:0,below75:0,raised:0,tucked:0}
+const survey={positions:0,guardians:0,shifted:0,raised:0,tucked:0}
 const normals=Array.from({length:16},(_,i)=>[Math.sin(i*Math.PI/8),Math.cos(i*Math.PI/8)])
-const stats={models:0,placements:0,frames:0,vertices:0,opening:0,unchanged:0}
+const stats={models:0,placements:0,frames:0,vertices:0,opening:0}
 function scenario(u,name){
  const w=6,h=6,n=1
  const tiles=Array.from({length:w*h},(_,i)=>{
@@ -39,18 +39,30 @@ function scenario(u,name){
  return {w,h,tiles}
 }
 const dirYaw=[Math.PI/2,0,-Math.PI/2,Math.PI]
-function check(a,b,u,name){
+function place(a,b,u){
  const origin=groundPoint(b,u)
  a.u=u
- a.root.position.copy(origin)
  stand(b,a,origin)
- const {yaw,k,offset,tucked}=a.stance
+ const {yaw,offset,lift}=a.stance
  assert.ok(Math.abs(yaw-dirYaw[u.dir])<Math.PI/4)
- assert.ok(offset<=.137&&k>0&&k<=1)
- if(name==='flat'||name==='opening')assert.equal(k,1,u.id+' '+name)
+ assert.ok(offset<=.32&&lift>=0&&Number.isFinite(lift))
+ assert.ok(a.show.scale.x===a.scale&&a.show.scale.y===a.scale&&a.show.scale.z===a.scale)
+ assert.ok(a.root.scale.x===1&&a.root.scale.y===1&&a.root.scale.z===1)
+ assert.ok(a.root.position.x===origin.x&&a.root.position.z===origin.z)
+ const hovering=floatsAtRest(u)
+ assert.equal(a.root.position.y,origin.y+lift+(hovering?hoverFloor:0))
+ if(lift&&!hovering){
+  const base=b.tiles[u.i]
+  assert.ok(b.tiles.some(t=>t.kind!=='void'&&Math.abs(t.x-base.x)<=2&&Math.abs(t.z-base.z)<=2&&
+   yAt(t)>=origin.y+lift-1e-6),'Grounded model raised without a supporting ledge: '+u.id+' '+b.name+' '+u.i)
+ }
+ return a.stance
+}
+function check(a,b,u,name){
+ const {offset,lift,tucked}=place(a,b,u)
  if(name==='flat')assert.equal(offset,0)
+ if(name==='flat'||name==='tree'&&!floatsAtRest(u))assert.equal(lift,0,u.id+' '+name)
  if(name==='opening')stats.opening++
- if(k===1)stats.unchanged++
  stats.placements++
  a.root.updateMatrixWorld(true)
  const m=a.show.matrixWorld.clone().premultiply(new T.Matrix4().makeTranslation((b.w-1)/2,0,(b.h-1)/2))
@@ -66,7 +78,7 @@ function check(a,b,u,name){
    if(col<0||row<0||col>=b.w||row>=b.h)continue
    const i=row*b.w+col
    if(h[i]>e[5]*y+e[13]+.004){
-    failures.push({id:u.id,name,dir:u.dir,i,k,depth:h[i]-e[5]*y-e[13]})
+    failures.push({id:u.id,name,dir:u.dir,i,lift,offset,depth:h[i]-e[5]*y-e[13]})
     return
    }
   }
@@ -127,24 +139,24 @@ for(const id of ids){
    }
    if(worst>.02)overshoot.push([id,Math.ceil(worst*1000)])
   }
-  // Survey every legal cell in four directions. Recheck the most
-  // constrained pose per direction against actual animated geometry.
-  const tight=[]
+  // Exercise the real display transform on every legal tile and facing.
+  // Check extreme vertical and lateral placements against skinned vertices.
+  const tight=[],shifted=[]
   for(const b of maps)for(const t of b.tiles)if(valid(t)){
    for(let dir=0;dir<4;dir++){
-    a.u={...u,i:t.i,dir}
-    const p=poseAt(b,a,t.i,yAt(t))
+    const member={...u,i:t.i,dir}
+    const p=place(a,b,member)
     if(!boss){
      survey.positions++
-     if(p.k===1)survey.full++
-     if(p.k<.75)survey.below75++
+     if(p.offset)survey.shifted++
      if(p.tucked)survey.tucked++
      if(p.lift)survey.raised++
-    }
-    if(!tight[dir]||p.k<tight[dir].k)tight[dir]={b,member:a.u,k:p.k}
+    }else survey.guardians++
+    if(!tight[dir]||p.lift>tight[dir].lift)tight[dir]={b,member,lift:p.lift}
+    if(p.offset&&(!shifted[dir]||p.offset>shifted[dir].offset))shifted[dir]={b,member,offset:p.offset}
    }
   }
-  for(const {b,member} of tight)check(a,b,member,b.name)
+  for(const {b,member} of [...tight,...shifted.filter(Boolean)])check(a,b,member,b.name)
   for(const name of ['flat','bank','corner','diagonal','pass','pit','tree']){
    const b=scenario(u,name)
    for(let dir=0;dir<4;dir++)check(a,b,{...u,dir},name)
@@ -160,14 +172,15 @@ for(const id of ids){
 }
 if(deep){
  console.log('Terrain survey',survey)
- assert.ok(survey.full>survey.positions*.93)
- assert.ok(survey.below75<survey.positions*.015)
- assert.ok(survey.tucked&&survey.raised)
+ const positions=maps.reduce((n,b)=>n+4*b.tiles.filter(valid).length,0)
+ assert.equal(survey.positions,positions*ids.length)
+ assert.equal(survey.guardians,positions*guardians.length)
+ assert.ok(survey.tucked&&survey.raised&&survey.shifted)
 }
 console.log('Extrema beyond the margin, in thousandths of a cell',overshoot)
 console.log(web?'Site':'Offline',stats,'intersections',failures.length,failures.slice(0,5))
 assert.equal(stats.models,151)
 assert.ok(openings.every(b=>b.tutorial==='duel'&&b.units.length===2))
-assert.equal(stats.opening,6)
+assert.equal(stats.opening,openings.reduce((total,b)=>total+b.units.length,0))
 assert.equal(failures.length,0)
 assert.deepEqual(overshoot,[])

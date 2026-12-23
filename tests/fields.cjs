@@ -17,11 +17,18 @@ require('./launch.cjs')(async({page,cmd,wait,snap,assert})=>{
    const b=game.b
    if(!game.player())throw Error('Unexpected automatic turn')
    const units=[...field.models.values()]
-   const health=units.every(a=>a.hp.isConnected&&a.height>0&&a.root.position.distanceTo(field.anchor(a.u))<.23)
+   const health=units.every(a=>{
+    const anchor=field.anchor(a.u)
+    anchor.y+=a.stance.lift
+    return a.hp.isConnected&&a.height>0&&a.root.position.distanceTo(anchor)<.15&&
+     a.show.scale.toArray().every(v=>v===a.scale)&&a.root.scale.toArray().every(v=>v===1)
+   })
    // One centered ring and contact shadow follow the height of the same tile.
    const markers=units.every(a=>{
     const arcs=a.ring.children.filter(m=>m.geometry.type==='RingGeometry')
     const ground=field.anchor(a.u)
+    const base=a.ring.children.find(m=>m.geometry.type==='CylinderGeometry')
+    if(base&&(base.visible!==(a.stance.lift>.08)||base.scale.y!==a.stance.lift))return false
     if(arcs.length!==1||a.shadow.children.length!==1)return false
     return Math.abs(arcs[0].position.y-.039)<.0001&&Math.abs(a.shadow.children[0].position.y-.016)<.0001&&
      a.ring.position.distanceTo(ground)<.0001&&a.shadow.position.distanceTo(ground)<.0001

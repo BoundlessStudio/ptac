@@ -158,7 +158,9 @@ for(const id of ids){
   results.push(row)
   stats.clips++
   stats.motions[label]=(stats.motions[label]||0)+1
-  if(blend<-.09||min<-.14||off>.7||step>.5||high>fit.height*2.2+.16||reach>Math.max(fit.reach*1.9,1.5))bad.push(row)
+  // An airborne water cycle can pass the ordinary reach and floor checks.
+  const dry=(label==='paddle'||label==='swim')&&min>.08
+  if(dry||blend<-.09||min<-.14||off>.7||step>.5||high>fit.height*2.2+.16||reach>Math.max(fit.reach*1.9,1.5))bad.push(row)
  }
  if(id%10===0)console.log('Skinned',stats.models,stats.clips,'clips',stats.frames,'frames',bad.length,'flags')
 }

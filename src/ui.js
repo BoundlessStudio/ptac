@@ -61,7 +61,7 @@ export function partyStrip(b,acting){
   const {cls,hint}=partyMarker(v)
   const text=(index+1)+' · '+v.name+' · '+hint+(v.uid===b.cur?' · Acting now':'')
   details.push(text)
-  return `<span data-notice="${esc(text)}" class="${cls}${v.uid===b.cur?' is-turn':''}">${ballIcon('Poké Ball',18)}</span>`
+  return `<span data-notice="${esc(text)}" data-party-uid="${v.uid}" class="${cls}${v.uid===b.cur?' is-turn':''}">${ballIcon('Poké Ball',18)}</span>`
  }).join('')
  const healthy=team.filter(v=>v.hp).length
  const key='Gold ring · Acting now. Blue dot · On field. Purple square · Condition. Red diamond · Low HP. Slash · Fainted. Open Party for details.'

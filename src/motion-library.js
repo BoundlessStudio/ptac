@@ -3,7 +3,8 @@
 import {AnimationClip,QuaternionKeyframeTrack,VectorKeyframeTrack} from 'three'
 import {isBaseId} from './forms.js'
 
-export const extraNames=['walk','land','eat','doze','nap','daze','notice','snarl','shake','refresh','look','curious','windup','strike','release','flinch','spring']
+export const extraNames=['walk','land','eat','doze','nap','daze','notice','snarl','shake','refresh','look','curious','windup','strike','release','flinch','spring',
+ 'glide','flight','paddle','swim','launch','brake','nibble','rise','blast']
 const TYPE=['position','quaternion','scale']
 const libraries=new Map()
 

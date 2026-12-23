@@ -1414,7 +1414,7 @@ export function useReserveMedicine(b,uid,name){
  b.bag[name]--
  // A reserve's last position can now be occupied by a different Pokémon.
  // Cue the acting partner instead of playing a field heal on a stale tile.
- event(b,'cast',{uid:u.uid,i:u.i,to:u.i,name,element:'Fairy',cells:[u.i]})
+ event(b,'cast',{uid:u.uid,i:u.i,to:u.i,name,element:'Fairy',cells:[u.i],recipient:uid,inBall:true})
  const ep=name==='Revive'?plan.energy+' / '+v.cap+' EP':plan.energy>v.energy?'+'+(plan.energy-v.energy)+' EP':''
  const result=[plan.hp>v.hp?'+'+(plan.hp-v.hp)+' HP':'',ep,...plan.cleared.map(k=>k+' cured')].filter(Boolean)
  log(b,u.name+' used '+name+' on '+v.name+' · '+result.join(' · ')+'.')
@@ -1445,8 +1445,8 @@ function applyItem(b,u,m,t,uid){
   return
  }
  log(b,u.name+' used '+m.name+' on '+v.name+'.')
- event(b,'cast',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'Fairy',cells:[t.i]})
  const returnsToBall=m.name==='Revive'&&teamMember(v)&&!hasFieldSpace(b,v.side)
+ event(b,'cast',{uid:u.uid,i:u.i,to:t.i,name:m.name,element:'Fairy',cells:[t.i],recipient:v.uid,inBall:returnsToBall})
  treat(b,v,m.name,returnsToBall)
  if(returnsToBall)log(b,v.name+' recovers in its Poké Ball.')
 }

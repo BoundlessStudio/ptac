@@ -43,7 +43,7 @@ require('./launch.cjs')(async({page,assert})=>{
      a.select(false)
      a.mixer.setTime(a.actions.idle.getClip().duration*.28)
      const center=f.point(b.tiles[u.i])
-     measure.push({id:u.id,name:names[u.id],k:a.stance.k,h:+a.height.toFixed(3),x:Math.round(center.x),px})
+     measure.push({id:u.id,name:names[u.id],k:a.show.scale.x/a.scale,h:+a.height.toFixed(3),x:Math.round(center.x),px})
     }
     f.updateLabels(0);f.garden.animate(0,0)
     f.post.draw(f.gfx,f.scene,f.camera,pose.pitch)

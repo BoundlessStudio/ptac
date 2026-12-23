@@ -37,6 +37,10 @@ patterns = {
  'release': ('0450_rangeattack01','0462_rangeattack02_end'),
  'flinch': ('0501_damage02',),
  'spring': ('0150_jumpup01_start',),
+ 'nibble': ('0294_eat02_loop',),
+ 'rise': ('0522_down01_end',),
+ 'launch': ('fi31_wait_run01',),
+ 'brake': ('fi31_run_wait01',),
 }
 def local(m):
  a,q,s=m.decompose()
@@ -66,7 +70,20 @@ def extract(n):
  anim.use_nla=False
  doc={'id':n,'rig':rec['skeleton'],'names':[re.sub('[^A-Za-z0-9_]','_',b.name) for b in bones],
       'scale':arm.scale[0],'clips':{}}
- for label,choices in patterns.items():
+ choices_for_rig=patterns.copy()
+ # Only dual-stance rigs need another cycle. On single-stance swimmers
+ # and flyers the default walk/run already contain the correct gait.
+ tags={suffix(a.name) for a in pool}
+ if '00030_walk01_loop' in tags:
+  for mode,slow,fast in [('2','glide','flight'),('1','paddle','swim')]:
+   if mode+'0030_walk01_loop' in tags:
+    choices_for_rig[slow]=(mode+'0030_walk01_loop',)
+    choices_for_rig[fast]=(mode+'0100_run01_loop',)
+ # The normal release on some rigs is the only distinct projectile.
+ # Keep the original charged finish as a second choice on these rigs.
+ if rec['clips']['cast']==rec['clips']['melee']:
+  choices_for_rig['blast']=('0462_rangeattack02_end',)
+ for label,choices in choices_for_rig.items():
   action=next((a for pat in choices for a in pool if match(a,pat) and a.name not in rec['clips'].values()),None)
   if action is None:continue
   anim.action=None
@@ -78,7 +95,7 @@ def extract(n):
   lo=max(1,lo)
   rate=30 if suffix(action.name)[:2] in ('ba','kw','fi') else 60
   duration=(hi-lo)/rate
-  samples=max(8,min(60,round(duration*(24 if label in ('walk','release','strike','flinch','land') else 18))))
+  samples=max(8,min(60,round(duration*(24 if label in ('walk','release','strike','flinch','land','flight','glide','swim','paddle') else 18))))
   frames=np.linspace(lo,hi,samples+1)
   keys=[]
   for time in frames:

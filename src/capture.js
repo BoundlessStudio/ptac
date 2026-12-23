@@ -161,7 +161,7 @@ export async function captureFX(field,ev,len,tw,sound){
 
 // A trainer switch uses the same capsule geometry as a wild capture. The
 // silhouette converges on its own ball and the next partner emerges in blue.
-export async function switchFX(field,a,release,len,tw){
+export async function switchFX(field,a,release,len,tw,onOpen){
  const {scene,fxToken,camera}=field
  const start=a.root.position.clone(),point=start.clone()
  point.y+=Math.max(.37,a.height*.83)
@@ -182,6 +182,10 @@ export async function switchFX(field,a,release,len,tw){
   await animateBall(field,group,trainer?len*1.26:len,tw,p=>{
    const progress=release?p:1-p
    const open=trainer?part(progress,.46,1):progress
+   if(release&&onOpen&&open>=.32){
+    onOpen()
+    onOpen=null
+   }
    const k=smooth(part(open,trainer?0:.17,.94)),pulse=Math.sin(PI*open)
    const size=Math.max(.001,k+(release?.07*Math.sin(PI*part(open,.68,1)):0))
    a.root.position.lerpVectors(point,start,k);a.root.scale.setScalar(size)

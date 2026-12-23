@@ -53,7 +53,7 @@ require('./launch.cjs')(async({page,wait,cmd,cell,assert})=>{
    assert.ok(samples.some(s=>Math.abs(s.b-right)>.01&&Math.abs(s.b-final[1])>.01))
   }
   assert.deepEqual(final,goals)
-  assert.equal(samples.at(-1).ka,1);assert.equal(samples.at(-1).kb,1)
+  assert.ok(samples.every(s=>s.ka===1&&s.kb===1),'Displacement should preserve both model sizes throughout the action')
   console.log(name,cover?'and Ice wall':'',samples.length,'frames',final)
  }
 },1380,860)

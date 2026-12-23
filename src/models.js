@@ -1,5 +1,6 @@
 import {clearMotions,fieldMotions} from './motion-library.js'
 import {availablePose} from './action-motion.js'
+import {jointPerformance} from './field-gesture.js'
 import {plantBlend} from './pose-contact.js'
 import * as T from 'three'
 import {embeddedImages} from './model-images.js'
@@ -129,6 +130,7 @@ export function createActor(g,opts={}){
  const size=opts.size||1.07
  const fit=pose?.fit||g.scene.userData.fit
  const field=opts.field&&fit?tileFit(fit,opts):null
+ const performance=field?jointPerformance(body,opts.dex):null
  const factor=field?.factor??size/Math.max(dim.y,dim.x*.78,dim.z*.78,.0001)
  const show=new T.Group()
  show.add(body);show.scale.setScalar(factor)
@@ -144,6 +146,7 @@ export function createActor(g,opts={}){
  let fallback=''
  function play(name,seconds,loop=false,fade=.095,base=false){
   if(disposed)return
+  performance?.start('')
   const key=availablePose(actions,name)
   if(key==='idle'){seconds=null;loop=true;base=true}
   const a=actions[key]||idle
@@ -180,7 +183,9 @@ export function createActor(g,opts={}){
   }
  }
  function update(dt){
+  performance?.restore()
   clock.value+=dt;mixer.update(dt)
+  performance?.sample(dt)
   if(plant){
    // Older rigs without a dedicated condition clip keep an anchored,
    // quieter posture. This is a visual layer and has no turn timer.
@@ -238,7 +243,7 @@ export function createActor(g,opts={}){
   for(const s of skins)s.dispose()
   root.removeFromParent()
  }
- return {root,body,mixer,box,dim,fit,actions,tuck,play,update,select,ready,rest,settle,get settled(){return settled},get resting(){return resting},get fallback(){return settled?fallback:''},get motion(){return current.getClip().name},height,radius:field?.radius,foot:field?.foot,reach:field?.reach,scale:factor,stride:(g.stride||0)*factor,dispose,show}
+ return {root,body,mixer,box,dim,fit,actions,tuck,play,gesture:performance?.start,update,select,ready,rest,settle,get settled(){return settled},get resting(){return resting},get fallback(){return settled?fallback:''},get motion(){return current.getClip().name},height,radius:field?.radius,foot:field?.foot,reach:field?.reach,scale:factor,stride:(g.stride||0)*factor,dispose,show}
 }
 export const modelFor=async(id,options)=>createActor(await loadModel(id),{dex:id,...options})
 // A restored WebGL context cannot delete objects allocated before the loss.

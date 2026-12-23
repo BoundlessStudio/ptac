@@ -1,7 +1,11 @@
 // Field offsets in tiles. The base pose and the overworld walk, jump and
 // aerial animations do not always use the same ground plane. Keep local
 // changes in altitude (wing beats, hops, landing) in each clip.
+const recovery={74:.45,92:.29,93:.42,94:.16,144:.28,145:.47,146:.24,149:.31,151:.26}
+// A few get-up actions start with a roll away from the fallen tile.
+const getUp={24:.28,62:.45,94:.47,113:.4}
 const altitude={
+ 9:{paddle:-.67,swim:-.66},
  11:{land:-0.14},
  12:{walk:0.06},
  13:{land:-0.1},
@@ -12,14 +16,19 @@ const altitude={
  18:{walk:0.13,eat:0.39,shake:0.39},
  20:{land:-0.1},
  21:{walk:-0.76},
+ 25:{swim:-.06},
+ 26:{paddle:-.04},
  38:{spring:0.17},
  42:{shake:0.1},
  46:{land:-0.2},
  47:{land:-0.21},
  49:{daze:0.06},
  50:{shake:0.06},
+ 54:{paddle:-.09,swim:-.11},
+ 55:{paddle:-.37,swim:-.53},
  58:{flinch:0.06},
  59:{doze:0.07,nap:0.06},
+ 62:{swim:-.055},
  63:{walk:-0.16},
  66:{land:-0.14},
  67:{land:-0.24},
@@ -27,8 +36,10 @@ const altitude={
  71:{land:0.31,doze:0.07,shake:0.08,strike:0.11,spring:0.1},
  73:{walk:0.12},
  74:{snarl:0.14,shake:0.14,refresh:0.13,curious:0.12,release:0.14,flinch:0.19},
+ 80:{paddle:-.19,swim:-.19},
  81:{curious:0.11},
  82:{snarl:0.1,refresh:0.08,curious:0.11,release:0.11},
+ 86:{paddle:-.05},
  87:{spring:0.12},
  88:{curious:0.11},
  89:{land:0.08},
@@ -46,16 +57,17 @@ const altitude={
  122:{land:-0.19},
  127:{land:-0.14},
  129:{refresh:0.14,curious:0.1,strike:0.33},
- 130:{land:0.12,spring:0.37},
- 131:{release:0.25},
+ 130:{land:0.12,spring:0.37,nibble:.33},
+ 131:{release:0.25,paddle:.23},
+ 135:{paddle:-.06},
  137:{land:0.09,doze:0.1,daze:0.06,notice:0.11,curious:0.1,flinch:0.17},
  138:{shake:0.06},
  139:{land:-0.14},
  141:{land:0.18},
  143:{doze:0.07},
- 144:{curious:0.21,strike:0.36,release:0.11,flinch:0.49},
+ 144:{curious:0.21,strike:0.36,release:0.11,flinch:0.49,glide:.46,flight:.32,blast:.3},
  145:{land:0.1,daze:0.06,curious:0.1,strike:0.12,release:0.12,flinch:0.12},
- 146:{daze:0.24,curious:0.09,strike:0.3,release:0.22,flinch:0.38},
+ 146:{daze:0.24,curious:0.09,strike:0.3,release:0.22,flinch:0.38,glide:.56,flight:.56,blast:.39},
  149:{daze:0.09,flinch:0.23},
  151:{land:0.23,daze:0.38,snarl:0.16,strike:0.12,release:0.07,flinch:0.12}
 }
@@ -65,6 +77,7 @@ const excluded={
  6:['strike'],
  23:['walk','refresh'],
  24:['strike'],
+ 26:['swim'],
  38:['strike'],
  62:['flinch'],
  87:['strike'],
@@ -74,8 +87,9 @@ const excluded={
  130:['flinch'],
  139:['shake'],
  147:['strike'],
- 148:['flinch','walk']
+ 148:['flinch','walk','paddle','swim']
 }
 export function motionAdjustments(id,label){
+ if(label==='rise')return {start:getUp[id],y:recovery[id]}
  return {skip:excluded[id]?.includes(label),y:altitude[id]?.[label]}
 }

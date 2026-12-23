@@ -57,7 +57,10 @@ test('Base rigs · optional actions degrade to installed poses, 27 shared attack
  assert.equal(coverage.daze,97)
  assert.ok(coverage.doze>=110)
  assert.equal(coverage.nap,65)
- assert.equal(Object.values(coverage).reduce((s,x)=>s+x,0),1841)
+ for(const [name,count] of Object.entries({glide:10,flight:9,paddle:22,swim:21,launch:3,brake:3,rise:97,nibble:52,blast:22})){
+  assert.equal(coverage[name],count,name)
+ }
+ assert.equal(Object.values(coverage).reduce((s,x)=>s+x,0),2080)
 })
 test('Pose reader · mismatched rigs, bad clips, oversized or damaged keys are discarded',async()=>{
  const bytes=payload(25)

@@ -3,9 +3,10 @@
 const fs=require('node:fs')
 const dir='.work/kanto/acting'
 fs.mkdirSync(dir,{recursive:true})
-require('./launch.cjs')(async({page,assert})=>{
+require('./launch.cjs')(async({page,assert,cmd,wait})=>{
  const {plainFight}=await import('./combat-fixture.mjs')
- const {act}=await import('../src/combat.js')
+ const {act,battle}=await import('../src/combat.js')
+ const {battlefields}=await import('../src/boards.js')
  const {moves}=await import('../src/rules.js')
  const {b}=plainFight({team:[25,9,6],enemy:[16,50,63],wild:true})
  b.mode='Expedition'
@@ -106,9 +107,12 @@ require('./launch.cjs')(async({page,assert})=>{
  const high=await check({id:25,high:37},'spring',['grass'])
  assert.ok(high.plays.includes('land'))
  await check({id:50,path},'run',['earth'])
- await check({id:9,path,tiles:[[37,'water'],[26,'water']]},'run',['splash','wake','emerge'])
+ const crossing=await check({id:9,path,tiles:[[37,'water'],[26,'water']]},'swim',['splash','wake','emerge'])
+ assert.equal(crossing.plays.at(-1),'run')
+ await check({id:9,tiles:[[48,'water'],[37,'water']]},'paddle',['wake'])
+ await check({id:25,path:[48,37,26]},'walk',['grass'])
  await check({id:25,path:[48,37,26],style:'push'},'flinch',['grass'])
- const flight=await check({id:6,path},'run',[])
+ const flight=await check({id:6,path},'flight',[])
  assert.equal(flight.pushedGrass,false)
  assert.ok(flight.trace.some(x=>x.walk&&Math.abs(x.bank)>.004))
  await page.setViewportSize({width:390,height:844})
@@ -152,4 +156,66 @@ require('./launch.cjs')(async({page,assert})=>{
  assert.ok(alert[0][0]>.42&&!alert[0][1]&&alert[0][2]<.001,JSON.stringify(alert))
  assert.deepEqual(alert[1],[0,false,0])
  console.log('Every route settled on the original center, with visual-only accents and no lingering scene nodes.')
+
+ // This legal move once shrank Aerodactyl to 64% until it guarded east.
+ // Watch both scene nodes throughout playback, including the turn in place.
+ await page.setViewportSize({width:1366,height:768})
+ const map=battlefields.find(m=>m.name==='Cinnabar Gym').id
+ const gym=battle({team:[142],enemy:[79],level:32,seed:11,map,manual:true,wild:false})
+ await page.evaluate(async b=>{
+  game.settings.speed=1;game.settings.reduced=false
+  await game.start(b,{kind:'sandbox'})
+  const a=game.stage.models.get(b.units[0].uid)
+  window.scaleTrace=[]
+  const record=()=>{
+   if(!window.scaleTrace)return
+   window.scaleTrace.push({fixed:a.root.scale.toArray().every(v=>v===1)&&a.show.scale.toArray().every(v=>v===a.scale),
+    walk:a.walking,turn:a.turning})
+   requestAnimationFrame(record)
+  }
+  record()
+  game.tileClick(b.tiles[16])
+ },gym)
+ await wait(()=>game.player()&&game.b.units[0].i===16)
+ const stance=()=>page.evaluate(()=>{
+  const f=game.stage,u=game.b.units[0],a=f.models.get(u.uid)
+  return {i:u.i,dir:u.dir,lift:a.stance.lift,marker:a.ring.position.distanceTo(f.anchor(u)),scale:a.show.scale.x/a.scale}
+ })
+ const north=await stance()
+ await cmd('guard');await cmd('face:0')
+ await wait(()=>game.player()&&game.b.units[0].dir===0)
+ const east=await stance()
+ const trace=await page.evaluate(()=>{const frames=window.scaleTrace;delete window.scaleTrace;return frames})
+ assert.deepEqual([north.i,north.dir,east.i,east.dir],[16,3,16,0])
+ assert.deepEqual([north.marker,east.marker,north.scale,east.scale],[0,0,1,1])
+ assert.ok(north.lift>0&&east.lift>0)
+ assert.ok(trace.some(s=>s.walk)&&trace.some(s=>s.turn)&&trace.every(s=>s.fixed))
+ console.log('Aerodactyl held full scale at Cinnabar Gym through the move and Guard turn across',trace.length,'frames.')
+
+ for(const [name,id] of [['Ferry',131],['Air lift',142]]){
+  const {b:after,u,g}=plainFight({team:[id,143],enemy:[79]})
+  u.moves=[name]
+  // Ferry targets a destination. Air lift targets a distant ally.
+  if(name==='Air lift')g.i=26
+  const before=structuredClone(after)
+  assert.ok(act(after,moves[name],26,name==='Ferry'?g.uid:null))
+  assert.notEqual(g.i,before.units[1].i)
+  const ride=await page.evaluate(async({before,after})=>{
+   await game.start(before,{kind:'sandbox'})
+   const f=game.stage,[carrier,rider]=before.units.map(u=>f.models.get(u.uid))
+   const frames=[]
+   before.units.forEach((u,i)=>Object.assign(u,after.units[i]))
+   const sample=()=>{
+    if(!f.playing)return
+    if(rider.walking)frames.push([carrier,rider].every(a=>a.root.scale.toArray().every(v=>v===1)&&a.show.scale.toArray().every(v=>v===a.scale)))
+    requestAnimationFrame(sample)
+   }
+   const trip=f.animate(after.events)
+   sample()
+   await trip
+   return {frames,landed:rider.ring.visible&&rider.ring.position.distanceTo(f.anchor(rider.u))<.001}
+  },{before,after})
+  assert.ok(ride.frames.length&&ride.frames.every(Boolean)&&ride.landed,name)
+  console.log(name,'kept both Pokémon at full scale and restored the landing marker.')
+ }
 },1366,768,undefined,true)
