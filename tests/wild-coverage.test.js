@@ -77,7 +77,7 @@ for(const difficulty of ['Relaxed','Standard','Expert']){
    ['r3',5481,'Sandslash','Slash','Protect'],['r3',104,'Sandslash','Slash','Protect'],
    ['r3',17,'Sandshrew','Smack Down','Smack Down'],['r17',1,'Doduo','Peck'],['mansion',5481,'Drowzee','Psybeam']
   ]){
-   const state=wildCase(place,seed,true,'guard',undefined,difficulty)
+   const state=wildCase(place,seed,true,'guard',undefined,difficulty,{level:49})
    if(variation){
     const wild=state.b.units.find(u=>u.name===name)
     const variants=Array.from({length:6},(_,i)=>wildMon(wild.id,wild.level,.42,false,i/6).moves)

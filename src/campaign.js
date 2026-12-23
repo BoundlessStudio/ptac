@@ -8,8 +8,7 @@ import {capFor,goalOptions,missionAt,unmet,worldOpen,pendingChoice,standing} fro
 import {travelPlan,setPlace} from './kanto/travel.js'
 import {lineup,missionSeed} from './kanto/lineup.js'
 import {trainerStyle} from './kanto/opponents.js'
-import {availablePool,wildOpen} from './kanto/populations.js'
-import {levelFor} from './kanto/leaders.js'
+import {availablePool,wildOpen,expeditionLevels,matchesHabitatRange} from './kanto/populations.js'
 import {whereabouts,homeTown,landmarks,placeEnding} from './kanto/atlas.js'
 import {ballCount} from './balls.js'
 import {price,party,add,bagCeiling,carryHealth,healTeam,healAtCentre,fitCount} from './kanto/care.js'
@@ -24,7 +23,7 @@ import {planTrail,resolveTrail} from './trails.js'
 import {rematchCourt} from './kanto/arenas.js'
 import {regions,board,battlefields} from './boards.js'
 import {createMon,levelUp,species,costForLevel,getLearn,skillPoints} from './roster.js'
-import {clamp,skies,rng,choose} from './rules.js'
+import {skies,rng,choose} from './rules.js'
 import {battle,unit,active,fieldSize} from './combat.js'
 import {storyline,requests,guardianPhases,complete,catalogByKey} from './story.js'
 export const newCampaign=(seed=freshSeed(),starter=1)=>({
@@ -137,9 +136,7 @@ function drawGroup(c,options={}){
  const p=whereabouts(c),r=c.region,src=population(c,p),rand=rng(mixSeed(trailSeed(c)^0x51c7a0f3))
  if(!src.regular.length||!src.rare.length)return
  const pick=a=>a[Math.floor(rand()*a.length)]
- // A new low-level party does not turn a late evolution back into a level 5 catch.
- const floor=p.id==='cave'?49:Math.max(3,levelFor(c)-7)
- const level=options.level||clamp(Math.round(party(c).reduce((n,m)=>n+m.level,0)/c.order.length)-1,floor,capFor(c))
+ const levels=options.level?{level:options.level}:expeditionLevels(c,p)
  const enemy=[],size=2+Math.floor(rand()*Math.min(2,c.order.length))
  const rare=options.rare??rareTrail(c),chance=rareSlotChance(r,size)
  if(rare)enemy.push(roamer(c))
@@ -158,13 +155,25 @@ function drawGroup(c,options={}){
   enemy.push(pick(tide?[harborSpecies(c)]:hidden.length&&roll<.42?hidden:pool.length&&roll<.76?pool:choices))
  }
  const map=options.map??p.map
- return {key:trailSeed(c),place:c.place,region:r,map,level,enemy,rare}
+ return {key:trailSeed(c),place:c.place,region:r,map,...levels,enemy,rare}
 }
 // Only the atlas books an outing. Pure previews and simulations spend no
 // draws or time. Party changes cannot shift the map, level or population.
-const booked=c=>c.hunt?.key===trailSeed(c)&&c.hunt.region===c.region&&c.hunt.place===c.place&&(c.hunt.revealed||c.hunt.enemy.every(id=>wildOpen(c,id)))
+function booked(c){
+ const h=c.hunt
+ if(!h||h.key!==trailSeed(c)||h.region!==c.region||h.place!==c.place)return
+ // Keep previously revealed individuals exactly as scouted. Upgrade only
+ // the levels of an older, unconfirmed booking, keeping its original group.
+ if(h.revealed)return h
+ if(!h.enemy.every(id=>wildOpen(c,id)))return
+ const place=whereabouts(c)
+ if(matchesHabitatRange(place,h))return h
+ const updated={...h}
+ delete updated.wildRange
+ return Object.assign(updated,expeditionLevels(c,place))
+}
 export function prepareExpedition(c){
- if(!booked(c))c.hunt=drawGroup(c)
+ c.hunt=booked(c)||drawGroup(c)
  return expedition(c)
 }
 // Introduce wild hunts with a little more space for the party to
@@ -173,11 +182,12 @@ export const firstHuntTip='Wild Pokémon can move and attack right away. Let one
 export const firstBattleTip='Wild Pokémon can move and attack right away. Let one come close so your partners can face it together.'
 export const firstOuting=c=>c.place==='viridian'&&!c.expeditions&&!c.badges.length&&worldOpen(c)
 export function expedition(c,options){
- const h=!options&&booked(c)?c.hunt:drawGroup(c,options)
+ const h=!options&&booked(c)||drawGroup(c,options)
  if(!h)return
  const {region,map,level,rare,place}=h,enemy=h.enemy.slice()
  const q={title:(rare?'Rare trail · ':'Wilds · ')+landmarks[place].name,place,region,map,objective:'defeat',wild:true,level,enemy,rare,weather:climate(c),supplies:standing(c,'Research')>0?2:0,
   details:rare?'Tracks lead to a wandering '+species[enemy[0]].name+'.':'Follow the fresh tracks into the wild.'}
+ if(h.wildRange)q.wildRange=h.wildRange.slice()
  // Emergency loans stay on this outing. Resting never adds sellable stock.
  const loan=safariLoan(c,place)
  if(loan)q.netLoan=loan
@@ -196,10 +206,11 @@ export function expedition(c,options){
 // Formation shows colors. From this point through retries, discard and
 // reload a new pin may mark a target, but cannot replace an individual.
 export function revealExpedition(c,q){
- if(!q?.wild||q.place!==c.place||booked(c)&&c.hunt.revealed)return
+ if(!q?.wild||q.place!==c.place||booked(c)?.revealed)return
  const {region,map,level,rare}=q,enemy=q.enemy.slice()
  if(q.replaced)enemy[enemy.length-1]=q.replaced
  c.hunt={key:trailSeed(c),place:c.place,region,map,level,rare,enemy,revealed:q.enemy.at(-1),charm:completeDex(c)}
+ if(q.wildRange)c.hunt.wildRange=q.wildRange.slice()
 }
 export function contract(c,ctx){
  // An expedition has no scripted rewards or tutorial flags. Never load a
@@ -318,6 +329,9 @@ function recruitedPartner(v){
 function keepCatches(c,b,q,r){
  for(const uid of b.captured){
   const v=unit(b,uid),m=recruitedPartner(v)
+  // A strong catch in an open area can't bypass the Badge limit. Keep its
+  // original level in the met record, and equip only moves it can use now.
+  if(q.wildRange)m.level=Math.min(m.level,capFor(c))
   // Recover a transformed partner’s real identity at the moment of capture.
   const known=getLearn(m)
   if(m.id!==132)m.moves=[...new Set([...(v.original?.moves||v.moves),...m.moves])].filter(k=>known.includes(k)).slice(0,4)

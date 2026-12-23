@@ -17,6 +17,12 @@ export const missionSeed=(c,ctx,q)=>ctx.expedition?trailSeed(c):mixSeed(c.seed^(
 const trainerMoves={18:[1,'Fly'],77:[2,'Flame Wheel'],136:[2,'Mystical Fire'],142:[0,'Ancient Power'],6:[2,'Blast Burn'],9:[3,'Skull Bash'],83:[1,'Sky Attack'],84:[3,'Sky Attack'],130:[2,'Hyper Beam'],137:[2,'Hyper Beam'],143:[2,'Giga Impact']}
 // Let Zapdos own Thunder on both visits. The escort controls stats.
 const guardianMoves={current:{82:[1,'Metal Sound']},storm:{82:[1,'Metal Sound'],125:[3,'Thunder Wave']}}
+function wildLevel(c,q,roll){
+ // Scaled habitats and existing scouted saves keep the original capped roll.
+ if(!q.wildRange)return clamp(q.level+Math.floor(roll*4)-1,1,capFor(c))
+ const [lo,hi]=q.wildRange
+ return lo+Math.floor(roll*(hi-lo+1))
+}
 export function lineup(c,ctx,q){
  const roaming=!!ctx.expedition
  const opening=roaming?null:q.openingMoves||guardianMoves[q.edict]
@@ -36,7 +42,7 @@ export function lineup(c,ctx,q){
   const identity=mixSeed(key^Math.imul(id,0x632be5ab)^Math.imul(j+1,0x78d4f267))
   const sub=q.replaced&&j===q.enemy.length-1
   const traits=sub?rng(mixSeed(identity^0xb6538073)):rand
-  const lv=clamp(q.level+(q.gym&&j===q.enemy.length-1?1:0)+(roaming?Math.floor(traits()*4)-1:0),1,roaming?capFor(c):55)
+  const lv=roaming?wildLevel(c,q,traits()):clamp(q.level+(q.gym&&j===q.enemy.length-1?1:0),1,55)
   const shiny=!!q.wild&&rollShiny(shinyDenominator(id,!!q.rare&&j===0,q.eventSpecies===id),
    sub?rng(mixSeed(identity^0x27d4eb2f)):palette,sub&&charm?rng(mixSeed(identity^0x63e13597)):bonus)
   const m=ctx.main===0?createMon(id,lv,j*31+101,shiny):
@@ -64,8 +70,7 @@ export function lineup(c,ctx,q){
  })
 }
 
-// The mission level is a starting point. A Gym ace gets an extra level,
-// and each wild Pokémon has its own roll capped by the current Badges.
+// Show the actual group, which may cover only part of the habitat range.
 export function opponentLevels(group){
  const levels=group.map(v=>v.level)
  const low=Math.min(...levels),high=Math.max(...levels)

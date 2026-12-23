@@ -91,7 +91,7 @@
     "test:terrain": "npm run build && node --test tests/shore.test.js tests/field-sites.test.js tests/sea-routes.test.js && node tests/kanto-scenes.cjs --all && node tests/terrain-views.cjs && node tests/terrain-views.cjs --low && node tests/terrain-views.cjs --hd && node tests/browser-suite.mjs terrain-fx sightline fields",
     "test:audio": "node tests/browser-suite.mjs audio-channels recordings music finale cries encounter-calls evolution poke-balls",
     "test:odds": "node tests/odds.mjs",
-    "test:expeditions": "npm run build && node --test tests/expedition-integrity.test.js tests/guardian-trials.test.js tests/trails.test.js tests/odds.test.js tests/wild-return.test.js && node tests/expedition-matrix.mjs && npm run test:odds && node tests/browser-suite.mjs --continue trails tracked shiny wild-return first-return auto-replace expedition-actions guardian-recruit",
+    "test:expeditions": "npm run build && node --test tests/expedition-integrity.test.js tests/wild-levels.test.js tests/guardian-trials.test.js tests/trails.test.js tests/odds.test.js tests/wild-return.test.js && node tests/expedition-matrix.mjs && npm run test:odds && node tests/browser-suite.mjs --continue wild-levels trails tracked shiny wild-return first-return auto-replace expedition-actions guardian-recruit",
     "test:tower:balance": "node tests/tower-balance.mjs",
     "test:tower:playthrough": "npm run build && node tests/tower-playthrough.mjs && node tests/tower-playthrough.mjs --touch",
     "guide:tower": "node tools/tower-guide.mjs && node tests/tower-guide.mjs",

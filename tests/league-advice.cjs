@@ -33,12 +33,14 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  }
  const indigoOrder=[2,3,5,4,6],forestOrder=[4,3,6,2,5]
  // Both paths start in Pallet and share only the first two Badges.
- const persian=journey(indigoOrder,[4,4,4]),lapras=journey(forestOrder,[3,4,3])
+ const indigo=journey(indigoOrder,[3,...Array(12).fill(4)]),moon=journey(forestOrder,[4,3,4])
  // At Silph, Auto takes out Nidoking before it can hit the next partner.
  // From the same six-Badge save, manually choose Nidoqueen as before.
- const alternate=journey(forestOrder,[4,4,3],lapras.checkpoint,
+ const saved=JSON.stringify(require('./fixtures/wild-levels/silph-six.json'))
+ const original=journey(forestOrder,[3,4,2,...Array(8).fill(4)],saved)
+ const alternate=journey(forestOrder,[4,4,3,...Array(7).fill(4)],saved,
   {key:'takeover',attempt:0,turn:7,actor:122,i:61,move:'Confusion',target:50})
- assert.deepEqual(lapras.silphTurn,[101,1,39,47,'Confusion',36])
+ assert.deepEqual(original.silphTurn,[101,1,39,47,'Confusion',36])
  assert.deepEqual(alternate.silphTurn,[101,1,39,61,'Confusion',50])
  // The new catches and Silph lineup change the teams that reach the League.
  // These earned v48 files stop after Silph, before Badge 8. Replay all
@@ -51,23 +53,21 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   assert.ok(state.home&&!state.c.hall&&!state.c.league)
   return journey(order,stages,JSON.stringify(state))
  }
- const run=replay(indigoOrder,[3,4,4,4]),{losses}=run
- const forest=replay(forestOrder,[4,4,4,4,3,4,4,4])
+ const run=replay(indigoOrder,[3,4,3,4]),{losses}=run
+ const forest=replay(forestOrder,[4,3,4,4,4])
  const {restoreSave}=await import('../src/saves.js')
  const earlier=key=>restoreSave(require('./fixtures/update41/'+key+'.json'))
- assert.equal(losses[0].ctx.league,3)
- assert.equal(losses[2].ctx.league,4)
- const late=counterOption(losses[2].c,losses[2].b)
+ assert.equal(forest.losses[1].ctx.league,3)
+ assert.equal(losses[1].ctx.league,4)
+ const late=counterOption(losses[1].c,losses[1].b)
  assert.deepEqual([late.id,late.place,late.move],[12,'forest','Electroweb'])
- assert.ok(run.log.leagueStudy.some(v=>v.id===late.id&&v.from===late.place&&v.move===late.move))
- assert.ok(run.c.hall.team.some(m=>m.id===12&&['Bug Buzz','Electroweb'].every(k=>m.moves.includes(k)&&getLearn(m).includes(k))))
  const defeat=earlier('indigo-2'),plan=counterOption(defeat.c,defeat.b)
  assert.equal(defeat.ctx.league,3)
  assert.equal(plan.id,125)
  assert.equal(plan.place,'plant')
  assert.equal(plan.move,'Thunder')
  // The first Lance loss on the v48 team still recommends that legal attack.
- const initial=counterOption(losses[0].c,losses[0].b)
+ const initial=counterOption(forest.losses[1].c,forest.losses[1].b)
  assert.deepEqual([initial.id,initial.place,initial.move],[125,'plant','Thunder'])
  const tap=name=>page.locator('[data-act="'+name+'"]:visible').last().tap()
  const open=async state=>{
@@ -92,31 +92,42 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
   await tap('result');await wait(()=>game.page==='result')
   assert.deepEqual(await page.evaluate(()=>game.c),defeat.c)
  }
- await checkCounter(lapras.losses[0],25,'meadow','Thunder','Pikachu (Route 1 meadow)')
+ await checkCounter(moon.losses[1],25,'meadow','Thunder','Pikachu (Route 1 meadow)')
  await checkCounter(alternate.losses[0],39,'moon','Energy Ball','Jigglypuff (Mt. Moon)')
- for(const path of [persian,lapras,alternate]){
-  const [id,place,move,label]=path===persian?[53,'r7','Skitter Smack','Persian (Route 7)']:
-   [131,'vermilion','Blizzard','Lapras (Vermilion City)']
-  assert.deepEqual(path.log.leagueSearches,[{id,place,hunts:2,caught:true}])
-  assert.deepEqual(path.log.leagueStudy.map(p=>[p.id,p.from,p.move]),[[id,place,move]])
-  assert.ok(path.c.hall.team.some(m=>m.id===id&&getLearn(m).includes(move)))
+ for(const [path,id,place,move,label,hunts,final] of [
+  [indigo,103,'r14','Solar Beam','Exeggutor (Route 14)',2,103],
+  [moon,39,'moon','Energy Ball','Jigglypuff (Mt. Moon)',2,40],
+  [run,125,'plant','Thunder','Electabuzz (Power Plant)',3,125],
+  [forest,53,'r7','Skitter Smack','Persian (Route 7)',2,53],
+  [alternate,131,'vermilion','Blizzard','Lapras (Vermilion City)',2,131]
+ ]){
+  const searches=[{id,place,hunts,caught:true}],study=[[id,place,move]]
+  // These two parties also follow the next recommendation in the Safari Zone.
+  if(path===indigo||path===alternate){
+   searches.push({id:127,place:'safari',hunts:2,caught:true})
+   study.push([127,'safari','X-Scissor'])
+   assert.ok(path.c.hall.team.some(m=>m.id===127))
+  }
+  if(path===indigo)study.push([47,'PC','X-Scissor'])
+  assert.deepEqual(path.log.leagueSearches,searches)
+  assert.deepEqual(path.log.leagueStudy.map(p=>[p.id,p.from,p.move]),study)
+  assert.ok(path.c.hall.team.some(m=>m.id===final&&getLearn(m).includes(move)))
   await checkCounter(path.losses[2],id,place,move,label)
  }
- const champion=forest.losses[2]
+ const champion=forest.losses[3]
  assert.equal(champion.ctx.league,4)
  const bug=counterOption(champion.c,champion.b)
  assert.deepEqual([bug.id,bug.place,bug.move],[12,'forest','Bug Buzz'])
- assert.ok(forest.log.leagueSearches.some(v=>v.id===bug.id&&v.place===bug.place&&v.caught))
- assert.ok(forest.log.leagueStudy.some(v=>v.id===25&&v.from==='PC'&&v.move==='Thunderbolt'))
- assert.ok(forest.c.hall.team.some(m=>m.id===26))
- for(const state of [champion,earlier('forest-2'),losses[2]]){
+ assert.ok(indigo.c.hall.team.some(m=>m.id===47&&getLearn(m).includes('X-Scissor')))
+ assert.ok(original.log.leagueStudy.some(v=>v.id===127&&v.from==='safari'&&v.move==='X-Scissor'))
+ assert.ok(original.c.hall.team.some(m=>m.id===127))
+ for(const [state,targets] of [[champion,['Alakazam']],[earlier('forest-2'),['Exeggutor','Alakazam']],[losses[1],['Exeggutor']]]){
   await open(state)
   await fitted()
   const message=await match()
-  for(const name of ['Butterfree','Bug Buzz','Gyarados','Electroweb'])assert.ok(message.includes(name),message)
-  if(state!==losses[2])for(const name of ['Exeggutor','Alakazam'])assert.ok(message.includes(name),message)
+  for(const name of ['Butterfree','Bug Buzz','Gyarados','Electroweb',...targets])assert.ok(message.includes(name),message)
  }
- await open(losses[0])
+ await open(forest.losses[1])
  assert.match(await match(),/Electabuzz \(Power Plant\) can learn Thunder/)
  // This team's Magneton is underleveled. Its stored Magnemite has
  // Thunder equipped and is strong enough to answer Gyarados.
@@ -157,5 +168,5 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  await tap('findCounter');await wait(()=>game.page==='profile')
  assert.match(await page.locator('.dialog').innerText(),/Dynamo/)
  assert.deepEqual(await page.evaluate(()=>game.c),pc.c)
- console.log('Expert 0123546 and 0143625 won with Persian and Lapras. The Update 48 teams won with Butterfree and Raichu. Current and historical advice, real defeats, legal trails, PC alternatives, five layouts and cancellation passed.')
+ console.log('Expert routes won with Exeggutor and Wigglytuff. Earlier saves won with Electabuzz, Persian, Pinsir and Lapras. Current and historical advice, real defeats, legal trails, PC alternatives, five layouts and cancellation passed.')
 },1440,900,undefined,true)

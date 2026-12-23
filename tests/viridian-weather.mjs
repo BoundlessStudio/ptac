@@ -12,6 +12,7 @@ export const sandRoute={id:4,difficulty:'Standard',pick:19,order:[2,6,3,0,4,1,5]
 export function sandRun(){
  const bouts=[]
  const {c,log}=playJourney({...sandRoute,directOpening:true,
+  confirmedLevels:{0:{viridian:4,pewter:4,celadon:4},4:{celadon:24},7:{viridian:41}},
   onBattle({c,b,ctx,stats}){
    if(stats.key!=='coach7')return
    verify(c,b,ctx)

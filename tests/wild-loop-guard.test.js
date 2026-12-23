@@ -8,8 +8,25 @@ import {approachForAttack} from '../src/strategy.js'
 import {moves} from '../src/rules.js'
 
 for(const difficulty of ['Relaxed','Standard','Expert']){
+ test(difficulty+' · Warden’s Reserve keeps the last foe asleep without a long wait for it to wake',()=>{
+  const state=wildCase('reserve',757,false,'guard',undefined,difficulty,{matchHabitat:true})
+  assert.deepEqual(state.ctx.expedition.wildRange,[30,36])
+  const trace=runWild(state,{limit:240,check:u=>u.id===25&&u.turns===8})
+  const spore=trace.findIndex(r=>r.move==='Spore')
+  assert.ok(spore>=0)
+  const after=trace.slice(spore+1).filter(r=>r.id===25)
+  assert.ok(after.some(r=>r.hits?.some(([name,,,sleep])=>name==='Bulbasaur'&&!sleep)))
+  let waiting=0
+  for(const r of after){
+   waiting=!r.move&&r.from===r.to?waiting+1:0
+   assert.ok(waiting<4,'Pikachu kept guarding while its only target slept')
+   assert.ok(!r.hits?.some(([,,hp,sleep])=>sleep&&hp>0))
+  }
+  assert.equal(state.b.end,'loss')
+ })
+
  test(difficulty+' · Seafoam Seel finds a clean attack around Zubat instead of guarding in the corner',()=>{
-  const state=wildCase('seafoam',369,true,'guard',undefined,difficulty)
+  const state=wildCase('seafoam',369,true,'guard',undefined,difficulty,{level:49})
   const trace=runWild(state,{limit:240,check:u=>u.id===86&&[8,9].includes(u.turns)})
   const seel=trace.filter(r=>r.id===86)
   assert.equal(state.b.end,'loss')
@@ -24,6 +41,19 @@ for(const difficulty of ['Relaxed','Standard','Expert']){
   }
  })
 }
+
+test('Expert · Pokémon Tower keeps a way out after the shot at Raichu',()=>{
+ const state=wildCase('tower',757,true,'guard',undefined,'Expert',{matchHabitat:true})
+ assert.deepEqual(state.ctx.expedition.wildRange,[23,28])
+ const trace=runWild(state,{limit:240,check:u=>u.id===96&&u.turns===3})
+ const shots=trace.filter(r=>r.id===96)
+ const shot=shots.find(r=>r.hits?.some(([name])=>name==='Raichu'))
+ assert.ok(shot)
+ // Square 13 has a tree on one side and three ledges too high to climb.
+ assert.notEqual(shot.to,13)
+ assert.ok(shots.some(r=>r.turn>shot.turn&&r.hits?.some(([name])=>name==='Charizard')))
+ assert.equal(state.b.end,'loss')
+})
 
 // Recreate just the blocked lane. The rock screens a shot from 12.
 // One snow step is all Seel can make this turn.

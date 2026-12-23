@@ -145,7 +145,7 @@ import {active,alive,speedDelay} from '../src/combat.js'
 test('A Speed drop should not strand the entire wild group waiting for a sleeping target’s distant turn',()=>{
  // In the Safari reserve the last partner had Speed −6. An early Sleep
  // Powder made three wild Pokémon guard for thirteen straight activations.
- const s=wildCase('reserve',1,false,'guard',undefined,'Relaxed')
+ const s=wildCase('reserve',1,false,'guard',undefined,'Relaxed',{level:4})
  let moment
  const trace=runWild(s,{limit:240,each(b,u){
   const foes=alive(b).filter(v=>!v.side)

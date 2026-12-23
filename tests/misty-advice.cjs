@@ -10,21 +10,21 @@ require('./launch.cjs')(async({page,wait,assert,snap})=>{
  const {restoreSave}=await import('../src/saves.js')
  const {counterOption}=await import('../src/matchup-ui.js')
  const starts=[]
- let checkpoint,run
+ // This six-Badge party was earned before the habitat change. Replay the
+ // seventh Gym, the Route 5 hunt, reserve training and League on today's rules.
+ const checkpoint=JSON.stringify(require('./fixtures/wild-levels/misty-six.json'))
  const onBattle=({c,b,q,ctx,stats})=>{
   if(q.key!=='gym1')return
   verify(c,b,ctx)
   starts.push({backup:structuredClone(save(c,b,ctx)),stats})
  }
- for(let n=1;n<=7;n++){
-  run=playJourney({id:7,pick:19,profile:'trained',difficulty:'Expert',path:'Rescue',route:'Research',late:true,
-   seed:2864178183,order:[5,0,3,4,2,6,1],fieldTips:true,compact:true,onBattle,checkpoint,stopAfter:n===7?undefined:n})
-  checkpoint=JSON.stringify(save(run.c))
- }
+ const run=playJourney({id:7,pick:19,profile:'trained',difficulty:'Expert',path:'Rescue',route:'Research',late:true,
+  seed:2864178183,order:[5,0,3,4,2,6,1],fieldTips:true,compact:true,onBattle,checkpoint})
  assert.ok(run.c.hall&&starts.at(-1).stats.won)
  assert.deepEqual(starts.map(v=>v.stats.won),[false,false,false,true])
  assert.ok(starts.at(-1).stats.party.some(([id])=>id===101))
  assert.ok(run.log.scouted.some(v=>v.key==='gym1'&&v.goal===100&&v.source==='r5'))
+ assert.ok(run.log.battles.some(b=>b.key==='hunt'&&b.label.includes('Route 22')&&b.party.at(-1)[0]===100))
  // Both the Electric and Grass counters are real, but vulnerable. Ninetales
  // can use Solar Beam here. Its own Energy Ball unlock comes at Lv. 42.
  const current=starts[0].backup

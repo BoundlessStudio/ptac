@@ -30,7 +30,8 @@ function checkMoves(m,n){
  if(m.id===132)return assert.deepEqual(m.moves,['Transform'])
  assert.equal(new Set(m.moves).size,m.moves.length)
  assert.ok(m.moves.length<=4&&m.moves.length>=2)
- if(m.moves.length<4)assert.ok(getLearn(m).filter(k=>n>=3||!moves[k].recharge&&!['Earthquake','Hydro Pump'].includes(k)&&moves[k].p<=(n?29:24)&&moves[k].c<=(n?4:3)).length<4)
+ const modest=n<3||m.level<15,tier=n>0&&m.level>=10
+ if(m.moves.length<4)assert.ok(getLearn(m).filter(k=>!modest||!moves[k].recharge&&!['Earthquake','Hydro Pump'].includes(k)&&moves[k].p<=(tier?29:24)&&moves[k].c<=(tier?4:3)).length<4)
  assert.ok(m.moves.every(k=>getLearn(m).includes(k)),m.id+': '+m.moves)
  assert.ok(m.moves.some(k=>moves[k].p>0&&moves[k].c<=2),m.id+': '+m.moves)
  if(n<3){
@@ -111,7 +112,9 @@ test('Previously exposed early evolutions cannot bypass the gates by seed, roste
   c.badges=gyms.slice(0,wildTier(id)).map(g=>g.id)
   delete c.hunt
   const [m]=opponentsFor(c,{expedition:expedition(c)}).filter(m=>m.id===id)
-  assert.ok(m.level>=15)
+  // Unlocking a species doesn't raise the local level of a training route.
+  const [lo,hi]=where==='r1'?[2,5]:where==='viridian'?[3,6]:[27,30]
+  assert.ok(m.level>=lo&&m.level<=hi)
  }
  assert.equal(wildRequirement(viridian(),149),'Become Champion')
  assert.equal(wildRequirement(viridian(),17),'1 Badge')

@@ -8,7 +8,7 @@ import {field} from './combat-fixture.mjs'
 import {wildIds} from './wild-reference.mjs'
 import {dex,skies} from './contract/reference.mjs'
 import {fighter} from './contract/oracle.mjs'
-import {prepareExpedition,revealExpedition,expedition,encounter} from '../src/campaign.js'
+import {revealExpedition,expedition,encounter} from '../src/campaign.js'
 import {itemMove,act,move,active,captureOdds,catchGuide,ballChoices,validTarget} from '../src/combat.js'
 import {preview} from '../src/planning.js'
 import {aimHUD} from '../src/tactical-ui.js'
@@ -36,13 +36,14 @@ function checkThrow(b,u,v,m,expected,roll,label){
  if(caught)assert.deepEqual([v.caughtIn,v.caughtRound,v.caughtUnhurt],[m.name,1,false],label+' catch record')
 }
 
-test('Route 1 Pidgey at 51 of 124 HP rounds 58.5% up to 59% in the guide, target preview, confirmation and throw',()=>{
+test('Previously scouted Route 1 Pidgey at 51 of 124 HP rounds 58.5% up to 59% in the guide, target preview, confirmation and throw',()=>{
  const c=fieldParty(0)
  for(const i of [0,1])for(const k of ['coach','gym'])clear(c,k+i)
  visit(c,'r1')
  for(const m of c.box)m.level=20
  Object.assign(c,{hour:8,day:5,seed:0})
- revealExpedition(c,prepareExpedition(c))
+ // Keep the original Lv. 20 rounding boundary in a legacy booking.
+ revealExpedition(c,expedition(c,{level:19}))
  const ctx={expedition:expedition(c)}
  assert.deepEqual(ctx.expedition.enemy,[16,21])
  const edge=Math.ceil(59*width/100)

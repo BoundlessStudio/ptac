@@ -57,19 +57,19 @@ test('Arrival and departure leave all 53 regional field guides intact. Travel, s
  }
 })
 test('Route 7 shows the actual wild levels before and after a tracked substitution',()=>{
- const c=viridian(25,240),p=landmarks.r7
+ const c=viridian(25,232),p=landmarks.r7
  helper(c,16,4);helper(c,69,3)
  c.box[0].level=7
  visit(c,p.id)
  const deployed=()=>encounter(structuredClone(c),{expedition:expedition(c)}).units.filter(u=>u.wild).map(u=>u.level)
- assert.equal(prepareExpedition(c).level,4)
- assert.deepEqual(deployed(),[3,3,3])
- assert.match(wildCard(c,p),/Lv\. 3 · 3 wild Pokémon/)
+ assert.equal(prepareExpedition(c).level,12)
+ assert.deepEqual(deployed(),[12,12,12])
+ assert.match(wildCard(c,p),/Lv\. 12 · 3 wild Pokémon/)
  assert.ok(pinTrail(c,43))
- assert.match(wildCard(c,p),/Lv\. 3 · 3 Pokémon[\s\S]*0 \/ 2 clues/)
+ assert.match(wildCard(c,p),/Lv\. 12 · 3 Pokémon[\s\S]*0 \/ 2 clues/)
  c.clues={43:2}
- assert.deepEqual(deployed(),[3,3,4])
- assert.match(wildCard(c,p),/Lv\. 3–4 · 3 Pokémon[\s\S]*In this group/)
+ assert.deepEqual(deployed(),[12,12,10])
+ assert.match(wildCard(c,p),/Lv\. 10–12 · 3 Pokémon[\s\S]*In this group/)
 })
 test('Badge 0 to Champion · all 530 roster previews use the actual population and describe every lock and category',()=>{
  const c=viridian(25)

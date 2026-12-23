@@ -1,7 +1,8 @@
 import {partyCounter,gymCourt,gymTrail,opponents,counterOption} from './kanto/counters.js'
 import {list} from './kanto/wording.js'
 import {rainPartner,rainLevel} from './rain-advice.js'
-import {whereabouts} from './kanto/atlas.js'
+import {landmarks,whereabouts} from './kanto/atlas.js'
+import {fixedRange} from './kanto/populations.js'
 import {capacity} from './mart.js'
 export {counterOption}
 import {gymLesson,gymFocus,teamTips} from './move-reminder.js'
@@ -207,6 +208,8 @@ export function counterButton(option){
  return btn('findCounter',ico(option.m?'Users':'BookMarked',16)+scout,'mini')
 }
 function partyTip(face,title,text,option,action='',stone=''){
+ const range=option?.place&&fixedRange(landmarks[option.place])
+ if(range)text+=' That habitat has Lv. '+range.join('–')+' Pokémon. A healthy reserve earns EXP from wild wins.'
  const buttons=btn('regroup',ico('ArrowLeftRight',16)+'Review party','mini')+
   counterButton(option)+
   (action?btn('retryGear',ico('Package',16)+action,'mini'):'')+

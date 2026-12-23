@@ -13,7 +13,7 @@ const groups=[
 for(const difficulty of ['Relaxed','Standard','Expert']){
  for(const [seed,id,places] of groups)for(const place of places){
   test(difficulty+' · '+place+' '+seed+' · healthy wild Pokémon approach instead of rooting beyond attack range',()=>{
-   const state=wildCase(place,seed,true,'guard',undefined,difficulty)
+   const state=wildCase(place,seed,true,'guard',undefined,difficulty,{level:49})
    const user=state.b.units.find(v=>v.side&&v.id===id)
    assert.ok(user.moves.includes('Ingrain'))
    const rows=runWild(state,{limit:240,check:u=>u===user&&u.turns===1})
@@ -35,7 +35,7 @@ for(const difficulty of ['Relaxed','Standard','Expert']){
  }
  test(difficulty+' · wounded Tangela and Weepinbell can still root and recover',()=>{
   for(const [seed,id,places] of groups){
-   const state=wildCase(places.at(-1),seed,true,'guard',undefined,difficulty)
+   const state=wildCase(places.at(-1),seed,true,'guard',undefined,difficulty,{level:49})
    const user=state.b.units.find(v=>v.side&&v.id===id)
    user.hp=Math.floor(user.max*.6)
    const rows=runWild(state,{limit:18})

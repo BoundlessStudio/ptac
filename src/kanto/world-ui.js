@@ -16,7 +16,7 @@ import {complete,catalogByKey,passes,contextOf} from '../story.js'
 import {record,party,travel,night,climate,expedition,prepareExpedition,missedCatch,opponentsFor} from '../campaign.js'
 import {opponentLevels} from './lineup.js'
 import {guideFor,travelNote} from '../traversal.js'
-import {wildRequirement} from './populations.js'
+import {wildRequirement,fixedRange,habitatLevels,matchesHabitatRange,wildLevelLabel} from './populations.js'
 import {expeditionHints,inHabitat} from '../trails.js'
 import {studyStep,beginStudy,claimStudy} from './family-study.js'
 import {boxFull} from '../capacity.js'
@@ -153,6 +153,7 @@ export function wildCard(c,p,here=p.id===c.place){
  const samples=q.enemy.map(id=>artFace(id,36)).join('')
  return fold('wild','PawPrint','Wild expedition',tracks,`<section class="k-section k-outing">
   <h3>${q.locked?'Confirmed group':'This outing'} <small>${pin?level+' · ':''}${q.enemy.length} Pokémon</small></h3>
+  ${q.locked&&!matchesHabitatRange(p,q)?'<p class="note">This group keeps its original levels. The local range applies to the next group.</p>':''}
   ${textButton('explore','<span class="k-specimens">'+samples+'</span><span><b>'+tracks+'</b><small>'+(pin||level+' · '+q.enemy.length+' wild Pokémon')+'</small></span>'+arrow,'k-wild'+(q.rare?' rare':''),tracks)}
   ${rows.some(r=>r.pinned)?btn('showTrail',ico('Footprints',15)+species[c.trail].name+' · '+pin,'k-trail'):''}
  </section>${residents(rows)}`,artFace(q.enemy[0],38))
@@ -265,7 +266,7 @@ function notice(c,p){
    <div class="k-scene${mood}" style="${placePicture(c,p)}" aria-hidden="true"></div>
    <div class="k-location">
    <div>${label(here?'You are here':'From '+pinName(c,whereabouts(c)))}<h2>${esc(pinName(c,p))}</h2></div>
-   <span title="Local weather">${ico(weatherIcon[placeWeather],17)}${placeWeather}</span>
+   <span class="k-conditions"><span title="Local weather">${ico(weatherIcon[placeWeather],17)}${placeWeather}</span>${p.habitat?'<small>'+ico('PawPrint',13)+wildLevelLabel(c,p)+'</small>':''}</span>
   </div>
   </div>
    ${here?promoted?'<div class="k-first-task">'+featured+'</div>':priorityLink(priority):''}
@@ -365,16 +366,25 @@ export const worldScreens={
   if(!stops.length)return
   const buttons=stops.map(p=>{
    const lock=!fly&&access(c,p.id),here=p.id===c.place
-   return btn(fly?'go:'+p.id+':fly':'locate:'+p.id,ico(lock?'Lock':here?'LocateFixed':placeIcon(p),18)+'<span><b>'+esc(pinName(c,p))+'</b><small>'+(fly?'Fly · 1 h':here?'You are here':lock?esc(lock):c.visited.includes(p.id)?'Visited':'First visit')+'</small></span>'+arrow,'k-place',pinName(c,p)+(lock?' · '+lock:''),'data-destination="'+esc(p.name.toLowerCase()+(p.number?' route '+p.number:''))+'"')
+   const status=fly?'Fly · 1 h':here?'You are here':lock||(c.visited.includes(p.id)?'Visited':'First visit')
+   const levels=!fly&&wildLevelLabel(c,p)
+   const note=levels?status+' · '+levels:status
+   return btn(fly?'go:'+p.id+':fly':'locate:'+p.id,ico(lock?'Lock':here?'LocateFixed':placeIcon(p),18)+'<span><b>'+esc(pinName(c,p))+'</b><small>'+esc(note)+'</small></span>'+arrow,'k-place',pinName(c,p)+(lock?' · '+lock:'')+(levels?' · '+levels:''),'data-stop="'+p.id+'" data-destination="'+esc(p.name.toLowerCase()+(p.number?' route '+p.number:''))+'"')
   }).join('')
-  const rule=fly?'<p class="note">'+flyRule+' Flights are free.</p>':''
-  this.dialog('destinations',fly?'Fly to a Pokémon Center':'Find a place',`${rule}<label class="k-filter">${ico('Search',18)}<input type="search" id="atlasFind" aria-label="Search Kanto" placeholder="${fly?'Town or city':'Town, route or landmark'}" autocomplete="off"></label><div class="k-places">${buttons}</div><p class="note k-noresults" hidden>No locations found.</p>`,{width:760,back:'world',label:fly?travelNote(c,'fly'):c.visited.length+' / '+places.length+' visited'})
+  const rule=fly?'<p class="note">'+flyRule+' Flights are free.</p>':
+   '<p class="note">Route 1 stays at Lv. '+fixedRange(landmarks.r1).join('–')+'. Route 22 scales with your party and Badges. Search for <b>fixed</b>, <b>scaled</b> or a level like <b>Lv. 5</b>.</p>'
+  this.dialog('destinations',fly?'Fly to a Pokémon Center':'Find a place',`${rule}<label class="k-filter">${ico('Search',18)}<input type="search" id="atlasFind" aria-label="Search Kanto" placeholder="${fly?'Town or city':'Town, route, landmark or Lv. 5'}" autocomplete="off"></label><div class="k-places">${buttons}</div><p class="note k-noresults" hidden>No locations found.</p>`,{width:760,back:'world',label:fly?travelNote(c,'fly'):c.visited.length+' / '+places.length+' visited'})
   const search=this.modal.querySelector('input')
   search.oninput=()=>{
-   const term=search.value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
+   const query=search.value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
+   const mode=!fly&&query.match(/^(fixed|scaled)\b/)?.[1]
+   const term=mode?query.slice(mode.length).trim():query
+   const level=!fly&&term.match(/^(?:lv\.?|level)\s*(\d+)$/)
    let count=0
    for(const el of this.modal.querySelectorAll('[data-destination]')){
-    el.hidden=!el.dataset.destination.normalize('NFD').replace(/\p{Diacritic}/gu,'').includes(term)
+    const p=landmarks[el.dataset.stop],range=level&&habitatLevels(c,p)
+    const match=level?range&&+level[1]>=range[0]&&+level[1]<=range[1]:el.dataset.destination.normalize('NFD').replace(/\p{Diacritic}/gu,'').includes(term)
+    el.hidden=!match||!!mode&&(!p.habitat||!!fixedRange(p)!==(mode==='fixed'))
     if(!el.hidden)count++
    }
    this.modal.querySelector('.k-noresults').hidden=!!count

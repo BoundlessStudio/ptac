@@ -22,7 +22,9 @@ const note=(d,k)=>d[k]=(d[k]||0)+1
 for(const seed of seeds)for(const full of [false,true])for(const difficulty of ['Relaxed','Standard','Expert']){
  for(const place of habitats)for(const policy of ['guard','play']){
   const sample=[place.id,seed,full,policy,undefined,difficulty]
-  const state=wildCase(...sample,{track:policy==='play'})
+  // An idle level 50 defender takes one damage per hit on early routes.
+  // Match the party to the area so inactivity is measured at a playable level.
+  const state=wildCase(...sample,{track:policy==='play',matchHabitat:true})
   const ctx=sample.join(' ')
   report.runs++
   if(state.ctx.expedition.rare)report.rare++

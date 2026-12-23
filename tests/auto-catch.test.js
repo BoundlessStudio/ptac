@@ -152,7 +152,12 @@ test('Auto refuses a chain with a second wild target, a wet ally, or a lethal hi
   assert.deepEqual(b,before)
  }
 })
-// Rebuild the second Route 7 outing from the field seed and partner stats.
+// Rebuild the original scouted groups, including the pre-update levels
+// needed for the precise HP, turn order and throw breakpoints below.
+function originalHunt(c){
+ revealExpedition(c,expedition(c,{level:4}))
+ return expeditionApp(c)
+}
 function routeSeven(){
  const c=fresh(25)
  clear(c,'duel');clear(c,'catch');c.grassPick=69;clear(c,'catch2');clear(c,'relay')
@@ -165,7 +170,7 @@ function routeSeven(){
  Object.assign(n,{nickname:'Nugget',iv:[3,1,1,1,2,1],nature:'Gentle',level:5,bond:25,skills:[1]})
  Object.assign(b,{iv:[2,3,0,1,1,0],nature:'Gentle',level:4,bond:20,skills:[0]})
  Object.assign(s,{iv:[3,3,1,1,1,3],nature:'Wild'})
- const app=expeditionApp(c)
+ const app=originalHunt(c)
  verify(c,app.b,app.ctx)
  takeTurn(app) // Meowth uses Snarl.
  assert.equal(takeTurn(app).m.name,'Thunder Wave')
@@ -257,7 +262,7 @@ test('Auto never pushes a catch onto a hazard or risks a knockout, chip damage, 
 test('A ranged hit can set up a strong throw when outnumbered, including a sand-immune Diglett before the next tick',()=>{
  const c=diglettParty(2284)
  c.order=[0,2,1]
- const app=expeditionApp(c),{b}=app
+ const app=originalHunt(c),{b}=app
  app.settings.autoCatch='Tracked & Shiny'
  takeTurn(app);takeTurn(app)
  const v=catchTarget(app)

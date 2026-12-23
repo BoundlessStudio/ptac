@@ -24,7 +24,7 @@ import {fieldLines} from './kanto/field-lines.js'
 import {leagueScreens} from './kanto/league-ui.js'
 import {oakScreens,finishLesson,oakInsight} from './kanto/oak-ui.js'
 import {whereabouts,landmarks,gymPlaces} from './kanto/atlas.js'
-import {pendingChoice,gyms,worldOpen} from './kanto/progress.js'
+import {pendingChoice,gyms,worldOpen,capFor} from './kanto/progress.js'
 import {titleTheme} from './music/catalog.js'
 import {fit} from './kanto/care.js'
 import {fieldCallAvailable} from './kanto/milestones.js'
@@ -74,14 +74,16 @@ function guardianBrief(q,c,weather,suggest){
  const tip=suggest&&legendaryTip(c,{id:q.enemy[0]},weather)
  return `<div class="guardian-progress"><b>${stage} · ${wins}/2 victories</b>${lines.map(s=>'<small>'+esc(s)+'</small>').join('')}${tip?'<small>'+tip.text+' See Type matchups → Move reminder.</small>':''}</div>`
 }
-function wildLineup(c,foes){
+function wildLineup(c,foes,q){
  const intro=foes.map(({id,level})=>{
   const caught=c.caught.includes(id),name=species[id].name
   const status=caught?'Caught':'New'
   const sub='Lv. '+level+' · '+status
   return btn('entry:'+id,artFace(id,41)+'<span><b>'+name+'</b><small>'+ico(caught?'Ball':'Sparkles',13)+sub+'</small></span>','wild-intro'+(caught?'':' new-species'),name+' · '+sub)
  }).join('')
- return '<div class="wild-lineup">'+intro+'</div>'
+ const cap=capFor(c)
+ const notice=q.wildRange&&foes.some(v=>v.level>cap)?'<p class="hunt-tip">Your Badge limit is Lv. '+cap+'. Higher-level catches join at Lv. '+cap+'.</p>':''
+ return '<div class="wild-lineup">'+intro+'</div>'+notice
 }
 export const faces=(list,size=47,acts=true)=>`<div class="faces">${list.map(id=>acts?btn('entry:'+id,artFace(id,size),'small-face',species[id].name):artFace(id,size)).join('')}</div>`
 const iconFor={defeat:'Ball',duel:'Swords',escort:'Footprints',capture:'Ball',rescue:'HandHeart',control:'Flag',sneak:'EyeOff',block:'Shield',siege:'Castle',boss:'Crown',escape:'Rabbit',guard:'ShieldHalf',survive:'Hourglass'}
@@ -154,7 +156,7 @@ export const screensExtra={
    ${q.emergency?'<p>Three emergency Poké Balls are on loan for this expedition only.</p>':''}${q.supplies?'<p>Includes '+q.supplies+' loaned Great Balls for this encounter.</p>':''}</article>
    ${supplies}
    <div class="between">${label((q.wild?'Wild':q.edict?'Legendary':'Opponents')+' · Lv. '+range)} <span class="forecast">${ico(weatherIcon[weather],17)} ${weather}</span></div>
-   <div class="opponent-guide">${q.wild?wildLineup(c,foes):faces(q.enemy,50)}<small>Choose a Pokémon for its Pokédex entry. ${league?'To see its moves, tap Back, then <b>Compare types &amp; swap starters</b>.':'Type matchups shows its equipped moves.'}</small>${q.wild&&(q.charm??completeDex(c))?'<b class="charm-note">'+ico('Sparkles',15)+'Shiny Charm active</b>':''}</div>
+   <div class="opponent-guide">${q.wild?wildLineup(c,foes,q):faces(q.enemy,50)}<small>Choose a Pokémon for its Pokédex entry. ${league?'To see its moves, tap Back, then <b>Compare types &amp; swap starters</b>.':'Type matchups shows its equipped moves.'}</small>${q.wild&&(q.charm??completeDex(c))?'<b class="charm-note">'+ico('Sparkles',15)+'Shiny Charm active</b>':''}</div>
    <div class="brief-team"><div class="brief-leads"><b>${ico('Ball',17)} ${Math.min(limit,team.length)} on field · ${Math.max(0,team.length-limit)} in reserve</b>${home&&!done&&!league&&!q.tutorial?btn('matchups',ico('ArrowLeftRight',16)+'Type matchups','mini'):''}</div>
    <p>${lineup}</p>
    ${trip?btn('oakTrip',artFace(trip.enemy[0],36)+'<span><strong>'+(loan?'Catch your own partner':team.length===1?'Bring a second partner':'Add a reserve')+'</strong>Catch a partner with Oak first. He’ll supply the Poké Balls.</span>'+ico('ChevronRight',16),'weak-lead oak-trip-tip','Catch a partner with Oak'):''}

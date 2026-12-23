@@ -4880,6 +4880,9 @@ body.reduced :is(.k-roads .chosen,.k-pin.here em,.sea-lights i,.k-vapor){animati
 .k-location>div{min-width:0}
 .k-location h2{margin:0;font:600 clamp(21px,1.72vw,30px)/1.2 var(--serif);text-wrap:balance}
 .k-location>span{color:#c0eaff;text-transform:capitalize}
+.k-location>.k-conditions{display:grid;justify-items:end;gap:3px}
+.k-conditions>span,.k-conditions small{display:flex;gap:5px;align-items:center}
+.k-conditions small{color:#a5ffdf;font-size:12px;font-weight:800;text-transform:none}
 .k-side:not(.k-remote) .k-location .overline{display:none}
 .k-remote .k-location .overline{margin-bottom:4px;font-size:11px;letter-spacing:.08em;color:#b6daed}
 .k-world :is(.k-priority,.k-first-task .k-feature){display:flex;width:100%;align-items:center;text-align:left;margin:0;padding:10px 12px;gap:10px;min-height:52px;border:1px solid #ffe6a9;border-radius:10px;background:linear-gradient(115deg,#ffe39b 0%,#ffd178 62%,#fbc269);color:#292011;box-shadow:0 2px 0 #9f652c,0 6px 13px #04141c33}

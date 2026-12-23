@@ -8,6 +8,7 @@ import {rareTrail,mixSeed,shinyRates} from '../src/wild-odds.js'
 import {saveTag,validSave,restoreSave} from '../src/saves.js'
 import {ids,species} from '../src/roster.js'
 import {habitats,fieldParty,postgame,charmParty} from './kanto-fixtures.mjs'
+import {fixedLevels,individuals} from './wild-reference.mjs'
 import {champion} from './kanto-path.mjs'
 import {localPool} from '../src/kanto/atlas.js'
 import {setPlace} from '../src/kanto/travel.js'
@@ -96,7 +97,9 @@ const n=100000,old=postgame(0),stats={rare:0,edits:0,priorShiny:0,both:0,sub:0,c
 // Keep the previous edition’s seed schedule and natural color totals.
 // Local species, maps and levels now come from each Kanto habitat.
 const byRegion=Array.from({length:8},(_,r)=>habitats.filter(p=>p.region===r))
-const baseline=createHash('sha256'),natural={total:0,shiny:0,charm:0}
+const baseline=createHash('sha256'),prior=createHash('sha256'),natural={total:0,shiny:0,charm:0}
+// This earned party used a base level of 50 everywhere, including the cave.
+assert.deepEqual(old.order.map(i=>old.box[i].level),[51,51,51,51])
 for(let i=0;i<n;i++){
  const region=Math.floor(i/12500)
  const local=byRegion[region],place=local[i%local.length]
@@ -105,6 +108,13 @@ for(let i=0;i<n;i++){
  const colors=opponentsFor({...c,caught:ids},{expedition:q}).map(v=>v.luminous)
  const traits=base.map(v=>[v.id,v.level,v.nature,v.iv,v.luminous])
  baseline.update(JSON.stringify([q.map,q.rare,q.enemy,traits,colors])+'\n')
+ // Reconstruct just the former level column using the independent oracle.
+ // Keep the released snapshot sensitive to every other individual trait.
+ if(fixedLevels[place.id]){
+  const before=individuals(c,{...q,level:50},null)
+  for(const [j,row] of traits.entries())row[1]=before[j].level
+ }
+ prior.update(JSON.stringify([q.map,q.rare,q.enemy,traits,colors])+'\n')
  natural.total+=base.length
  natural.shiny+=base.filter(v=>v.luminous).length
  natural.charm+=colors.filter(Boolean).length
@@ -140,8 +150,8 @@ assert.equal(stats.rare,9959)
 assert.ok(stats.both<5)
 assert.deepEqual(natural,{total:250219,shiny:498,charm:1008})
 const digest=baseline.digest('hex')
-// Vermilion’s harbor timetable changes 458 of these groups and no other town.
-assert.equal(digest,'e25b21a526f296b24c07e69eab125c3d8074508912bd56dd539c9849c82c5126','Kanto natural encounters changed')
+assert.equal(prior.digest('hex'),'e25b21a526f296b24c07e69eab125c3d8074508912bd56dd539c9849c82c5126','Encounter changes outside fixed habitat levels')
+assert.equal(digest,'7d747e5f8c150a9ccc86991a8878da7387822606090d21311eff11e982c72bef','Kanto natural encounters changed')
 console.log('Natural encounter baseline',digest,natural)
 console.log('Stable party edits and independent substitutions',stats)
 

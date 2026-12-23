@@ -16,13 +16,16 @@ export const reports=[
  ['forest',331,false,'play',[1,16,19]],['r9',331,false,'play',[1,16,19]],
  ['rock',369,false,'play',[92,74,16,43],'Relaxed']
 ]
-export function wildCase(place,seed,full=false,policy='guard',team,difficulty='Standard',{track=false}={}){
+export function wildCase(place,seed,full=false,policy='guard',team,difficulty='Standard',{track=false,level,matchHabitat=false}={}){
  const c=huntParty(seed,place,full)
  if(full||team)withParty(c,team||[6,9,3,26],full?50:5)
  c.expeditions=1
- const rolled=prepareExpedition(c)
+ // A recorded combat regression may need a specific pre-update move set.
+ // Ordinary habitat sweeps always use the campaign's actual local levels.
+ const rolled=level?expedition(c,{level}):prepareExpedition(c)
+ if(matchHabitat&&rolled.wildRange)for(const index of c.order)c.box[index].level=rolled.level
  if(track)c.trail=rolled.enemy.at(-1)
- revealExpedition(c,expedition(c))
+ revealExpedition(c,level?rolled:expedition(c))
  const ctx={expedition:expedition(c)}
  const b=encounter(c,ctx,difficulty)
  return {c,b,ctx,policy}

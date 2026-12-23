@@ -11,7 +11,7 @@ export const clockRoute={id:7,pick:19,profile:'trained',difficulty:'Standard',pa
  late:true,seed:mixSeed(0xbad6e+19),fieldTips:true,compact:true,order:[5,0,3,2,6,1,4]}
 
 export function sixthBadgeClock(){
- const run={...clockRoute,directOpening:true},order=run.order
+ const run={...clockRoute,directOpening:true,confirmedLevels:{0:{viridian:4,pewter:4,celadon:4}}},order=run.order
  let checkpoint
  for(let depth=1;depth<=5;depth++){
   const prior=order.slice(0,depth)
@@ -34,7 +34,11 @@ export function sixthBadgeClock(){
  }
  const {journey,record}=replayBranch(replay,limit)
  checkPlan(record)
- assert.deepEqual(attempts.map(({stats})=>[stats.rounds,stats.won]),[[7,false],[48,false],[5,false],[2,true]])
+ // Route 5 now yields a low-level Voltorb. Keep the original clock loss,
+ // then play out the extra reserve training and the new winning rematch.
+ assert.ok(journey.log.battles.some(b=>b.key==='hunt'&&b.caught.includes(100)))
+ assert.ok(journey.log.battles.some(b=>b.key==='hunt'&&b.label.includes('Route 22')&&b.party.at(-1)[0]===100))
+ assert.deepEqual(attempts.map(({stats})=>[stats.rounds,stats.won]),[[7,false],[48,false],[5,false],[5,true]])
  const loss=attempts[1].data
  assert.equal(loss.b.end,'loss')
  assert.equal(loss.b.reason,'The battle ended after 48 rounds.')

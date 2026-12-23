@@ -28,6 +28,10 @@ Tap the medal to see the order you earned your Badges. The Party shortcut shows 
 
 Use the gold **Choose your first Gym** button to compare the seven available Leaders and pin one. Any of them can award your first Badge. Your training limits are 10, 15, 20, 25, 30, 35, 40, 45 and 55 as your Badge count rises. Leaders scale with Badges. Putting a low-level Pokémon first won’t lower their levels.
 
+To train a new partner, head south from Viridian City to **Route 1**. Wild Pokémon stay at Lv. 2–5 even after the League. West of town, **Route 22** scales with your party’s average level and Badges. A healthy partner in reserve also earns EXP when you win.
+
+In **Find a place**, search for `Lv. 5` to see habitats that include level 5. Try `fixed`, `scaled` or `fixed Lv. 15` to narrow the list. You can also check a habitat’s range in the Pokédex. The expedition briefing shows the actual group’s levels.
+
 Each new stop on the highlighted path needs a visit. Once you have explored a route, select a known destination to traverse the familiar stretch at once. Drag to pan, pinch or scroll to zoom, or use **Find a place**. Choose **All places** to see distant markers. Viridian Forest is optional. Oak’s clinic there teaches a two-part attack and how to read high ground.
 
 | Gym | Try this |
@@ -211,6 +215,8 @@ The switch preview shows status damage and recovery at the next turn start if th
 In [a wild encounter](preview/kanto/guide/ball-odds.webp), compare catch chances before you commit. Quick Balls work best in the first round, Net Balls on Water or Bug types, and Dusk Balls from 18:00 until 06:00. A Timer Ball improves each round through round six. You can [Run](preview/kanto/guide/wild-return.webp) from a wild expedition to keep your catches. You spend an hour and keep your injuries and supply costs. Winning also grants experience, money and progress toward your next sighting.
 
 ## Plan a catch
+
+Some fixed habitats have wild Pokémon above your current Badge limit. You can catch one and keep it by winning or using Run. It joins at your limit with moves it can use. Its record keeps the level you met it at.
 
 Before a wild encounter, choose **Type matchups → Move reminder**. Bulbasaur, Charmander, Squirtle and 24 other species can remember [False Swipe](preview/kanto/guide/false-swipe.webp) from level 5. The single-target Normal move costs 1 EP and takes one move slot. Compare all four moves, choose a replacement and select **Save party**. Ghost Pokémon are immune.
 

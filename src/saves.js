@@ -293,7 +293,7 @@ function context(ctx,b,c){
   if(q.replaced!==undefined&&(!dex(q.replaced)||!inHabitat(q.replaced,q.region,q.place)||q.enemy.includes(q.replaced)))return false
   if(q.netLoan!==undefined&&(!['safari','reserve','cerulean'].includes(q.place)||q.netLoan!==(q.place==='cerulean'?1:2)||q.emergency))return false
   if(q.emergency!==undefined&&(q.emergency!==3||q.supplies||!b.reward&&c.bag['Poké Ball']))return false
-  if(!flags(q,['locked','charm']))return false
+  if(!flags(q,['locked','charm'])||!validWildRange(q))return false
   if(q.eventSpecies!==undefined&&(!dex(q.eventSpecies)||!q.enemy.includes(q.eventSpecies)))return false
   return region(q.region)&&index(battlefields,q.map)&&list(q.enemy,dex,1,6)&&num(q.level,1,55)&&q.objective==='defeat'&&skies.includes(q.weather)&&text(q.title)&&text(q.details)
  }
@@ -313,9 +313,14 @@ function context(ctx,b,c){
  if(o.edit)return !!validateMap({...o,format:'wild-field',version:1})
  return index(battlefields,o.map)
 }
+// A confirmed group can predate location ranges. For new hunts the saved
+// bounds preserve that group's rolls even if a habitat changes later.
+function validWildRange({wildRange:r,level}){
+ return r===undefined||list(r,n=>num(n,1,55),2,2)&&r[0]<=r[1]&&Math.floor((r[0]+r[1])/2)===level
+}
 function validHunt(c,h){
  if(!plain(h)||h.key!==trailSeed(c)||h.region!==c.region||!index(battlefields,h.map)||h.place!==c.place||h.map!==landmarks[c.place]?.map||
-   !num(h.level,1,55)||h.rare!==rareTrail(c)||!list(h.enemy,id=>dex(id)&&inHabitat(id,c.region,c.place),2,3)||!unique(h.enemy))return false
+   !num(h.level,1,55)||!validWildRange(h)||h.rare!==rareTrail(c)||!list(h.enemy,id=>dex(id)&&inHabitat(id,c.region,c.place),2,3)||!unique(h.enemy))return false
  if(h.revealed===undefined)return h.charm===undefined
  return dex(h.revealed)&&inHabitat(h.revealed,c.region,c.place)&&!h.enemy.slice(0,-1).includes(h.revealed)&&typeof h.charm==='boolean'
 }

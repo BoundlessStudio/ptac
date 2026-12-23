@@ -6,7 +6,7 @@ import {complete,populations} from './story.js'
 import {completeDex,dexIndex,guardians,guardianProgress} from './collection.js'
 import {ballIcon} from './balls.js'
 import {shinyRates} from './wild-odds.js'
-import {availablePool} from './kanto/populations.js'
+import {availablePool,wildLevelLabel,regionLevelLabel} from './kanto/populations.js'
 import {localPool,whereabouts,landmarks,places} from './kanto/atlas.js'
 import {unmet,worldOpen} from './kanto/progress.js'
 import {access} from './kanto/travel.js'
@@ -95,7 +95,7 @@ function showAreas(app,localities=false){
  if(localities){
   const rows=places.filter(p=>p.habitat).map(p=>{
    const n=availablePool(c,p).length
-   return row(p.id,(c.visited.includes(p.id)?'Visited':'Unvisited')+' · '+n+' available at this tier',regions[p.region].type)
+   return row(p.id,(c.visited.includes(p.id)?'Visited':'Unvisited')+' · '+n+' available at this tier · '+wildLevelLabel(c,p),regions[p.region].type)
   }).join('')
   app.dialog('dexHabitats','Towns and routes','<div class="area-list">'+rows+'</div>',{
    label:'Pokédex · '+Object.keys(d.byPlace).length+' habitats',width:700,back:'dexAreas',cls:'area-dialog'})
@@ -103,7 +103,7 @@ function showAreas(app,localities=false){
  }
  const rows=regions.map(r=>{
   const stops=places.filter(p=>p.region===r.id&&p.habitat)
-  return row(r.id,stops.filter(p=>c.visited.includes(p.id)).length+' / '+stops.length+' habitats visited',r.type)
+  return row(r.id,stops.filter(p=>c.visited.includes(p.id)).length+' / '+stops.length+' habitats visited · '+regionLevelLabel(stops),r.type)
  }).join('')
  const local=d.here.total?row('here','Local habitat'):''
  app.dialog('dexAreas','Where to look',`${btn('dexHabitats',ico('Route',16)+'Browse towns and routes'+arrow,'secondary dex-places-link')}<div class="area-list">
@@ -132,8 +132,8 @@ export function acquisition(app,id){
  const gate=wild.length&&habitatPlan(c,id,wild).requirement
  const destinations=wild.length?wild:[...new Set(jobs.map(q=>landmarks[q.place]))]
  const links=destinations.map(p=>{
-  const lock=access(c,p.id)
-  return app.home&&worldOpen(c)&&!c.league?btn('locate:'+p.id,ico(lock?'Lock':p.id===c.place?'LocateFixed':'MapPin',13)+esc(p.name),'mini',p.name+' · '+(lock||'Show on map'),lock?'data-notice':''):'<small>'+esc(p.name)+'</small>'
+  const lock=access(c,p.id),name=wild.length?p.name+' · '+wildLevelLabel(c,p):p.name
+  return app.home&&worldOpen(c)&&!c.league?btn('locate:'+p.id,ico(lock?'Lock':p.id===c.place?'LocateFixed':'MapPin',13)+esc(name),'mini',name+' · '+(lock||'Show on map'),lock?'data-notice':''):'<small>'+esc(name)+'</small>'
  }).join('')
  const evolve=from?btn('entry:'+from.id,artFace(from.id,35)+'Evolve '+from.name+' · '+esc(how)+arrow,'mini'):''
  const note=first?'<p>Oak’s laboratory · Your first partner</p>':''

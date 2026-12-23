@@ -41,6 +41,7 @@ test('Expert Cerulean after six other Gyms. Both stuck routes can find an answer
   assert.equal(advice.reserve.id,130)
   assert.equal(advice.move,'Thunderbolt')
   assert.match(rematchTip(story,b),/Gyarados starts in reserve.+Voltorb on Route 5.+Thunderbolt.+4×/)
+  assert.match(rematchTip(story,b),/Lv\. 13–17.+reserve earns EXP/)
   assert.deepEqual(start,before,'Inspecting advice cannot advance the save')
   const best=battleHint(story,other,b.fieldLimit).best
   assert.equal(partyCounter(story,b,other.filter(v=>v.index<b.fieldLimit),best),undefined)
@@ -51,6 +52,7 @@ test('Expert Cerulean after six other Gyms. Both stuck routes can find an answer
   register(story,100)
   assert.equal(counterOption(story,b)?.index,ix)
   assert.match(rematchTip(story,b),/in your PC knows Thunderbolt/)
+  assert.doesNotMatch(rematchTip(story,b),/Lv\. 13–17/)
   backup.condition=0
   assert.equal(counterOption(story,b)?.id,100)
   backup.condition=1

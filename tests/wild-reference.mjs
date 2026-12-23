@@ -35,6 +35,18 @@ export const tiers=Object.fromEntries(Object.entries(groups).flatMap(([n,list])=
 assert.deepEqual(Object.keys(tiers).map(Number),ids)
 export const rare=new Set([1,2,3,4,5,6,7,8,9,12,15,18,31,34,36,45,62,68,71,76,83,85,94,95,103,106,107,108,113,114,115,122,123,124,125,126,127,128,130,131,132,133,134,135,136,137,138,139,140,141,142,143,147,148,149])
 export const caps=[10,15,20,25,30,35,40,45,55]
+// Independent expectations for fixed habitats. Keep the original mean,
+// floor, individual offsets and cap below for the 21 adaptive habitats.
+export const fixedLevels={
+ pallet:[2,4],r1:[2,5],meadow:[3,6],viridian:[3,6],r2:[4,7],forest:[3,6],
+ pewter:[6,9],r3:[7,11],moon:[9,14],r4:[11,15],r5:[13,17],r6:[10,15],
+ diglett:[6,10],r7:[10,14],celadon:[9,13],r8:[16,21],r9:[18,23],
+ rock:[20,25],r10:[22,27],r11:[14,19],r16:[17,22],r17:[25,31],
+ seafoam:[36,42],r23:[42,47],grove:[12,17],r24:[12,16],r25:[14,18],
+ tower:[23,28],mansion:[35,41],plant:[34,40],cave:[50,55],reserve:[30,36]
+}
+assert.equal(Object.keys(fixedLevels).length,32)
+assert.equal(homes.filter(p=>!fixedLevels[p.id]).length,21)
 export const unlocked=(p,phase)=>p.residents.filter(i=>tiers[i]<=phase)
 const climates=['Clear','Rain','Sandstorm','Clear','Sun','Snow','Clear','Thunder']
 export function weather(p,day,hour){
@@ -88,14 +100,15 @@ export function group(c,p,phase,branches){
   else branches?.add('ordinary')
   enemy.push(band[Math.floor(next()*band.length/width)])
  }
- const cap=caps[Math.min(8,phase)],floor=p.id==='cave'?49:Math.max(3,cap-12)
+ const cap=caps[Math.min(8,phase)],floor=Math.max(3,cap-12)
  const total=c.order.reduce((n,i)=>n+c.box[i].level,0)
  const mean=Math.floor((2*total+c.order.length)/(2*c.order.length))
- const level=Math.min(cap,Math.max(floor,mean-1))
+ const range=fixedLevels[p.id]
+ const level=range?(range[0]+range[1])>>1:Math.min(cap,Math.max(floor,mean-1))
  return {place:p.id,region:p.region,map:p.map,rare:marked,enemy,level,weather:weather(p,c.day,c.hour),wanderer}
 }
 const natures='Bold Curious Gentle Spirited Patient Wild Modest Calm'.split(' ')
-export function individuals(c,q){
+export function individuals(c,q,range=fixedLevels[q.place]){
  const key=keyFor(c)
  const traits=draws(key^0xb6538073n),palette=draws(key^0x27d4eb2fn),extra=draws(key^0x63e13597n)
  const charm=q.charm??ids.every(id=>c.caught.includes(id))
@@ -108,7 +121,9 @@ export function individuals(c,q){
   const threshold=width/(q.rare&&i===0?256:512)
   const normal=roll(),second=charm?bonus():width
   const luminous=normal<threshold||second<threshold
-  const level=Math.min(caps[c.badges.length],Math.max(1,q.level-1+Math.floor(stats()/(width/4))))
+  const levelRoll=stats()
+  const level=range?range[0]+Math.floor(levelRoll*(range[1]-range[0]+1)/width):
+   Math.min(caps[c.badges.length],Math.max(1,q.level-1+Math.floor(levelRoll/(width/4))))
   const draw=Math.floor(stats()/131072)
   const iv=Array.from({length:6},(_,n)=>Math.floor(draw/4**n)%4)
   return {id,level,nature:natures[Math.floor(draw/4096)],iv,luminous}

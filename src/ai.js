@@ -275,6 +275,10 @@ function chooseTurn(b){
    const landing=wildLanding(b,u,src,risk)
    arrivals.set(src.i,landing)
    base+=landing.score
+   // A shot from a one-way drop can strand a walker for the rest of
+   // the fight. Ignore temporary occupants and still allow a winning hit.
+   if(src!==start&&!skyborn(u)&&u.mode!=='phase'&&u.mode!=='burrow'&&
+      near(b,src).every(t=>t.prop||t.h-src.h>u.jump))base-=90
    if(instinct.past?.from===src.i&&instinct.past.quiet&&src!==start)base-=5
    if(easy&&(risk.scorch||risk.poison||chargeHazards.has(src.i)))base-=32
   }
@@ -454,6 +458,10 @@ function chooseTurn(b){
        continue
       }
       if(!mult||m.p>0&&!power&&!allied)continue
+      // Stacking paralysis and Speed drops before the first missed turn
+      // can leave the pack guarding for several turns until its only foe wakes.
+      if(roaming&&!allied&&!m.p&&other.length===1&&v.status.sleep>1&&
+         (m.effect==='paralysis'&&v.stages?.speed<0||m.effect==='slow'&&v.status.paralysis))continue
       if(!m.p&&ailment(m.effect)&&!allied&&!statGroups[m.effect]){
        const status=statusValue(m,v,u.turns)
        if(!status)continue

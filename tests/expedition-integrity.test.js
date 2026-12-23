@@ -67,7 +67,8 @@ test('An atlas entry survives shrinking and expanding the party, pin changes, st
   assert.deepEqual(group(c),foes)
   advance(c,1)
   assert.equal(c.hunt,undefined)
-  assert.ok(prepareExpedition(c).level>q.level)
+  assert.equal(prepareExpedition(c).level,q.level,'Viridian Forest stays at its local level after a party change')
+  assert.deepEqual(prepareExpedition(c).wildRange,[3,6])
  }
 })
 

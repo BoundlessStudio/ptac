@@ -1,6 +1,6 @@
 import {clockLoss,recordExchange,checkReturn} from './kanto-clock.mjs'
 import {coverageRescue} from '../src/kanto/recovery.js'
-import {wildOpen} from '../src/kanto/populations.js'
+import {fixedRange,wildOpen} from '../src/kanto/populations.js'
 // Exercise complete, independent trainer files without scripting combat damage,
 // adding money or teleporting between towns. Follow Oak’s highlighted cues,
 // then use the ordinary planner, type chart, Centers and real expeditions.
@@ -378,6 +378,10 @@ export function playJourney(options={}){
   refresh(!c.bag['Poké Ball'])
   if(c.order.length<6)while((c.bag['Great Ball']||0)<5&&buy('Great Ball')){}
   walk(place)
+  // A few historical replays depend on groups confirmed before habitats
+  // had fixed levels. Recreate just those bookings from their recorded levels.
+  const level=options.confirmedLevels?.[c.badges.length]?.[place]
+  if(level)C.revealExpedition(c,C.expedition(c,{level}))
   const q=C.prepareExpedition(c)
   assert.equal(q?.place,place,'Booked expedition must match the requested habitat')
   C.revealExpedition(c,q)
@@ -387,19 +391,33 @@ export function playJourney(options={}){
  }
  function scoutAt(goal,where,level,routeTest=false){
   const from=routeTest?c.box.length:0
-  if(!c.box.slice(from).some(m=>m.id===goal&&m.level>=level-6)){
-   const before=c.order.slice()
-   const weakest=c.order.length===6?c.order.toSorted((a,b)=>c.box[a].level-c.box[b].level)[0]:null
-   c.order=c.order.filter(i=>i!==weakest)
+  const target=()=>c.box.reduce((best,m,i)=>i>=from&&m.id===goal&&(best<0||m.level>c.box[best].level)?i:best,-1)
+  const ready=()=>c.box[target()]?.level>=level-6
+  if(ready()||!where)return []
+  const before=c.order.slice()
+  const weakest=before.length===6?before.toSorted((a,b)=>c.box[a].level-c.box[b].level)[0]:null
+  const leads=before.filter(i=>i!==weakest)
+  const low=fixedRange(landmarks[where])?.[1]<level-6
+  const start=log.battles.length
+  if(!low||target()<0){
    if(c.trail!==goal)assert.ok(pinTrail(c,goal))
    for(let step=0;step<6;step++){
+    c.order=leads.slice()
     wild(where)
-    if(c.box.slice(from).some(m=>m.id===goal&&m.level>=level-6))break
-    c.order=before.filter(i=>i!==weakest)
+    if(ready()||low&&target()>=0)break
    }
    if(c.trail===goal)pinTrail(c,goal)
-   c.order=before
   }
+  // Repeated searches cannot yield a high-level catch in a low-level
+  // habitat. Let the new partner earn EXP in reserve with the main team.
+  const hunts=log.battles.slice(start),index=target()
+  if(low&&index>=0){
+   c.order=[...(before.includes(index)?before:leads).filter(i=>i!==index),index]
+   const limit=Math.min(level-6,capFor(c))
+   for(let i=0;i<32&&c.box[index].level<limit;i++)wild('r22')
+  }
+  c.order=before
+  return hunts
  }
  function huntCounter(q){
   // Explore a real habitat for a useful counter and bring that catch from
@@ -472,9 +490,7 @@ export function playJourney(options={}){
   const id=advice.id??advice.m.id
   const level=Math.max(...b.units.filter(u=>u.side).map(u=>u.level))
   if(advice.place){
-   const start=log.battles.length
-   scoutAt(id,advice.place,level)
-   const hunts=log.battles.slice(start)
+   const hunts=scoutAt(id,advice.place,level)
    if(hunts.length){
     assert.ok(hunts.every(h=>h.key==='hunt'))
     ;(log.leagueSearches??=[]).push({id,place:advice.place,hunts:hunts.length,caught:hunts.some(h=>h.won&&h.caught.includes(id))})
@@ -535,7 +551,11 @@ export function playJourney(options={}){
  }
  try{
   // Fill out the team after Route 1. Counter hunts always use today's Auto.
-  if(!resumed)for(let i=0;i<6&&c.order.length<6;i++)wild(trainAt[i],options.directOpening?directThrow:catchTurn)
+  const openingPlaces=options.openingPlaces??trainAt.slice(0,6)
+  if(!resumed)for(const place of openingPlaces){
+   if(c.order.length===6)break
+   wild(place,options.directOpening?directThrow:catchTurn)
+  }
   const order=options.order??[0,1,2,3,4,5,6]
   assert.deepEqual(order.toSorted(),[0,1,2,3,4,5,6])
   const branches=options.late?['bridge','harbor','raid','scope','fossils']:['fossils','bridge','harbor','raid','scope']

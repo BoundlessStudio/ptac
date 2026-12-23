@@ -30,6 +30,7 @@ export function joined(c,r){
   return `<div class="new-partner">${artFace(m,60)}
    <div>${label(first?'New Pokédex entry':m.met?.guardian?'Legendary joined':'Caught')}
     <b>${m.luminous?'✦ ':''}${nameOf(m)} · Lv. ${m.level}</b>
+    ${m.met?.level>m.level?'<small>Caught at Lv. '+m.met.level+' · Joined at your Badge limit</small>':''}
     <small>${dexno(m.id)} ${s.name} · ${inParty?'Joined your party':'Sent to storage'}</small></div>
    <aside>${btn('newDex:'+index,'Pokédex','mini')+btn('newName:'+index,'Nickname','mini')}</aside></div>`
  }).join('')+'</div>'

@@ -254,6 +254,27 @@ Discover Pokémon in places that explain where they live. The map shows how many
 | Victory Road | Machoke, Onix and Golbat. |
 | Cerulean Cave | High-level rare species after the League. |
 
+### Wild levels by location
+
+Use the location to choose the level rule. The 32 fixed habitats give players places to train a new partner at any Badge count. Roll each wild Pokémon uniformly across the listed range, including both ends. Use the midpoint rounded down for the expedition’s field size and rewards.
+
+The other 21 habitats use the original party average and Badge limits. Round the party average, subtract one and clamp between the Badge floor and the encounter limit. Each wild Pokémon rolls from one below that level to two above it, capped at the encounter limit. Gym teams and levels still depend on Badges.
+
+| Region | Fixed levels | Scales with party and Badges |
+| --- | --- | --- |
+| Kanto Meadows | Pallet Town 2–4, Route 1 2–5, Route 1 meadow 3–6, Viridian City 3–6, Route 2 4–7, Viridian Forest 3–6, Route 5 13–17, Route 6 10–15, Route 7 10–14, Celadon City 9–13, Route 8 16–21, Route 11 14–19, Route 16 17–22, Hidden grove 12–17 | Oak’s field station |
+| Vermilion Coast | Nugget Bridge (Route 24) 12–16, Route 25 14–18 | Cerulean City, Sea Cottage, Vermilion City, Routes 12–14 and 19–21, Cerulean fishing pier, Harbor islet |
+| Mt. Moon Foothills | Pewter City 6–9, Route 3 7–11, Mt. Moon 9–14, Route 4 11–15, Diglett’s Cave 6–10, Route 9 18–23, Rock Tunnel 20–25, Route 10 22–27 | None |
+| Lavender Wetlands | Pokémon Tower 23–28, Warden’s reserve 30–36 | Lavender Town, Route 15, Fuchsia City, Safari Zone, Route 18 |
+| Cinnabar Volcano | Pokémon Mansion 35–41 | Cinnabar Island |
+| Seafoam Islands | Seafoam Islands 36–42 | None |
+| Indigo Highlands | Cycling Road (Route 17) 25–31, Route 23 42–47 | Route 22, Victory Road |
+| Central Kanto | Power Plant 34–40, Cerulean Cave 50–55 | Saffron City |
+
+Show the local rule and level range on the map and in the Pokédex. Support level and rule searches in **Find a place**. Show the actual opponents’ levels before battle. Preserve confirmed groups across saves and retries, including groups confirmed under an earlier rule. Update the levels of unconfirmed bookings without changing their species, map or shiny rolls.
+
+When a catch exceeds the trainer’s Badge limit, preserve the level in the encounter record and recruit it at the training limit with legal moves. Explain this before battle and when the catch joins, whether the player wins or uses Run.
+
 ### Trustworthy sightings
 
 An expedition listing names an actual member of that group. A pin tracks clues. Confirm a sighting only when the target is present. Keep the two-clue guarantee, the Speed bonus and the separate random streams. A revealed group stays fixed. Show how many catches Run will keep. Before the first Badge, Oak explains Run after a safe catch on the introductory outing or with up to three partners. Wait if a shiny or tracked Pokémon remains. Leaving safely takes one hour and grants no EXP, prize or clues. A blackout forfeits that outing’s catches. Preserve the four Auto Catch options. A precious Master Ball always needs a deliberate player throw.
