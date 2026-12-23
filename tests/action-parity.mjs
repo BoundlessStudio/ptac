@@ -82,8 +82,12 @@ function unpack(b,[i,name,target,passenger,recall,dir,intent,ward]){
 const totals={battles:0,turns:0,success:0,failed:0,shiny:0,tracked:0,berries:0,switches:0,delay:0,recharge:0}
 const seen=new Set()
 function replay(info,steps=[],result=''){
- const [place,seed,full,level,seek]=info
- const {b,c,ctx}=wildCase(place,seed,!!full,'play',undefined,['Relaxed','Standard','Expert'][level],{track:!!seek})
+ const [place,seed,full,difficulty,seek]=info
+ // These tapes predate fixed habitat ranges. Preserve the original encounter
+ // level so initiative and move unlocks match the recorded actors. Full teams
+ // were level 50, while three late areas used a postgame party for short teams.
+ const level=full?49:['cave','r23','victory'].includes(place)?50:4
+ const {b,c,ctx}=wildCase(place,seed,!!full,'play',undefined,['Relaxed','Standard','Expert'][difficulty],{track:!!seek,level})
  if(earlier){
   const keys=first.parties[place+'-'+seed]
   assert.equal(keys.length,b.units.length)
